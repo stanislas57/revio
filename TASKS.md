@@ -124,11 +124,12 @@ relancés pendant l'audit. Reste à faire, par ordre de priorité :
 **Avant la démo du 30/11**
 
 - [ ] S-13 : répétition complète du parcours sur https://revio-six.vercel.app.
-- [ ] Vérifier sur le Supabase hébergé les migrations du 26/11 (`schools`, `schools_data`, `education_details`) :
-      `npm run test:live`.
+- [x] Vérifier sur le Supabase hébergé les migrations : le 28/11, `education_details` et `nav_layout` manquaient et ont
+      été appliquées ; `npm run test:live` réussi (54/54). Ce script ne teste pas le niveau d'études, le sexe ni la
+      navigation.
 - [ ] Jouer une vraie inscription et connexion en prod (D-02 et S-02 jamais testés sur le vrai Supabase).
 - [ ] Relancer `npm run test:e2e` et `npm run test:e2e:connected`.
-- [ ] Retirer le diagnostic temporaire `/api/health` (PR #42), encore public en prod.
+- [x] Retirer le diagnostic temporaire `/api/health` (PR #42).
 
 **Après la démo**
 
