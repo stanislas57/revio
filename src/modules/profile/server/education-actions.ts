@@ -25,6 +25,7 @@ export async function saveOnboardingAnswers(input: EducationAnswers): Promise<Ac
     {
       user_id: user.id,
       school_id: parsed.data.schoolId,
+      custom_school_name: parsed.data.customSchoolName,
       study_level: parsed.data.studyLevel,
       gender: parsed.data.gender,
       onboarding_done: true,

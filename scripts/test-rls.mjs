@@ -836,6 +836,25 @@ ok(
     "another user cannot create one for D",
     !!(await as(E, `insert into user_education (user_id, school_id) values ('${D}', '0920894X')`)).error,
   );
+  const custom = (uid, value) =>
+    as(uid, `update user_education set custom_school_name = $1 where user_id = $2 returning user_id`, [
+      value,
+      D,
+    ]);
+  ok("a typed school cannot come with a listed one", !!(await custom(D, "HETIC")).error);
+  await as(D, `update user_education set school_id = null where user_id = '${D}'`);
+  ok("owner types a school missing from the list", (await custom(D, "HETIC")).rows?.length === 1);
+  ok("a blank or padded typed school is refused", !!(await custom(D, "  ")).error);
+  ok("a too long typed school is refused", !!(await custom(D, "x".repeat(121))).error);
+  ok("another user cannot change the typed school", (await custom(E, "Pirate")).rows?.length === 0);
+  ok(
+    "another user cannot read the typed school",
+    (await as(E, `select custom_school_name from user_education where user_id = '${D}'`)).rows.length === 0,
+  );
+  await as(
+    D,
+    `update user_education set custom_school_name = null, school_id = '0920894X' where user_id = '${D}'`,
+  );
   ok("anon cannot read user_education", !!(await as(null, `select * from user_education`)).error);
   // study level and gender (20261126130000_education_details): owner-only like the rest of the row
   ok(

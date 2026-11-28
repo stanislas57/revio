@@ -5,7 +5,13 @@ import { z } from "zod";
 import { fail, succeed, toActionError } from "@/lib/action-errors";
 import { requireUser } from "@/lib/auth";
 import type { ActionResult } from "@/lib/contracts";
-import { mySchoolSchema, schoolSearchSchema, type School, type SchoolSearchInput } from "../domain/schools";
+import {
+  mySchoolSchema,
+  schoolSearchSchema,
+  type MySchoolInput,
+  type School,
+  type SchoolSearchInput,
+} from "../domain/schools";
 import { logEducationError } from "./education-log";
 import { schoolRowSchema, toSchool } from "./school";
 
@@ -33,16 +39,19 @@ export async function searchSchools(input: SchoolSearchInput): Promise<ActionRes
 }
 
 /** Saves (or clears, with `null`) the caller's school and marks the first-run card as done. */
-export async function saveMySchool(input: { schoolId: string | null }): Promise<ActionResult<null>> {
+export async function saveMySchool(input: MySchoolInput): Promise<ActionResult<null>> {
   const parsed = mySchoolSchema.safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
   const { supabase, user } = await requireUser();
-  const { error } = await supabase
-    .from("user_education")
-    .upsert(
-      { user_id: user.id, school_id: parsed.data.schoolId, onboarding_done: true },
-      { onConflict: "user_id" },
-    );
+  const { error } = await supabase.from("user_education").upsert(
+    {
+      user_id: user.id,
+      school_id: parsed.data.schoolId,
+      custom_school_name: parsed.data.customSchoolName,
+      onboarding_done: true,
+    },
+    { onConflict: "user_id" },
+  );
   if (error) {
     logEducationError("save school", error);
     return fail(toActionError(error, { "23503": "École inconnue." }));

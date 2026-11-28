@@ -29,6 +29,35 @@ test("school in the profile: search by kind and words, save it, find it again, r
   await expect(page.getByText("École retirée.")).toBeVisible();
 });
 
+test("a school missing from the list can be typed, saved, then replaced by a listed one", async ({
+  page,
+}) => {
+  await newAccount(page, "ecolelibre");
+  await page.goto("/profil");
+  const card = page.locator("#ecole");
+
+  await card.getByRole("button", { name: "Mon école n'est pas dans la liste" }).click();
+  await card.getByLabel("Nom de mon école").fill("H");
+  await expect(card.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
+  await card.getByLabel("Nom de mon école").fill("  HETIC   Montreuil ");
+  await card.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(card.getByText("École enregistrée.")).toBeVisible();
+  await page.reload();
+  await expect(card.getByText("École choisie :")).toContainText("HETIC Montreuil (saisie par toi)");
+
+  // A listed school replaces the typed name.
+  await card.getByLabel("Nom ou ville").fill("Avignon Université");
+  await card.getByRole("button", { name: /^Avignon Université/ }).click();
+  await card.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(card.getByText("École enregistrée.")).toBeVisible();
+  await page.reload();
+  await expect(card.getByText("École choisie :")).toContainText("Avignon Université");
+  await expect(card.getByLabel("Nom de mon école")).toHaveCount(0);
+
+  await card.getByRole("button", { name: "Retirer mon école" }).click();
+  await expect(card.getByText("Aucune école choisie.")).toBeVisible();
+});
+
 test("the home screen shows no personal information block", async ({ page }) => {
   await newAccount(page, "accueil");
   await page.goto("/accueil");

@@ -134,7 +134,7 @@ export default async function ProfilPage() {
                   <h3 id="ecole-title" className="text-xl font-extrabold">
                     Mon école
                   </h3>
-                  <SchoolPicker current={education.school} />
+                  <SchoolPicker current={education.school} currentCustomName={education.customSchoolName} />
                 </section>
                 <EducationDetailsForm studyLevel={education.studyLevel} gender={education.gender} />
               </>

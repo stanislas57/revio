@@ -34,6 +34,12 @@ de tenir compte aussi de ce complément.
 Limites : la liste n'est pas exhaustive (par exemple, HETIC et Albert School n'apparaissent dans aucune des deux
 nouvelles sources). Un établissement manquant n'empêche rien (le choix est facultatif).
 
+## École absente de la liste
+
+« Mon école n'est pas dans la liste » enregistre un nom libre dans `user_education.custom_school_name` (propriétaire
+seul, inclus dans l'export, supprimé avec le compte). Il n'est jamais ajouté à la table `schools`. La migration
+doit être appliquée **avant** le déploiement du code qui la lit.
+
 ## Mettre à jour
 
 ```bash

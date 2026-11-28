@@ -19,7 +19,7 @@ import { ONBOARDING_SAVE_ERROR } from "../domain/onboarding";
 import { saveOnboardingAnswers } from "../server/education-actions";
 import { continueWithoutSaving } from "../server/onboarding-bypass";
 import { skipOnboarding } from "../server/school-actions";
-import { SchoolPicker } from "./school-picker";
+import { SchoolPicker, type SchoolChoice } from "./school-picker";
 
 const QUESTIONS = ["Où étudies-tu ?", "En quelle année es-tu ?", "Tu es…"] as const;
 
@@ -33,7 +33,7 @@ const QUESTIONS = ["Où étudies-tu ?", "En quelle année es-tu ?", "Tu es…"] 
 export function OnboardingFlow({ email, username }: { email: string; username: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [schoolId, setSchoolId] = useState<string | null>(null);
+  const [school, setSchool] = useState<SchoolChoice>({ schoolId: null, customSchoolName: null });
   const [studyLevel, setStudyLevel] = useState<StudyLevel | null>(null);
   const [gender, setGender] = useState<Gender | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export function OnboardingFlow({ email, username }: { email: string; username: s
   }
 
   function finish() {
-    attempt(() => saveOnboardingAnswers({ schoolId, studyLevel, gender }));
+    attempt(() => saveOnboardingAnswers({ ...school, studyLevel, gender }));
   }
 
   function openAppWithoutSaving() {
@@ -128,7 +128,7 @@ export function OnboardingFlow({ email, username }: { email: string; username: s
             <p className="text-sm text-muted-foreground">
               Lycée, université ou école. Elle sert à personnaliser Revio, et toi seul la vois.
             </p>
-            <SchoolPicker current={null} idPrefix="onboarding" onSelect={(s) => setSchoolId(s?.id ?? null)} />
+            <SchoolPicker current={null} idPrefix="onboarding" onSelect={setSchool} />
           </div>
         )}
         {step === 1 && (
