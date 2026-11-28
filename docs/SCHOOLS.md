@@ -9,8 +9,30 @@ Sources (Licence Ouverte Etalab 2.0) :
 - Principaux établissements d'enseignement supérieur, Ministère de l'Enseignement supérieur
   (`fr-esr-principaux-etablissements-enseignement-superieur`) : universités, écoles, grands établissements.
 
-Limites : pas de CFA, de BTS hors lycée ni de petites écoles privées. Un établissement manquant n'empêche rien
-(le choix est facultatif).
+## Complément (migration `20261128100000_schools_extension.sql`)
+
+Générée par `scripts/build-schools-extension-migration.mjs` — ne pas la modifier à la main. Elle porte la base à
+12 578 établissements :
+
+- Onisep, « Idéo-Structures d'enseignement supérieur » : **licence ODbL** (citer la source ; une base dérivée
+  diffusée publiquement doit être partagée sous la même licence) ;
+- Cartographie des formations Parcoursup 2026, Ministère de l'Enseignement supérieur (Licence Ouverte 2.0), pour
+  les établissements absents des autres sources.
+
+L'identifiant est le code UAI. Les structures qui partagent un code (facultés, sites) ou n'en ont pas portent
+`ONI<numéro Onisep>`.
+
+```bash
+curl -o /tmp/parcoursup.json 'https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-cartographie_formations_parcoursup/exports/json?select=etab_uai,etab_nom,tc,tf,region,departement,commune&where=annee%3D%222026%22'
+curl -L -o /tmp/onisep.json 'https://data.onisep.fr/api/v1/downloads/5fa586da5c4b6/5fa586da5c4b6.json'
+node scripts/build-schools-extension-migration.mjs /tmp/onisep.json /tmp/parcoursup.json supabase/migrations/<horodatage>_schools_extension.sql
+```
+
+Le script part de la **première** migration de données : pour une mise à jour ultérieure, il faudra l'adapter afin
+de tenir compte aussi de ce complément.
+
+Limites : la liste n'est pas exhaustive (par exemple, HETIC et Albert School n'apparaissent dans aucune des deux
+nouvelles sources). Un établissement manquant n'empêche rien (le choix est facultatif).
 
 ## Mettre à jour
 

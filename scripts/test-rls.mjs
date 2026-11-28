@@ -770,7 +770,21 @@ ok(
   // schools + user_education
   ok(
     "schools are loaded (lycées and higher education)",
-    (await as(D, `select count(*)::int n from schools`)).rows[0].n > 5000,
+    (await as(D, `select count(*)::int n from schools`)).rows[0].n > 12000,
+  );
+  ok(
+    "every school id is one the app accepts",
+    (await as(D, `select count(*)::int n from schools where id !~ '^[A-Za-z0-9]{3,20}$'`)).rows[0].n === 0,
+  );
+  const first = async (query) => (await as(D, `select name from search_schools($1)`, [query])).rows[0]?.name;
+  ok("search puts a university before its faculties", (await first("sorbonne")) === "Sorbonne Université");
+  ok(
+    "search finds a school by acronym, whole word first",
+    (await first("hec")) === "École des hautes études commerciales de Paris",
+  );
+  ok(
+    "search finds a private school campus",
+    (await as(D, `select * from search_schools('epitech paris')`)).rows.length >= 1,
   );
   ok("anon cannot read schools", !!(await as(null, `select * from schools`)).error);
   ok(

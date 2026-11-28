@@ -292,3 +292,17 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+---
+
+## Données ouvertes : liste des établissements
+
+La table `schools` est construite à partir de données ouvertes (voir `docs/SCHOOLS.md`).
+
+- **Onisep — Idéo-Structures d'enseignement supérieur** : Open Database License (ODbL) 1.0,
+  <https://opendatacommons.org/licenses/odbl/1-0/>. Source :
+  <https://www.data.gouv.fr/datasets/ideo-structures-denseignement-superieur>. La partie de la table `schools` qui en
+  dérive reste sous ODbL ; les données des utilisateurs n'en font pas partie.
+- **Cartographie des formations Parcoursup** et **Principaux établissements d'enseignement supérieur** (Ministère de
+  l'Enseignement supérieur), **Annuaire de l'éducation** (Ministère de l'Éducation nationale) : Licence Ouverte
+  Etalab 2.0, <https://www.etalab.gouv.fr/licence-ouverte-open-licence/>.

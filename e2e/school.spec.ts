@@ -12,7 +12,7 @@ test("school in the profile: search by kind and words, save it, find it again, r
   const card = page.locator("#ecole");
   await expect(card).toBeVisible();
 
-  await card.getByLabel("Type d'établissement").selectOption({ label: "Université" });
+  await card.getByLabel("Type d'établissement").selectOption({ label: "Université, IUT ou faculté" });
   await card.getByLabel("Nom ou ville").fill("Université Avignon");
   await expect(card.getByRole("button", { name: /Avignon Université/ })).toBeVisible();
   // The kind filter really filters: no lycée among the results.

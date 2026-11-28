@@ -6,8 +6,8 @@ export type SchoolKind = (typeof SCHOOL_KINDS)[number];
 export const SCHOOL_KIND_LABELS: Record<SchoolKind, string> = {
   lycee: "Lycée général et technologique",
   lycee_pro: "Lycée professionnel",
-  universite: "Université",
-  ecole: "École ou grand établissement",
+  universite: "Université, IUT ou faculté",
+  ecole: "École, CFA ou autre établissement",
 };
 
 export type School = {
@@ -22,7 +22,7 @@ export type School = {
 
 /**
  * Lowercase, no accents, words separated by one space. The database stores the same form of every school
- * (scripts/build-schools-migration.mjs), so a search matches whatever the accents or capitals typed.
+ * (scripts/build-schools*-migration.mjs), so a search matches whatever the accents or capitals typed.
  */
 export function normalizeSearch(text: string): string {
   return text

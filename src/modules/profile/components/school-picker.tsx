@@ -16,7 +16,7 @@ import {
 import { saveMySchool, searchSchools } from "../server/school-actions";
 
 /**
- * Choose the school among the lycées and higher-education establishments of France: a kind filter, a
+ * Choose the school among the lycées and higher-education establishments of France (open data, not exhaustive): a kind filter, a
  * search by name or city, and a list of results. The choice is saved only when "Enregistrer" is pressed,
  * and only the user sees it.
  */
@@ -122,8 +122,8 @@ export function SchoolPicker({
         {searching && <p className="text-sm text-muted-foreground">Recherche…</p>}
         {!searching && results !== null && results.length === 0 && (
           <p className="text-sm text-muted-foreground">
-            Aucun établissement trouvé. Essaie avec moins de mots, ou change le type. La liste couvre les
-            lycées et les principaux établissements supérieurs.
+            Aucun établissement trouvé. Essaie avec moins de mots, le sigle ou la ville, ou change le type. Il
+            manque encore certains établissements.
           </p>
         )}
         {results !== null && results.length > 0 && (
@@ -181,8 +181,8 @@ export function SchoolPicker({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Visible par toi seul, jamais par tes amis. Source : annuaire de l&apos;éducation et enseignement
-        supérieur (données ouvertes, Licence Ouverte Etalab).
+        Visible par toi seul, jamais par tes amis. Sources : annuaire de l&apos;éducation, enseignement
+        supérieur et Parcoursup (Licence Ouverte Etalab) ; Onisep (licence ODbL).
       </p>
     </div>
   );
