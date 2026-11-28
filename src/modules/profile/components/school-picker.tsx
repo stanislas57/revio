@@ -6,6 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
+  cleanSchoolName,
+  CUSTOM_SCHOOL_MAX_LENGTH,
+  CUSTOM_SCHOOL_MIN_LENGTH,
   describeSchool,
   MIN_QUERY_LENGTH,
   SCHOOL_KIND_LABELS,
@@ -16,17 +19,23 @@ import {
 import { saveMySchool, searchSchools } from "../server/school-actions";
 
 /**
- * Choose the school among the lycées and higher-education establishments of France (open data, not exhaustive): a kind filter, a
- * search by name or city, and a list of results. The choice is saved only when "Enregistrer" is pressed,
+ * Choose the school among the lycées and higher-education establishments of France (open data, not
+ * exhaustive): a kind filter, a search by name or city, a list of results, and a field to type a missing school.
+ * The choice is saved only when "Enregistrer" is pressed,
  * and only the user sees it.
  */
+/** What the caller saves: a listed school, a typed name, or neither. */
+export type SchoolChoice = { schoolId: string | null; customSchoolName: string | null };
+
 export function SchoolPicker({
   current,
+  currentCustomName = null,
   idPrefix = "school",
   onSaved,
   onSelect,
 }: {
   current: School | null;
+  currentCustomName?: string | null;
   idPrefix?: string;
   /** Called after a successful save (the first-run card uses it to disappear). */
   onSaved?: () => void;
@@ -34,12 +43,14 @@ export function SchoolPicker({
    * Selection only (the onboarding): choosing a result calls this instead of offering "Enregistrer"; the caller
    * saves the choice with the other answers.
    */
-  onSelect?: (school: School | null) => void;
+  onSelect?: (choice: SchoolChoice) => void;
 }) {
   const [kind, setKind] = useState<SchoolKind | "">("");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<School[] | null>(null);
   const [selected, setSelected] = useState<School | null>(current);
+  const [customName, setCustomName] = useState(currentCustomName ?? "");
+  const [typing, setTyping] = useState(currentCustomName !== null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [searching, startSearch] = useTransition();
   const [saving, startSave] = useTransition();
@@ -63,12 +74,39 @@ export function SchoolPicker({
     });
   }
 
-  function save(school: School | null) {
+  const custom = cleanSchoolName(customName);
+  const customReady = custom.length >= CUSTOM_SCHOOL_MIN_LENGTH;
+
+  function pick(school: School) {
+    setSelected(school);
+    setCustomName("");
+    setTyping(false);
+    onSelect?.({ schoolId: school.id, customSchoolName: null });
+  }
+
+  /** Typing a name replaces the listed school; a name that is still too short is not a choice yet. */
+  function type(text: string) {
+    setMessage(null);
+    setCustomName(text);
+    const name = cleanSchoolName(text);
+    if (name) setSelected(null);
+    onSelect?.({
+      schoolId: null,
+      customSchoolName: name.length >= CUSTOM_SCHOOL_MIN_LENGTH ? name : null,
+    });
+  }
+
+  function save(choice: SchoolChoice) {
     startSave(async () => {
-      const res = await saveMySchool({ schoolId: school?.id ?? null });
+      const res = await saveMySchool(choice);
       if (res.ok) {
-        setSelected(school);
-        setMessage({ ok: true, text: school ? "École enregistrée." : "École retirée." });
+        const removed = choice.schoolId === null && choice.customSchoolName === null;
+        if (removed) {
+          setSelected(null);
+          setCustomName("");
+          setTyping(false);
+        }
+        setMessage({ ok: true, text: removed ? "École retirée." : "École enregistrée." });
         onSaved?.();
       } else {
         setMessage({ ok: false, text: res.error.message });
@@ -76,7 +114,9 @@ export function SchoolPicker({
     });
   }
 
-  const unchanged = (selected?.id ?? null) === (current?.id ?? null);
+  const unchanged = (selected?.id ?? null) === (current?.id ?? null) && custom === (currentCustomName ?? "");
+  // Something to save: a listed school or a long enough name (removing has its own button).
+  const saveable = selected !== null || customReady;
 
   return (
     <div className="space-y-4">
@@ -132,10 +172,7 @@ export function SchoolPicker({
               <li key={s.id}>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelected(s);
-                    onSelect?.(s);
-                  }}
+                  onClick={() => pick(s)}
                   aria-pressed={selected?.id === s.id}
                   className="flex min-h-11 w-full flex-col items-center px-3 py-2 text-center text-sm outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:bg-muted"
                 >
@@ -151,11 +188,39 @@ export function SchoolPicker({
         )}
       </div>
 
+      {typing ? (
+        <div className="space-y-2">
+          <Label htmlFor={`${idPrefix}-custom`}>Nom de mon école</Label>
+          <Input
+            id={`${idPrefix}-custom`}
+            value={customName}
+            onChange={(e) => type(e.target.value)}
+            autoComplete="off"
+            autoFocus={currentCustomName === null}
+            maxLength={CUSTOM_SCHOOL_MAX_LENGTH}
+            aria-describedby={`${idPrefix}-custom-hint`}
+            className="h-11"
+          />
+          <p id={`${idPrefix}-custom-hint`} className="text-xs text-muted-foreground">
+            Au moins {CUSTOM_SCHOOL_MIN_LENGTH} caractères. Ce nom reste privé et n&apos;est pas ajouté à la
+            liste.
+          </p>
+        </div>
+      ) : (
+        <Button type="button" variant="outline" className="h-11" onClick={() => setTyping(true)}>
+          Mon école n&apos;est pas dans la liste
+        </Button>
+      )}
+
       <p className="text-sm">
         {selected ? (
           <>
             École choisie : <strong>{selected.name}</strong>
             {selected.city ? ` (${selected.city})` : ""}
+          </>
+        ) : customReady ? (
+          <>
+            École choisie : <strong>{custom}</strong> (saisie par toi)
           </>
         ) : (
           <span className="text-muted-foreground">Aucune école choisie.</span>
@@ -163,11 +228,28 @@ export function SchoolPicker({
       </p>
 
       <div className={onSelect ? "hidden" : "flex flex-wrap items-center justify-center gap-2"}>
-        <Button type="button" className="h-11" disabled={saving || unchanged} onClick={() => save(selected)}>
+        <Button
+          type="button"
+          className="h-11"
+          disabled={saving || unchanged || !saveable}
+          onClick={() =>
+            save(
+              selected
+                ? { schoolId: selected.id, customSchoolName: null }
+                : { schoolId: null, customSchoolName: custom },
+            )
+          }
+        >
           {saving ? "Enregistrement…" : "Enregistrer"}
         </Button>
-        {current && (
-          <Button type="button" variant="ghost" className="h-11" disabled={saving} onClick={() => save(null)}>
+        {(current || currentCustomName) && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-11"
+            disabled={saving}
+            onClick={() => save({ schoolId: null, customSchoolName: null })}
+          >
             Retirer mon école
           </Button>
         )}

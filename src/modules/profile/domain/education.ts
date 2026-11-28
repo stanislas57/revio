@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mySchoolSchema } from "./schools";
+import { customSchoolNameSchema, ONE_SCHOOL_ERROR, oneSchoolOnly, schoolIdSchema } from "./schools";
 
 /** Years of study offered in the onboarding (France: lycée, then higher education). */
 export const STUDY_LEVELS = [
@@ -36,14 +36,17 @@ export const GENDER_LABELS: Record<Gender, string> = {
   prefer_not: "Je préfère ne pas répondre",
 };
 
-/** Answers of the onboarding and of "Mes informations". Every field may be left empty. */
-export const educationAnswersSchema = z.object({
-  schoolId: mySchoolSchema.shape.schoolId,
+const answersShape = z.object({
+  schoolId: schoolIdSchema,
+  customSchoolName: customSchoolNameSchema,
   studyLevel: z.enum(STUDY_LEVELS, { error: "Niveau d'études inconnu." }).nullable(),
   gender: z.enum(GENDERS, { error: "Réponse inconnue." }).nullable(),
 });
-export type EducationAnswers = z.infer<typeof educationAnswersSchema>;
+
+/** Answers of the onboarding. Every field may be left empty. */
+export const educationAnswersSchema = answersShape.refine(oneSchoolOnly, { error: ONE_SCHOOL_ERROR });
+export type EducationAnswers = z.input<typeof educationAnswersSchema>;
 
 /** "Mes informations": study level and gender only (the school has its own picker and button). */
-export const educationDetailsSchema = educationAnswersSchema.pick({ studyLevel: true, gender: true });
+export const educationDetailsSchema = answersShape.pick({ studyLevel: true, gender: true });
 export type EducationDetails = z.infer<typeof educationDetailsSchema>;

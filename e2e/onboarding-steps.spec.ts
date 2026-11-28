@@ -106,3 +106,15 @@ test("onboarding: « Plus tard » skips everything and saves nothing", async ({ 
   await expect(info.getByText("Aucune école choisie.")).toBeVisible();
   await expect(info.getByRole("radio", { checked: true })).toHaveCount(0);
 });
+
+test("onboarding: a school missing from the list can be typed", async ({ page }) => {
+  await newAccountBeforeOnboarding(page, "onbecole");
+  await page.getByRole("button", { name: "Mon école n'est pas dans la liste" }).click();
+  await page.getByLabel("Nom de mon école").fill("Albert School");
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "Terminer" }).click();
+  await expect(page.getByRole("heading", { name: "Personnalise Revio" })).toHaveCount(0);
+  await page.goto("/profil");
+  await expect(page.locator("#mes-informations").getByText("École choisie :")).toContainText("Albert School");
+});

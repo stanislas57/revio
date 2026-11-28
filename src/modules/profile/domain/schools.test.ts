@@ -38,3 +38,20 @@ describe("describeSchool", () => {
     expect(describeSchool({ city: null, department: null, isPublic: null })).toBe("");
   });
 });
+
+describe("typed school name", () => {
+  const parse = (customSchoolName: string | null, schoolId: string | null = null) =>
+    mySchoolSchema.safeParse({ schoolId, customSchoolName });
+
+  it("is trimmed and single-spaced", () => {
+    expect(parse("  École   du   Web ").data?.customSchoolName).toBe("École du Web");
+  });
+  it("must have 2 to 120 characters once cleaned", () => {
+    expect(parse(" a ").success).toBe(false);
+    expect(parse("x".repeat(121)).success).toBe(false);
+    expect(parse("42").success).toBe(true);
+  });
+  it("cannot come with a listed school", () => {
+    expect(parse("HETIC", "0920894X").success).toBe(false);
+  });
+});

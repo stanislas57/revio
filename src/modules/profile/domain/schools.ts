@@ -45,13 +45,43 @@ export const schoolSearchSchema = z.object({
 });
 export type SchoolSearchInput = z.input<typeof schoolSearchSchema>;
 
-/** `schoolId: null` removes the choice. UAI codes are letters and digits, 3 to 20 characters. */
-export const mySchoolSchema = z.object({
-  schoolId: z
-    .string()
-    .regex(/^[A-Za-z0-9]{3,20}$/, { error: "École inconnue." })
-    .nullable(),
-});
+export const CUSTOM_SCHOOL_MIN_LENGTH = 2;
+export const CUSTOM_SCHOOL_MAX_LENGTH = 120;
+
+/** Trimmed, single spaces: the form in which a typed school name is checked and saved. */
+export function cleanSchoolName(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+/** A school typed by hand because it is not in the list; `null` = none. */
+export const customSchoolNameSchema = z
+  .string()
+  .transform(cleanSchoolName)
+  .pipe(
+    z
+      .string()
+      .min(CUSTOM_SCHOOL_MIN_LENGTH, { error: "Nom d'école trop court." })
+      .max(CUSTOM_SCHOOL_MAX_LENGTH, { error: "Nom d'école trop long." }),
+  )
+  .nullable()
+  .default(null);
+
+/** UAI codes (or `ONI…` ids) are letters and digits, 3 to 20 characters. */
+export const schoolIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9]{3,20}$/, { error: "École inconnue." })
+  .nullable();
+
+/** A listed school and a typed one exclude each other (same rule as the database). */
+export const oneSchoolOnly = (v: { schoolId: string | null; customSchoolName: string | null }) =>
+  v.schoolId === null || v.customSchoolName === null;
+export const ONE_SCHOOL_ERROR = "Choisis une école de la liste ou saisis son nom, pas les deux.";
+
+/** The school choice. `schoolId: null` without a typed name removes it. */
+export const mySchoolSchema = z
+  .object({ schoolId: schoolIdSchema, customSchoolName: customSchoolNameSchema })
+  .refine(oneSchoolOnly, { error: ONE_SCHOOL_ERROR });
+export type MySchoolInput = z.input<typeof mySchoolSchema>;
 
 export function describeSchool(s: Pick<School, "city" | "department" | "isPublic">): string {
   const place = [s.city, s.department].filter(Boolean).join(", ");
