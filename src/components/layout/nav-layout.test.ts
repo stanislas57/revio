@@ -16,8 +16,8 @@ describe("nav layout", () => {
     expect(navLayoutSchema.safeParse("left").success).toBe(false);
   });
 
-  it("defaults to the sidebar and has a label for each layout", () => {
-    expect(DEFAULT_NAV_LAYOUT).toBe("sidebar");
+  it("defaults to the top bar and has a label for each layout", () => {
+    expect(DEFAULT_NAV_LAYOUT).toBe("top");
     for (const layout of NAV_LAYOUTS) expect(NAV_LAYOUT_LABELS[layout].title).toBeTruthy();
   });
 });

@@ -5,7 +5,7 @@ export const NAV_LAYOUTS = ["sidebar", "top"] as const;
 export type NavLayout = (typeof NAV_LAYOUTS)[number];
 
 /** Used while the user has not chosen (and on the server when the saved value is unreadable). */
-export const DEFAULT_NAV_LAYOUT: NavLayout = "sidebar";
+export const DEFAULT_NAV_LAYOUT: NavLayout = "top";
 
 /** Device copy of the choice (the database is the reference; this one makes the switch instant). */
 export const NAV_LAYOUT_STORAGE_KEY = "revio-nav-layout";

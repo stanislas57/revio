@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 
-// Réglages > Apparence: the menu on the left (default) or in a horizontal bar at the top, saved on the account.
+// Réglages > Apparence: the menu in a horizontal bar at the top (default) or on the left, saved on the account.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 const SIDEBAR = "Barre latérale à gauche";
@@ -12,15 +12,11 @@ test("the layout switches at once, is saved on the account and survives a reload
   await newAccount(page, "navl");
   await page.goto("/profil");
 
-  // Default: the sidebar, with the two preview cards offered.
-  await expect(page.getByRole("complementary")).toBeVisible();
-  const group = page.getByRole("group", { name: "Disposition du menu" });
-  await expect(group.getByRole("radio", { name: new RegExp(SIDEBAR) })).toBeChecked();
-  await expect(group.getByRole("radio", { name: new RegExp(TOP) })).not.toBeChecked();
-
-  await group.getByText(TOP, { exact: true }).click();
-  await expect(page.getByText("Disposition enregistrée.")).toBeVisible();
+  // Default: the top bar, with the two preview cards offered.
   await expect(page.getByRole("complementary")).toHaveCount(0);
+  const group = page.getByRole("group", { name: "Disposition du menu" });
+  await expect(group.getByRole("radio", { name: new RegExp(TOP) })).toBeChecked();
+  await expect(group.getByRole("radio", { name: new RegExp(SIDEBAR) })).not.toBeChecked();
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
   await expect(nav.getByRole("link")).toHaveText(["Accueil", "Social", "Notes", "Agenda", "Réviser"]);
   // On the profile no entry is marked (it has none): on Notes, Notes is.
@@ -30,6 +26,13 @@ test("the layout switches at once, is saved on the account and survives a reload
     .getByRole("link")
     .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
+
+  // Choose the sidebar, then come back to the top bar.
+  await group.getByText(SIDEBAR, { exact: true }).click();
+  await expect(page.getByRole("complementary")).toBeVisible();
+  await group.getByText(TOP, { exact: true }).click();
+  await expect(page.getByText("Disposition enregistrée.")).toBeVisible();
+  await expect(page.getByRole("complementary")).toHaveCount(0);
 
   // Saved on the account: still there after a reload and on another page.
   await page.reload();
@@ -60,8 +63,6 @@ test("on mobile the top bar scrolls sideways and replaces the bottom bar", async
   await page.setViewportSize({ width: 375, height: 800 });
   await newAccount(page, "navm");
   await page.goto("/profil");
-  await page.getByRole("group", { name: "Disposition du menu" }).getByText(TOP, { exact: true }).click();
-  await expect(page.getByText("Disposition enregistrée.")).toBeVisible();
 
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
   await expect(nav).toHaveCount(1);
@@ -84,9 +85,9 @@ test("the cards are radios: Space on the focused one switches the layout", async
   await page.setViewportSize({ width: 1280, height: 900 });
   await newAccount(page, "navk");
   await page.goto("/profil");
-  const top = page.getByRole("radio", { name: new RegExp(TOP) });
-  await top.focus();
+  const sidebar = page.getByRole("radio", { name: new RegExp(SIDEBAR) });
+  await sidebar.focus();
   await page.keyboard.press("Space");
   await expect(page.getByText("Disposition enregistrée.")).toBeVisible();
-  await expect(top).toBeChecked();
+  await expect(sidebar).toBeChecked();
 });

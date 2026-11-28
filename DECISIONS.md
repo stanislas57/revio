@@ -206,6 +206,12 @@ Numérotée D-24 par erreur jusqu'au 27/11/2026 (doublon avec la charte bêta), 
 - La recherche classe d'abord les noms qui commencent par la requête, puis les mots entiers, puis les noms les
   plus courts.
 
+### D-29 — Menu en haut par défaut (décidée par Stan le 28/11/2026, sans relecture de Charles)
+
+- Une fois connecté, le menu est par défaut en barre horizontale en haut, sur ordinateur comme sur mobile (plus de
+  barre inférieure par défaut). La barre latérale reste disponible dans Réglages > Apparence.
+- Un choix déjà enregistré par un utilisateur est conservé.
+
 ## Ouvertes
 
 Revues lors de l'audit du 27/11/2026.
