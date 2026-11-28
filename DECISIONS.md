@@ -198,6 +198,14 @@ Numérotée D-24 par erreur jusqu'au 27/11/2026 (doublon avec la charte bêta), 
   accord préalable de Stan), en place avec la PR des écrans Notes. Le profil, les statistiques et le classement n'ont plus
   d'entrée : carte du menu et avatar pour le profil, lien du profil pour les statistiques, lien de Social pour le classement.
 
+### D-28 — Base d'écoles complétée avec l'Onisep et Parcoursup (décidée par Stan le 28/11/2026, sans relecture de Charles)
+
+- La table `schools` passe de 5 853 à 12 578 établissements (complète D-26). Elle n'est toujours pas exhaustive.
+- Les données Onisep sont sous **licence ODbL** : source citée dans l'interface et dans `THIRD_PARTY_NOTICES.md` ;
+  une base d'écoles dérivée diffusée publiquement doit être partagée sous la même licence.
+- La recherche classe d'abord les noms qui commencent par la requête, puis les mots entiers, puis les noms les
+  plus courts.
+
 ## Ouvertes
 
 Revues lors de l'audit du 27/11/2026.
