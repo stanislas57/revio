@@ -1,9 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 
-// The app shell of the charter: the white sidebar from 768 px, the bottom bar below.
+// The "sidebar" layout (not the default): the white sidebar from 768 px, the bottom bar below.
 // Connected scenario: `npm run test:e2e:connected`.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
+
+// The top bar is the default: these tests choose the sidebar (a device choice, saved on the account at first load).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("revio-nav-layout", "sidebar"));
+});
 
 test.describe("desktop sidebar", () => {
   test("lists the four entries, marks the current one, and shows the real profile card", async ({ page }) => {
