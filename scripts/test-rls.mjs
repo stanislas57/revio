@@ -1174,6 +1174,89 @@ ok(
   );
 }
 
+// Social: « Rejoindre ». J is friends with K; L is a stranger.
+{
+  const J = "00000000-0000-0000-0000-00000000a0a1";
+  const K = "00000000-0000-0000-0000-00000000a0a2";
+  const L = "00000000-0000-0000-0000-00000000a0a3";
+  for (const [id, name] of [
+    [J, "jjj"],
+    [K, "kkk"],
+    [L, "lll"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${name}@x.fr`]);
+  }
+  await db.query(`insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`, [
+    J,
+    K,
+  ]);
+  const join = (uid, id) => as(uid, `select * from join_study_session($1)`, [id]);
+  const subject = (await as(J, `insert into subjects (name) values ('Chimie') returning id`)).rows[0].id;
+  const host = (await as(J, `select id from start_study_session('countdown', $1, 50)`, [subject])).rows[0].id;
+  await db.query(`update study_sessions set started_at = now() - interval '20 minutes' where id = $1`, [
+    host,
+  ]);
+
+  ok("a stranger cannot join", !!(await join(L, host)).error);
+  ok("anon cannot join", !!(await join(null, host)).error);
+  ok("one cannot join one's own session", !!(await join(J, host)).error);
+  ok(
+    "a friend is told the session accepts it",
+    (await as(K, `select accepts_join($1) a`, [J])).rows?.[0]?.a === true,
+  );
+  ok(
+    "a stranger learns nothing about the setting",
+    (await as(L, `select accepts_join($1) a`, [J])).rows?.[0]?.a === false,
+  );
+
+  await as(
+    J,
+    `insert into user_settings (allow_join) values (false) on conflict (user_id) do update set allow_join = false`,
+  );
+  ok("refusing to be joined is enforced", !!(await join(K, host)).error);
+  await as(J, `update user_settings set allow_join = true, show_live_status = false`);
+  ok("hidden live status cannot be joined", !!(await join(K, host)).error);
+  await as(J, `update user_settings set show_live_status = true`);
+  await as(J, `select set_study_session_visibility($1, 'private')`, [host]);
+  ok("a private session cannot be joined", !!(await join(K, host)).error);
+  await as(J, `select set_study_session_visibility($1, 'friends')`, [host]);
+  await db.query(`update study_sessions set last_heartbeat_at = now() - interval '4 minutes' where id = $1`, [
+    host,
+  ]);
+  ok("a session without heartbeat cannot be joined", !!(await join(K, host)).error);
+  await db.query(`update study_sessions set last_heartbeat_at = now() where id = $1`, [host]);
+
+  const joined = (await join(K, host)).rows?.[0];
+  ok(
+    "a friend joins: own session, linked, no subject",
+    joined?.user_id === K && joined?.joined_from === host && joined?.subject_id === null,
+  );
+  ok(
+    "a countdown joins for the minutes left",
+    joined?.mode === "countdown" && joined?.planned_minutes === 30,
+  );
+  ok(
+    "the host is told once",
+    (await as(J, `select * from notifications where kind='session_joined' and actor_id='${K}'`)).rows
+      .length === 1,
+  );
+  ok("one running session per person", !!(await join(K, host)).error);
+  ok(
+    "client cannot write the link itself",
+    !!(await as(K, `update study_sessions set joined_from = null`)).error,
+  );
+  await as(J, `select cancel_study_session($1)`, [host]);
+  ok(
+    "the joined session goes on when the host stops",
+    (await db.query(`select status from study_sessions where id=$1`, [joined?.id])).rows[0]?.status ===
+      "in_progress",
+  );
+  await as(K, `select cancel_study_session($1)`, [joined?.id]);
+  ok("a finished session cannot be joined", !!(await join(K, host)).error);
+
+  await db.query(`delete from auth.users where id in ($1, $2, $3)`, [J, K, L]);
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

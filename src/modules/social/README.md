@@ -49,7 +49,7 @@ séance sur un panneau pointillé, « Bravo ») ; palier de série = carte Viole
 **Onglets Ma classe et Groupes** : ils s'ouvrent sur une carte « Pas encore disponible » (`NotImplemented`), rien n'est enregistré.
 
 **Affichés avec des exemples, sans fond** (aucune table ni serveur ; `components/mock-social.tsx`, chaque bloc marqué « Données
-d'exemple », boutons éteints) : fiches partagées et « Réviser la fiche », « +40 XP si révisée », bouton « Rejoindre », duel express, groupe (« Prépa bac SES »), binôme, ligue (« Bronze », « Fin dans 2 j », ▲2).
+d'exemple », boutons éteints) : fiches partagées et « Réviser la fiche », « +40 XP si révisée », duel express, groupe (« Prépa bac SES »), binôme, ligue (« Bronze », « Fin dans 2 j », ▲2).
 Le fond est à coder par Stan : `docs/SOCIAL-BACKEND.md`. Absent : « Ma classe » (onglet « Pas encore disponible »).
 
 ## Réactions, commentaires et modération (migration `20261129130000_social_reactions_comments.sql`)
@@ -75,3 +75,12 @@ order by r.created_at desc;
 Limites : un commentaire supprimé emporte ses signalements (pas de trace gardée) ; le filtre de liens se contourne en écrivant
 l'adresse autrement ; aucun filtre de mots ni de numéros de téléphone ; les réactions d'une personne bloquée restent comptées
 sur les publications d'un ami commun.
+
+## « Rejoindre » un ami en séance (migration `20261129140000_social_join_session.sql`)
+
+La flèche lance **ta propre** séance (`join_study_session`), liée par `study_sessions.joined_from`, puis ouvre Focus. Possible
+seulement sur une séance en cours, partagée, active depuis moins de 3 minutes, d'un ami qui montre son statut en direct et
+accepte d'être rejoint (réglage « Accepter qu'on me rejoigne », activé par défaut — convention Revio). Seuls le mode et, pour un
+minuteur, les minutes restantes (5 au moins) sont repris ; jamais la matière. Les deux séances sont ensuite indépendantes et
+l'XP reste calculée par `finish_study_session`. L'hôte reçoit une notification, une seule par séance et par personne.
+Pas de salon commun : rien n'affiche « vous révisez ensemble » après le départ.

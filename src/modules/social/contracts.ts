@@ -91,11 +91,14 @@ export type LiveFriend = {
   pausedAt: IsoDateTime | null;
   pausedSeconds: number;
   subjectName: string | null;
+  /** The friend accepts to be joined. Absent on sample data. */
+  canJoin?: boolean;
   serverNow: IsoDateTime;
 };
 
 /** Internal notification (S-21). Never carries a grade, a subject, a duration or the text of a comment. */
-export type NotificationKind = "friend_request" | "friend_accepted" | "post_reaction" | "post_comment";
+export type NotificationKind =
+  "friend_request" | "friend_accepted" | "post_reaction" | "post_comment" | "session_joined";
 
 export type NotificationItem = {
   id: string;

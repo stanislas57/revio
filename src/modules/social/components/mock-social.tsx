@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Flame, MessageCircle, Heart, Zap, ArrowRight } from "lucide-react";
+import { Flame, MessageCircle, Heart, Zap } from "lucide-react";
 import { MockBadge } from "@/components/states/not-implemented";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -253,19 +253,5 @@ export function LeagueMock() {
         ))}
       </ol>
     </Frame>
-  );
-}
-
-/** The arrow of a friend in a session (« Rejoindre »), off until sessions can be joined. */
-export function JoinButtonMock({ name }: { name: string }) {
-  return (
-    <Button
-      type="button"
-      disabled
-      aria-label={`Rejoindre ${name} (bientôt)`}
-      className={cn("size-11 shrink-0 rounded-full bg-revio-deep p-0 text-white", off)}
-    >
-      <ArrowRight aria-hidden />
-    </Button>
   );
 }

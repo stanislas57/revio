@@ -24,6 +24,8 @@ export type UserSettings = {
   shareSubjectInFeed: boolean;
   /** Friends see "en révision" while a shared session runs. Enforced by RLS. */
   showLiveStatus: boolean;
+  /** Friends may start a session next to a live one (« Rejoindre »). Enforced by the database. */
+  allowJoin: boolean;
   /** New sessions are shared with friends unless the user unticks the box. */
   shareSessionsByDefault: boolean;
 };
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   autoPost: true,
   shareSubjectInFeed: false,
   showLiveStatus: true,
+  allowJoin: true,
   shareSessionsByDefault: true,
 };
 
@@ -86,6 +89,7 @@ export function settingsSchemaFor(locale: Locale) {
     autoPost: z.boolean().default(DEFAULT_SETTINGS.autoPost),
     shareSubjectInFeed: z.boolean().default(DEFAULT_SETTINGS.shareSubjectInFeed),
     showLiveStatus: z.boolean().default(DEFAULT_SETTINGS.showLiveStatus),
+    allowJoin: z.boolean().default(DEFAULT_SETTINGS.allowJoin),
     shareSessionsByDefault: z.boolean().default(DEFAULT_SETTINGS.shareSessionsByDefault),
   });
 }

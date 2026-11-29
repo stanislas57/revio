@@ -91,7 +91,7 @@ export const leaderboardRowSchema = z.object({
 export type LeaderboardRow = z.infer<typeof leaderboardRowSchema>;
 export const notificationRowSchema = z.object({
   id: z.string(),
-  kind: z.enum(["friend_request", "friend_accepted", "post_reaction", "post_comment"]),
+  kind: z.enum(["friend_request", "friend_accepted", "post_reaction", "post_comment", "session_joined"]),
   actor_id: z.string(),
   read_at: z.string().nullable(),
   created_at: z.string(),
