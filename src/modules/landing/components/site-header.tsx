@@ -4,8 +4,8 @@ import { RevioLogo } from "@/components/revio/logo";
 import { Button } from "@/components/ui/button";
 
 const NAV = [
-  { href: "#piliers", label: "Fonctionnalités" },
-  { href: "#apercu", label: "Aperçu" },
+  { href: "#notes", label: "Moyenne et notes" },
+  { href: "#piliers", label: "Et aussi" },
   { href: "#faq", label: "FAQ" },
 ];
 

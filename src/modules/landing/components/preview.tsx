@@ -34,8 +34,8 @@ export function Preview() {
     <section id="apercu" aria-labelledby="apercu-title" className="scroll-mt-16 py-16 sm:py-24">
       <Reveal className="mx-auto max-w-6xl px-4">
         <div className="mx-auto max-w-2xl space-y-3 text-center">
-          <h2 id="apercu-title" className="landing-display text-4xl sm:text-5xl">
-            À quoi ça <em className="text-brand-text">ressemble</em>
+          <h2 id="apercu-title" className="landing-display text-3xl sm:text-4xl">
+            Côté <em className="text-brand-text">révisions</em>
           </h2>
           <p className="text-muted-foreground">
             Des exemples illustratifs avec des données inventées, pour montrer l&apos;idée.

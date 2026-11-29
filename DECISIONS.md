@@ -222,7 +222,16 @@ Numérotée D-24 par erreur jusqu'au 27/11/2026 (doublon avec la charte bêta), 
 - Questionnaire : l'option « Non-binaire ou autre » est retirée (restent deux réponses et « Je ne veux pas
   répondre »). Une ancienne réponse `non_binary` est lue comme vide ; la base n'est pas modifiée.
 
-### D-31 — Première page publique pour le référencement (décidée par Stan le 29/11/2026)
+### D-31 — La moyenne et la note à viser passent en premier (demandée par Stan le 29/11/2026, sans relecture de Charles)
+
+- L'usage premier de Revio, partout sur le site : calculer sa moyenne et la note à viser à la prochaine évaluation.
+  Focus, social, XP et agenda viennent en soutien.
+- Le titre « Calcule ta moyenne. Sache quelle note viser. » remplace « Moins de stress. Plus de progrès. » sur la
+  page publique et sur l'Accueil connecté (provisoire, pas un slogan officiel).
+- Menu : Notes passe juste après Accueil (Accueil, Notes, Social, Agenda), ce qui modifie l'ordre de D-27.
+- Aucune règle de calcul ne change, et la page ne promet pas de valider l'année.
+
+### D-32 — Première page publique pour le référencement (décidée par Stan le 29/11/2026)
 
 - `/calculateur/note-a-viser` : calcul de la note à viser sans compte. Tout se fait dans le navigateur, rien
   n'est envoyé ni enregistré ; même calcul que le simulateur connecté (`requiredGrade`), convention Revio affichée.

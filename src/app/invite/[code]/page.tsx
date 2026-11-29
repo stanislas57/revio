@@ -40,8 +40,8 @@ export default async function InvitePage({ params }: PageProps<"/invite/[code]">
           Un ami t&apos;invite <em className="text-brand-text">sur Revio</em>
         </h1>
         <p className="text-muted-foreground">
-          Révise avec tes amis : séances Focus, XP et encouragements. Crée ton compte ou connecte-toi, et la
-          demande d&apos;ami sera envoyée toute seule.
+          Calcule ta moyenne et la note à viser, puis révise avec tes amis : séances Focus, XP et
+          encouragements. Crée ton compte ou connecte-toi, et la demande d&apos;ami sera envoyée toute seule.
         </p>
         <div className="flex w-full flex-col gap-3">
           <ChunkyButton asChild block>

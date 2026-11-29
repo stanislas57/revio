@@ -9,6 +9,7 @@ import { LevelLadder } from "@/modules/gamification/components/level-ladder";
 import { StatTiles } from "@/modules/gamification/components/stat-tiles";
 import { StreakCard } from "@/modules/gamification/components/streak-card";
 import { FIXTURE_LEVEL, FIXTURE_STREAK } from "@/modules/gamification/fixtures";
+import { TargetDemo } from "@/modules/landing/components/target-demo";
 import { FriendsStudying } from "@/modules/social/components/friends-studying";
 import { FIXTURE_FEED, FIXTURE_LIVE_FRIENDS } from "@/modules/social/fixtures";
 import { DemoFeed } from "./demo-feed";
@@ -32,6 +33,9 @@ export default function DemoPage() {
         </Link>
         <NotImplemented feature="Aperçu des écrans connectés avec des données d'exemple inventées. Rien n'est enregistré ; les boutons d'action sont désactivés ou locaux." />
       </header>
+
+      {/* The first use of the app comes first: the grade to aim for. */}
+      <TargetDemo />
 
       <section className="space-y-4" aria-labelledby="demo-focus">
         <h2 id="demo-focus" className="text-xl font-semibold">

@@ -1,42 +1,50 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TargetDemo } from "./target-demo";
 
-const LOOP = ["Planifie", "Révise", "Gagne de l'XP", "Recommence"];
+const LOOP = ["Saisis tes notes", "Vois ta moyenne", "Vise la bonne note", "Révise"];
 
-/** The hero of the charter (bêta 01, page 1): pill, title, subtitle, the two buttons and the loop band. */
+/**
+ * The hero states the app's first use: the average, and the grade to aim for at the next test. The text and
+ * the two buttons sit next to a working example (stacked on small screens), then the loop band.
+ */
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="mx-auto max-w-6xl px-4 pt-16 pb-12 sm:pt-24 sm:pb-16">
-      <div className="mx-auto max-w-3xl space-y-6 text-center">
-        <p className="inline-flex items-center rounded-pill bg-brand-soft px-3 py-1 text-xs font-bold tracking-wide text-brand-soft-foreground uppercase">
-          La nouvelle façon de réviser
-        </p>
-        {/* Title of the charter (bêta 01, page 1). Not an official slogan until the founders validate it. */}
-        <h1
-          id="hero-title"
-          className="landing-display text-[2.625rem] leading-[0.98] text-balance sm:text-[4rem] lg:text-[5.5rem]"
-        >
-          Moins de stress.
-          <br />
-          <em className="text-brand-text">Plus de progrès.</em>
-        </h1>
-        <p className="mx-auto max-w-xl text-lg text-pretty text-muted-foreground lg:max-w-md">
-          Organise tes révisions, gagne de l&apos;XP et progresse avec tes amis.
-        </p>
-        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button asChild size="lg" className="min-h-11 w-full sm:w-auto">
-            <Link href="/connexion">
-              Rejoindre la bêta <ArrowUpRight aria-hidden />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="outline" className="min-h-11 w-full bg-card sm:w-auto">
-            <Link href="/demo">Explorer la démo</Link>
-          </Button>
+    <section aria-labelledby="hero-title" className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:pt-16 sm:pb-16">
+      <div className="grid items-center gap-10 lg:grid-cols-2">
+        <div className="mx-auto max-w-2xl space-y-6 text-center">
+          <p className="inline-flex items-center rounded-pill bg-brand-soft px-3 py-1 text-xs font-bold tracking-wide text-brand-soft-foreground uppercase">
+            Moyenne et notes à viser
+          </p>
+          {/* Provisional title, not an official slogan until the founders validate it. */}
+          <h1
+            id="hero-title"
+            className="landing-display text-[2.5rem] leading-[1.02] text-balance sm:text-[3.5rem]"
+          >
+            Calcule ta moyenne. <em className="block text-brand-text">Sache quelle note viser.</em>
+          </h1>
+          <p className="mx-auto max-w-xl text-lg text-pretty text-muted-foreground">
+            Il te faut combien au prochain contrôle ? Revio le calcule à partir de tes notes, de tes
+            coefficients et de l&apos;objectif que tu te fixes pour réussir ton année.
+          </p>
+          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg" className="min-h-11 w-full sm:w-auto">
+              <Link href="/connexion">
+                Rejoindre la bêta <ArrowUpRight aria-hidden />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="min-h-11 w-full bg-card sm:w-auto">
+              <Link href="/demo">Explorer la démo</Link>
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Version de démonstration, en cours de construction. Aucun paiement n&apos;est demandé.
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Version de démonstration, en cours de construction. Aucun paiement n&apos;est demandé.
-        </p>
+        <div className="mx-auto w-full max-w-xl">
+          <TargetDemo />
+        </div>
       </div>
 
       <ol

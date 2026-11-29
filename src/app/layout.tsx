@@ -13,7 +13,8 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "sw
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: { default: "Revio", template: "%s · Revio" },
-  description: "Révise mieux, ensemble : notes, planning, sessions Focus et défis entre amis.",
+  description:
+    "Calcule ta moyenne et la note à viser au prochain contrôle. Et aussi : sessions Focus, agenda et amis.",
 };
 
 export const viewport: Viewport = {

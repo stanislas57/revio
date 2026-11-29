@@ -2,6 +2,14 @@ import { Reveal } from "./reveal";
 
 const QUESTIONS = [
   {
+    q: "Comment Revio calcule la note à viser ?",
+    a: "Tu choisis un objectif (moyenne générale ou moyenne d'une matière), la matière de la prochaine évaluation, son coefficient et son barème. Revio calcule la note minimale à obtenir. Le calcul porte sur une seule évaluation à la fois : si elle ne suffit pas, il te le dit.",
+  },
+  {
+    q: "Atteindre la note visée garantit-il de valider mon année ?",
+    a: "Non. L'objectif est celui que tu fixes, et Revio ne connaît pas les conditions de validation de ta formation : compensation, notes éliminatoires et arrondis ne sont pas pris en compte. Vérifie le règlement de ton établissement.",
+  },
+  {
     q: "Mes notes sont-elles visibles par mes amis ?",
     a: "Non. Tes matières et tes notes restent privées. Tes amis voient seulement les séances de révision que tu choisis de partager, sans aucune note.",
   },

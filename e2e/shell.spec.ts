@@ -17,7 +17,7 @@ test.describe("desktop sidebar", () => {
     await page.goto("/social");
     const nav = page.getByRole("navigation", { name: "Navigation principale" });
     await expect(nav).toBeVisible();
-    await expect(nav.getByRole("link")).toHaveText(["Accueil", "Social", "Notes", "Agenda"]);
+    await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Social", "Agenda"]);
     await expect(nav.locator('a[aria-current="page"]')).toHaveText("Social");
     // A sub-page belongs to its entry.
     await page.goto("/social/classement");
@@ -74,12 +74,12 @@ test.describe("desktop sidebar", () => {
     await page.goto("/notes/temps");
     await expect(nav.getByRole("link")).toHaveText([
       "Accueil",
-      "Social",
       "Notes",
       "Mes notes",
       "Simulateur & scénarios",
       "Répartir mon temps",
       "Importer · ajouter",
+      "Social",
       "Agenda",
     ]);
     await expect(nav.locator('a[aria-current="page"]')).toHaveText(["Notes", "Répartir mon temps"]);
@@ -123,7 +123,7 @@ test.describe("mobile dock", () => {
     await expect(page.getByRole("complementary")).toBeHidden();
     const dock = page.getByRole("navigation", { name: "Navigation principale" });
     await expect(dock).toBeVisible();
-    await expect(dock.getByRole("link")).toHaveText(["Accueil", "Social", "Réviser", "Notes", "Agenda"]);
+    await expect(dock.getByRole("link")).toHaveText(["Accueil", "Notes", "Réviser", "Social", "Agenda"]);
     await expect(dock.locator('a[aria-current="page"]')).toHaveText("Social");
     const small = await dock
       .locator("a")

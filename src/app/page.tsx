@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CtaBand } from "@/modules/landing/components/cta-band";
 import { Faq } from "@/modules/landing/components/faq";
 import { Hero } from "@/modules/landing/components/hero";
+import { NotesFocus } from "@/modules/landing/components/notes-focus";
 import { Pillars } from "@/modules/landing/components/pillars";
 import { Preview } from "@/modules/landing/components/preview";
 import { SiteFooter } from "@/modules/landing/components/site-footer";
@@ -10,7 +11,7 @@ import "@/modules/landing/landing.css";
 
 export const metadata: Metadata = {
   description:
-    "Revio aide les étudiants à suivre leurs notes, organiser leurs révisions et rester motivés avec leurs amis. Version de démonstration.",
+    "Calcule ta moyenne et la note à viser à ta prochaine évaluation pour atteindre ton objectif de l'année. Version de démonstration.",
 };
 
 export default function LandingPage() {
@@ -21,6 +22,7 @@ export default function LandingPage() {
         <div className="landing-hero-bg">
           <Hero />
         </div>
+        <NotesFocus />
         <Pillars />
         <Preview />
         <Faq />
