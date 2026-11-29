@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import catalog from "./subject-catalog.json";
 import { parseAcademicText } from "./document-parser";
 
 const names = (t: string) => parseAcademicText(t).subjects.map((s) => s.name);
@@ -100,10 +101,21 @@ describe("parseAcademicText", () => {
     expect(subjects[2]?.notes).toEqual([]);
   });
 
-  it("keeps a subject missing from the repertoire, with a note", () => {
-    const [s] = parseAcademicText("Atelier de cuisine moléculaire coef 1 15").subjects;
-    expect(s?.name).toBe("Atelier de cuisine moléculaire");
-    expect(s?.notes.join(" ")).toMatch(/Absente du répertoire/);
+  it("proposes only subjects of the repertoire and says how many lines were left out", () => {
+    // Lines with numbers that are not subjects, as an OCR reads them on a photo.
+    const doc = parseAcademicText(
+      "Mathématiques coef 4 14,5\nAtelier de cuisine moléculaire coef 1 15\nMalus absentéisme 0,5\nPôle Ressource UE 3.1 12\nAnglais 12",
+    );
+    expect(doc.subjects.map((s) => s.name)).toEqual(["Mathématiques", "Anglais"]);
+    expect(doc.warnings).toEqual([
+      "3 lignes ignorées : nom absent du répertoire des matières de Revio. Si c'est une matière, ajoute-la à la main.",
+    ]);
+  });
+
+  it("says when no subject of the repertoire was found", () => {
+    expect(parseAcademicText("Lorem ipsum 12\nDolor sit 14").warnings[0]).toBe(
+      "Aucune matière du répertoire de Revio n'a été trouvée dans ce document.",
+    );
   });
 
   it("merges an abbreviation and the full name of the same subject", () => {
@@ -119,11 +131,11 @@ describe("parseAcademicText", () => {
   });
 
   it("caps the number of subjects and grades", () => {
-    const many = Array.from(
-      { length: 60 },
-      (_, i) =>
-        `Matière${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))} coef 1 10`,
-    ).join("\n");
+    // 60 different subjects of the repertoire.
+    const many = (catalog.subjects as string[][])
+      .slice(500, 560)
+      .map(([name]) => `${name} coef 1 10`)
+      .join("\n");
     const r = parseAcademicText(many);
     expect(r.subjects.length).toBeLessThanOrEqual(40);
     expect(r.warnings.join(" ")).toMatch(/40/);
