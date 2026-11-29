@@ -40,7 +40,7 @@ export function ReactionButton({
           ? onDark
             ? "border border-white text-white hover:bg-white/10 hover:text-white"
             : "border border-revio-social-text text-revio-social-text"
-          : "bg-revio-social text-revio-midnight hover:bg-revio-social hover:text-revio-midnight hover:opacity-90",
+          : "bg-revio-social-text text-white hover:bg-revio-social-text hover:text-white hover:opacity-90 dark:text-revio-midnight dark:hover:text-revio-midnight",
       )}
       onClick={() =>
         startTransition(async () => {

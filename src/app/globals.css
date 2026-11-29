@@ -5,19 +5,19 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * REVIO DESIGN SYSTEM, "charte graphique bêta 01" (replaces the "Revio ADN" palette, see DECISIONS.md D-24).
- * Values are the ones of the charter (page 6, "Variables CSS"). Where a charter colour fails WCAG AA for the
+ * REVIO DESIGN SYSTEM. Since D-33 the colours and the typography are the ones of the design « Revio · Emploi du
+ * temps / Social / Notes » (violet #7B2FF7, magenta #E11D8F, lime #C6F432, Space Grotesk), EXCEPT the black, which
+ * is Deep Violet #332A8F (D-27). The landing keeps its cream background. Where a design colour fails WCAG AA for the
  * use it is put to (measured, see docs/design-system.md), a separate token is added rather than changing the
- * charter value: --revio-social-text, --revio-streak-text, --revio-success-text, --destructive (text red),
- * --revio-primary-on-dark. The charter's own accessibility note is applied: #656371 for small text,
- * #5840D8 for violet links on a light background, lime never used as text on white.
+ * design value: --revio-social-text (#C0157A, the magenta #E11D8F gives 4.4:1 as text), --revio-streak-text,
+ * --revio-success-text, --destructive (text red), --revio-primary-on-dark.
  */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  /* One family (Inter) everywhere; `font-heading` stays as the hook for titles and figures. */
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* The design: Space Grotesk for titles, figures and the big buttons, Inter for the running text (D-33). */
+  --font-heading: var(--font-space), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
@@ -32,6 +32,9 @@
   --color-revio-text: var(--revio-text);
   --color-revio-midnight: var(--revio-midnight);
   --color-revio-deep: var(--revio-deep);
+  --color-revio-deep-soft: var(--revio-deep-soft);
+  --color-revio-deep-text: var(--revio-deep-text);
+  --color-revio-social-soft: var(--revio-social-soft);
   --color-revio-text-readable: var(--revio-text-readable);
   --color-revio-text-secondary: var(--revio-text-secondary);
   --color-revio-border: var(--revio-border);
@@ -88,41 +91,46 @@
 
 :root {
   /* ---- Charter palette (values of the charter) ---- */
-  --revio-primary: #6950ee; /* Revio Purple: logo, main buttons, navigation (white text: 5.27:1) */
-  --revio-primary-hover: #5840d8; /* hover, and violet TEXT/links on a light background (6.69:1 on white) */
-  --revio-primary-light: #eeebff; /* Soft Purple: selections, light backgrounds */
-  --revio-lime: #d6fa72; /* Electric Lime: XP, rewards, progress. Fill only, never text on white */
+  --revio-primary: #7b2ff7; /* the design's violet: logo, main buttons, links (white text 5.85:1, text on white 5.85:1) */
+  --revio-primary-hover: #5b1bc4; /* hover, and violet TEXT on a soft background (7.9:1 on #F6F1FF) */
+  --revio-primary-light: #f6f1ff; /* the design's lavender: selections, light backgrounds */
+  --revio-lime: #c6f432; /* the design's lime: XP, rewards, progress. Fill only, with dark text (14.1:1) */
   --revio-landing: #f8f8f3; /* Cream White: landing page background */
-  --revio-cloud: #f7f7fb; /* Cloud White: app background */
+  --revio-cloud: #ffffff; /* the design's page background (the landing keeps its cream) */
   --revio-surface: #ffffff; /* Pure White: cards and surfaces */
-  --revio-text: #181921; /* Midnight Black: titles and main text */
-  --revio-midnight: #181921; /* the same, in BOTH themes: text on lime, pink, orange and green fills */
+  --revio-text: #1a1030; /* the design's dark violet-black: titles and main text (18.1:1) */
+  --revio-midnight: #1a1030; /* the same, in BOTH themes: text on lime, pink, orange and green fills */
   /* Deep Violet (D-27): replaces black for every dark SURFACE (selected tab, today, revision slots). White text 11.24:1. */
   --revio-deep: #332a8f;
-  /* Tests and exams: Revio Purple to a deep pink, white text 5.27:1 or better everywhere. */
-  --revio-exam-gradient: linear-gradient(135deg, #6950ee 0%, #c2185b 100%);
-  --revio-text-secondary: #858391; /* Muted Grey: DECORATIVE only (3.72:1), also the form-field border */
-  --revio-text-readable: #656371; /* small secondary text (5.87:1 on white) */
-  --revio-border: #eae9f0; /* Border Grey: borders and separators */
+  /* What sits ON Deep Violet: the lighter surface (active entry) and the muted text. White 8.15:1 / #CFC6E6 5.0:1. */
+  --revio-deep-soft: #4b3fa8;
+  --revio-deep-text: #cfc6e6; /* 6.89:1 on #332A8F */
+  /* The design's violet to magenta gradient: the big buttons, tests and exams. White text 5.68:1 or better. */
+  --revio-cta-gradient: linear-gradient(135deg, #7b2ff7 0%, #a322d0 55%, #c0157a 100%);
+  --revio-exam-gradient: var(--revio-cta-gradient);
+  --revio-text-secondary: #6b6280; /* the design's muted grey (5.7:1 on white) */
+  --revio-text-readable: #574e6b; /* the design's secondary text (7.0:1 on #F6F1FF) */
+  --revio-border: #e7ddfb; /* the design's lavender border */
   --revio-success: #22c55e; /* fill / icon, with midnight text */
   --revio-streak: #f59e0b; /* Streak Orange: fill / icon, with midnight text */
-  --revio-social: #ed5682; /* Social Pink: likes and reactions, fill with midnight text */
+  --revio-social: #e11d8f; /* the design's magenta: DECORATION and fills (the wave, the live dot, the now line) */
+  --revio-social-soft: #fdeaf5; /* the design's soft pink */
   --revio-error: #ef4444; /* error SIGNAL (border, icon), always with a text */
   /* ---- Additions, for WCAG AA text where the charter colour is a fill colour (measured) ---- */
   --revio-success-text: #15803d; /* 5.02:1 on white */
   --revio-streak-text: #b45309; /* 5.02:1 on white */
-  --revio-social-text: #c2185b; /* 5.87:1 on white */
+  --revio-social-text: #c0157a; /* magenta TEXT and fills carrying white text: 5.79:1 on white */
   --revio-primary-on-dark: #a99bff; /* violet TEXT on the dark surfaces: 6.76:1 on #20202C */
   /* The first gradient of the landing (its hero): cream at the top, Soft Purple at the bottom. Also the home page. */
   /* The full-screen Focus background: Revio Purple, white text 5.27:1 or better everywhere. */
-  --revio-focus-gradient: linear-gradient(135deg, #3a2b9e 0%, #6950ee 50%, #4c37c9 100%);
+  --revio-focus-gradient: linear-gradient(135deg, #332a8f 0%, #7b2ff7 55%, #5b1bc4 100%);
   --revio-hero-gradient: linear-gradient(180deg, var(--revio-landing) 0%, var(--revio-primary-light) 100%);
-  /* ---- "Chunky" edges: the darker bottom of 3D buttons and choice tiles (decorative, never carry text) ---- */
-  --edge-primary: #4c37c9;
-  --edge-neutral: #d9d7e3;
-  --edge-soft: #d6cffc;
-  --edge-lime: #a9cc45;
-  --edge-danger: #9f1d1d;
+  /* ---- Edges of the former 3D buttons: the design's buttons are flat, so these are transparent (D-33). ---- */
+  --edge-primary: transparent;
+  --edge-neutral: transparent;
+  --edge-soft: transparent;
+  --edge-lime: transparent;
+  --edge-danger: transparent;
   /* ---- Motion (charter: 150-300 ms) ---- */
   --dur-micro: 150ms;
   --dur-base: 250ms;
@@ -139,29 +147,29 @@
   --primary-foreground: #ffffff;
   --secondary: var(--revio-primary-light);
   --secondary-foreground: var(--revio-primary-hover);
-  --muted: #efeef4;
+  --muted: #f3eeff;
   --muted-foreground: var(--revio-text-readable);
   --accent: var(--revio-primary-light);
   --accent-foreground: var(--revio-text);
   --destructive: #dc2626; /* error TEXT on light surfaces: 4.83:1 (the charter's #EF4444 gives 3.76) */
   --destructive-solid: #dc2626; /* red FILL carrying white text: 4.83:1 */
   --border: var(--revio-border);
-  --input: var(--revio-text-secondary); /* form-field border: 3.72:1 on white (WCAG 1.4.11) */
+  --input: #8a80a6; /* form-field border: 3.6:1 on white (WCAG 1.4.11; the design's #E7DDFB would be 1.3:1) */
   --ring: var(--revio-primary);
   --chart-1: var(--revio-primary);
-  --chart-2: #9d8cf6;
+  --chart-2: #b08df9;
   --chart-3: var(--revio-social-text);
   --chart-4: var(--revio-streak-text);
   --chart-5: var(--revio-success-text);
-  /* Sidebar (charter: white, active item on soft purple). */
-  --sidebar: var(--revio-surface);
-  --sidebar-foreground: var(--revio-text);
+  /* Sidebar (the design: a floating Deep Violet panel, the active entry on a lighter violet). */
+  --sidebar: var(--revio-deep);
+  --sidebar-foreground: #ffffff;
   --sidebar-primary: var(--revio-primary);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--revio-primary-light);
-  --sidebar-accent-foreground: var(--revio-primary-hover);
-  --sidebar-border: var(--revio-border);
-  --sidebar-ring: var(--revio-primary);
+  --sidebar-accent: var(--revio-deep-soft);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: var(--revio-deep-soft);
+  --sidebar-ring: #ffffff;
   /* The tokens the app components already use (names kept, values changed). */
   --brand: var(--revio-primary);
   --brand-foreground: #ffffff;
@@ -174,9 +182,8 @@
 .dark {
   --revio-landing: #14141e; /* the landing follows the dark background */
   --revio-deep: #4a3dbb; /* lighter, so it stays visible on the dark surfaces: white text 7.85:1 */
-  --edge-primary: #3a2b9e;
-  --edge-neutral: #0d0d14;
-  --edge-soft: #241c3d;
+  --revio-deep-soft: #5d4fc9; /* white 6.3:1 */
+  --revio-social-soft: #3a1f42;
   --revio-primary-light: #332952;
   --revio-border: #303041;
   --revio-text: #f4f2fb;
@@ -184,7 +191,7 @@
   --revio-text-secondary: #a09eb3;
   --revio-success-text: #4ade80;
   --revio-streak-text: #f59e0b;
-  --revio-social-text: #f47ba0;
+  --revio-social-text: #f58bc6;
   --background: #14141e;
   --foreground: #f4f2fb;
   --card: #20202c;
@@ -208,14 +215,14 @@
   --chart-3: #f47ba0;
   --chart-4: #f59e0b;
   --chart-5: #4ade80;
-  --sidebar: #20202c;
-  --sidebar-foreground: #f4f2fb;
+  --sidebar: var(--revio-deep);
+  --sidebar-foreground: #ffffff;
   --sidebar-primary: var(--revio-primary);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #332952;
-  --sidebar-accent-foreground: #f4f2fb;
-  --sidebar-border: #303041;
-  --sidebar-ring: var(--revio-primary-on-dark);
+  --sidebar-accent: var(--revio-deep-soft);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: var(--revio-deep-soft);
+  --sidebar-ring: #ffffff;
   --brand: var(--revio-primary);
   --brand-foreground: #ffffff;
   --brand-text: var(--revio-primary-on-dark);
@@ -224,7 +231,7 @@
 }
 
 @layer base {
-  /* Titles and figures: Inter, heavy and tight (charter page 3: page 800, section 700, card 600). */
+  /* Titles and figures: Space Grotesk bold, tight (the design: h1 -0.03em, the others -0.02em). */
   h1,
   h2,
   h3,
@@ -234,7 +241,14 @@
     letter-spacing: -0.02em;
   }
   h1 {
-    font-weight: 800;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  h2,
+  h3,
+  h4,
+  [data-slot="card-title"] {
+    font-weight: 700;
   }
 
   * {
@@ -338,27 +352,12 @@ html[data-motion="reduce"] *::after {
 }
 
 /*
- * CENTRING (asked for every page): inside a form, rows of fields and buttons centre themselves. `:where()` keeps
- * the rule at zero specificity, so an explicit utility (`justify-between`…) still wins. Date, time and file
- * fields centre their value too.
+ * FORMS follow the design (D-33): labels and fields are left aligned, like the pages. (They were centred before.)
+ * A file field keeps its natural width.
  */
-form:where(.flex),
-form :where(.flex) {
-  justify-content: center;
-}
-/* A file field cannot centre its own text: the whole control is centred instead. */
 input:where([type="file"]) {
   display: block;
-  width: auto;
   max-width: 100%;
-  margin-inline: auto;
-}
-input:where([type="date"], [type="time"], [type="datetime-local"], [type="file"]) {
-  text-align: center;
-}
-input:where([type="date"], [type="time"], [type="datetime-local"])::-webkit-datetime-edit {
-  display: inline-block;
-  text-align: center;
 }
 
 /* Display headings of the charter (landing hero, home hero): Inter 900, very tight; the accent is not italic. */

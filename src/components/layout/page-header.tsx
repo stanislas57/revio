@@ -1,15 +1,30 @@
+import type { ReactNode } from "react";
 import { WavyUnderline } from "@/components/revio/wavy-underline";
 
 /**
- * Page title of the charter: Inter 800, 32 px on mobile and 36 px from 768 px, tight, with the hand-drawn pink
- * underline that every Revio page shares.
+ * Page title of the design: a small grey line above (the period, the count, the context), the title in Space
+ * Grotesk 30 px on a phone and 40 px from 768 px, the hand-drawn magenta wave under it, and, on the right, the
+ * actions of the page (switches, buttons). Left aligned.
  */
-export function PageHeader({ title, description }: { title: string; description?: string }) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  /** The small line above the title. */
+  description?: string;
+  /** Buttons or switches placed on the right of the title. */
+  actions?: ReactNode;
+}) {
   return (
-    <div className="mb-6 flex flex-col items-center gap-1 text-center">
-      <h1 className="text-[2rem] leading-tight font-extrabold tracking-[-0.03em] md:text-4xl">{title}</h1>
-      <WavyUnderline />
-      {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-    </div>
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div className="flex flex-col items-start gap-0.5">
+        {description && <p className="text-[13px] text-revio-text-secondary md:text-sm">{description}</p>}
+        <h1 className="text-[1.875rem] leading-[1.1] md:text-[2.5rem]">{title}</h1>
+        <WavyUnderline />
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+    </header>
   );
 }

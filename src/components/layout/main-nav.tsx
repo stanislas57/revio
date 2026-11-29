@@ -15,6 +15,8 @@ export type ShellProfile = {
   level: number;
   xp: number;
   xpMax: number;
+  /** Unread notifications: the badge of the « Social » entry of the sidebar. */
+  unread?: number;
 };
 
 const FOCUS = "/focus";
@@ -34,8 +36,9 @@ export function ShellSidebar({ profile, footer }: { profile: ShellProfile; foote
   const pathname = usePathname();
   return (
     <DesktopSidebar
-      className="h-full"
-      items={SIDEBAR_ITEMS}
+      items={SIDEBAR_ITEMS.map((i) =>
+        i.href === "/social" && (profile.unread ?? 0) > 0 ? { ...i, badge: profile.unread } : i,
+      )}
       activeHref={activeNavHref(pathname, SIDEBAR_ITEMS)}
       activeChildHref={activeNavHref(
         pathname,

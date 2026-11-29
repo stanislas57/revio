@@ -78,19 +78,24 @@ function Showcase({
   );
 }
 
-/** The palette of the charter (bêta 01, page 2), read from the CSS tokens so the swatch follows the theme. */
+/** The palette of the design (D-33), read from the CSS tokens so the swatch follows the theme. */
 const PALETTE = [
-  { name: "Revio Purple", token: "--revio-primary", hex: "#6950EE", use: "Logo, boutons, navigation" },
-  { name: "Electric Lime", token: "--revio-lime", hex: "#D6FA72", use: "XP, récompenses, progression" },
+  { name: "Violet Revio", token: "--revio-primary", hex: "#7B2FF7", use: "Logo, boutons, liens" },
+  { name: "Electric Lime", token: "--revio-lime", hex: "#C6F432", use: "XP, récompenses, progression" },
   { name: "Cream White", token: "--revio-landing", hex: "#F8F8F3", use: "Fond de la landing page" },
-  { name: "Cloud White", token: "--revio-cloud", hex: "#F7F7FB", use: "Fond de l'application" },
-  { name: "Midnight Black", token: "--revio-midnight", hex: "#181921", use: "Titres et texte" },
+  { name: "Cloud White", token: "--revio-cloud", hex: "#FFFFFF", use: "Fond de l'application" },
+  { name: "Texte", token: "--revio-midnight", hex: "#1A1030", use: "Titres et texte" },
   { name: "Deep Violet", token: "--revio-deep", hex: "#332A8F", use: "Surfaces sombres (remplace le noir)" },
-  { name: "Soft Purple", token: "--revio-primary-light", hex: "#EEEBFF", use: "Sélections, fonds légers" },
-  { name: "Border Grey", token: "--revio-border", hex: "#EAE9F0", use: "Bordures et séparateurs" },
+  { name: "Lavande", token: "--revio-primary-light", hex: "#F6F1FF", use: "Sélections, fonds légers" },
+  { name: "Bordure", token: "--revio-border", hex: "#E7DDFB", use: "Bordures et séparateurs" },
   { name: "Success Green", token: "--revio-success", hex: "#22C55E", use: "Réussite et validation" },
   { name: "Streak Orange", token: "--revio-streak", hex: "#F59E0B", use: "Séries et régularité" },
-  { name: "Social Pink", token: "--revio-social", hex: "#ED5682", use: "Likes et réactions" },
+  {
+    name: "Magenta",
+    token: "--revio-social",
+    hex: "#E11D8F",
+    use: "Décoration : vague, points « en direct »",
+  },
 ] as const;
 
 const Row = ({ children }: { children: ReactNode }) => (

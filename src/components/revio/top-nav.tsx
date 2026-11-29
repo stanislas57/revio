@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { RevioLogo } from "./logo";
+import { BrandMark } from "./brand-mark";
 import type { NavItem } from "./mobile-dock";
 
 /**
@@ -47,7 +47,7 @@ export function TopNav({
           href={homeHref}
           className="-mx-1 flex min-h-14 items-center rounded-md px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          <RevioLogo className="text-2xl" />
+          <BrandMark />
         </Link>
 
         <div className="ml-auto flex items-center gap-1 md:order-last">
@@ -82,23 +82,20 @@ export function TopNav({
                         <motion.span
                           layoutId="top-nav-pill"
                           aria-hidden
-                          className="absolute inset-0 rounded-pill bg-brand-soft"
+                          className="absolute inset-0 [border-radius:22px_16px_20px_18px] bg-revio-deep"
                           transition={
                             reduced ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 24 }
                           }
                         />
                       )}
                       <Icon
-                        className={cn(
-                          "relative size-5",
-                          active ? "text-brand-soft-foreground" : "text-muted-foreground",
-                        )}
+                        className={cn("relative size-5", active ? "text-white" : "text-muted-foreground")}
                         aria-hidden
                       />
                       <span
                         className={cn(
                           "relative whitespace-nowrap",
-                          active ? "font-semibold text-brand-soft-foreground" : "text-muted-foreground",
+                          active ? "font-semibold text-white" : "font-medium text-revio-text-readable",
                         )}
                       >
                         {label}

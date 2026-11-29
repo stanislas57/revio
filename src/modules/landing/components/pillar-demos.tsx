@@ -224,7 +224,7 @@ export function FriendsDemo({ studyingNow }: { studyingNow?: ReadonlySet<string>
                 "rounded-pill px-3",
                 isSent
                   ? "border border-revio-social-text text-revio-social-text disabled:opacity-100"
-                  : "bg-revio-social text-revio-midnight hover:opacity-90",
+                  : "bg-revio-social-text text-white hover:opacity-90 dark:text-revio-midnight",
               )}
             >
               <HandHeart className="size-4" aria-hidden />

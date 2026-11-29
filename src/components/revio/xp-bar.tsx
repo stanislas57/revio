@@ -8,7 +8,7 @@ import { clamp01 } from "./logic";
 
 /**
  * Level, XP bar with the recent gain in lime (always a midnight "+N XP" label), sliding figures.
- * `primary`: the bar sits on a Revio Purple surface (the charter's level card): lime fill, white text.
+ * `primary` / `deep`: the bar sits on a Revio Purple or Deep Violet surface (the level card, the sidebar): lime fill, white text.
  */
 export function XpBar({
   level,
@@ -24,7 +24,7 @@ export function XpBar({
   /** XP won recently, already included in `xp`. */
   gain?: number;
   className?: string;
-  tone?: "light" | "primary";
+  tone?: "light" | "primary" | "deep";
 }) {
   const reduced = useReducedMotion();
   const total = clamp01(xp / xpMax);
@@ -48,23 +48,23 @@ export function XpBar({
         aria-valuenow={xp}
         className={cn(
           "flex h-2.5 overflow-hidden rounded-pill",
-          tone === "primary" ? "bg-white/30" : "bg-revio-primary-light",
+          tone === "light" ? "bg-revio-primary-light" : "bg-white/25",
         )}
       >
         <motion.span
-          className={cn("h-full", tone === "primary" ? "bg-revio-lime" : "bg-ring")}
+          className={cn("h-full", tone === "light" ? "bg-ring" : "bg-revio-lime")}
           initial={false}
           animate={{ width: `${(total - gainPart) * 100}%` }}
           transition={spring}
         />
         <motion.span
-          className={cn("h-full", tone === "primary" ? "bg-white" : "bg-revio-lime")}
+          className={cn("h-full", tone === "light" ? "bg-revio-lime" : "bg-white")}
           initial={false}
           animate={{ width: `${gainPart * 100}%` }}
           transition={spring}
         />
       </div>
-      <p className={cn("text-center text-xs", tone === "primary" ? "text-white" : "text-muted-foreground")}>
+      <p className={cn("text-center text-xs", tone === "light" ? "text-muted-foreground" : "text-white")}>
         <AnimatedNumber value={xp} /> / {new Intl.NumberFormat("fr-FR").format(xpMax)} XP
       </p>
     </div>

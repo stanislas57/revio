@@ -51,7 +51,7 @@ export function MotionToggle({ className }: { className?: string }) {
         aria-checked={reduced}
         aria-describedby="motion-hint"
         onClick={() => setReducedMotion(!reduced)}
-        className="inline-flex min-h-11 items-center gap-3 rounded-2xl border-2 bg-card px-4 font-bold shadow-[0_4px_0_var(--edge-neutral)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:translate-y-1 active:shadow-none"
+        className="inline-flex min-h-11 items-center gap-3 [border-radius:22px_16px_20px_18px/18px_22px_16px_20px] border bg-card px-4 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.98] motion-reduce:active:scale-100"
       >
         <span
           aria-hidden

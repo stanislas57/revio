@@ -3,7 +3,6 @@
 // Inspiration : Animate UI — Motion Highlight / Tabs (MIT) · implémentation originale pour Revio
 import Link from "next/link";
 import { Zap, type LucideIcon } from "lucide-react";
-import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /** A sub-page shown under its entry in the desktop sidebar while the entry is the current one. */
@@ -18,9 +17,10 @@ export type NavItem = {
 };
 
 /**
- * Bottom bar of the charter (mobile): four tabs and, in the middle, the raised violet "Réviser" button. The
- * active tab is a soft-purple pill that slides. Shown under 768 px (the caller decides where it sits: `fixed`
- * at the bottom in the app shell).
+ * The bottom bar of the design (mobile): a floating Deep Violet pill with the irregular corners of the design, two
+ * entries on each side of the raised violet-to-magenta "Réviser" blob (Focus). The current entry shows its label
+ * on a lighter violet; the others are icons (their name is still read). Shown under 768 px; the caller places it
+ * (`fixed` at the bottom in the app shell).
  */
 export function MobileDock({
   items,
@@ -37,36 +37,22 @@ export function MobileDock({
   reviseActive?: boolean;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
   const tab = (item: NavItem) => {
     const active = item.href === activeHref;
     return (
-      <li key={item.href} className="flex-1">
+      <li key={item.href}>
         <Link
           href={item.href}
           aria-current={active ? "page" : undefined}
-          className="relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          {active && (
-            <motion.span
-              layoutId="dock-pill"
-              aria-hidden
-              className="absolute inset-0 rounded-md bg-brand-soft"
-              transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 24 }}
-            />
+          className={cn(
+            "flex h-12 items-center justify-center text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-white/70",
+            active
+              ? "gap-2 [border-radius:22px_16px_20px_18px] bg-revio-deep-soft px-3.5 font-semibold text-white"
+              : "w-12 rounded-2xl text-revio-deep-text hover:bg-white/10",
           )}
-          <item.Icon
-            className={cn("relative size-5", active ? "text-brand-soft-foreground" : "text-muted-foreground")}
-            aria-hidden
-          />
-          <span
-            className={cn(
-              "relative",
-              active ? "font-semibold text-brand-soft-foreground" : "text-muted-foreground",
-            )}
-          >
-            {item.label}
-          </span>
+        >
+          <item.Icon className="size-5" aria-hidden />
+          {active ? item.label : <span className="sr-only">{item.label}</span>}
         </Link>
       </li>
     );
@@ -75,28 +61,26 @@ export function MobileDock({
     <nav
       aria-label="Navigation principale"
       className={cn(
-        "border-t bg-card px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] text-card-foreground shadow-md",
+        "[border-radius:30px_24px_28px_26px/26px_30px_24px_28px] bg-revio-deep px-3 py-2.5 shadow-[0_12px_30px_rgba(26,16,48,0.3)]",
         className,
       )}
     >
-      <LayoutGroup>
-        <ul className="flex items-center">
-          {tab(items[0])}
-          {tab(items[1])}
-          <li className="flex flex-1 justify-center">
-            <Link
-              href={reviseHref}
-              aria-current={reviseActive ? "page" : undefined}
-              className="-mt-7 flex size-14 flex-col items-center justify-center rounded-full border-4 border-card bg-primary text-primary-foreground shadow-md transition-colors duration-150 outline-none hover:bg-revio-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/60 motion-reduce:transition-none"
-            >
-              <Zap className="size-5" aria-hidden />
-              <span className="text-[0.65rem] font-bold">Réviser</span>
-            </Link>
-          </li>
-          {tab(items[2])}
-          {tab(items[3])}
-        </ul>
-      </LayoutGroup>
+      <ul className="flex items-center justify-between">
+        {tab(items[0])}
+        {tab(items[1])}
+        <li>
+          <Link
+            href={reviseHref}
+            aria-current={reviseActive ? "page" : undefined}
+            className="-mt-7 grid size-[60px] place-items-center [border-radius:55%_45%_52%_48%/48%_54%_46%_52%] bg-[image:var(--revio-cta-gradient)] shadow-[0_10px_22px_rgba(225,29,143,0.4)] outline-none focus-visible:ring-[3px] focus-visible:ring-white/70"
+          >
+            <Zap className="size-[26px] text-white" strokeWidth={2.4} aria-hidden />
+            <span className="sr-only">Réviser</span>
+          </Link>
+        </li>
+        {tab(items[2])}
+        {tab(items[3])}
+      </ul>
     </nav>
   );
 }
