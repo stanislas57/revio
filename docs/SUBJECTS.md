@@ -54,4 +54,5 @@ npx prettier --write src/modules/academic/domain/subject-catalog.json
   dans le répertoire (ils restent proposés, avec la note).
 - Une abréviation partagée par plusieurs matières officielles n'est développée que si la liste Revio tranche ;
   sinon le nom du document est gardé.
-- Le répertoire ne lit pas les photos ni les scans (voir D-26).
+- Le texte des photos et des scans est lu par l'OCR (D-34) : le répertoire aide alors à compléter les noms, mais une
+  faute de lecture peut empêcher de reconnaître une matière.

@@ -268,3 +268,16 @@ Revues lors de l'audit du 27/11/2026.
 - **Il aide, il ne filtre pas** : une matière inconnue est proposée avec une note. Les abréviations des bulletins sont
   développées et signalées. Détails, sources et limites : `docs/SUBJECTS.md`.
 - **Licence BCN à confirmer** avant toute rediffusion du fichier hors de Revio.
+
+### D-34 — Lecture des photos et des scans (OCR) dans le navigateur (demandé par Stan le 29/11/2026, sans relecture de Charles)
+
+- **Librairie ajoutée** : `tesseract.js` 7.0.0 et ses données françaises (`@tesseract.js-data/fra`), gratuites
+  (Apache 2.0). La lecture se fait **sur l'appareil** : la photo n'est envoyée ni au serveur ni à un service tiers ;
+  seul le texte lu part à l'analyse, comme pour un PDF (D-26).
+- **Aucun CDN** : le moteur et les données (~12 Mo) sont copiés de `node_modules` vers `public/ocr` avant `dev` et
+  `build` (`scripts/copy-ocr-assets.mjs`, dossier non versionné), et ne sont téléchargés qu'au premier import d'image.
+- **Formats** : JPEG, PNG, WebP, GIF, BMP, et PDF sans texte (scans, 10 pages au plus). HEIC seulement si le
+  navigateur sait l'ouvrir (Safari), sinon un message demande un JPEG.
+- **Qualité limitée, dite à l'écran** : sur une vraie photo de relevé, l'essai du 29/11 a retrouvé environ une note
+  sur deux. Les mots sont remis en lignes par leur position (un tableau est lu colonne par colonne), l'écran signale
+  que le texte vient d'une image et le rend modifiable pour le corriger. Toujours une proposition à vérifier.

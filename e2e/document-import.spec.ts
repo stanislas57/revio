@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 
 // Connected scenario: `npm run test:e2e:connected`.
@@ -84,24 +84,122 @@ test("a file that is not a document is refused with a clear message", async ({ p
   await newAccount(page, "bad");
   await page.goto("/notes/importer");
   await page.getByLabel(/^Document/).setInputFiles({
-    name: "photo.png",
-    mimeType: "image/png",
-    buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0]),
+    name: "archive.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from([0x50, 0x4b, 3, 4, 0, 0, 0, 0]),
   });
   await page.getByRole("button", { name: "Analyser le document" }).click();
   await expect(page.getByText(/Format non pris en charge/)).toBeVisible();
 });
 
-test("a heavy PDF made of images gets an explanation instead of the error page", async ({ page }) => {
-  await newAccount(page, "scan");
+/** A picture of an invented transcript, drawn by the browser itself: no real document is involved. */
+async function transcriptPicture(page: Page, type: "png" | "jpeg") {
+  await page.setViewportSize({ width: 900, height: 420 });
+  await page.setContent(`<body style="margin:40px;font:28px Arial;background:#fff;color:#111">
+    <h1 style="font-size:32px">Relevé de notes</h1>
+    <table style="font-size:28px;border-collapse:collapse" cellpadding="8">
+      <tr><td style="width:420px">Mathématiques</td><td>coef 4</td><td>14,5</td></tr>
+      <tr><td>Histoire-géographie</td><td>coef 3</td><td>12</td></tr>
+      <tr><td>Anglais</td><td>coef 2</td><td>16</td></tr>
+    </table></body>`);
+  const picture = await page.screenshot({ type });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  return picture;
+}
+
+/** A scanned page: a PDF whose only content is a JPEG picture, with no text layer. */
+function pdfWithPicture(jpeg: Buffer, width: number, height: number): Buffer {
+  const parts: Buffer[] = [];
+  const offsets: number[] = [];
+  let length = 0;
+  const push = (b: Buffer) => {
+    parts.push(b);
+    length += b.length;
+  };
+  const draw = `q 595 0 0 ${Math.round((595 * height) / width)} 0 300 cm /Im1 Do Q`;
+  const objects: (string | Buffer)[] = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /XObject << /Im1 5 0 R >> >> >>",
+    `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`,
+    Buffer.concat([
+      Buffer.from(
+        `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,
+        "latin1",
+      ),
+      jpeg,
+      Buffer.from("\nendstream", "latin1"),
+    ]),
+  ];
+  push(Buffer.from("%PDF-1.4\n", "latin1"));
+  objects.forEach((o, i) => {
+    offsets.push(length);
+    push(Buffer.from(`${i + 1} 0 obj\n`, "latin1"));
+    push(typeof o === "string" ? Buffer.from(o, "latin1") : o);
+    push(Buffer.from("\nendobj\n", "latin1"));
+  });
+  const xref = length;
+  let tail = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const off of offsets) tail += `${String(off).padStart(10, "0")} 00000 n \n`;
+  tail += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  push(Buffer.from(tail, "latin1"));
+  return Buffer.concat(parts);
+}
+
+test("a photo of a transcript is read in the browser and proposed for review", async ({ page }) => {
+  test.setTimeout(120_000);
+  const picture = await transcriptPicture(page, "png");
+  await newAccount(page, "photo");
   await page.goto("/notes/importer");
-  // No text layer, and heavier than what a server request accepts (padding after the end of the file).
-  const photos = Buffer.concat([pdfWithLines([]), Buffer.alloc(6 * 1024 * 1024, " ")]);
+  const elsewhere: string[] = [];
+  page.on("request", (r) => {
+    if (!r.url().startsWith(new URL(page.url()).origin)) elsewhere.push(r.url());
+  });
   await page
     .getByLabel(/^Document/)
-    .setInputFiles({ name: "releve-photo.pdf", mimeType: "application/pdf", buffer: photos });
+    .setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: picture });
   await page.getByRole("button", { name: "Analyser le document" }).click();
-  await expect(page.getByText(/seulement des images \(scan ou photos\)/)).toBeVisible();
+
+  await expect(page.getByText(/Vérifie les 3 lignes proposées/)).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText(/Texte lu sur une image/)).toBeVisible();
+  await expect(page.locator("#name-0")).toHaveValue("Mathématiques");
+  await expect(page.locator("#coef-0")).toHaveValue("4");
+  await expect(page.locator("#grade-0-0")).toHaveValue("14,5");
+  await expect(page.locator("#name-1")).toHaveValue("Histoire-géographie");
+  await expect(page.locator("#grade-1-0")).toHaveValue("12");
+  await expect(page.locator("#grade-2-0")).toHaveValue("16");
+  // The OCR engine and its data come from Revio itself; the picture is sent nowhere.
+  expect(elsewhere).toEqual([]);
+});
+
+test("a scanned PDF (pictures only) is read like a photo", async ({ page }) => {
+  test.setTimeout(120_000);
+  const jpeg = await transcriptPicture(page, "jpeg");
+  await newAccount(page, "scan");
+  await page.goto("/notes/importer");
+  await page.getByLabel(/^Document/).setInputFiles({
+    name: "releve-scanne.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfWithPicture(jpeg, 900, 420),
+  });
+  await page.getByRole("button", { name: "Analyser le document" }).click();
+  await expect(page.getByText(/Vérifie les 3 lignes proposées/)).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator("#name-2")).toHaveValue("Anglais");
+  await page.getByRole("button", { name: "Importer les lignes cochées" }).click();
+  await expect(page.getByText("3 matières et 3 notes ajoutées.")).toBeVisible();
+});
+
+test("a picture with no text gets advice instead of the error page", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setContent(`<body style="background:#fff"></body>`);
+  const blank = await page.screenshot({ type: "png" });
+  await newAccount(page, "blank");
+  await page.goto("/notes/importer");
+  await page
+    .getByLabel(/^Document/)
+    .setInputFiles({ name: "vide.png", mimeType: "image/png", buffer: blank });
+  await page.getByRole("button", { name: "Analyser le document" }).click();
+  await expect(page.getByText(/Aucun texte lisible/)).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText("Une erreur est survenue")).toHaveCount(0);
 });
 
