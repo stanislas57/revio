@@ -25,15 +25,17 @@ export const STUDY_LEVEL_LABELS: Record<StudyLevel, { label: string; hint: strin
   other: { label: "Autre", hint: "Collège, reprise d'études…" },
 };
 
-/** Optional. `prefer_not` records "Je préfère ne pas répondre"; not answering at all is `null`. */
-export const GENDERS = ["female", "male", "non_binary", "prefer_not"] as const;
+/**
+ * Optional. `prefer_not` records "Je ne veux pas répondre"; not answering at all is `null`. The database still
+ * accepts the removed value `non_binary`: an answer saved with it is read as `null`.
+ */
+export const GENDERS = ["female", "male", "prefer_not"] as const;
 export type Gender = (typeof GENDERS)[number];
 
 export const GENDER_LABELS: Record<Gender, string> = {
   female: "Fille ou femme",
   male: "Garçon ou homme",
-  non_binary: "Non-binaire ou autre",
-  prefer_not: "Je préfère ne pas répondre",
+  prefer_not: "Je ne veux pas répondre",
 };
 
 const answersShape = z.object({

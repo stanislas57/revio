@@ -212,6 +212,16 @@ Numérotée D-24 par erreur jusqu'au 27/11/2026 (doublon avec la charte bêta), 
   barre inférieure par défaut). La barre latérale reste disponible dans Réglages > Apparence.
 - Un choix déjà enregistré par un utilisateur est conservé.
 
+### D-30 — Serveur Vercel à Dublin, près de la base (décidée par Stan le 29/11/2026, sans relecture de Charles)
+
+- `vercel.json` place les fonctions dans la région `dub1`. Elles tournaient à Washington (`iad1`) alors que la base
+  Supabase est en Irlande (`eu-west-1`) : chaque lecture ou écriture traversait l'Atlantique. Concerne tout le site.
+  Une seule région, dans l'offre gratuite : aucune dépense.
+- La recherche d'école passe par `GET /profil/ecoles` (annulable, 150 ms de pause de frappe) au lieu d'une Server
+  Action par lettre.
+- Questionnaire : l'option « Non-binaire ou autre » est retirée (restent deux réponses et « Je ne veux pas
+  répondre »). Une ancienne réponse `non_binary` est lue comme vide ; la base n'est pas modifiée.
+
 ## Ouvertes
 
 Revues lors de l'audit du 27/11/2026.
