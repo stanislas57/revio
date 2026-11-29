@@ -105,3 +105,14 @@ donc au binôme quels jours tu as validés, **séances privées comprises** : la
 nombre sort de la base. « Révise en ce moment » vient du statut en direct habituel. Rendez-vous : un moment dans les 30 jours
 et 40 caractères sans lien, vus des deux seulement, affichés jusqu'à une heure après (aucun rappel envoyé). Retirer l'ami ou
 le bloquer met fin au binôme. Conventions Revio.
+
+## Fiches partagées (migration `20261129170000_social_sheets.sql`)
+
+`/social/fiches` : écrire une fiche (titre, matière **tapée à la main** et facultative, 1 à 50 cartes) ; la créer la partage avec
+les amis et ajoute une publication au fil (réactions et commentaires compris). Pas de modification, suppression par l'auteur ;
+10 fiches par jour au plus, liens refusés. `/social/fiches/[id]` : réviser carte par carte. **XP** (conventions Revio, accordée
+par `complete_sheet_review` seulement) : +40 à un ami, fiches de 5 cartes au moins, 3 s au moins par carte entre le début et la
+fin, une fois par fiche et par personne (`sheet:<fiche>:<personne>`), 3 fiches récompensées par jour. **La base ne peut pas
+savoir si les cartes ont été lues** : ces limites bornent l'abus (au pire 120 XP par jour) sans l'empêcher. « Révisée par N
+amis » est un nombre seul. Signalement : comme pour les commentaires (masquée pour qui signale, puis pour tous après 2 ;
+relecture à la main : tables `sheet_reports` et `study_sheets`). Aucune importation depuis les matières, notes ou documents.

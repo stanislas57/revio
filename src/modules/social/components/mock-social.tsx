@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
-import { Flame, MessageCircle, Heart, Zap } from "lucide-react";
 import { MockBadge } from "@/components/states/not-implemented";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * The blocks of the Social design that have no table or server yet (shared sheets, duel, league). They are
+ * The blocks of the Social design that have no table or server yet (duel, league). They are
  * shown as in the design with SAMPLE content, each marked « Données d'exemple », and every control is off: nothing here
  * reads or writes anything. Stan wires them to real data (docs/SOCIAL-BACKEND.md); the markup is meant to stay.
  */
@@ -28,64 +27,6 @@ function Frame({ label, className, children }: { label: string; className: strin
 }
 
 const off = "pointer-events-none";
-
-/** A shared revision sheet: « Réviser la fiche », +40 XP if revised, reactions and comments. */
-export function SharedSheetMock() {
-  return (
-    <Frame
-      label="Fiche partagée"
-      className="[border-radius:34px_26px_32px_30px/28px_34px_26px_32px] border bg-card p-5"
-    >
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden
-          className="grid size-11 shrink-0 place-items-center [border-radius:55%_45%_52%_48%/48%_54%_46%_52%] bg-primary text-sm font-bold text-primary-foreground"
-        >
-          CM
-        </span>
-        <div className="min-w-0 grow">
-          <p className="text-[15px] font-bold">Camille a partagé une fiche</p>
-          <p className="text-[13px] text-revio-text-readable">il y a 2 h · Terminale B</p>
-        </div>
-        <span className="shrink-0 rounded-full bg-revio-lime px-2.5 py-1 text-xs font-bold text-revio-midnight">
-          +40 XP si révisée
-        </span>
-      </div>
-      <div className="flex flex-col gap-1.5 [border-radius:28px_20px_26px_22px/22px_28px_20px_26px] bg-brand-soft [background-image:radial-gradient(circle,var(--revio-dots)_1.2px,transparent_1.6px)] [background-size:14px_14px] px-[22px] py-5">
-        <strong className="font-heading text-2xl font-bold">Les fonctions dérivées</strong>
-        <span className="text-sm text-revio-text-readable">
-          Maths · 18 cartes · environ 9 min · révisée par 7 amis
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {[
-          { Icon: Flame, label: "Réagir : en feu", grad: true },
-          { Icon: Zap, label: "Réagir : éclair" },
-          { Icon: Heart, label: "Réagir : cœur" },
-          { Icon: MessageCircle, label: "Commenter" },
-        ].map(({ Icon, label, grad }) => (
-          <Button
-            key={label}
-            type="button"
-            disabled
-            aria-label={`${label} (bientôt)`}
-            className={cn(
-              "size-11 rounded-full p-0",
-              off,
-              grad ? "bg-[image:var(--revio-cta-gradient)] text-white" : "border bg-card text-foreground",
-            )}
-            variant={grad ? "default" : "outline"}
-          >
-            <Icon aria-hidden />
-          </Button>
-        ))}
-        <Button type="button" disabled className={cn("ml-auto min-h-11 px-5", off)}>
-          Réviser la fiche
-        </Button>
-      </div>
-    </Frame>
-  );
-}
 
 /** A friend who beat you at a quick duel. */
 export function DuelMock() {

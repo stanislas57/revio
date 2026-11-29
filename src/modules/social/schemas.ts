@@ -39,7 +39,8 @@ export const liveRowSchema = z.object({
 export const postRowSchema = z.object({
   id: z.string(),
   user_id: z.string(),
-  type: z.literal("study_session_completed"),
+  type: z.enum(["study_session_completed", "sheet_shared"]),
+  sheet_id: z.string().nullish(),
   subject_name: z.string().nullable(),
   duration_minutes: z.number(),
   earned_xp: z.number(),
@@ -144,4 +145,14 @@ export const buddyRowSchema = z.object({
   status: z.enum(["pending", "accepted"]),
   meet_at: z.string().nullable(),
   meet_label: z.string().nullable(),
+});
+
+export const sheetRowSchema = z.object({
+  id: z.string(),
+  owner_id: z.string(),
+  title: z.string(),
+  subject_label: z.string().nullable(),
+  card_count: z.number().int(),
+  hidden_at: z.string().nullable(),
+  created_at: z.string(),
 });

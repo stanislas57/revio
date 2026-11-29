@@ -13,6 +13,8 @@ le minimum.
 
 ## 1. Fiches partagées (carte du fil + « Réviser la fiche »)
 
+> **Fait** (migration `20261129170000`).
+
 - Tables : `study_sheets` (id, owner, title, subject_label facultatif, card_count, created_at), `sheet_cards` (sheet_id, position,
   front, back), `sheet_reviews` (sheet_id, user_id, reviewed_at, unique (sheet_id, user_id)).
 - Visibilité : l'auteur et ses **amis acceptés** (même modèle que `posts`). Pas de matière sans l'accord de l'auteur (D-16).

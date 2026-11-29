@@ -7,6 +7,7 @@ import { initials, userLabel } from "../domain/names";
 import { CommentThread } from "./comment-thread";
 import { ReactionButton } from "./reaction-button";
 import { ReactionKindButton } from "./reaction-kind-button";
+import { SheetPostCard } from "./sheet-post-card";
 
 const rtf = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
 
@@ -60,6 +61,28 @@ export function FeedCard({
       <CommentThread postId={post.id} comments={post.extras.comments} />
     </>
   );
+
+  if (post.sheet) {
+    return (
+      <SheetPostCard post={post} sheet={post.sheet} when={when}>
+        {!post.isMine && (
+          <ReactionButton
+            postId={post.id}
+            count={post.reactionsCount}
+            reacted={post.hasReacted}
+            onToggle={onToggle}
+          />
+        )}
+        {post.isMine && post.reactionsCount > 0 && (
+          <p className="text-sm text-revio-text-readable">
+            {post.reactionsCount} bravo{post.reactionsCount > 1 ? "s" : ""} reçu
+            {post.reactionsCount > 1 ? "s" : ""}
+          </p>
+        )}
+        {extras}
+      </SheetPostCard>
+    );
+  }
 
   if (milestone) {
     return (

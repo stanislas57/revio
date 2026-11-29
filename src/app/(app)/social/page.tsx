@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, Medal, UserRound, Users } from "lucide-react";
+import { Bell, BookOpen, Medal, UserRound, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { NotImplemented } from "@/components/states/not-implemented";
@@ -14,7 +14,7 @@ import { FriendList } from "@/modules/social/components/friend-list";
 import { FriendRequests } from "@/modules/social/components/friend-requests";
 import { FriendSearch } from "@/modules/social/components/friend-search";
 import { FriendsStudying } from "@/modules/social/components/friends-studying";
-import { DuelMock, LeagueMock, SharedSheetMock } from "@/modules/social/components/mock-social";
+import { DuelMock, LeagueMock } from "@/modules/social/components/mock-social";
 import { GroupCard } from "@/modules/social/components/group-card";
 import { GroupsPanel } from "@/modules/social/components/groups-panel";
 import { listMyGroups } from "@/modules/social/server/groups";
@@ -148,11 +148,10 @@ export default async function SocialPage({
                     Bientôt dans ton fil
                   </h2>
                   <p className="text-sm text-revio-text-readable">
-                    Des exemples de ce qui arrive : fiches partagées et duels. Rien ici n&apos;est réel pour
+                    Un exemple de ce qui arrive : le duel express. Rien ici n&apos;est réel pour
                     l&apos;instant.
                   </p>
                 </div>
-                <SharedSheetMock />
                 <DuelMock />
               </section>
 
@@ -218,7 +217,7 @@ export default async function SocialPage({
               />
               <SectionLinks
                 single
-                label="Notifications, classement et exemple de profil"
+                label="Notifications, fiches, classement et exemple de profil"
                 links={[
                   {
                     href: "/social/notifications",
@@ -228,6 +227,12 @@ export default async function SocialPage({
                         ? `${unread} non lue${unread > 1 ? "s" : ""}`
                         : "Demandes d'ami, réactions et commentaires.",
                     icon: Bell,
+                  },
+                  {
+                    href: "/social/fiches",
+                    title: "Fiches",
+                    description: "Écrire une fiche et réviser celles de tes amis.",
+                    icon: BookOpen,
                   },
                   {
                     href: "/social/classement",

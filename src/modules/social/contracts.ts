@@ -36,7 +36,7 @@ export type SocialProfile = PublicUser & {
   friendsCount: number;
 };
 
-export type PostType = "study_session_completed";
+export type PostType = "study_session_completed" | "sheet_shared";
 
 export type FeedPost = {
   id: Uuid;
@@ -54,6 +54,8 @@ export type FeedPost = {
   hasReacted: boolean;
   /** Absent on sample data. */
   extras?: PostExtras;
+  /** Only on a `sheet_shared` post. */
+  sheet?: SheetSummary;
 };
 
 export type ReactionKind = "bravo" | "bolt" | "heart";
@@ -153,3 +155,21 @@ export type BuddyState = {
   } | null;
   proposals: { id: Uuid; user: PublicUser; incoming: boolean }[];
 };
+
+export type SheetSummary = {
+  id: Uuid;
+  author: PublicUser;
+  isMine: boolean;
+  title: string;
+  /** Typed by the author, never read from their private subjects. */
+  subjectLabel: string | null;
+  cardCount: number;
+  /** Friends who went through it. A number only. */
+  reviews: number;
+  reviewedByMe: boolean;
+  /** Hidden by reports: only its author still sees it. */
+  hidden: boolean;
+  createdAt: IsoDateTime;
+};
+
+export type SheetDetail = SheetSummary & { cards: { position: number; front: string; back: string }[] };
