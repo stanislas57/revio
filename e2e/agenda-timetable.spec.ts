@@ -152,20 +152,38 @@ test("month: a test day is marked, and « À venir » lists the next tests", asy
   }
 });
 
-test("mobile: the week grid scrolls sideways inside its own region, the page does not", async ({ page }) => {
+test("mobile: the whole week fits the screen, with every day column inside it and nothing scrolling sideways", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seededAccount(page);
   await page.goto("/agenda?vue=semaine&date=2026-12-07");
 
-  const region = page.getByRole("region", { name: /Grille de la semaine/ });
-  await expect(region).toBeVisible();
-  expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  // Seven day columns, all inside the width of the screen (the week is seen as a whole, as in a phone timetable).
+  const columns = page.getByRole("list", {
+    name: /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d/,
+  });
+  await expect(columns).toHaveCount(7);
+  for (const box of await columns.evaluateAll((els) =>
+    els.map((e) => {
+      const r = e.getBoundingClientRect();
+      return { left: r.left, right: r.right, width: r.width };
+    }),
+  )) {
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(390);
+    expect(box.width).toBeGreaterThan(30);
+  }
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
-  // Keyboard users can scroll it.
-  await region.focus();
-  await expect(region).toBeFocused();
+  // A card is still there and leads to its day, where the hours and the place are written.
+  await page
+    .getByRole("list", { name: /^lundi 7 décembre/ })
+    .getByRole("link", { name: /Maths/ })
+    .click();
+  await expect(page).toHaveURL(/vue=jour&date=2026-12-07/);
+  await page.goBack();
 
   // The controls keep 44 px targets.
   const small = await page

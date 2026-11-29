@@ -32,7 +32,7 @@ fond pointillé, cartes décalées.
   la légende (Cours, Révision, Contrôle, Indisponible, Créneau suggéré, Maintenant), puis la grille horaire (8 h à 19 h,
   élargie si besoin ; **1 px par minute**, soit 60 px par heure ; chevauchements côte à côte ; carte en cours cerclée de
   magenta ; trait « maintenant » avec son heure). Les créneaux libres sont des cartes en pointillé : un appui planifie une
-  révision de 45 min. Sous 860 px la grille défile sur le côté dans sa propre région (focusable), la page ne défile pas.
+  révision de 45 min. **Sur téléphone, toute la semaine tient dans l'écran** : 7 colonnes égales (colonne des heures de 26 px), jamais de défilement sur le côté ; les cartes n'y montrent que le titre (heure et lieu sont sur la vue Jour, via la carte) et la grille passe en tête de page, avant les trois cartes de résumé.
 - **Jour** : bande des sept jours (« DS » un jour de contrôle), frise verticale (fait / en cours avec barre de progression et
   « fin dans … » / à venir), « Pause déjeuner » entre deux cours, lieu affiché. Les actions d'avant restent.
 - **Mois** : pastille sombre avec point magenta pour aujourd'hui, dégradé pour un contrôle, bande lilas derrière les jours
