@@ -1,5 +1,8 @@
 # Social : le fond à coder (demande de Charles à Stan)
 
+> **Les sept éléments sont codés** (une PR chacun). Le texte ci-dessous est la demande d'origine ; l'état réel est décrit dans
+> `src/modules/social/README.md`. `components/mock-social.tsx` n'existe plus.
+
 La page Social montre déjà ces éléments **avec des exemples**, marqués « Données d'exemple », boutons éteints
 (`src/modules/social/components/mock-social.tsx`, branchés dans `src/app/(app)/social/page.tsx` et `friends-studying.tsx`).
 Il reste à faire le **fond** : tables, RLS, fonctions serveur, XP, tests. Quand un élément est branché, on remplace son composant
@@ -73,6 +76,8 @@ le minimum.
   s'affichent que si le binôme les partage.
 
 ## 7. Ligue (« Bronze », « Fin dans 2 j », ▲2)
+
+> **Fait**, version simple (migration `20261129190000`).
 
 - Aujourd'hui : `weekly_leaderboard` classe tes amis sur les XP de la semaine. La **ligue** est un autre objet : paliers
   (Bronze, Argent…), montée et descente chaque semaine, adversaires tirés au sort hors du cercle d'amis ?

@@ -32,7 +32,7 @@ une note. Limites : le lien n'expire pas (changer de pseudo l'invalide) et il n'
 ## La page Social (design de l'application)
 
 Carte « En révision maintenant » (amis en séance partagée), fil d'activité en cartes, « Mes amis », demandes, ajout et invitation ;
-à côté du fil, « Classement de la semaine » (les XP de la semaine de toi et de tes amis, jamais une note). Un palier de série
+à côté du fil, la ligue de la semaine (les XP de toi et de tes amis, jamais une note). Un palier de série
 du fil est une carte violet profond qui invite à un bravo. **Absents faute de données** (aucune table, aucun serveur) : duel
 express, ligue, groupes, « Ma classe », fiches partagées. Rien n'est simulé : ils n'apparaissent pas.
 
@@ -44,13 +44,12 @@ lettres du pseudo, réponse dans « Ajouter un ami » : `?q=`, lue côté serveu
 carte par ami avec l'anneau d'une heure, le prénom, la matière **seulement si l'ami la partage** et les minutes ; une colonne
 d'avatars sur téléphone. Fil : carte blanche (initiales, « a terminé 30 min de … », il y a 2 h, « +80 XP » en pastille lime, la
 séance sur un panneau pointillé, « Bravo ») ; palier de série = carte Violet profond à confettis qui invite à un bravo.
-« Classement de la semaine » remplace la « Ligue » du design (les XP de la semaine entre amis, sans ligue ni promotion).
+À côté du fil, la « Ligue » (voir plus bas).
 
 **Onglets Ma classe et Groupes** : ils s'ouvrent sur une carte « Pas encore disponible » (`NotImplemented`), rien n'est enregistré.
 
-**Affichés avec des exemples, sans fond** (aucune table ni serveur ; `components/mock-social.tsx`, chaque bloc marqué « Données
-d'exemple », boutons éteints) : fiches partagées et « Réviser la fiche », « +40 XP si révisée », duel express, binôme, ligue (« Bronze », « Fin dans 2 j », ▲2).
-Le fond est à coder par Stan : `docs/SOCIAL-BACKEND.md`. Absent : « Ma classe » (onglet « Pas encore disponible »).
+**Fond** : les éléments d'abord montrés avec des exemples sont tous branchés (sections ci-dessous, `docs/SOCIAL-BACKEND.md`).
+Seule « Ma classe » reste « Pas encore disponible ».
 
 ## Réactions, commentaires et modération (migration `20261129130000_social_reactions_comments.sql`)
 
@@ -125,3 +124,12 @@ la bonne réponse ne sort de la base qu'après le choix, les points sont compté
 qu'une fois ses 5 réponses données. « Prendre ma revanche » = nouveau duel. Un duel ouvert par paire, 10 lancés par jour.
 **Pas d'XP** : les deux peuvent lire la fiche, c'est un jeu, pas un examen. Pas de chronomètre par question. Retirer l'ami ou
 supprimer la fiche supprime les duels. Conventions Revio.
+
+## Ligue (migration `20261129190000_social_league.sql`)
+
+À côté du fil, à la place de l'ancienne carte « Classement de la semaine » (la page `/social/classement` ne change pas).
+**Convention Revio** : c'est le classement de la semaine **entre amis** (aucun inconnu, aucun tirage de groupes) ; le palier ne
+dépend que de **tes** XP de la semaine précédente (Bronze, Argent à 300, Or à 1 000) ; « ▲N » = places gagnées par rapport à
+la semaine dernière parmi les mêmes personnes (rien si tu n'avais pas d'XP) ; « Fin dans N j » jusqu'au lundi 0 h de ton
+fuseau. `weekly_league` relit `xp_transactions` : aucune nouvelle table. Mêmes participants et même retrait que le classement.
+Pas de montée ni de descente enregistrée.

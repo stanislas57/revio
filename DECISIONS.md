@@ -437,3 +437,5 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Fiches partagées** : saisies à la main, non modifiables, partagées aux amis ; +40 XP à un ami (5 cartes au moins, 3 s par
   carte, une fois par fiche, 3 par jour). La lecture réelle des cartes n'est pas vérifiable.
 - **Duel express** : QCM de 5 questions tirées d'une fiche lisible par les deux, 48 h, score calculé par la base, sans XP.
+- **Ligue** : classement de la semaine entre amis ; palier d'après les XP de la semaine précédente (Argent 300, Or 1 000) ;
+  la carte remplace « Classement de la semaine » à côté du fil.
