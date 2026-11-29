@@ -4,7 +4,9 @@ import { formatMinutes } from "@/modules/focus/domain/format";
 import { STREAK_MILESTONES } from "@/modules/gamification/domain/levels";
 import type { FeedPost } from "../contracts";
 import { initials, userLabel } from "../domain/names";
+import { CommentThread } from "./comment-thread";
 import { ReactionButton } from "./reaction-button";
+import { ReactionKindButton } from "./reaction-kind-button";
 
 const rtf = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
 
@@ -28,8 +30,8 @@ const CONFETTI = [
 /**
  * One completed session in the feed, as in the design. Never shows a grade. A streak milestone is the Deep Violet card with
  * its confetti that invites a bravo; the others are white cards: the person's initials, what they finished and when, the
- * XP as a lime pill (rewards only), the session on a dotted lilac panel, and the bravo. The design's shared sheets,
- * « Réviser la fiche », comments and extra reactions do not exist yet: nothing here pretends they do.
+ * XP as a lime pill (rewards only), the session on a dotted lilac panel, the bravo, then the lightning, the heart and
+ * the comments. A post given its own `onToggle` (sample data) has the bravo only.
  */
 export function FeedCard({
   post,
@@ -41,6 +43,23 @@ export function FeedCard({
   const name = post.isMine ? "Toi" : userLabel(post.author);
   const milestone = STREAK_MILESTONES.includes(post.streakDays);
   const when = ago(post.createdAt);
+  const extras = !onToggle && post.extras && (
+    <>
+      <ReactionKindButton
+        postId={post.id}
+        kind="bolt"
+        count={post.extras.bolt.reactionsCount}
+        reacted={post.extras.bolt.hasReacted}
+      />
+      <ReactionKindButton
+        postId={post.id}
+        kind="heart"
+        count={post.extras.heart.reactionsCount}
+        reacted={post.extras.heart.hasReacted}
+      />
+      <CommentThread postId={post.id} comments={post.extras.comments} />
+    </>
+  );
 
   if (milestone) {
     return (
@@ -80,6 +99,12 @@ export function FeedCard({
           )}
           <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">+{post.earnedXp} XP</span>
         </div>
+        {/* A light panel: the comments keep their usual contrast on the Deep Violet card. */}
+        {extras && (
+          <div className="relative flex flex-wrap items-center gap-2 rounded-3xl bg-card p-2 text-foreground">
+            {extras}
+          </div>
+        )}
       </article>
     );
   }
@@ -128,7 +153,7 @@ export function FeedCard({
         </span>
       </div>
 
-      <footer className="flex items-center gap-2">
+      <footer className="flex flex-wrap items-center gap-2">
         {!post.isMine && (
           <ReactionButton
             postId={post.id}
@@ -143,6 +168,7 @@ export function FeedCard({
             {post.reactionsCount > 1 ? "s" : ""}
           </p>
         )}
+        {extras}
       </footer>
     </article>
   );

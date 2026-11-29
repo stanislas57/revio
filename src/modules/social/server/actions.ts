@@ -5,11 +5,19 @@ import type { ActionResult } from "@/lib/contracts";
 import { fail, succeed, toActionError } from "@/lib/action-errors";
 import { requireUser } from "@/lib/auth";
 import { today as todayInParis } from "@/modules/gamification/domain/streak-display";
-import type { Friend, FriendRequest, ReactionState, Relation, UserSearchResult } from "../contracts";
+import type {
+  Friend,
+  FriendRequest,
+  ReactionKind,
+  ReactionState,
+  Relation,
+  UserSearchResult,
+} from "../contracts";
 import {
   PROFILE_COLUMNS,
   friendshipRowSchema,
   profileRowSchema,
+  reactionKindSchema,
   searchQuerySchema,
   statsRowSchema,
   uuidSchema,
@@ -71,6 +79,8 @@ export async function sendFriendRequest(userId: string): Promise<ActionResult<Fr
       toActionError(error, {
         "23505": "Une demande existe déjà avec cette personne.",
         "55000": "Une demande existe déjà avec cette personne.",
+        // A block, in one direction or the other: the sentence does not say which.
+        RV001: "Impossible d'envoyer une demande à cette personne.",
       }),
     );
   const row = friendshipRowSchema.parse(data);
@@ -179,28 +189,42 @@ export async function removeFriend(friendshipId: string): Promise<ActionResult<n
   return succeed(null);
 }
 
-/** One "bravo" per person and per post. Toggles and returns the new state. */
-export async function toggleReaction(postId: string): Promise<ActionResult<ReactionState>> {
+/** One reaction of each kind per person and per post. Toggles and returns the new state of that kind. */
+export async function toggleReaction(
+  postId: string,
+  kind: ReactionKind = "bravo",
+): Promise<ActionResult<ReactionState>> {
   const id = uuidSchema.safeParse(postId);
-  if (!id.success) return fail({ code: "validation", message: "Publication invalide." });
+  const k = reactionKindSchema.safeParse(kind);
+  if (!id.success || !k.success) return fail({ code: "validation", message: "Réaction invalide." });
   const { supabase, user } = await requireUser();
 
   const existing = await supabase
     .from("post_reactions")
     .select("post_id")
     .eq("post_id", id.data)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .eq("kind", k.data);
   if (existing.error) return fail(toActionError(existing.error));
   const had = (existing.data?.length ?? 0) > 0;
 
   const { error } = had
-    ? await supabase.from("post_reactions").delete().eq("post_id", id.data).eq("user_id", user.id)
-    : await supabase.from("post_reactions").insert({ post_id: id.data });
+    ? await supabase
+        .from("post_reactions")
+        .delete()
+        .eq("post_id", id.data)
+        .eq("user_id", user.id)
+        .eq("kind", k.data)
+    : await supabase.from("post_reactions").insert({ post_id: id.data, kind: k.data });
   // A concurrent double click may hit the primary key: the state is then already "reacted".
   if (error && error.code !== "23505")
     return fail(toActionError(error, { "42501": "Tu ne peux pas réagir à cette publication." }));
 
-  const { data: remaining } = await supabase.from("post_reactions").select("user_id").eq("post_id", id.data);
+  const { data: remaining } = await supabase
+    .from("post_reactions")
+    .select("user_id")
+    .eq("post_id", id.data)
+    .eq("kind", k.data);
   refresh();
   return succeed({ reactionsCount: remaining?.length ?? 0, hasReacted: !had || !!error });
 }

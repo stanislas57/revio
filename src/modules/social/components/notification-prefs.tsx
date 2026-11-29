@@ -8,10 +8,11 @@ import type { NotificationPrefs } from "../contracts";
 const OPTIONS: { key: keyof NotificationPrefs; label: string }[] = [
   { key: "friendRequests", label: "Quand quelqu'un me demande en ami" },
   { key: "friendAccepted", label: "Quand quelqu'un accepte ma demande" },
-  { key: "reactions", label: "Quand quelqu'un m'envoie un bravo" },
+  { key: "reactions", label: "Quand quelqu'un réagit à mes séances" },
+  { key: "comments", label: "Quand quelqu'un commente mes séances" },
 ];
 
-/** Three checkboxes saved on change. The database applies them: a kind switched off is never created. */
+/** One checkbox per kind, saved on change. The database applies them: a kind switched off is never created. */
 export function NotificationPrefsForm({
   initial,
   onSave,

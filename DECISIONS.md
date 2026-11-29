@@ -420,3 +420,11 @@ Revues lors de l'audit du 27/11/2026.
 - La grille passe **en tête de page** sur téléphone (CSS `order`, le HTML garde l'ordre de l'ordinateur) ; la légende, les cartes de résumé et « bientôt » suivent.
 - Compromis assumé : à 9 px et 7 colonnes, un chevauchement de trois cours dans un même jour donne des cartes très étroites (le titre se coupe) ; le détail reste un appui plus loin.
   Au-dessus de 640 px, rien ne change.
+
+### D-46 — Fond de la page Social (demandé par Charles, schéma décidé par Stan le 29/11/2026)
+
+Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiffrées sont des conventions Revio.
+
+- **Réactions et commentaires** : bravo, éclair, cœur ; commentaires ouverts **avec** signalement, blocage, suppression, liens
+  refusés et limite de 20 par 10 minutes. Masqué pour tous après 2 signalements. Aucune alerte automatique : relecture à la
+  main dans Supabase. La flamme de la maquette correspond au bravo déjà en place.

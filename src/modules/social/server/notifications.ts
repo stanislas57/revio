@@ -58,7 +58,7 @@ export async function getNotificationPrefs(): Promise<NotificationPrefs> {
   const { supabase, user } = await requireUser();
   const { data } = await supabase
     .from("user_settings")
-    .select("notify_friend_requests, notify_friend_accepted, notify_reactions")
+    .select("notify_friend_requests, notify_friend_accepted, notify_reactions, notify_comments")
     .eq("user_id", user.id)
     .maybeSingle();
   const row = notificationPrefsRowSchema.safeParse(data);
@@ -67,6 +67,7 @@ export async function getNotificationPrefs(): Promise<NotificationPrefs> {
         friendRequests: row.data.notify_friend_requests,
         friendAccepted: row.data.notify_friend_accepted,
         reactions: row.data.notify_reactions,
+        comments: row.data.notify_comments,
       }
-    : { friendRequests: true, friendAccepted: true, reactions: true };
+    : { friendRequests: true, friendAccepted: true, reactions: true, comments: true };
 }

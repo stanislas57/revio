@@ -32,7 +32,7 @@ export function NotificationList({
       <EmptyState
         icon={BellOff}
         title="Aucune notification"
-        description="Les demandes d'ami, les acceptations et les bravos apparaîtront ici."
+        description="Les demandes d'ami, les acceptations, les réactions et les commentaires apparaîtront ici."
       />
     );
   }

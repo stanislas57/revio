@@ -2,7 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { today as todayInParis } from "@/modules/gamification/domain/streak-display";
-import type { FeedPage, FeedPost, Friend, FriendRequest, LiveFriend } from "../contracts";
+import type { FeedPage, FeedPost, Friend, FriendRequest, LiveFriend, PostComment } from "../contracts";
+import type { PublicUser } from "@/lib/contracts";
 import {
   PROFILE_COLUMNS,
   feedInputSchema,
@@ -10,6 +11,7 @@ import {
   liveRowSchema,
   postRowSchema,
   reactionRowSchema,
+  commentRowSchema,
   profileRowSchema,
   statsRowSchema,
 } from "../schemas";
@@ -177,25 +179,56 @@ export async function getFeed(input: { cursor?: string; limit?: number } = {}): 
   const page = rows.slice(0, limit);
   const profiles = await loadProfiles(supabase, [...new Set(page.map((r) => r.user_id))]);
 
-  // Reactions in a second query (RLS: only those on posts the caller can read).
-  const reactionsByPost = new Map<string, string[]>();
+  // Reactions and comments in separate queries (RLS: only those the caller may read).
+  const pageIds = page.map((r) => r.id);
+  const reactionsByPost = new Map<string, z.infer<typeof reactionRowSchema>[]>();
+  const commentsByPost = new Map<string, z.infer<typeof commentRowSchema>[]>();
   if (page.length > 0) {
-    const { data: reactionData, error: reactionError } = await supabase
-      .from("post_reactions")
-      .select("post_id, user_id")
-      .in(
-        "post_id",
-        page.map((r) => r.id),
-      );
-    if (reactionError) throw new Error("Impossible de charger les réactions.");
-    for (const r of reactionRowSchema.array().parse(reactionData ?? [])) {
-      reactionsByPost.set(r.post_id, [...(reactionsByPost.get(r.post_id) ?? []), r.user_id]);
+    const [reactions, comments] = await Promise.all([
+      supabase.from("post_reactions").select("post_id, user_id, kind").in("post_id", pageIds),
+      supabase
+        .from("post_comments")
+        .select("id, post_id, user_id, body, hidden_at, created_at")
+        .in("post_id", pageIds)
+        .order("created_at", { ascending: true }),
+    ]);
+    if (reactions.error) throw new Error("Impossible de charger les réactions.");
+    if (comments.error) throw new Error("Impossible de charger les commentaires.");
+    for (const r of reactionRowSchema.array().parse(reactions.data ?? [])) {
+      reactionsByPost.set(r.post_id, [...(reactionsByPost.get(r.post_id) ?? []), r]);
+    }
+    for (const c of commentRowSchema.array().parse(comments.data ?? [])) {
+      commentsByPost.set(c.post_id, [...(commentsByPost.get(c.post_id) ?? []), c]);
     }
   }
+  const writers = await loadProfiles(supabase, [
+    ...new Set([...commentsByPost.values()].flat().map((c) => c.user_id)),
+  ]);
 
   const posts = page.flatMap((r): FeedPost[] => {
     const author = profiles.get(r.user_id);
     if (!author) return [];
+    const reactions = reactionsByPost.get(r.id) ?? [];
+    const state = (kind: "bravo" | "bolt" | "heart") => {
+      const of = reactions.filter((x) => x.kind === kind);
+      return { reactionsCount: of.length, hasReacted: of.some((x) => x.user_id === user.id) };
+    };
+    const comments = (commentsByPost.get(r.id) ?? []).flatMap((c): PostComment[] => {
+      const writer = writers.get(c.user_id);
+      if (!writer) return [];
+      const isMine = c.user_id === user.id;
+      return [
+        {
+          id: c.id,
+          author: toPublicUser(writer),
+          body: c.body,
+          createdAt: c.created_at,
+          isMine,
+          canDelete: isMine || r.user_id === user.id,
+          hidden: c.hidden_at !== null,
+        },
+      ];
+    });
     return [
       {
         id: r.id,
@@ -207,10 +240,29 @@ export async function getFeed(input: { cursor?: string; limit?: number } = {}): 
         durationMinutes: r.duration_minutes,
         earnedXp: r.earned_xp,
         streakDays: r.streak_days,
-        reactionsCount: (reactionsByPost.get(r.id) ?? []).length,
-        hasReacted: (reactionsByPost.get(r.id) ?? []).includes(user.id),
+        ...state("bravo"),
+        extras: { bolt: state("bolt"), heart: state("heart"), comments },
       },
     ];
   });
   return { posts, nextCursor: rows.length > limit ? (page.at(-1)?.created_at ?? null) : null };
+}
+
+/** People the caller blocked, so that they can be unblocked. */
+export async function listBlockedUsers(): Promise<PublicUser[]> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .from("user_blocks")
+    .select("blocked_id")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error("Impossible de charger les personnes bloquées.");
+  const ids = z
+    .array(z.object({ blocked_id: z.string() }))
+    .parse(data ?? [])
+    .map((r) => r.blocked_id);
+  const profiles = await loadProfiles(supabase, ids);
+  return ids.flatMap((id) => {
+    const profile = profiles.get(id);
+    return profile ? [toPublicUser(profile)] : [];
+  });
 }

@@ -13,7 +13,7 @@ Ajouté par la PR `charles/focus-social-v2` (contrat `API_CONTRACTS.md` §4) :
 - « Amis en révision » : séance partagée avec heartbeat < 3 min ; page rafraîchie toutes les 30 s (D-19). La matière n'est
   jamais montrée en direct (table privée).
 
-Pas encore : `getSocialProfile`, blocage, signalement, `deletePost`, bouton « voir plus » du fil (l'API le gère),
+Pas encore : `getSocialProfile`, `deletePost`, bouton « voir plus » du fil (l'API le gère),
 limitation de débit de la recherche (`rate_limited` n'est jamais renvoyé).
 
 ## Invitations par lien (`share-invite.tsx`, `/invite/[code]`)
@@ -49,6 +49,29 @@ séance sur un panneau pointillé, « Bravo ») ; palier de série = carte Viole
 **Onglets Ma classe et Groupes** : ils s'ouvrent sur une carte « Pas encore disponible » (`NotImplemented`), rien n'est enregistré.
 
 **Affichés avec des exemples, sans fond** (aucune table ni serveur ; `components/mock-social.tsx`, chaque bloc marqué « Données
-d'exemple », boutons éteints) : fiches partagées et « Réviser la fiche », « +40 XP si révisée », réactions éclair / cœur et
-commentaires, bouton « Rejoindre », duel express, groupe (« Prépa bac SES »), binôme, ligue (« Bronze », « Fin dans 2 j », ▲2).
+d'exemple », boutons éteints) : fiches partagées et « Réviser la fiche », « +40 XP si révisée », bouton « Rejoindre », duel express, groupe (« Prépa bac SES »), binôme, ligue (« Bronze », « Fin dans 2 j », ▲2).
 Le fond est à coder par Stan : `docs/SOCIAL-BACKEND.md`. Absent : « Ma classe » (onglet « Pas encore disponible »).
+
+## Réactions, commentaires et modération (migration `20261129130000_social_reactions_comments.sql`)
+
+Sur chaque publication : bravo, éclair, cœur (un de chaque par personne) et des commentaires (280 caractères), lisibles par
+l'auteur de la publication et ses amis. Conventions Revio, **imposées par la base** : suppression par l'auteur du commentaire
+ou de la publication, pas de modification, liens refusés, 20 commentaires au plus par 10 minutes. Signalement : le commentaire
+disparaît aussitôt pour la personne qui signale, et pour tous sauf son auteur après 2 personnes. Blocage (`block_user`) :
+amitié supprimée, nouvelle demande impossible dans les deux sens, commentaires masqués des deux côtés, la personne bloquée
+n'est pas prévenue. La notification « commentaire » ne porte jamais le texte et se coupe dans les réglages de notification.
+
+**Personne n'est alerté d'un signalement** et il n'y a pas d'écran de modération. Les fondateurs les relisent dans l'éditeur
+SQL de Supabase :
+
+```sql
+select r.created_at, r.reason, c.body, c.hidden_at, c.id as comment_id, p.username as author
+from public.comment_reports r
+join public.post_comments c on c.id = r.comment_id
+join public.profiles p on p.id = c.user_id
+order by r.created_at desc;
+```
+
+Limites : un commentaire supprimé emporte ses signalements (pas de trace gardée) ; le filtre de liens se contourne en écrivant
+l'adresse autrement ; aucun filtre de mots ni de numéros de téléphone ; les réactions d'une personne bloquée restent comptées
+sur les publications d'un ami commun.
