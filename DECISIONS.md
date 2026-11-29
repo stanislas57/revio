@@ -369,3 +369,13 @@ Revues lors de l'audit du 27/11/2026.
   d'exemple »**, boutons éteints, comme pour Social (D-39). Aucune table, aucune migration, aucun calcul modifié.
 - Ce qui est réel : la flèche de retour (Jour et Mois vers la semaine) et « Réviser N min ce soir » (ouvre Focus).
 - Le fond est à coder par Stan, une PR par élément : `docs/SOON-BACKEND.md`.
+
+### D-41 — Analyse des relevés : le répertoire aide, il ne filtre plus (demandée par Charles le 29/11/2026, sans relecture de Stan)
+
+- Remplace D-35 (« un nom absent du répertoire est ignoré ») : un nom **inconnu mais structuré** (coefficient écrit, ligne de tableau
+  dont l'en-tête donne les colonnes) est proposé avec la note « Nom absent du répertoire de Revio ». Sans coefficient ni tableau, il reste
+  ignoré, comme les lignes de malus, de compétences, d'appréciation et d'UE : c'est ce qui évitait le bruit des photos.
+- L'analyse ne devine plus : un en-tête (« Moy. élève · Moy. classe », « Coef. · Moyenne ») donne l'ordre des nombres ; une note entière
+  n'est plus prise pour un coefficient (« Histoire 12 11,5 ») ; les codes (R1.01, SAÉ, UE), CM/TD/TP, « x3 », « C.3 », les confusions
+  d'OCR (1O,5, LVI) et les CSV à virgule sont lus ; un nom et ses nombres sur des lignes séparées sont rejoints.
+- Répertoire élargi (4 521 à 4 544 matières, 2 476 à 2 535 abréviations de bulletins, mode `--curated-only`, additif). Aucune règle de calcul de moyenne ne change.

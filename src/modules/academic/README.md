@@ -43,3 +43,11 @@ Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Déta
 bascule Trimestre / Année, « Envoyer depuis mon téléphone », « Appliquer le scénario réaliste » et les 3 rythmes de révision,
 « Dérivées : 3 erreurs au dernier quiz ». Le fond est décrit dans `docs/SOON-BACKEND.md`. « Réviser N min ce soir » est réel (il
 ouvre Focus).
+
+## Import de relevés (D-34, D-35, D-41)
+
+`document-parser.ts` lit un relevé (PDF, photo lue par l'OCR, texte collé, CSV) et **propose** des matières, des coefficients et des
+notes : l'utilisateur vérifie tout avant l'ajout. Règles : un en-tête de tableau donne l'ordre des nombres (sinon, jamais de
+coefficient deviné quand il y a plus de deux nombres) ; on prend la note de l'élève, pas la moyenne de la classe ; les codes de cours,
+CM/TD/TP et les UE sont écartés ; un nom inconnu mais structuré est proposé avec une note. Détails : `docs/SUBJECTS.md`, D-41.
+Module à Stan : revu et modifié par Charles à sa demande.

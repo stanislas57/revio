@@ -15,6 +15,8 @@ const MIN_CONFIDENCE = 25;
 const DIGIT_LOOKALIKES: Record<string, string> = { O: "0", o: "0", D: "0", l: "1", I: "1", "|": "1" };
 
 export function fixDigits(word: string): string {
+  // The level of a language: « LVI » and « LVl » are « LV1 ».
+  if (/^LV[Il|]$/.test(word)) return "LV1";
   if (!/\d/.test(word) || !/^[\d.,/OoDlI|]+$/.test(word)) return word;
   return word.replace(/[OoDlI|]/g, (c) => DIGIT_LOOKALIKES[c] ?? c);
 }

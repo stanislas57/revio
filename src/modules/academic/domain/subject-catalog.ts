@@ -59,6 +59,23 @@ const letters = (s: string) =>
 /** Level or group written after the subject: "Anglais LV1", "Probabilités 2", "Espagnol LVB", "Physique S3". */
 const SUFFIX = /^(?:lv ?[1-3abc]|[1-9]|1[0-2]|i{1,3}|iv|s[1-9]|groupe [a-z0-9]+|niveau [a-z0-9]+)$/;
 
+/** « SPECIALITE » → « Spécialité », « option » → « Option », « lv2 » → « LV2 »: the prefix is written the same way everywhere. */
+function canonicalPrefix(prefix: string): string {
+  const word = prefix.trim();
+  const f = word.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const lv = f.match(/^lv ?([1-3abc])$/);
+  const canonical = lv
+    ? `LV${lv[1]!.toUpperCase()}`
+    : /specialite$|^spe$/.test(f)
+      ? f.startsWith("enseignement")
+        ? "Enseignement de spécialité"
+        : "Spécialité"
+      : /^option(nel)?$/.test(f)
+        ? "Option"
+        : word;
+  return `${canonical} `;
+}
+
 export type SubjectMatch = {
   /** Name as the repertoire writes it, with the level the document gave ("Anglais LV1"). */
   name: string;
@@ -72,7 +89,7 @@ export function findSubject(raw: string): SubjectMatch | null {
   const prefix = text.normalize("NFD").replace(/[̀-ͯ]/g, "").match(PREFIX)?.[0];
   if (prefix && prefix.length < text.length) {
     const rest = findSubject(text.slice(prefix.length));
-    if (rest) return { ...rest, name: `${text.slice(0, prefix.length)}${rest.name}` };
+    if (rest) return { ...rest, name: `${canonicalPrefix(prefix)}${rest.name}` };
   }
   return findWithoutPrefix(text);
 }

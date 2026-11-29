@@ -51,3 +51,23 @@ describe("subject repertoire", () => {
     expect(findSubject("Lorem ipsum")).toBeNull();
   });
 });
+
+describe("abbreviations and prefixes of report cards", () => {
+  it.each([
+    ["ENSEIGN.SCIENTIFIQUE", "Enseignement scientifique"],
+    ["HGGSP", "Histoire-géographie, géopolitique et sciences politiques"],
+    ["LLCER ANGLAIS", "Langues, littératures et cultures étrangères et régionales : anglais"],
+    ["MATHS EXPERTES", "Mathématiques expertes"],
+    ["E.M.C.", "Enseignement moral et civique"],
+    ["CAV", "Cinéma-audiovisuel"],
+    ["Statistiques descriptives", "Statistiques descriptives"],
+  ])("%s", (raw, name) => {
+    expect(findSubject(raw)?.name).toBe(name);
+  });
+
+  it("writes a prefix the same way whatever the document's case: Spécialité, Option, LV2", () => {
+    expect(findSubject("SPECIALITE NSI")?.name).toBe("Spécialité Numérique et sciences informatiques");
+    expect(findSubject("option latin")?.name).toBe("Option Latin");
+    expect(findSubject("lv2 espagnol")?.name).toBe("LV2 Espagnol");
+  });
+});

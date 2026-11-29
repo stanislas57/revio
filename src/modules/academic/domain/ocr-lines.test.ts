@@ -53,3 +53,12 @@ describe("wordsToLines", () => {
     expect(fixDigits("LV1")).toBe("LV1");
   });
 });
+
+describe("fixDigits for the level of a language", () => {
+  it("reads « LVI » and « LVl » as LV1, and leaves a real word alone", () => {
+    expect(fixDigits("LVI")).toBe("LV1");
+    expect(fixDigits("LVl")).toBe("LV1");
+    expect(fixDigits("LVB")).toBe("LVB");
+    expect(fixDigits("Lvi")).toBe("Lvi");
+  });
+});
