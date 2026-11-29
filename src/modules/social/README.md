@@ -35,3 +35,19 @@ Carte « En révision maintenant » (amis en séance partagée), fil d'activité
 à côté du fil, « Classement de la semaine » (les XP de la semaine de toi et de tes amis, jamais une note). Un palier de série
 du fil est une carte violet profond qui invite à un bravo. **Absents faute de données** (aucune table, aucun serveur) : duel
 express, binôme, ligue, groupes, « Ma classe », fiches partagées. Rien n'est simulé : ils n'apparaissent pas.
+
+## Social exact du design (D-39)
+
+Apparence de l'archive « Social » (web et téléphone), couleurs de D-33. En-tête : « N amis en ligne · M nouveautés » (amis en
+séance partagée, notifications non lues), onglets **Amis / Ma classe / Groupes** (`?onglet=`), recherche d'un ami (les premières
+lettres du pseudo, réponse dans « Ajouter un ami » : `?q=`, lue côté serveur avec `searchUsers`). « En révision maintenant » : une
+carte par ami avec l'anneau d'une heure, le prénom, la matière **seulement si l'ami la partage** et les minutes ; une colonne
+d'avatars sur téléphone. Fil : carte blanche (initiales, « a terminé 30 min de … », il y a 2 h, « +80 XP » en pastille lime, la
+séance sur un panneau pointillé, « Bravo ») ; palier de série = carte Violet profond à confettis qui invite à un bravo.
+« Classement de la semaine » remplace la « Ligue » du design (les XP de la semaine entre amis, sans ligue ni promotion).
+
+**Onglets Ma classe et Groupes** : ils s'ouvrent sur une carte « Pas encore disponible » (`NotImplemented`), rien n'est enregistré.
+
+**Volontairement absents** (aucune table ni serveur ; une PR chacun, avec table, RLS et tests) : fiches partagées et « Réviser la
+fiche », « +40 XP si révisée », commentaires et réactions éclair / cœur, bouton « Rejoindre » d'un ami en séance, duel express,
+groupe (« Prépa bac SES »), binôme, ligue (« Bronze », « Fin dans 2 j », ▲2), « Ma classe ».

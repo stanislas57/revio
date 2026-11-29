@@ -9,11 +9,14 @@ export function FriendList({ friends }: { friends: Friend[] }) {
   return (
     <ul className="grid gap-2 sm:grid-cols-2">
       {sorted.map((f) => (
-        <li key={f.friendshipId} className="flex items-center gap-3 rounded-2xl border bg-card px-3 py-2">
+        <li
+          key={f.friendshipId}
+          className="flex items-center gap-3 [border-radius:24px_20px_26px_22px/22px_26px_20px_24px] border bg-card px-3.5 py-2.5"
+        >
           <UserAvatar user={f.user} live={f.studyingNow} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium break-words">{userLabel(f.user)}</p>
-            <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+            <p className="flex flex-wrap items-center gap-x-3 text-xs text-revio-text-readable">
               <span className="inline-flex items-center gap-1">
                 <Sparkles className="size-3 text-brand-text" aria-hidden /> {f.level.name}
               </span>
