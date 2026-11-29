@@ -3,13 +3,14 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { loadSettings } from "@/modules/profile/server/queries";
 import { todayIso } from "../domain/dates";
-import { GRADE_KINDS, type AcademicSnapshot, type Grade, type Subject } from "../domain/types";
+import { GRADE_KINDS, SUBJECT_KINDS, type AcademicSnapshot, type Grade, type Subject } from "../domain/types";
 
 const subjectRow = z.object({
   id: z.string(),
   name: z.string(),
   coefficient: z.coerce.number(),
   color: z.string().nullable(),
+  kind: z.enum(SUBJECT_KINDS).nullable(),
   teaching_unit: z.string().nullable(),
   semester: z.string().nullable(),
   target_average: z.coerce.number().nullable(),
@@ -42,7 +43,7 @@ export async function getAcademicSnapshot(): Promise<AcademicSnapshot> {
     supabase
       .from("subjects")
       .select(
-        "id, name, coefficient, color, teaching_unit, semester, target_average, archived_at, is_template, created_at",
+        "id, name, coefficient, color, kind, teaching_unit, semester, target_average, archived_at, is_template, created_at",
       )
       .order("created_at", { ascending: true }),
     supabase
@@ -84,6 +85,7 @@ export async function getAcademicSnapshot(): Promise<AcademicSnapshot> {
         name: row.name,
         coefficient: row.coefficient,
         color: row.color,
+        kind: row.kind,
         teachingUnit: row.teaching_unit,
         semester: row.semester,
         targetAverage: row.target_average,

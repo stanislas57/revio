@@ -1,15 +1,26 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
- * Adds a subject on « Importer · ajouter » and checks it on « Mes notes » (where its card is). Waits for the form
- * to be emptied (the sign that the server accepted it) before leaving the page.
+ * Adds a subject on « Importer ou ajouter des matières » and checks it in « Matières et notes ». Waits for the form to
+ * be emptied (the sign that the server accepted it) before leaving the page.
  */
 export async function addSubject(page: Page, name: string, coefficient?: string): Promise<void> {
   await page.goto("/notes/importer#ajouter-matiere");
-  await page.getByLabel("Matière", { exact: true }).fill(name);
-  if (coefficient) await page.getByLabel("Coefficient").fill(coefficient);
-  await page.getByRole("button", { name: "Ajouter la matière" }).click();
-  await expect(page.getByLabel("Matière", { exact: true })).toHaveValue("");
-  await page.goto("/notes");
-  await expect(page.locator("[data-slot=card]", { hasText: name }).first()).toBeVisible();
+  await page.getByLabel("Nom de la matière").fill(name);
+  if (coefficient) await page.getByLabel("Coefficient", { exact: true }).fill(coefficient);
+  await page.getByRole("button", { name: "Enregistrer la matière" }).click();
+  await expect(page.getByLabel("Nom de la matière")).toHaveValue("");
+  await page.goto("/notes/matieres");
+  await expect(page.getByRole("link", { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+}
+
+/** Opens the page of a subject (from « Matières et notes ») and returns its card. */
+export async function openSubject(page: Page, name: string): Promise<Locator> {
+  await page.goto("/notes/matieres");
+  await page
+    .getByRole("link", { name: new RegExp(`^${name}`) })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/notes\/matieres\/[0-9a-f-]{36}$/);
+  return page.locator("[data-slot=card]").filter({ hasText: name }).first();
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSubject } from "./support/notes";
 import { skipOnboarding } from "./support/new-account";
 
 // Connected scenario: needs the local fake Supabase server (scripts/fake-supabase.mjs)
@@ -27,17 +28,17 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
 
   // Validation is done server side too: a coefficient above 100 is refused (on « Importer · ajouter »).
   await page.goto("/notes/importer#ajouter-matiere");
-  await page.getByLabel("Matière", { exact: true }).fill("Maths");
-  await page.getByLabel("Coefficient").fill("500");
-  await page.getByRole("button", { name: "Ajouter la matière" }).click();
+  await page.getByLabel("Nom de la matière").fill("Maths");
+  await page.getByLabel("Coefficient", { exact: true }).fill("500");
+  await page.getByRole("button", { name: "Enregistrer la matière" }).click();
   await expect(page.getByText("Coefficient entre 0 et 100.")).toBeVisible();
 
-  await page.getByLabel("Coefficient").fill("3");
-  await page.getByRole("button", { name: "Ajouter la matière" }).click();
-  await expect(page.getByLabel("Matière", { exact: true })).toHaveValue("");
-  await page.goto("/notes");
-  const card = page.locator("[data-slot=card]", { hasText: "Maths" }).filter({ hasText: "Coef. 3" });
-  await expect(card).toBeVisible();
+  await page.getByLabel("Coefficient", { exact: true }).fill("3");
+  await page.getByRole("button", { name: "Enregistrer la matière" }).click();
+  await expect(page.getByLabel("Nom de la matière")).toHaveValue("");
+  // The subject has its own page, where its grades are added.
+  const card = await openSubject(page, "Maths");
+  await expect(card).toContainText("Coef. 3");
 
   await card.getByRole("button", { name: "Ajouter une note" }).click();
   await card.getByLabel("Note", { exact: true }).fill("8,5");
@@ -58,31 +59,36 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
   await expect(card.getByText("La note dépasse le barème.")).toBeVisible();
   await card.getByRole("button", { name: "Annuler" }).click();
 
-  // Overall target and dashboard gap.
+  // Overall target and dashboard gap (« Mes notes »).
+  await page.goto("/notes");
   await page.getByLabel("Objectif de moyenne (/20)").fill("14");
   await page
     .locator("form", { has: page.locator("#target") })
     .getByRole("button", { name: "Enregistrer" })
     .click();
-  await expect(page.getByText(/Objectif 14,00 : il manque 2,00 points/)).toBeVisible();
+  await expect(page.getByText(/Objectif 14,0 : il manque 2,0 pt/)).toBeVisible();
 
   // Exam.
+  await page.getByRole("button", { name: "Ajouter un examen" }).click();
   await page.getByLabel("Examen", { exact: true }).fill("Partiel de maths");
   await page.getByLabel("Date", { exact: true }).fill("2099-01-15");
   await page.getByRole("button", { name: "Ajouter l'examen" }).click();
   // The exam is in the list, and it is the next one in the summary card.
   await expect(page.getByRole("listitem").filter({ hasText: "Partiel de maths" })).toBeVisible();
+  await page.goto("/notes");
   await expect(page.getByRole("group", { name: "Prochain examen" })).toContainText("Partiel de maths");
 
   // Simulator (its own page): one more grade at coefficient 1 to reach 14 overall → (12*3 + x)/4 >= 14 → x >= 20.
   await page.goto("/notes/simulateur");
+  await page.getByText("Quelle note me faut-il pour atteindre un objectif ?").click();
   await expect(
     page.getByRole("status").filter({ hasText: /pour atteindre|Impossible|garanti/ }),
   ).toBeVisible();
 
   // Delete subject needs a confirmation.
+  const again = await openSubject(page, "Maths");
+  await again.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await again.getByRole("button", { name: "Confirmer" }).click();
   await page.goto("/notes");
-  await card.getByRole("button", { name: "Supprimer", exact: true }).click();
-  await card.getByRole("button", { name: "Confirmer" }).click();
   await expect(page.getByText("Aucune matière pour l'instant")).toBeVisible();
 });

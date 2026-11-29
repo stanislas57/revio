@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { FileText } from "lucide-react";
+import { Camera, FileUp, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import type { ParsedSubject } from "../domain/document-parser";
 import { readDocumentText, TEXT_FAILURE_MESSAGES } from "../domain/document-text";
 import { analyzeDocument, importSubjects } from "../server/import-actions";
@@ -56,6 +56,9 @@ export function DocumentImport() {
   const [text, setText] = useState("");
   const [progress, setProgress] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [analyzing, startAnalyze] = useTransition();
   const [saving, startSave] = useTransition();
 
@@ -98,7 +101,8 @@ export function DocumentImport() {
   }
 
   async function analyze(form: FormData) {
-    const file = form.get("file");
+    const picked = form.get("file");
+    const file = picked instanceof File && picked.size > 0 ? picked : form.get("photo");
     let content = text;
     let fromPicture = false;
     if (file instanceof File && file.size > 0) {
@@ -118,6 +122,8 @@ export function DocumentImport() {
       if (fromPicture) {
         setText(read.text);
         if (fileInput.current) fileInput.current.value = "";
+        if (photoInput.current) photoInput.current.value = "";
+        setFileName(null);
       }
     }
     const res = await analyzeDocument(content).catch(() => null);
@@ -135,192 +141,283 @@ export function DocumentImport() {
     setRows(toRows(res.data.subjects));
   }
 
+  const chosen = rows?.filter((r) => r.include).length ?? 0;
   return (
-    <Card id="importer" className="scroll-mt-20">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="size-5" aria-hidden /> Importer un relevé ou une fiche de matières
-        </CardTitle>
-        <CardDescription>
-          Dépose un relevé de notes, un bulletin ou ta fiche de matières et coefficients : PDF, photo ou scan
-          (JPEG, PNG), CSV ou fichier texte. Le fichier reste sur ton appareil, même une photo : son texte est
-          lu dans ton navigateur, puis seul ce texte est envoyé pour être analysé, sans être enregistré. Tu
-          vérifies les matières proposées avant tout ajout. La lecture est automatique et peut se tromper,
-          surtout sur une photo.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {rows === null ? (
-          <form
-            className="space-y-4"
-            onSubmit={(e) => {
+    <section id="importer" aria-labelledby="importer-titre" className="scroll-mt-20 space-y-4">
+      <div>
+        <h2 id="importer-titre" className="font-heading text-2xl font-bold">
+          Importer un relevé ou une fiche de matières
+        </h2>
+        <p className="text-sm text-revio-text-readable">
+          Revio lit les matières, les notes et les coefficients.
+        </p>
+      </div>
+      {rows === null ? (
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = new FormData(e.currentTarget);
+            setDone(null);
+            setError(null);
+            startAnalyze(() => analyze(form));
+          }}
+        >
+          <div
+            onDragOver={(e) => {
               e.preventDefault();
-              const form = new FormData(e.currentTarget);
-              setDone(null);
-              setError(null);
-              startAnalyze(() => analyze(form));
+              setDragging(true);
             }}
-          >
-            <div className="space-y-2">
-              <Label htmlFor="import-file">Document (25 Mo maximum)</Label>
-              <Input
-                id="import-file"
-                ref={fileInput}
-                name="file"
-                type="file"
-                accept=".pdf,.csv,.txt,text/*,application/pdf,image/*"
-                className="h-11"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="import-text">Ou colle le texte du document</Label>
-              <textarea
-                id="import-text"
-                name="text"
-                rows={4}
-                maxLength={200000}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder={"Mathématiques coef 4 14,5\nAnglais coef 2 12"}
-                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              />
-            </div>
-            <Button type="submit" className="h-11" disabled={analyzing}>
-              {analyzing ? (progress ?? "Lecture…") : "Analyser le document"}
-            </Button>
-            {progress && (
-              <p role="status" className="text-sm text-muted-foreground">
-                La lecture se fait sur ton appareil : garde cette page ouverte.
-              </p>
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              const dropped = e.dataTransfer.files;
+              if (dropped.length > 0 && fileInput.current) {
+                fileInput.current.files = dropped;
+                setFileName(dropped[0]!.name);
+              }
+            }}
+            className={cn(
+              "flex flex-col items-center gap-3 [border-radius:62%_38%_55%_45%/48%_56%_44%_52%] border-2 border-dashed border-primary px-6 py-9 text-center",
+              dragging ? "bg-revio-lilac" : "bg-brand-soft",
             )}
-          </form>
-        ) : (
-          <div className="space-y-4">
-            <p className="text-sm font-medium">Vérifie les {rows.length} lignes proposées, puis importe.</p>
-            {warnings.map((w) => (
-              <p key={w} className="text-sm text-muted-foreground">
-                {w}
-              </p>
-            ))}
-            <ul className="space-y-3">
-              {rows.map((r) => (
-                <li key={r.key} className="space-y-2 rounded-lg border p-3">
-                  <div className="flex flex-wrap items-end gap-3">
-                    <label className="flex min-h-11 items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={r.include}
-                        onChange={(e) => patch(r.key, { include: e.target.checked })}
-                        className="size-5 accent-primary"
-                        aria-label={`Importer ${r.name}`}
-                      />
-                    </label>
-                    <div className="min-w-48 flex-1 space-y-1">
-                      <Label htmlFor={`name-${r.key}`}>Matière</Label>
-                      <Input
-                        id={`name-${r.key}`}
-                        value={r.name}
-                        maxLength={80}
-                        className="h-11"
-                        onChange={(e) => patch(r.key, { name: e.target.value })}
-                      />
-                    </div>
-                    <div className="w-24 space-y-1">
-                      <Label htmlFor={`coef-${r.key}`}>Coef.</Label>
-                      <Input
-                        id={`coef-${r.key}`}
-                        value={r.coefficient}
-                        inputMode="decimal"
-                        className="h-11"
-                        onChange={(e) => patch(r.key, { coefficient: e.target.value })}
-                      />
-                    </div>
-                    {r.grades.map((g, i) => (
-                      <div key={i} className="flex items-end gap-1">
-                        <div className="w-24 space-y-1">
-                          <Label htmlFor={`grade-${r.key}-${i}`}>Note</Label>
-                          <Input
-                            id={`grade-${r.key}-${i}`}
-                            value={g.value}
-                            inputMode="decimal"
-                            className="h-11"
-                            onChange={(e) =>
-                              patch(r.key, {
-                                grades: r.grades.map((x, j) =>
-                                  j === i ? { ...x, value: e.target.value } : x,
-                                ),
-                              })
-                            }
-                          />
-                        </div>
-                        <span className="pb-3 text-sm">/</span>
-                        <div className="w-20 space-y-1">
-                          <Label htmlFor={`max-${r.key}-${i}`}>Barème</Label>
-                          <Input
-                            id={`max-${r.key}-${i}`}
-                            value={g.maxValue}
-                            inputMode="decimal"
-                            className="h-11"
-                            onChange={(e) =>
-                              patch(r.key, {
-                                grades: r.grades.map((x, j) =>
-                                  j === i ? { ...x, maxValue: e.target.value } : x,
-                                ),
-                              })
-                            }
-                          />
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          className="h-11"
-                          aria-label={`Retirer la note ${i + 1} de ${r.name}`}
-                          onClick={() => patch(r.key, { grades: r.grades.filter((_, j) => j !== i) })}
-                        >
-                          ×
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                  {r.notes.map((n) => (
-                    <p key={n} className="text-xs text-muted-foreground">
-                      À vérifier : {n}
-                    </p>
-                  ))}
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-2">
+          >
+            <span
+              aria-hidden
+              className="grid size-[60px] place-items-center rounded-full bg-[image:var(--revio-cta-gradient)] text-white"
+            >
+              <Upload className="size-6" />
+            </span>
+            <p className="font-heading text-lg font-bold">{fileName ?? "Glisse ton bulletin ici"}</p>
+            <p className="text-[13px] text-revio-text-readable">
+              PDF, photo ou capture d&apos;écran · 25 Mo max
+            </p>
+            <Label htmlFor="import-file" className="sr-only">
+              Document (25 Mo maximum)
+            </Label>
+            <input
+              id="import-file"
+              ref={fileInput}
+              name="file"
+              type="file"
+              accept=".pdf,.csv,.txt,text/*,application/pdf,image/*"
+              className="sr-only"
+              onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
+            />
+            <Label htmlFor="import-photo" className="sr-only">
+              Photo prise avec l&apos;appareil
+            </Label>
+            <input
+              id="import-photo"
+              ref={photoInput}
+              name="photo"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
+            />
+            <div className="flex flex-wrap justify-center gap-2.5">
               <Button
                 type="button"
-                className="h-11"
-                disabled={saving || rows.every((r) => !r.include)}
-                onClick={save}
+                className="min-h-11 [border-radius:18px_22px_16px_20px]"
+                onClick={() => fileInput.current?.click()}
               >
-                {saving ? "Import…" : "Importer les lignes cochées"}
+                <FileUp aria-hidden /> Choisir un fichier
               </Button>
               <Button
                 type="button"
-                variant="ghost"
-                className="h-11"
-                disabled={saving}
-                onClick={() => setRows(null)}
+                variant="outline"
+                className="min-h-11 [border-radius:22px_16px_20px_18px] bg-card"
+                onClick={() => photoInput.current?.click()}
               >
-                Annuler
+                <Camera aria-hidden /> Prendre une photo
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Une matière que tu as déjà n&apos;est pas dupliquée : seules ses notes sont ajoutées.
-            </p>
           </div>
-        )}
-        <FormMessage text={error} />
-        {done && (
-          <p role="status" className="text-sm">
-            {done}
+          <div className="space-y-2">
+            <Label htmlFor="import-text">Ou colle le texte du document</Label>
+            <textarea
+              id="import-text"
+              name="text"
+              rows={4}
+              maxLength={200000}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={"Mathématiques coef 4 14,5\nAnglais coef 2 12"}
+              className="w-full rounded-2xl border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            />
+          </div>
+          <Button
+            type="submit"
+            size="lg"
+            className="min-h-12 [border-radius:18px_26px_20px_24px] px-6"
+            disabled={analyzing}
+          >
+            {analyzing ? (progress ?? "Lecture…") : "Analyser le document"}
+          </Button>
+          {progress && (
+            <p role="status" className="text-sm text-revio-text-readable">
+              La lecture se fait sur ton appareil : garde cette page ouverte.
+            </p>
+          )}
+          <p className="text-xs text-revio-text-readable">
+            Le fichier reste sur ton appareil, même une photo : son texte est lu dans ton navigateur, puis
+            seul ce texte est envoyé pour être analysé, sans être enregistré. Tu vérifies les matières
+            proposées avant tout ajout. La lecture est automatique et peut se tromper, surtout sur une photo.
           </p>
-        )}
-      </CardContent>
-    </Card>
+        </form>
+      ) : (
+        <div className="space-y-4 [border-radius:40px_32px_44px_36px/36px_44px_32px_40px] border bg-card p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-sm font-medium">Vérifie les {rows.length} lignes proposées, puis importe.</p>
+            <span className="text-xs font-semibold text-brand-text">
+              {rows.length} matière{rows.length > 1 ? "s" : ""} trouvée{rows.length > 1 ? "s" : ""}
+            </span>
+          </div>
+          {warnings.map((w) => (
+            <p key={w} className="text-sm text-revio-text-readable">
+              {w}
+            </p>
+          ))}
+          <ul className="space-y-2.5">
+            {rows.map((r, n) => (
+              <li
+                key={r.key}
+                className={cn(
+                  "space-y-2 p-3",
+                  r.notes.length > 0
+                    ? "bg-revio-social-soft"
+                    : n % 2 === 0
+                      ? "bg-brand-soft"
+                      : "border bg-card",
+                  n % 2 ? "[border-radius:16px_20px_18px_22px]" : "[border-radius:20px_16px_22px_18px]",
+                )}
+              >
+                <div className="flex flex-wrap items-end gap-3">
+                  <label className="flex min-h-11 items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={r.include}
+                      onChange={(e) => patch(r.key, { include: e.target.checked })}
+                      className="size-5 accent-primary"
+                      aria-label={`Importer ${r.name}`}
+                    />
+                  </label>
+                  <div className="min-w-48 flex-1 space-y-1">
+                    <Label htmlFor={`name-${r.key}`}>Matière</Label>
+                    <Input
+                      id={`name-${r.key}`}
+                      value={r.name}
+                      maxLength={80}
+                      className="h-11"
+                      onChange={(e) => patch(r.key, { name: e.target.value })}
+                    />
+                  </div>
+                  <div className="w-24 space-y-1">
+                    <Label htmlFor={`coef-${r.key}`}>Coef.</Label>
+                    <Input
+                      id={`coef-${r.key}`}
+                      value={r.coefficient}
+                      inputMode="decimal"
+                      className="h-11"
+                      onChange={(e) => patch(r.key, { coefficient: e.target.value })}
+                    />
+                  </div>
+                  {r.grades.map((g, i) => (
+                    <div key={i} className="flex items-end gap-1">
+                      <div className="w-24 space-y-1">
+                        <Label htmlFor={`grade-${r.key}-${i}`}>Note</Label>
+                        <Input
+                          id={`grade-${r.key}-${i}`}
+                          value={g.value}
+                          inputMode="decimal"
+                          className="h-11"
+                          onChange={(e) =>
+                            patch(r.key, {
+                              grades: r.grades.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)),
+                            })
+                          }
+                        />
+                      </div>
+                      <span className="pb-3 text-sm">/</span>
+                      <div className="w-20 space-y-1">
+                        <Label htmlFor={`max-${r.key}-${i}`}>Barème</Label>
+                        <Input
+                          id={`max-${r.key}-${i}`}
+                          value={g.maxValue}
+                          inputMode="decimal"
+                          className="h-11"
+                          onChange={(e) =>
+                            patch(r.key, {
+                              grades: r.grades.map((x, j) =>
+                                j === i ? { ...x, maxValue: e.target.value } : x,
+                              ),
+                            })
+                          }
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="h-11"
+                        aria-label={`Retirer la note ${i + 1} de ${r.name}`}
+                        onClick={() => patch(r.key, { grades: r.grades.filter((_, j) => j !== i) })}
+                      >
+                        ×
+                      </Button>
+                    </div>
+                  ))}
+                  <span
+                    className={cn(
+                      "pb-3 text-xs font-bold",
+                      r.notes.length > 0 ? "text-revio-social-text" : "text-revio-text-readable",
+                    )}
+                  >
+                    {r.notes.length > 0 ? "À vérifier" : "Lu"}
+                  </span>
+                </div>
+                {r.notes.map((n) => (
+                  <p key={n} className="text-xs text-revio-text-readable">
+                    À vérifier : {n}
+                  </p>
+                ))}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap justify-end gap-2.5">
+            <Button
+              type="button"
+              variant="ghost"
+              className="min-h-12"
+              disabled={saving}
+              onClick={() => setRows(null)}
+            >
+              Annuler
+            </Button>
+            <Button
+              type="button"
+              variant="gradient"
+              size="lg"
+              className="min-h-12 [border-radius:18px_26px_20px_24px] px-6"
+              disabled={saving || chosen === 0}
+              onClick={save}
+            >
+              {saving ? "Import…" : `Ajouter ${chosen === 1 ? "la matière" : `les ${chosen} matières`}`}
+            </Button>
+          </div>
+          <p className="text-xs text-revio-text-readable">
+            Une matière que tu as déjà n&apos;est pas dupliquée : seules ses notes sont ajoutées.
+          </p>
+        </div>
+      )}
+      <FormMessage text={error} />
+      {done && (
+        <p role="status" className="text-sm">
+          {done}
+        </p>
+      )}
+    </section>
   );
 }

@@ -320,3 +320,14 @@ Revues lors de l'audit du 27/11/2026.
 - **Calculs, conventions Revio** : créneaux libres de 45 min (8 h–21 h, 3 h de révision par jour au plus), série d'étude (≥ 10 min
   par jour). Rien n'est planifié sans appui de la personne.
 - **Numéro** : deux décisions portent « D-33 » (couleurs, répertoire des matières) ; à renuméroter par Stan ou Charles.
+
+### D-37 — Notes exact du design et fonctions simples (décidée par Charles le 29/11/2026, sans relecture de Stan)
+
+- **Apparence** : Mes notes, Simulateur et scénarios, Répartir mon temps, Importer · ajouter refaits à l'identique de l'archive
+  (web et téléphone), couleurs de D-33. Module `academic` (à Stan) modifié ; la logique de calcul des moyennes n'a pas changé.
+- **Nouvelle migration** `20261129110000_subject_kind.sql` : `subjects.kind` (spécialité, tronc commun, option), facultatif,
+  informatif ; RLS inchangée, cas ajoutés à `scripts/test-rls.mjs`.
+- **Conventions Revio** : repères de mention 12 / 14 / 16 (bac, indicatif) ; « évolution » = moyenne actuelle − moyenne avant le
+  1er du mois (notes datées) ; placement de la semaine (8 h–21 h, 3 h par jour au plus, jour de repos) ; minutes du jour = objectif
+  quotidien réparti selon les priorités. Rien n'est prévu sur ce que la révision rapportera.
+- **Hors de cette PR** : « Prêt à X % » et heures d'examen (avec la PR des éléments « bientôt »), bascule Trimestre / Année.

@@ -11,7 +11,8 @@ export function TargetForm({ target }: { target: number | null }) {
   const [pending, start] = useTransition();
   return (
     <form
-      className="flex flex-wrap items-end gap-2"
+      id="objectif"
+      className="flex scroll-mt-20 flex-wrap items-end gap-3 [border-radius:28px_22px_30px_24px/24px_30px_22px_28px] bg-brand-soft p-4"
       onSubmit={(e) => {
         e.preventDefault();
         const raw = String(new FormData(e.currentTarget).get("target") ?? "").trim();
@@ -32,7 +33,7 @@ export function TargetForm({ target }: { target: number | null }) {
           placeholder="10"
         />
       </div>
-      <Button type="submit" variant="outline" disabled={pending}>
+      <Button type="submit" disabled={pending} className="min-h-11">
         {pending ? "…" : "Enregistrer"}
       </Button>
       <FormMessage text={error} />

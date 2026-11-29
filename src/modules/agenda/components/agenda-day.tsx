@@ -10,7 +10,7 @@ import { durationMinutes, formatDuration, itemState, lunchBreak, progress } from
 import { KIND_LABELS, PLAN_STATUS_LABELS, type AgendaItem, type CalendarEvent } from "../domain/types";
 import { deleteEvent } from "../server/actions";
 import { setPlanStatus } from "@/modules/planning/server/actions";
-import { cardClass, subTextClass, tintOf } from "./kind-style";
+import { cardClass, colorOf, subTextClass, tintOf } from "./kind-style";
 import { cardRadius } from "./organic";
 import { EventForm } from "./event-form";
 
@@ -22,7 +22,7 @@ type Props = {
   items: AgendaItem[];
   conflicts: Set<string>;
   events: Map<string, CalendarEvent>;
-  subjects: { id: string; name: string }[];
+  subjects: { id: string; name: string; color?: string | null }[];
 };
 
 /** The cards of the design are shifted a little, one after the other, so the timeline does not look ruled. */
@@ -123,7 +123,11 @@ export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, s
                       now ? "px-4 py-3.5" : "px-3.5 py-3",
                       now
                         ? "bg-card text-foreground shadow-[0_0_0_2px_var(--revio-social),0_10px_22px_rgba(225,29,143,0.16)]"
-                        : cardClass(item.kind, tintOf(item.subjectId, subjects)),
+                        : cardClass(
+                            item.kind,
+                            tintOf(item.subjectId, subjects),
+                            colorOf(item.subjectId, subjects),
+                          ),
                     )}
                   >
                     <div className="space-y-0.5">

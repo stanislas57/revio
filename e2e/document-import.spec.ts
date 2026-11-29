@@ -49,7 +49,7 @@ test("a transcript PDF is read, checked by the user, then imported without being
   await expect(page.locator("#name-0")).toHaveValue("Mathématiques");
   // The user corrects a line before importing.
   await page.locator("#coef-0").fill("5");
-  await page.getByRole("button", { name: "Importer les lignes cochées" }).click();
+  await page.getByRole("button", { name: /^Ajouter (la matière|les \d+ matières)$/ }).click();
   await expect(page.getByText("2 matières et 2 notes ajoutées.")).toBeVisible();
 
   await page.goto("/notes");
@@ -69,15 +69,15 @@ test("pasted text and a CSV work; an unchecked line is not imported; a second im
   });
   await page.getByRole("button", { name: "Analyser le document" }).click();
   await page.getByRole("checkbox", { name: "Importer Éducation physique et sportive" }).uncheck();
-  await page.getByRole("button", { name: "Importer les lignes cochées" }).click();
+  await page.getByRole("button", { name: /^Ajouter (la matière|les \d+ matières)$/ }).click();
   await expect(page.getByText("1 matière et 1 note ajoutées.")).toBeVisible();
 
   await page.getByLabel("Ou colle le texte du document").fill("Philosophie 15");
   await page.getByRole("button", { name: "Analyser le document" }).click();
-  await page.getByRole("button", { name: "Importer les lignes cochées" }).click();
+  await page.getByRole("button", { name: /^Ajouter (la matière|les \d+ matières)$/ }).click();
   await expect(page.getByText("0 matière et 1 note ajoutées.")).toBeVisible();
-  await page.goto("/notes");
-  await expect(page.locator("[data-slot=card-title]", { hasText: "Philosophie" })).toHaveCount(1);
+  await page.goto("/notes/matieres");
+  await expect(page.getByRole("link", { name: /^Philosophie/ })).toHaveCount(1);
 });
 
 test("a file that is not a document is refused with a clear message", async ({ page }) => {
@@ -185,7 +185,7 @@ test("a scanned PDF (pictures only) is read like a photo", async ({ page }) => {
   await page.getByRole("button", { name: "Analyser le document" }).click();
   await expect(page.getByText(/Vérifie les 3 lignes proposées/)).toBeVisible({ timeout: 90_000 });
   await expect(page.locator("#name-2")).toHaveValue("Anglais");
-  await page.getByRole("button", { name: "Importer les lignes cochées" }).click();
+  await page.getByRole("button", { name: /^Ajouter (la matière|les \d+ matières)$/ }).click();
   await expect(page.getByText("3 matières et 3 notes ajoutées.")).toBeVisible();
 });
 

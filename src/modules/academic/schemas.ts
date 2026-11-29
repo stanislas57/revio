@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GRADE_KINDS } from "./domain/types";
+import { GRADE_KINDS, SUBJECT_KINDS } from "./domain/types";
 import { isIsoDate } from "./domain/dates";
 
 const optionalText = (max: number) =>
@@ -26,6 +26,12 @@ export const subjectSchema = z.object({
   teachingUnit: optionalText(80),
   semester: optionalText(40),
   targetAverage: average.nullish().transform((v) => v ?? null),
+  // Left out (undefined) = unchanged when editing; null = cleared.
+  kind: z.enum(SUBJECT_KINDS).nullish(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, { error: "Couleur invalide." })
+    .nullish(),
 });
 export type SubjectInput = z.input<typeof subjectSchema>;
 
@@ -81,3 +87,21 @@ export const scenarioSchema = z.object({
     .max(20, { error: "20 notes hypothétiques au maximum." }),
 });
 export type ScenarioInput = z.input<typeof scenarioSchema>;
+
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: "Heure invalide." });
+
+/** The revision blocks of « Répartir mon temps » that the person places in the agenda. */
+export const planBlocksSchema = z
+  .array(
+    z
+      .object({
+        subjectId: z.uuid({ error: "Matière invalide." }),
+        date: isoDate,
+        startTime: hhmm,
+        endTime: hhmm,
+      })
+      .refine((b) => b.startTime < b.endTime, { error: "Un créneau finit après son début." }),
+  )
+  .min(1, { error: "Rien à placer." })
+  .max(40, { error: "40 créneaux au maximum." });
+export type PlanBlocksInput = z.input<typeof planBlocksSchema>;

@@ -23,17 +23,34 @@ export function ScenarioSimulator({
   saved,
   onSave,
   onDelete,
+  showSaved = true,
+  initial,
 }: {
   subjects: Subject[];
   saved: SavedScenario[];
   onSave: (input: ScenarioInput) => Promise<ActionResult<{ id: string }>>;
   onDelete: (id: string) => Promise<ActionResult<{ id: string }>>;
+  /** False when the saved scenarios are listed elsewhere (the panel of the simulator page). */
+  showSaved?: boolean;
+  /** A scenario to start from (the parent remounts the component, with a new `key`, to load another). */
+  initial?: SavedScenario;
 }) {
-  const [nextKey, setNextKey] = useState(2);
-  const [rows, setRows] = useState<Row[]>([
-    { key: 1, subjectId: subjects[0]?.id ?? "", value: "", max: "20", coef: "1" },
-  ]);
-  const [name, setName] = useState("");
+  const start0 = initial?.hypotheses
+    .filter((h) => subjects.some((s) => s.id === h.subjectId))
+    .map((h, i): Row => ({
+      key: i + 1,
+      subjectId: h.subjectId,
+      value: String(h.value).replace(".", ","),
+      max: String(h.maxValue).replace(".", ","),
+      coef: String(h.coefficient).replace(".", ","),
+    }));
+  const [nextKey, setNextKey] = useState((start0?.length ?? 0) + 2 > 2 ? (start0?.length ?? 0) + 1 : 2);
+  const [rows, setRows] = useState<Row[]>(
+    start0 && start0.length > 0
+      ? start0
+      : [{ key: 1, subjectId: subjects[0]?.id ?? "", value: "", max: "20", coef: "1" }],
+  );
+  const [name, setName] = useState(start0 && start0.length > 0 ? (initial?.name ?? "") : "");
   const [pending, startTransition] = useTransition();
 
   const parsed = useMemo(() => {
@@ -230,7 +247,7 @@ export function ScenarioSimulator({
           </Button>
         </div>
 
-        {saved.length > 0 && (
+        {showSaved && saved.length > 0 && (
           <section aria-labelledby="sc-saved" className="space-y-2">
             <h3 id="sc-saved" className="text-sm font-semibold">
               Mes scénarios ({saved.length}/20)

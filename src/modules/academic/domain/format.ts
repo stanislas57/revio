@@ -30,3 +30,20 @@ export function parseDecimal(input: string): number {
   if (!/^-?\d+(\.\d+)?$/.test(normalised)) return Number.NaN;
   return Number(normalised);
 }
+
+const oneDecimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** 13.84 → "13,8": the figure of the lists and cards (the detail of a subject keeps two decimals). */
+export function formatAverage1(value: number): string {
+  return oneDecimal.format(value);
+}
+/** +0.6 → "+0,6", -0.3 → "−0,3" (a real minus sign), 0 → "0,0". */
+export function formatDelta1(value: number): string {
+  const s = oneDecimal.format(Math.abs(value));
+  return value > 0.049 ? `+${s}` : value < -0.049 ? `−${s}` : s;
+}
+/** 90 → "1 h 30", 420 → "7 h", 45 → "45 min". */
+export function formatMinutes(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
+}

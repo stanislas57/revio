@@ -23,6 +23,9 @@ function subjectColumns(d: ReturnType<typeof subjectSchema.parse>) {
     teaching_unit: d.teachingUnit,
     semester: d.semester,
     target_average: d.targetAverage,
+    // Only what the form sent: a form that does not know the kind or the colour must not erase them.
+    ...(d.kind !== undefined && { kind: d.kind }),
+    ...(d.color !== undefined && { color: d.color }),
   };
 }
 

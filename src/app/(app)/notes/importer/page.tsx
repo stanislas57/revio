@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AddSubjectForm } from "@/modules/academic/components/add-subject-form";
 import { BackToNotes } from "@/modules/academic/components/back-to-notes";
 import { DocumentImport } from "@/modules/academic/components/document-import";
-import { SubjectForm } from "@/modules/academic/components/subject-form";
 import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Importer ou ajouter une matière" };
@@ -11,24 +10,27 @@ export const metadata: Metadata = { title: "Importer ou ajouter une matière" };
 export default async function ImportPage() {
   await requireUser();
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <BackToNotes />
-        <PageHeader
-          title="Importer · ajouter"
-          description="Un relevé ou une fiche de matières, ou une matière à la main."
-        />
+        <PageHeader title="Importer ou ajouter des matières" />
       </div>
-      <DocumentImport />
-      <Card id="ajouter-matiere" className="scroll-mt-20">
-        <CardHeader>
-          <CardTitle>Ajouter une matière</CardTitle>
-          <CardDescription>Le coefficient sert à pondérer ta moyenne générale.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SubjectForm />
-        </CardContent>
-      </Card>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <DocumentImport />
+        <section
+          id="ajouter-matiere"
+          aria-labelledby="ajouter-titre"
+          className="scroll-mt-20 [border-radius:44px_34px_48px_38px/38px_46px_34px_44px] border bg-card p-6 shadow-[0_18px_44px_rgba(123,47,247,0.07)]"
+        >
+          <h2 id="ajouter-titre" className="font-heading text-2xl font-bold">
+            Ajouter une matière
+          </h2>
+          <p className="mb-4 text-sm text-revio-text-readable">
+            À la main, si elle n&apos;est pas sur ton bulletin.
+          </p>
+          <AddSubjectForm />
+        </section>
+      </div>
     </div>
   );
 }

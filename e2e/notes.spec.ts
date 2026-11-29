@@ -105,19 +105,16 @@ test("Mes notes: the average, the next exam and the way to the other pages", asy
 
   await expect(page.getByRole("heading", { name: "Mes notes" })).toBeVisible();
   const average = page.getByRole("group", { name: "Moyenne générale" });
-  await expect(average).toContainText("13,80");
-  await expect(average).toContainText("9 notes prises en compte");
+  await expect(average).toContainText("13,8");
+  await expect(average).toContainText("Mention Bien à 0,2 pt");
   const exam = page.getByRole("group", { name: "Prochain examen" });
   await expect(exam).toContainText("DS de Maths");
   await expect(exam).toContainText("Dans 2 jours");
 
-  // Four subjects, in tinted cards; the averages are Revio's convention, and it says so.
-  await expect(page.locator("#matieres ~ [data-slot=card] [data-slot=card-title]")).toHaveText([
-    "Maths",
-    "Philosophie",
-    "SVT",
-    "Histoire-Géo",
-  ]);
+  // Four subjects, one row each; the averages are Revio's convention, and it says so.
+  await expect(
+    page.getByRole("region", { name: "Matières et notes" }).locator("ul > li strong"),
+  ).toContainText(["Maths", "Philosophie", "SVT", "Histoire-Géo"]);
   await expect(page.getByText(/convention Revio/).first()).toBeVisible();
 
   // The links lead to the sub-pages.
@@ -132,7 +129,7 @@ test("Mes notes: the average, the next exam and the way to the other pages", asy
   await page.goto("/notes");
   await page.getByRole("link", { name: "Importer un relevé" }).click();
   await expect(page).toHaveURL(/\/notes\/importer#importer$/);
-  await expect(page.getByRole("heading", { name: "Importer · ajouter" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Importer ou ajouter des matières" })).toBeVisible();
 });
 
 test("Accueil: the notes card shows the average and leads to Notes", async ({ page }) => {
@@ -140,7 +137,7 @@ test("Accueil: the notes card shows the average and leads to Notes", async ({ pa
   await page.goto("/accueil");
   // The notes themselves moved to Notes: none of their forms is left on the home page.
   await expect(page.getByLabel("Objectif de moyenne (/20)")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Ajouter la matière" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Enregistrer la matière" })).toHaveCount(0);
   const card = page.getByRole("link", { name: "Voir mes notes" });
   await expect(card).toBeVisible();
   await expect(page.locator("main")).toContainText("13,80");
@@ -151,7 +148,7 @@ test("Accueil: the notes card shows the average and leads to Notes", async ({ pa
 test("with no subject yet, the simulator and the time split say what to do first", async ({ page }) => {
   await newAccount(page, "empty");
   for (const [path, title] of [
-    ["/notes/simulateur", "Simulateur"],
+    ["/notes/simulateur", "Simulateur & scénarios"],
     ["/notes/temps", "Répartir mon temps"],
   ] as const) {
     await page.goto(path);
@@ -176,9 +173,14 @@ test("mobile: the Notes tab, no horizontal scroll, 44 px targets", async ({ page
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
-  const small = await page
-    .getByRole("group", { name: "Aller plus loin" })
-    .getByRole("link")
-    .evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 44).length);
+  // On a phone the page is the average and one tile per screen (the web page shows them all at once).
+  const tiles = page.getByRole("list", { name: "Mes notes" }).getByRole("link");
+  await expect(tiles).toHaveCount(6);
+  const small = await tiles.evaluateAll(
+    (els) => els.filter((e) => e.getBoundingClientRect().height < 44).length,
+  );
   expect(small).toBe(0);
+  await tiles.filter({ hasText: "Matières et notes" }).click();
+  await expect(page).toHaveURL(/\/notes\/matieres$/);
+  await expect(page.getByRole("heading", { name: "Matières et notes" }).first()).toBeVisible();
 });

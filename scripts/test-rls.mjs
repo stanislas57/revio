@@ -400,6 +400,19 @@ ok(
 const AG = (await as(B, `insert into subjects (name, coefficient) values ('Droit', 2) returning id`))
   .rows?.[0]?.id;
 const ev = (cols, vals, params) => as(B, `insert into calendar_events (${cols}) values (${vals})`, params);
+// subjects.kind: optional, three values, private like the subject itself
+ok(
+  "B sets the kind of a subject, C cannot see or change it",
+  !(await as(B, `update subjects set kind = 'specialty' where name = 'Droit'`)).error &&
+    (await as(B, `select kind from subjects where name = 'Droit'`)).rows?.[0]?.kind === "specialty" &&
+    (await as(C, `select kind from subjects`)).rows?.length === 0 &&
+    (await as(C, `update subjects set kind = 'core' returning id`)).rows?.length === 0,
+);
+ok(
+  "a subject kind outside specialty / core / option is refused",
+  !!(await as(B, `update subjects set kind = 'hack' where name = 'Droit'`)).error,
+);
+
 ok(
   "B creates a timed event",
   !(
