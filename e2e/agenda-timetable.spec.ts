@@ -88,10 +88,10 @@ test("week: cards sit at their time, the cards and the footer add up, a card lea
   await expect(page.getByRole("heading", { name: "Emploi du temps" })).toBeVisible();
   await expect(page.getByText("Semaine du 7 au 13 décembre")).toBeVisible();
 
-  // Summary: real figures only (4 h 45 of classes, 1 h 30 of revision), and the next test with its countdown.
-  await expect(page.getByRole("group", { name: "Cours cette semaine" })).toContainText("4 h 45");
-  await expect(page.getByRole("group", { name: "Cours cette semaine" })).toContainText("3 cours");
+  // Summary: real figures only (1 h 30 of revision planned, no session yet so nothing is « révisé »), the free
+  // slots Revio found, and the next test with its countdown.
   await expect(page.getByRole("group", { name: "Révision prévue cette semaine" })).toContainText("1 h 30");
+  await expect(page.getByRole("group", { name: "Créneaux libres" })).toContainText("Tout planifier");
   await expect(page.getByRole("group", { name: "Prochain contrôle" })).toContainText("DS de Maths");
   await expect(page.getByRole("group", { name: "Prochain contrôle" })).toContainText(
     /Demain|J-\d+|Aujourd'hui/,
@@ -124,16 +124,16 @@ test("day: the week strip, the timeline of the day, and a past day is all done",
   const strip = page.getByRole("navigation", { name: "Jours de la semaine" });
   await expect(strip.getByRole("link")).toHaveCount(7);
   await expect(strip.locator('a[aria-current="date"]')).toContainText("7");
-  await strip.getByRole("link", { name: /^mar 8 décembre 2026, 1 élément$/ }).click();
+  await strip.getByRole("link", { name: /^mar\.? 8 décembre 2026, 1 élément$/ }).click();
   await expect(page).toHaveURL(/date=2026-12-08/);
   await expect(page.getByRole("region", { name: /mardi 8 décembre 2026/ }).getByText("SVT")).toBeVisible();
 
   // Three timed items on Monday, in time order.
   await page.goto("/agenda?vue=jour&date=2026-12-07");
   const day = page.getByRole("region", { name: /lundi 7 décembre 2026/ });
-  const titles = await day.locator("ul > li p.text-lg").allTextContents();
+  const titles = await day.locator("ul > li p.font-heading").allTextContents();
   expect(titles).toEqual(["Maths", "Philosophie", "Révision Chimie"]);
-  await expect(day.getByText("08:00–10:00 · 2 h")).toBeVisible();
+  await expect(day.getByText("08:00 – 10:00 · 2 h")).toBeVisible();
   // Nothing is "in progress" on another day than today.
   await expect(day.getByText("En cours")).toHaveCount(0);
 });
@@ -147,7 +147,7 @@ test("month: a test day is marked, and « À venir » lists the next tests", asy
   await expect(upcoming.getByText(/Demain|J-\d+|Aujourd'hui/)).toBeVisible();
   // The legend names every colour.
   const legend = page.getByRole("list", { name: "Légende" });
-  for (const label of ["Cours", "Révision", "Contrôle", "Indisponible"]) {
+  for (const label of ["Série", "Contrôle", "Révision prévue"]) {
     await expect(legend.getByText(label, { exact: true })).toBeVisible();
   }
 });
@@ -184,4 +184,30 @@ test("« Planning de révision » sits under « Ajouter à l'agenda »", async (
   expect(add).not.toBeNull();
   expect(plan).not.toBeNull();
   expect(plan!.y).toBeGreaterThan(add!.y);
+});
+
+test("week: « Tout planifier » plans the suggested slots, and a place shows on the card", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await seededAccount(page);
+
+  // A place is typed when the event is edited, and written on its card in the day, then in the week.
+  await page.goto("/agenda?vue=jour&date=2026-12-07");
+  const day = page.getByRole("region", { name: /lundi 7 décembre 2026/ });
+  await day.getByRole("button", { name: "Modifier Maths" }).click();
+  await day.getByLabel("Lieu (facultatif)").fill("Salle A14");
+  await day.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(day.getByText("Salle A14").first()).toBeVisible();
+  await page.goto("/agenda?vue=semaine&date=2026-12-07");
+  const monday = page.getByRole("list", { name: "lundi 7 décembre 2026", exact: true });
+  await expect(monday.getByRole("link", { name: /Maths.*Salle A14/ })).toBeVisible();
+
+  // The free slots Revio found are planned in one press: 3 × 45 minutes more revision.
+  const planned = page.getByRole("group", { name: "Révision prévue cette semaine" });
+  await expect(planned).toContainText("1 h 30");
+  const free = page.getByRole("group", { name: "Créneaux libres" });
+  await expect(free).toContainText("3 créneaux libres");
+  await free.getByRole("button", { name: /Tout planifier/ }).click();
+  await expect(planned).toContainText("3 h 45");
 });

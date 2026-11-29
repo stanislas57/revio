@@ -8,8 +8,9 @@ matières dans un document importé (`document-parser.ts`). Il est **généré**
 
 - Un nom connu reçoit son orthographe complète : `MATHEMATIQUES` → « Mathématiques », `HIST-GEO` →
   « Histoire-géographie » (avec une note « lu « HIST-GEO » »), `ANGLAIS LV1` → « Anglais LV1 ».
-- Un nom absent du répertoire est **quand même proposé**, avec la note « Absente du répertoire des matières de
-  Revio ». Le répertoire aide la lecture, il ne décide jamais seul : l'utilisateur vérifie chaque ligne.
+- Un nom absent du répertoire **n'est pas proposé** (D-35) : l'écran indique seulement combien de lignes ont été
+  ignorées, et l'utilisateur ajoute à la main une vraie matière manquante. L'utilisateur vérifie toujours chaque
+  ligne proposée.
 - Les mots du document ne sont jamais remplacés par d'autres mots (« des » / « d' »), seulement complétés
   (accents, abréviations).
 

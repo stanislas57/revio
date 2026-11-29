@@ -28,8 +28,8 @@ test.describe("first run", () => {
     await page.getByRole("link", { name: "Ajouter ma première matière" }).click();
     await expect(page).toHaveURL(/\/notes\/importer#ajouter-matiere$/);
     await expect(page.locator("#ajouter-matiere")).toContainText("Ajouter une matière"); // the anchor exists
-    await expect(page.getByText("Ajouter une matière", { exact: true })).toBeInViewport();
-    await expect(page.getByLabel("Matière", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ajouter une matière" })).toBeInViewport();
+    await expect(page.getByLabel("Nom de la matière")).toBeVisible();
   });
 
   test("Focus: no session yet, the button leads to the start form", async ({ page }) => {

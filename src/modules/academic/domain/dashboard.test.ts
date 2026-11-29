@@ -18,6 +18,7 @@ const subject = (id: string, extra: Partial<Subject> = {}): Subject => ({
   name: id,
   coefficient: 1,
   color: null,
+  kind: null,
   teachingUnit: null,
   semester: "S1",
   targetAverage: null,

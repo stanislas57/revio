@@ -1,29 +1,35 @@
 import { daysBetween, formatLongDate } from "../domain/dates";
 import { countdownLabel } from "../domain/timetable";
 import type { ExamItem } from "../domain/types";
+import { blobRadius, cardRadius } from "./organic";
 
 const month = new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" });
 
-/** "À venir" under the month: the next tests with a countdown. Only real exams. */
+/** « À venir » under the month, as in the design: the next tests with a date blob and a countdown. Only real exams. */
 export function UpcomingExams({ exams, today }: { exams: ExamItem[]; today: string }) {
   return (
     <section aria-labelledby="a-venir" className="space-y-3">
-      <h2 id="a-venir" className="text-lg font-extrabold">
+      <h2 id="a-venir" className="font-heading text-lg font-bold">
         À venir
       </h2>
       {exams.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aucun contrôle à venir.</p>
+        <p className="text-sm text-revio-text-readable">Aucun contrôle à venir.</p>
       ) : (
-        <ul className="space-y-2">
-          {exams.map((e) => {
+        <ul className="space-y-2.5">
+          {exams.map((e, i) => {
             const gap = daysBetween(today, e.examOn);
             return (
-              <li key={e.id} className="flex items-center gap-3 rounded-3xl border bg-card p-3 text-left">
+              <li
+                key={e.id}
+                style={cardRadius(i + 2)}
+                className="flex items-center gap-3 border bg-card py-2 pr-3 pl-2 text-left"
+              >
                 <span
                   aria-hidden
-                  className="grid size-12 shrink-0 place-items-center rounded-full bg-[image:var(--revio-exam-gradient)] text-white"
+                  style={blobRadius(i)}
+                  className="grid size-11 shrink-0 place-items-center bg-[image:var(--revio-exam-gradient)] text-white"
                 >
-                  <span className="text-center text-base leading-none font-extrabold">
+                  <span className="text-center font-heading text-base leading-none font-bold">
                     {Number(e.examOn.slice(8))}
                     <span className="block text-[10px] font-semibold">
                       {month.format(new Date(`${e.examOn}T00:00:00Z`))}
@@ -31,8 +37,8 @@ export function UpcomingExams({ exams, today }: { exams: ExamItem[]; today: stri
                   </span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{e.title}</span>
-                  <span className="block text-sm text-muted-foreground first-letter:uppercase">
+                  <span className="block truncate font-heading text-sm font-bold">{e.title}</span>
+                  <span className="block text-xs text-revio-text-readable first-letter:uppercase">
                     {formatLongDate(e.examOn)}
                   </span>
                 </span>

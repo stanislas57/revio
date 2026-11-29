@@ -303,7 +303,36 @@ Revues lors de l'audit du 27/11/2026.
   sur deux. Les mots sont remis en lignes par leur position (un tableau est lu colonne par colonne), l'écran signale
   que le texte vient d'une image et le rend modifiable pour le corriger. Toujours une proposition à vérifier.
 
-### D-35 — Mots de passe renforcés et répertoire des comptes (demandé par Stan le 29/11/2026, sans relecture de Charles)
+### D-35 — L'import ne propose que les matières du répertoire (demandé par Stan le 29/11/2026, sans relecture de Charles)
+
+- Remplace la règle « il aide, il ne filtre pas » de D-33 : après un essai sur une photo, l'import proposait trop de
+  lignes qui ne sont pas des matières (texte mal lu, malus, pôles, compétences).
+- Un nom absent de `subject-catalog.json` est **ignoré** ; l'écran dit combien de lignes l'ont été. Revers : une
+  vraie matière absente du répertoire (cours propre à une école) doit être ajoutée à la main, ou ajoutée au
+  répertoire (`scripts/data/subjects-curated.json`).
+
+### D-36 — Agenda exact du design et premières fonctions (décidée par Charles le 29/11/2026, sans relecture de Stan)
+
+- **Apparence** : Agenda refait à l'identique de l'archive (semaine, jour, mois), couleurs de D-33 ; menu et ordre de D-29 / D-31
+  inchangés. Module `agenda` (à Stan) modifié sans changement de structure.
+- **Nouvelle migration** `20261129100000_event_location.sql` : `calendar_events.location` (facultatif, 60 caractères), RLS
+  inchangée (propriétaire), cas ajoutés à `scripts/test-rls.mjs`.
+- **Calculs, conventions Revio** : créneaux libres de 45 min (8 h–21 h, 3 h de révision par jour au plus), série d'étude (≥ 10 min
+  par jour). Rien n'est planifié sans appui de la personne.
+- **Numéro** : deux décisions portent « D-33 » (couleurs, répertoire des matières) ; à renuméroter par Stan ou Charles.
+
+### D-37 — Notes exact du design et fonctions simples (décidée par Charles le 29/11/2026, sans relecture de Stan)
+
+- **Apparence** : Mes notes, Simulateur et scénarios, Répartir mon temps, Importer · ajouter refaits à l'identique de l'archive
+  (web et téléphone), couleurs de D-33. Module `academic` (à Stan) modifié ; la logique de calcul des moyennes n'a pas changé.
+- **Nouvelle migration** `20261129110000_subject_kind.sql` : `subjects.kind` (spécialité, tronc commun, option), facultatif,
+  informatif ; RLS inchangée, cas ajoutés à `scripts/test-rls.mjs`.
+- **Conventions Revio** : repères de mention 12 / 14 / 16 (bac, indicatif) ; « évolution » = moyenne actuelle − moyenne avant le
+  1er du mois (notes datées) ; placement de la semaine (8 h–21 h, 3 h par jour au plus, jour de repos) ; minutes du jour = objectif
+  quotidien réparti selon les priorités. Rien n'est prévu sur ce que la révision rapportera.
+- **Hors de cette PR** : « Prêt à X % » et heures d'examen (avec la PR des éléments « bientôt »), bascule Trimestre / Année.
+
+### D-38 — Mots de passe renforcés et répertoire des comptes (demandé par Stan le 29/11/2026, sans relecture de Charles)
 
 - **Inscription** : 12 caractères minimum, une minuscule, une majuscule, un chiffre, un caractère spécial ; refus des
   mots de passe courants (password, azerty, 123456…), de l'adresse e-mail, des espaces en bordure et d'un même

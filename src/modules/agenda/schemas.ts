@@ -25,6 +25,13 @@ export const eventSchema = z
     startTime: optionalTime,
     endTime: optionalTime,
     recurrence: z.enum(RECURRENCES, { error: "Répétition invalide." }),
+    /** Where it takes place (room, lab…), 60 characters at most; empty = none. */
+    location: z
+      .string()
+      .trim()
+      .max(60, { error: "60 caractères maximum." })
+      .nullish()
+      .transform((v) => (v ? v : null)),
     /** Last day of a repeating series; ignored when it does not repeat. */
     repeatUntil: z
       .union([isoDate, z.literal("")])

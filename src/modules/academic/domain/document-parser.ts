@@ -23,8 +23,6 @@ export type ParsedDocument = { subjects: ParsedSubject[]; warnings: string[] };
 
 export const MAX_SUBJECTS = 40;
 
-const UNKNOWN_SUBJECT =
-  "Absente du répertoire des matières de Revio : vérifie qu'il s'agit bien d'une matière.";
 export const MAX_GRADES_PER_SUBJECT = 20;
 
 const NUMBER = String.raw`\d+(?:[.,]\d+)?`;
@@ -206,18 +204,23 @@ export function parseAcademicText(text: string): ParsedDocument {
   const byName = new Map<string, ParsedSubject>();
   let semester: string | null = null;
   let columns: Columns | null = null;
+  let ignored = 0;
 
+  // Only names found in Revio's repertoire of subjects are proposed: a document (above all a photo read by the
+  // OCR) holds many lines with numbers that are not subjects.
   const add = (read: Omit<ParsedSubject, "semester">) => {
     const match = findSubject(read.name);
-    const s = match
-      ? {
-          ...read,
-          name: match.name,
-          notes: match.renamed
-            ? [...read.notes, `Nom complété d'après le répertoire (lu « ${read.name} »).`]
-            : read.notes,
-        }
-      : { ...read, notes: [...read.notes, UNKNOWN_SUBJECT] };
+    if (!match) {
+      ignored++;
+      return;
+    }
+    const s = {
+      ...read,
+      name: match.name,
+      notes: match.renamed
+        ? [...read.notes, `Nom complété d'après le répertoire (lu « ${read.name} »).`]
+        : read.notes,
+    };
     const key = subjectKey(s.name);
     const existing = byName.get(key);
     if (existing) {
@@ -275,6 +278,13 @@ export function parseAcademicText(text: string): ParsedDocument {
     s.coefficient =
       s.coefficient !== null && s.coefficient >= 0 && s.coefficient <= 100 ? s.coefficient : null;
   }
-  if (subjects.length === 0) warnings.push("Aucune matière n'a pu être lue dans ce document.");
+  if (subjects.length === 0) {
+    warnings.push("Aucune matière du répertoire de Revio n'a été trouvée dans ce document.");
+  }
+  if (ignored > 0) {
+    warnings.push(
+      `${ignored} ligne${ignored > 1 ? "s" : ""} ignorée${ignored > 1 ? "s" : ""} : nom absent du répertoire des matières de Revio. Si c'est une matière, ajoute-la à la main.`,
+    );
+  }
   return { subjects, warnings };
 }

@@ -1,28 +1,65 @@
 import { cn } from "@/lib/utils";
 
-const ITEMS = [
-  { label: "Cours", className: "bg-brand-soft" },
-  { label: "Révision", className: "bg-revio-deep" },
-  { label: "Contrôle", className: "bg-[image:var(--revio-exam-gradient)]" },
-  { label: "Indisponible", className: "border border-dashed bg-muted" },
-] as const;
+const swatch = "h-4 w-[22px] [border-radius:9px_6px_8px_7px]";
 
-/** What the colours of the timetable mean, always written (never a colour alone). */
-export function Legend({ withNow = false }: { withNow?: boolean }) {
+/** What the colours of the timetable mean, always written (never a colour alone), as in the design's legend. */
+export function Legend({ variant = "week" }: { variant?: "week" | "month" }) {
+  if (variant === "month") {
+    return (
+      <ul aria-label="Légende" className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-revio-text-readable">
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="h-3 w-[22px] rounded-[8px_6px_8px_6px] bg-revio-band" />
+          Série
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span
+            aria-hidden
+            className="size-3.5 [border-radius:55%_45%_52%_48%] bg-[image:var(--revio-exam-gradient)]"
+          />
+          Contrôle
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="size-1.5 rounded-full bg-primary" />
+          Révision prévue
+        </li>
+      </ul>
+    );
+  }
   return (
-    <ul aria-label="Légende" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm">
-      {ITEMS.map(({ label, className }) => (
-        <li key={label} className="flex items-center gap-2">
-          <span aria-hidden className={cn("size-3.5 rounded-full border border-foreground/20", className)} />
-          {label}
-        </li>
-      ))}
-      {withNow && (
-        <li className="flex items-center gap-2">
-          <span aria-hidden className="h-0.5 w-4 rounded-full bg-revio-social-text" />
-          Maintenant
-        </li>
-      )}
+    <ul
+      aria-label="Légende"
+      className="flex flex-wrap gap-x-[18px] gap-y-2 text-[13px] text-revio-text-readable"
+    >
+      <li className="flex items-center gap-2">
+        <span aria-hidden className={cn(swatch, "bg-revio-lilac")} />
+        Cours
+      </li>
+      <li className="flex items-center gap-2">
+        <span aria-hidden className={cn(swatch, "bg-revio-deep")} />
+        Révision
+      </li>
+      <li className="flex items-center gap-2">
+        <span aria-hidden className={cn(swatch, "bg-[image:var(--revio-exam-gradient)]")} />
+        Contrôle
+      </li>
+      <li className="flex items-center gap-2">
+        <span
+          aria-hidden
+          className={cn(
+            swatch,
+            "box-border border-[1.5px] border-dashed border-revio-text-secondary bg-muted",
+          )}
+        />
+        Indisponible
+      </li>
+      <li className="flex items-center gap-2">
+        <span aria-hidden className={cn(swatch, "box-border border-2 border-dashed border-primary")} />
+        Créneau suggéré
+      </li>
+      <li className="flex items-center gap-2">
+        <span aria-hidden className="h-0 w-[22px] rounded-full border-t-[3px] border-revio-social" />
+        Maintenant
+      </li>
     </ul>
   );
 }

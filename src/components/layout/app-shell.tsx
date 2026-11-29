@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import type { NowItem } from "@/modules/agenda/domain/types";
 import type { ShellProfile } from "./main-nav";
 import type { NavLayout } from "./nav-layout";
 import { PROFILE_HREF } from "./nav-items";
@@ -56,18 +57,21 @@ export function AppShell({
   email,
   profile,
   navLayout,
+  nowItem,
   children,
 }: {
   email: string;
   profile: ShellProfile;
   /** Saved choice (null = never chosen: the sidebar). */
   navLayout: NavLayout | null;
+  nowItem?: NowItem | null;
   children: React.ReactNode;
 }) {
   return (
     <NavLayoutProvider initial={navLayout}>
       <ShellFrame
         profile={profile}
+        nowItem={nowItem}
         sidebarFooter={
           <div className="space-y-1">
             <p className="truncate px-2 text-xs text-revio-deep-text" title={email}>

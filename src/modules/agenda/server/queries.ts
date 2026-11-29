@@ -1,7 +1,16 @@
 import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { EVENT_KINDS, PLAN_STATUSES, RECURRENCES, type CalendarEvent, type ExamItem } from "../domain/types";
+import { expandRange } from "../domain/occurrences";
+import { localNow, progress, toMinutes } from "../domain/timetable";
+import {
+  EVENT_KINDS,
+  type NowItem,
+  PLAN_STATUSES,
+  RECURRENCES,
+  type CalendarEvent,
+  type ExamItem,
+} from "../domain/types";
 
 const eventRow = z.object({
   id: z.string(),
@@ -13,6 +22,7 @@ const eventRow = z.object({
   start_time: z.string().nullable(),
   end_time: z.string().nullable(),
   recurrence: z.enum(RECURRENCES),
+  location: z.string().nullable(),
   plan_status: z.enum(PLAN_STATUSES).nullable(),
   plan_reason: z.string().nullable(),
 });
@@ -22,12 +32,32 @@ const examRow = z.object({
   title: z.string(),
   exam_on: z.string(),
 });
-const subjectRow = z.object({ id: z.string(), name: z.string() });
+const subjectRow = z.object({ id: z.string(), name: z.string(), color: z.string().nullable() });
+
+const EVENT_COLUMNS =
+  "id, subject_id, title, kind, starts_on, last_on, start_time, end_time, recurrence, location, plan_status, plan_reason";
+
+function toEvent(r: z.infer<typeof eventRow>): CalendarEvent {
+  return {
+    id: r.id,
+    subjectId: r.subject_id,
+    title: r.title,
+    kind: r.kind,
+    startsOn: r.starts_on,
+    lastOn: r.last_on,
+    startTime: r.start_time,
+    endTime: r.end_time,
+    recurrence: r.recurrence,
+    location: r.location,
+    planStatus: r.plan_status,
+    planReason: r.plan_reason,
+  };
+}
 
 export type AgendaData = {
   events: CalendarEvent[];
   exams: ExamItem[];
-  subjects: { id: string; name: string }[];
+  subjects: { id: string; name: string; color: string | null }[];
 };
 
 /** Events overlapping [from, to], exams in the same range and the active subjects (RLS: owner only). */
@@ -36,9 +66,7 @@ export async function getAgendaData(from: string, to: string): Promise<AgendaDat
   const [events, exams, subjects] = await Promise.all([
     supabase
       .from("calendar_events")
-      .select(
-        "id, subject_id, title, kind, starts_on, last_on, start_time, end_time, recurrence, plan_status, plan_reason",
-      )
+      .select(EVENT_COLUMNS)
       .lte("starts_on", to)
       .gte("last_on", from)
       .order("starts_on", { ascending: true }),
@@ -48,7 +76,11 @@ export async function getAgendaData(from: string, to: string): Promise<AgendaDat
       .gte("exam_on", from)
       .lte("exam_on", to)
       .order("exam_on", { ascending: true }),
-    supabase.from("subjects").select("id, name").is("archived_at", null).order("name", { ascending: true }),
+    supabase
+      .from("subjects")
+      .select("id, name, color")
+      .is("archived_at", null)
+      .order("name", { ascending: true }),
   ]);
   if (events.error || exams.error || subjects.error) {
     throw new Error("Impossible de charger ton agenda.");
@@ -57,19 +89,7 @@ export async function getAgendaData(from: string, to: string): Promise<AgendaDat
     events: z
       .array(eventRow)
       .parse(events.data ?? [])
-      .map((r): CalendarEvent => ({
-        id: r.id,
-        subjectId: r.subject_id,
-        title: r.title,
-        kind: r.kind,
-        startsOn: r.starts_on,
-        lastOn: r.last_on,
-        startTime: r.start_time,
-        endTime: r.end_time,
-        recurrence: r.recurrence,
-        planStatus: r.plan_status,
-        planReason: r.plan_reason,
-      })),
+      .map(toEvent),
     exams: z
       .array(examRow)
       .parse(exams.data ?? [])
@@ -92,4 +112,41 @@ export async function getUpcomingExams(today: string, limit = 3): Promise<ExamIt
     .array(examRow)
     .parse(data ?? [])
     .map((r): ExamItem => ({ id: r.id, subjectId: r.subject_id, title: r.title, examOn: r.exam_on }));
+}
+
+/**
+ * The event in progress, or null. One light query (owner-only): the events around today are read in a window of a
+ * day on each side, so the time zone of the person is applied afterwards, not guessed.
+ */
+export async function getNowItem(): Promise<NowItem | null> {
+  const { supabase, user } = await requireUser();
+  const [settings, { data, error }] = await Promise.all([
+    supabase.from("user_settings").select("timezone").eq("user_id", user.id).maybeSingle(),
+    supabase
+      .from("calendar_events")
+      .select(EVENT_COLUMNS)
+      .lte("starts_on", new Date(Date.now() + 86_400_000).toISOString().slice(0, 10))
+      .gte("last_on", new Date(Date.now() - 86_400_000).toISOString().slice(0, 10))
+      .not("start_time", "is", null),
+  ]);
+  if (error) return null;
+  const now = localNow(typeof settings.data?.timezone === "string" ? settings.data.timezone : "Europe/Paris");
+  const rows = z.array(eventRow).safeParse(data ?? []);
+  if (!rows.success) return null;
+  const items = expandRange(rows.data.map(toEvent), [], now.date, now.date).get(now.date) ?? [];
+  const current = items.find(
+    (i) =>
+      i.kind !== "unavailable" &&
+      i.startTime !== null &&
+      i.endTime !== null &&
+      toMinutes(i.startTime) <= now.minutes &&
+      now.minutes < toMinutes(i.endTime),
+  );
+  if (!current || current.startTime === null || current.endTime === null) return null;
+  return {
+    title: current.title,
+    location: current.location,
+    endTime: current.endTime,
+    percent: progress({ startTime: current.startTime, endTime: current.endTime }, now.minutes).percent,
+  };
 }

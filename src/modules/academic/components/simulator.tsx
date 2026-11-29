@@ -1,144 +1,167 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { Award } from "lucide-react";
+import { toast } from "sonner";
+import type { ActionResult } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
-import { formatAverage, formatCoefficient, parseDecimal } from "../domain/format";
-import { requiredGrade, type SimulationScope } from "../domain/simulator";
+import { cn } from "@/lib/utils";
+import { formatAverage1, formatCoefficient } from "../domain/format";
+import { nextMention } from "../domain/overview";
+import { projectAverage } from "../domain/simulator";
 import type { Subject } from "../domain/types";
-import { Field } from "./fields";
+import { overallAverage, weightedAverage } from "../domain/weighted-average";
+import type { ScenarioInput } from "../schemas";
 
-/** "Quelle note me faut-il ?" — hypothesis only, nothing is saved. */
+/**
+ * « Et si j'avais… ? » as in the design: pick a subject, slide the grade of the next test, and read the new averages
+ * and the distance to the next mention. A hypothesis: nothing changes in the real grades. « Enregistrer comme
+ * scénario » keeps the hypothesis in the person's private scenarios. Revio convention, not an official rule.
+ */
 export function Simulator({
   subjects,
-  defaultTarget,
+  onSave,
 }: {
   subjects: Subject[];
-  defaultTarget: number | null;
+  onSave: (input: ScenarioInput) => Promise<ActionResult<{ id: string }>>;
 }) {
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
-  const [scope, setScope] = useState<SimulationScope>("overall");
-  const [raw, setRaw] = useState({
-    target: defaultTarget === null ? "10" : formatAverage(defaultTarget),
-    coef: "1",
-    max: "20",
-  });
+  const [value, setValue] = useState(14);
+  const [pending, start] = useTransition();
+  const subject = subjects.find((s) => s.id === subjectId);
 
-  const outcome = useMemo(() => {
-    const target = parseDecimal(raw.target);
-    const coefficient = parseDecimal(raw.coef);
-    const maxValue = parseDecimal(raw.max);
-    if ([target, coefficient, maxValue].some(Number.isNaN))
-      return { error: "Renseigne des nombres valides." } as const;
-    if (target < 0 || target > 20) return { error: "L'objectif doit être entre 0 et 20." } as const;
-    if (coefficient < 0 || maxValue <= 0) return { error: "Coefficient ≥ 0 et barème > 0." } as const;
-    if (!subjects.some((s) => s.id === subjectId)) return { error: "Choisis une matière." } as const;
+  const figures = useMemo(() => {
     const inputs = subjects.map((s) => ({ id: s.id, coefficient: s.coefficient, grades: s.grades }));
+    const hypothesis = { subjectId, coefficient: 1, maxValue: 20 };
     return {
-      result: requiredGrade(inputs, { subjectId, coefficient, maxValue }, target, scope),
-      maxValue,
-      target,
-    } as const;
-  }, [raw, scope, subjectId, subjects]);
+      subjectNow: subject ? weightedAverage(subject.grades) : null,
+      overallNow: overallAverage(inputs),
+      subjectAfter: projectAverage(inputs, hypothesis, value, "subject"),
+      overallAfter: projectAverage(inputs, hypothesis, value, "overall"),
+    };
+  }, [subjects, subject, subjectId, value]);
 
-  const set = (key: keyof typeof raw) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setRaw({ ...raw, [key]: e.target.value });
+  const mention = nextMention(figures.overallAfter);
+  const shown = String(value).replace(".", ",");
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Simulateur</CardTitle>
-        <CardDescription>
-          Quelle note viser à la prochaine évaluation ? C&apos;est une hypothèse : rien n&apos;est enregistré.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="sim-subject">Matière de la prochaine note</Label>
-            <NativeSelect
-              id="sim-subject"
-              className="w-full"
-              value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-            >
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="sim-scope">Objectif porté sur</Label>
-            <NativeSelect
-              id="sim-scope"
-              className="w-full"
-              value={scope}
-              onChange={(e) => setScope(e.target.value as SimulationScope)}
-            >
-              <option value="overall">La moyenne générale</option>
-              <option value="subject">La moyenne de la matière</option>
-            </NativeSelect>
-          </div>
-          <Field
-            id="sim-target"
-            label="Objectif (/20)"
-            value={raw.target}
-            onChange={set("target")}
-            inputMode="decimal"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <Field
-              id="sim-coef"
-              label="Coefficient de la note"
-              value={raw.coef}
-              onChange={set("coef")}
-              inputMode="decimal"
-            />
-            <Field id="sim-max" label="Barème" value={raw.max} onChange={set("max")} inputMode="decimal" />
-          </div>
-        </div>
-        <div role="status" className="rounded-md bg-muted p-3 text-sm">
-          {"error" in outcome ? (
-            <p className="text-muted-foreground">{outcome.error}</p>
-          ) : outcome.result.status === "reachable" ? (
-            <p>
-              Il te faut au moins{" "}
-              <strong>
-                {formatCoefficient(outcome.result.requiredValue)}/{formatCoefficient(outcome.maxValue)}
-              </strong>{" "}
-              pour atteindre {formatAverage(outcome.target)} de moyenne.
-            </p>
-          ) : outcome.result.status === "guaranteed" ? (
-            <p>
-              Objectif déjà garanti : même avec 0, la moyenne resterait à{" "}
-              {formatAverage(outcome.result.worst)}.
-            </p>
-          ) : outcome.result.status === "impossible" ? (
-            <p>
-              Impossible avec cette seule note : le maximum donnerait {formatAverage(outcome.result.best)}. Il
-              faudra plusieurs évaluations.
-            </p>
-          ) : (
-            <p>Cette note n&apos;aurait aucun effet sur la moyenne (coefficient nul).</p>
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Calcul selon la convention Revio (moyenne pondérée), pas une règle officielle de ton établissement :
-          arrondis, compensation et notes éliminatoires ne sont pas pris en compte.
-        </p>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setRaw({ target: "10", coef: "1", max: "20" })}
+    <section
+      aria-labelledby="sim-titre"
+      className="flex min-w-0 flex-col gap-4 [border-radius:44px_34px_48px_38px/38px_46px_34px_44px] border bg-card p-6 shadow-[0_18px_44px_rgba(123,47,247,0.07)]"
+    >
+      <div>
+        <h2 id="sim-titre" className="font-heading text-[22px] font-bold">
+          Simulateur
+        </h2>
+        <p className="text-sm text-revio-text-readable">Et si j&apos;avais… au prochain contrôle ?</p>
+      </div>
+
+      <div role="group" aria-label="Matière du prochain contrôle" className="flex flex-wrap gap-2">
+        {subjects.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={s.id === subjectId}
+            onClick={() => setSubjectId(s.id)}
+            className={cn(
+              "min-h-11 rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              s.id === subjectId
+                ? "bg-revio-deep text-white"
+                : "border-[1.5px] border-revio-lilac-line bg-card",
+            )}
+          >
+            {s.name}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid items-center gap-5 sm:grid-cols-[auto_1fr]">
+        <div
+          aria-hidden
+          className="grid size-[150px] place-items-center justify-self-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-revio-lilac"
         >
-          Réinitialiser
-        </Button>
-      </CardContent>
-    </Card>
+          <span className="font-heading text-[64px] leading-none font-bold tabular-nums">
+            {shown}
+            <span className="text-lg font-medium text-revio-text-readable"> /20</span>
+          </span>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="sim-note" className="text-sm font-semibold">
+            Ta note au prochain contrôle{subject ? ` de ${subject.name}` : ""}
+          </label>
+          <input
+            id="sim-note"
+            type="range"
+            min={0}
+            max={20}
+            step={0.5}
+            value={value}
+            onChange={(e) => setValue(Number(e.target.value))}
+            aria-valuetext={`${shown} sur 20`}
+            className="h-11 w-full accent-primary"
+          />
+          <div aria-hidden className="flex justify-between text-xs text-revio-text-readable tabular-nums">
+            <span>0</span>
+            <span>10</span>
+            <span>20</span>
+          </div>
+        </div>
+      </div>
+
+      <div role="status" className="grid gap-3 sm:grid-cols-3">
+        <div className="flex flex-col gap-0.5 [border-radius:22px_18px_24px_20px/20px_24px_18px_22px] border-[1.5px] border-revio-lilac-line px-4 py-3.5">
+          <span className="text-[13px] text-revio-text-readable">
+            Moyenne de {subject?.name ?? "la matière"}
+          </span>
+          <strong className="font-heading text-[28px] leading-tight font-bold tabular-nums">
+            {figures.subjectAfter === null ? "—" : formatAverage1(figures.subjectAfter)}
+          </strong>
+          <span className="text-xs text-revio-text-readable">
+            aujourd&apos;hui {figures.subjectNow === null ? "—" : formatAverage1(figures.subjectNow)}
+          </span>
+        </div>
+        <div className="flex flex-col gap-0.5 [border-radius:18px_24px_20px_22px/22px_18px_24px_20px] bg-revio-deep px-4 py-3.5 text-white">
+          <span className="text-[13px] text-revio-deep-text">Moyenne générale</span>
+          <strong className="font-heading text-[28px] leading-tight font-bold tabular-nums">
+            {figures.overallAfter === null ? "—" : formatAverage1(figures.overallAfter)}
+          </strong>
+          <span className="text-xs text-revio-deep-text">
+            aujourd&apos;hui {figures.overallNow === null ? "—" : formatAverage1(figures.overallNow)}
+          </span>
+        </div>
+        <div className="flex flex-col justify-center gap-1.5 [border-radius:20px_22px_18px_24px/24px_20px_22px_18px] bg-revio-blush px-4 py-3.5">
+          <Award className="size-5 text-revio-social-text" aria-hidden />
+          <strong className="font-heading text-[15px] leading-tight font-bold">
+            {mention
+              ? `Mention ${mention.label} à ${formatAverage1(mention.missing)} pt`
+              : figures.overallAfter === null
+                ? "Pas de moyenne"
+                : "Mention Très bien atteinte"}
+          </strong>
+        </div>
+      </div>
+
+      <Button
+        type="button"
+        className="min-h-12 self-start [border-radius:18px_26px_20px_24px] px-6"
+        disabled={pending || !subject}
+        onClick={() =>
+          start(async () => {
+            const res = await onSave({
+              name: `${subject?.name ?? "Matière"} : ${shown}/20`.slice(0, 60),
+              hypotheses: [{ subjectId, value, maxValue: 20, coefficient: 1 }],
+            });
+            if (res.ok) toast.success("Scénario enregistré.");
+            else toast.error(res.error.message);
+          })
+        }
+      >
+        Enregistrer comme scénario
+      </Button>
+      <p className="text-xs text-revio-text-readable">
+        Une seule note de coefficient {formatCoefficient(1)} sur 20. Calcul selon la convention Revio (moyenne
+        pondérée), pas une règle officielle de ton établissement.
+      </p>
+    </section>
   );
 }
