@@ -1828,6 +1828,51 @@ ok(
   );
 }
 
+// Social: weekly league. J1 and J2 are friends; J3 is a stranger.
+{
+  const [J1, J2, J3] = [1, 2, 3].map((n) => `00000000-0000-0000-0000-00000000f0f${n}`);
+  for (const [i, id] of [J1, J2, J3].entries()) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `league${i}@x.fr`]);
+  }
+  await db.query(`insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`, [
+    J1,
+    J2,
+  ]);
+  // A moment inside the previous week, and one inside the current week.
+  const give = (uid, amount, when, key) =>
+    db.query(
+      `insert into xp_transactions (user_id, amount, reason, idempotency_key, created_at)
+       values ($1, $2, 'adjustment', $3, (date_trunc('week', now() at time zone 'Europe/Paris') ${when}) at time zone 'Europe/Paris')`,
+      [uid, amount, key],
+    );
+  await give(J1, 100, "- interval '3 days'", "p1");
+  await give(J2, 400, "- interval '3 days'", "p2");
+  await give(J3, 900, "- interval '3 days'", "p3");
+  await give(J1, 500, "- interval '20 days'", "old");
+  await give(J1, 80, "+ interval '1 second'", "c1");
+  await give(J2, 20, "+ interval '1 second'", "c2");
+  const league = async (uid) => (await as(uid, `select * from weekly_league()`)).rows;
+  const rows = await league(J1);
+  const me = rows?.find((r) => r.user_id === J1);
+  ok("the league holds me and my friends only", rows?.length === 2 && !rows.some((r) => r.user_id === J3));
+  ok("previous week XP leaves out this week and older ones", me?.previous_xp === 100 && me?.weekly_xp === 80);
+  ok("both rankings are given", me?.rank === 1 && me?.previous_rank === 2);
+  ok(
+    "the league exposes XP only",
+    Object.keys(me ?? {})
+      .sort()
+      .join() === "avatar_url,display_name,is_me,previous_rank,previous_xp,rank,user_id,username,weekly_xp",
+  );
+  ok("anon cannot read the league", !!(await as(null, `select * from weekly_league()`)).error);
+  await as(
+    J2,
+    `insert into user_settings (show_in_leaderboard) values (false) on conflict (user_id) do update set show_in_leaderboard = false`,
+  );
+  ok("a friend who left the board is absent", (await league(J1)).length === 1);
+  ok("who left sees no league", (await league(J2)).length === 0);
+  await db.query(`delete from auth.users where id in ($1, $2, $3)`, [J1, J2, J3]);
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

@@ -47,11 +47,11 @@ test("a friend studying, then a feed post and the week's ranking beside it", asy
   await expect(post).toContainText("+80 XP");
   await expect(b.getByText("Aucun ami ne révise en ce moment.")).toBeVisible();
 
-  const board = b.getByRole("region", { name: "Classement de la semaine" });
-  await expect(board).toContainText("Classement de la semaine");
+  const board = b.getByRole("region", { name: "Ligue Bronze" });
+  await expect(board).toContainText(/Fin dans \d j|Dernier jour/);
   await expect(board.getByRole("listitem").first()).toContainText(`@${alice}`);
   await expect(board.getByRole("listitem").first()).toContainText("80 XP");
-  await expect(board.getByText("Toi")).toBeVisible();
+  await expect(board.getByText("Toi", { exact: true })).toBeVisible();
   await board.getByRole("link", { name: /Voir tout le classement/ }).click();
   await expect(b).toHaveURL(/\/social\/classement$/);
 });

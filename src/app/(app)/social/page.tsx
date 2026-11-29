@@ -14,7 +14,6 @@ import { FriendList } from "@/modules/social/components/friend-list";
 import { FriendRequests } from "@/modules/social/components/friend-requests";
 import { FriendSearch } from "@/modules/social/components/friend-search";
 import { FriendsStudying } from "@/modules/social/components/friends-studying";
-import { LeagueMock } from "@/modules/social/components/mock-social";
 import { GroupCard } from "@/modules/social/components/group-card";
 import { GroupsPanel } from "@/modules/social/components/groups-panel";
 import { listMyGroups } from "@/modules/social/server/groups";
@@ -24,12 +23,12 @@ import { DuelCard } from "@/modules/social/components/duel-card";
 import { RematchButton } from "@/modules/social/components/duel-controls";
 import { duelPhase, featuredDuel } from "@/modules/social/domain/duels";
 import { listDuels } from "@/modules/social/server/duels";
-import { LeaderboardCard } from "@/modules/social/components/leaderboard/leaderboard-card";
+import { LeagueCard } from "@/modules/social/components/league-card";
+import { getLeague } from "@/modules/social/server/league";
 import { SectionLinks } from "@/modules/social/components/section-links";
 import { ShareInvite } from "@/modules/social/components/share-invite";
 import { SocialSearch, SocialTabs, type SocialTab } from "@/modules/social/components/social-header";
 import { searchUsers } from "@/modules/social/server/actions";
-import { getWeeklyLeaderboard } from "@/modules/social/server/leaderboard";
 import { countUnreadNotifications } from "@/modules/social/server/notifications";
 import {
   getFeed,
@@ -53,7 +52,7 @@ export default async function SocialPage({
     first(raw.onglet) === "classe" ? "classe" : first(raw.onglet) === "groupes" ? "groupes" : "amis";
   const q = (first(raw.q) ?? "").trim().slice(0, 24);
 
-  const [profile, feed, live, friends, requests, unread, board, blocked, groups, buddy, duels] =
+  const [profile, feed, live, friends, requests, unread, league, blocked, groups, buddy, duels] =
     await Promise.all([
       getMyProfile(),
       getFeed(),
@@ -61,8 +60,8 @@ export default async function SocialPage({
       listFriends(),
       listFriendRequests(),
       countUnreadNotifications(),
-      // The ranking card is a bonus: if it cannot be read, the rest of the page still opens.
-      getWeeklyLeaderboard().catch(() => null),
+      // The league card is a bonus: if it cannot be read, the rest of the page still opens.
+      getLeague().catch(() => null),
       listBlockedUsers(),
       listMyGroups(),
       getBuddyState(),
@@ -203,8 +202,7 @@ export default async function SocialPage({
             </div>
 
             <div className="min-w-0 space-y-4 lg:sticky lg:top-6">
-              {board && <LeaderboardCard entries={board.entries} participation={board.participation} />}
-              <LeagueMock />
+              {league && <LeagueCard league={league} />}
               {myGroups[0] && <GroupCard group={myGroups[0]} />}
               <Link
                 href="/social?onglet=groupes"

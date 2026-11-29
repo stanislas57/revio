@@ -195,3 +195,15 @@ export type Duel = {
 
 /** Never carries the right choice. */
 export type DuelQuestion = { position: number; question: string; choices: string[] };
+
+export type League = {
+  participation: "in" | "out";
+  /** null when the caller left the board. */
+  tier: "Bronze" | "Argent" | "Or" | null;
+  /** « Fin dans 2 j », already worded. */
+  ends: string;
+  entries: (import("@/modules/gamification/contracts").LeaderboardEntry & {
+    /** Places gained since last week, null when there is nothing to show. */
+    gained: number | null;
+  })[];
+};

@@ -181,3 +181,9 @@ export const duelQuestionRowSchema = z.object({
   question: z.string(),
   choices: z.array(z.string()).length(4),
 });
+
+/** One row of `weekly_league()`. */
+export const leagueRowSchema = leaderboardRowSchema.extend({
+  previous_xp: z.number().int(),
+  previous_rank: z.number().int(),
+});
