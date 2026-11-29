@@ -14,13 +14,10 @@ import { FriendList } from "@/modules/social/components/friend-list";
 import { FriendRequests } from "@/modules/social/components/friend-requests";
 import { FriendSearch } from "@/modules/social/components/friend-search";
 import { FriendsStudying } from "@/modules/social/components/friends-studying";
-import {
-  BuddyMock,
-  DuelMock,
-  GroupMock,
-  LeagueMock,
-  SharedSheetMock,
-} from "@/modules/social/components/mock-social";
+import { BuddyMock, DuelMock, LeagueMock, SharedSheetMock } from "@/modules/social/components/mock-social";
+import { GroupCard } from "@/modules/social/components/group-card";
+import { GroupsPanel } from "@/modules/social/components/groups-panel";
+import { listMyGroups } from "@/modules/social/server/groups";
 import { LeaderboardCard } from "@/modules/social/components/leaderboard/leaderboard-card";
 import { SectionLinks } from "@/modules/social/components/section-links";
 import { ShareInvite } from "@/modules/social/components/share-invite";
@@ -50,7 +47,7 @@ export default async function SocialPage({
     first(raw.onglet) === "classe" ? "classe" : first(raw.onglet) === "groupes" ? "groupes" : "amis";
   const q = (first(raw.q) ?? "").trim().slice(0, 24);
 
-  const [profile, feed, live, friends, requests, unread, board, blocked] = await Promise.all([
+  const [profile, feed, live, friends, requests, unread, board, blocked, groups] = await Promise.all([
     getMyProfile(),
     getFeed(),
     getLiveFriends(),
@@ -60,7 +57,10 @@ export default async function SocialPage({
     // The ranking card is a bonus: if it cannot be read, the rest of the page still opens.
     getWeeklyLeaderboard().catch(() => null),
     listBlockedUsers(),
+    listMyGroups(),
   ]);
+  const myGroups = groups.filter((g) => g.status === "member");
+  const groupInvites = groups.length - myGroups.length;
   const search = q.length >= 3 ? await searchUsers(q) : null;
   const incoming = requests.filter((r) => r.direction === "incoming");
   const outgoing = requests.filter((r) => r.direction === "outgoing");
@@ -84,14 +84,12 @@ export default async function SocialPage({
           </>
         }
       />
-      {tab !== "amis" ? (
+      {tab === "groupes" ? (
+        <GroupsPanel groups={groups} friends={friends.map((f) => f.user)} />
+      ) : tab === "classe" ? (
         <div className="mx-auto max-w-xl space-y-4">
           <NotImplemented
-            feature={
-              tab === "classe"
-                ? "Ma classe : retrouver ses camarades et leur classement commun. Rien n'est enregistré pour l'instant."
-                : "Groupes : réviser ensemble avec un objectif commun. Rien n'est enregistré pour l'instant."
-            }
+            feature="Ma classe : retrouver ses camarades et leur classement commun. Rien n'est enregistré pour l'instant."
             owner="Charles"
           />
           <p className="text-center text-sm text-revio-text-readable">
@@ -199,7 +197,17 @@ export default async function SocialPage({
             <div className="min-w-0 space-y-4 lg:sticky lg:top-6">
               {board && <LeaderboardCard entries={board.entries} participation={board.participation} />}
               <LeagueMock />
-              <GroupMock />
+              {myGroups[0] && <GroupCard group={myGroups[0]} />}
+              <Link
+                href="/social?onglet=groupes"
+                className="flex min-h-11 items-center justify-center rounded-full border bg-card px-4 text-sm font-semibold text-brand-text outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                {groupInvites > 0
+                  ? `Invitations à un groupe (${groupInvites})`
+                  : myGroups.length > 0
+                    ? "Voir mes groupes"
+                    : "Créer un groupe"}
+              </Link>
               <BuddyMock />
               <SectionLinks
                 single

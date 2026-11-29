@@ -1257,6 +1257,142 @@ ok(
   await db.query(`delete from auth.users where id in ($1, $2, $3)`, [J, K, L]);
 }
 
+// Social: study groups. M is friends with N and O; N and O are not friends; Z is a stranger.
+{
+  const M = "00000000-0000-0000-0000-00000000b0b1";
+  const N = "00000000-0000-0000-0000-00000000b0b2";
+  const O = "00000000-0000-0000-0000-00000000b0b3";
+  const Z = "00000000-0000-0000-0000-00000000b0b4";
+  for (const [id, name] of [
+    [M, "mmm"],
+    [N, "nnn"],
+    [O, "ooo"],
+    [Z, "zzz"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${name}@x.fr`]);
+  }
+  for (const other of [N, O]) {
+    await db.query(
+      `insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`,
+      [M, other],
+    );
+  }
+  const create = (uid, name) => as(uid, `select create_group($1, 600) id`, [name]);
+  const invite = (uid, g, who) => as(uid, `select invite_to_group($1, $2)`, [g, who]);
+  const answer = (uid, g, yes) => as(uid, `select respond_group_invite($1, $2)`, [g, yes]);
+  const progress = (uid, g) => as(uid, `select * from group_week_progress($1)`, [g]);
+  const seen = async (uid, table) => (await as(uid, `select * from ${table}`)).rows?.length;
+
+  const g = (await create(M, "Prépa bac SES")).rows?.[0]?.id;
+  ok("M creates a group", !!g);
+  ok("anon cannot create a group", !!(await create(null, "Anonyme")).error);
+  ok("a too short name is rejected", !!(await create(M, "ab")).error);
+  ok("a link in a group name is rejected", !!(await create(M, "discord.gg/abc")).error);
+  ok(
+    "a stranger sees neither group nor members",
+    (await seen(Z, "groups")) === 0 && (await seen(Z, "group_members")) === 0,
+  );
+  ok("anon cannot read groups", !!(await as(null, `select * from groups`)).error);
+  ok(
+    "client cannot insert a membership",
+    !!(
+      await as(Z, `insert into group_members (group_id, user_id, status) values ($1, '${Z}', 'member')`, [g])
+    ).error,
+  );
+  ok("client cannot rename or take over a group", !!(await as(M, `update groups set name = 'x'`)).error);
+  ok("a stranger cannot be invited", !!(await invite(M, g, Z)).error);
+  ok("a non-member cannot invite", !!(await invite(N, g, O)).error);
+  ok("M invites N", !(await invite(M, g, N)).error);
+  ok(
+    "N is notified of the invitation",
+    (await as(N, `select * from notifications where kind='group_invite'`)).rows.length === 1,
+  );
+  ok(
+    "an invited person reads the group, not the other members",
+    (await seen(N, "groups")) === 1 && (await seen(N, "group_members")) === 1,
+  );
+  ok("an invited person reads no progress", !!(await progress(N, g)).error);
+  ok("nobody can accept for somebody else", !!(await answer(O, g, true)).error);
+  ok("N accepts", !(await answer(N, g, true)).error);
+  ok(
+    "the answered invitation notification is gone",
+    (await as(N, `select * from notifications where kind='group_invite'`)).rows.length === 0,
+  );
+
+  // progress: published posts of this week only
+  await db.query(
+    `insert into posts (user_id, duration_minutes, earned_xp, streak_days) values ($1, 40, 40, 1), ($1, 25, 25, 1)`,
+    [N],
+  );
+  await db.query(
+    `insert into posts (user_id, duration_minutes, earned_xp, streak_days, created_at) values ($1, 500, 1, 1, now() - interval '8 days')`,
+    [N],
+  );
+  await db.query(
+    `insert into study_sessions (user_id, mode, visibility, status, started_at, ended_at) values ($1, 'free', 'private', 'completed', now() - interval '2 hours', now())`,
+    [N],
+  );
+  const rows = (await progress(M, g)).rows ?? [];
+  ok(
+    "progress adds this week's published minutes only",
+    rows.find((r) => r.user_id === N)?.minutes === 65 && rows.length === 2,
+  );
+  ok(
+    "progress exposes no grade or subject",
+    !!rows[0] && !Object.keys(rows[0]).some((k) => /grade|subject|note|session/.test(k)),
+  );
+  ok("a stranger reads no progress", !!(await progress(Z, g)).error);
+
+  ok("a member cannot remove another", !!(await as(N, `select remove_group_member($1, $2)`, [g, M])).error);
+  ok("a member cannot delete the group", !!(await as(N, `select delete_group($1)`, [g])).error);
+
+  // blocks
+  await as(N, `select block_user($1)`, [O]);
+  ok("cannot invite somebody blocked with a member", !!(await invite(M, g, O)).error);
+  await as(N, `delete from user_blocks`);
+  ok("M invites O once unblocked", !(await invite(M, g, O)).error);
+  await as(O, `select block_user($1)`, [M]);
+  ok("blocking the inviter withdraws the invitation", (await seen(O, "groups")) === 0);
+
+  // limits
+  for (let i = 1; i <= 4; i++) await create(M, `Groupe ${i}`);
+  ok("a sixth group is rejected", !!(await create(M, "De trop")).error);
+  for (let i = 0; i < 6; i++) {
+    const id = `00000000-0000-0000-0000-00000000b1b${i}`;
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `full${i}@x.fr`]);
+    await db.query(
+      `insert into group_members (group_id, user_id, status, joined_at) values ($1, $2, 'member', now())`,
+      [g, id],
+    );
+  }
+  await db.query(`insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`, [
+    M,
+    Z,
+  ]);
+  ok("a ninth person cannot be invited", !!(await invite(M, g, Z)).error);
+  await db.query(`delete from auth.users where email like 'full%'`);
+
+  // hand-over and disappearance
+  ok("the owner leaves", !(await as(M, `select leave_group($1)`, [g])).error);
+  ok(
+    "the group goes to the oldest member",
+    (await db.query(`select owner_id from groups where id=$1`, [g])).rows[0]?.owner_id === N,
+  );
+  await db.query(`delete from auth.users where id = $1`, [N]);
+  ok(
+    "a group without members disappears",
+    (await db.query(`select 1 from groups where id=$1`, [g])).rows.length === 0,
+  );
+  const other = (await db.query(`select id from groups where owner_id=$1 limit 1`, [M])).rows[0].id;
+  await invite(M, other, Z);
+  await db.query(`delete from auth.users where id in ($1, $2, $3)`, [M, O, Z]);
+  ok(
+    "deleting the accounts leaves no group behind",
+    (await db.query(`select (select count(*) from groups) + (select count(*) from group_members) as n`))
+      .rows[0].n == 0,
+  );
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

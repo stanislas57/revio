@@ -69,7 +69,7 @@ test("with no friend, the page opens on a phone, explains what to do and does no
   ).toBe(0);
 });
 
-test("the tabs: Amis is the page, Ma classe and Groupes say they are not available yet; the header search finds a friend", async ({
+test("the tabs: Amis is the page, Ma classe says it is not available yet, Groupes opens; the header search finds a friend", async ({
   browser,
 }) => {
   const a = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
@@ -85,7 +85,7 @@ test("the tabs: Amis is the page, Ma classe and Groupes say they are not availab
   await expect(tabs.getByRole("link", { name: "Ma classe" })).toHaveAttribute("aria-current", "page");
   await expect(a.getByRole("note")).toContainText("Pas encore disponible");
   await tabs.getByRole("link", { name: "Groupes" }).click();
-  await expect(a.getByRole("note")).toContainText("Groupes");
+  await expect(a.getByRole("heading", { name: "Créer un groupe" })).toBeVisible();
 
   // The header search leads to « Ajouter un ami », with the answer already there.
   await a.goto("/social");

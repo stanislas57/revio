@@ -61,7 +61,7 @@ export function NotificationList({
         {items.map((n) => (
           <li key={n.id}>
             <Link
-              href={notificationHref()}
+              href={notificationHref(n)}
               className="flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               {!n.read && <span className="size-2 shrink-0 rounded-full bg-brand" aria-label="Non lue" />}

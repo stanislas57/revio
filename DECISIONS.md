@@ -430,3 +430,5 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   main dans Supabase. La flamme de la maquette correspond au bravo déjà en place.
 - **Rejoindre** : séance personnelle liée, pas de salon ; réglage « Accepter qu'on me rejoigne » activé par défaut ; si l'ami
   arrête, la séance rejointe continue ; aucune XP nouvelle.
+- **Groupes** : entrée sur invitation d'un ami acceptée ; 8 personnes et 5 groupes au plus ; la barre ne compte que les
+  séances publiées dans le fil.

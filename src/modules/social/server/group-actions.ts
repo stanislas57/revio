@@ -1,0 +1,66 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { fail, succeed, toActionError } from "@/lib/action-errors";
+import type { ActionResult } from "@/lib/contracts";
+import { requireUser } from "@/lib/auth";
+import { createGroupSchema } from "../domain/groups";
+import { uuidSchema } from "../schemas";
+import { USERNAME_REQUIRED, hasUsername } from "./guards";
+
+const ERRORS = {
+  P0002: "Ce groupe ou cette invitation n'existe plus.",
+  RV002: "Les liens ne sont pas autorisés dans un nom de groupe.",
+  RV004: "Tu es déjà dans 5 groupes. Quittes-en un d'abord.",
+  RV005: "Impossible d'inviter cette personne.",
+  RV006: "Ce groupe est complet (8 personnes, invitations comprises).",
+};
+
+type Call = [fn: string, args: Record<string, unknown>];
+
+/** Every write goes through a database function, which checks who may do it. */
+async function run([fn, args]: Call): Promise<ActionResult<null>> {
+  const { supabase, user } = await requireUser();
+  if (!(await hasUsername(supabase, user.id))) return fail({ code: "forbidden", message: USERNAME_REQUIRED });
+  const { error } = await supabase.rpc(fn, args);
+  if (error) return fail(toActionError(error, ERRORS));
+  refresh();
+  return succeed(null);
+}
+
+const invalid = () => fail<null>({ code: "validation", message: "Demande invalide." });
+
+export async function createGroup(input: { name: string; goalHours: number }): Promise<ActionResult<null>> {
+  const parsed = createGroupSchema.safeParse(input);
+  if (!parsed.success)
+    return fail({ code: "validation", message: parsed.error.issues[0]?.message ?? "Groupe invalide." });
+  return run([
+    "create_group",
+    { p_name: parsed.data.name, p_weekly_goal_minutes: parsed.data.goalHours * 60 },
+  ]);
+}
+
+export async function inviteToGroup(groupId: string, userId: string): Promise<ActionResult<null>> {
+  if (!uuidSchema.safeParse(groupId).success || !uuidSchema.safeParse(userId).success) return invalid();
+  return run(["invite_to_group", { p_group: groupId, p_user: userId }]);
+}
+
+export async function respondGroupInvite(groupId: string, accept: boolean): Promise<ActionResult<null>> {
+  if (!uuidSchema.safeParse(groupId).success || typeof accept !== "boolean") return invalid();
+  return run(["respond_group_invite", { p_group: groupId, p_accept: accept }]);
+}
+
+export async function leaveGroup(groupId: string): Promise<ActionResult<null>> {
+  if (!uuidSchema.safeParse(groupId).success) return invalid();
+  return run(["leave_group", { p_group: groupId }]);
+}
+
+export async function removeGroupMember(groupId: string, userId: string): Promise<ActionResult<null>> {
+  if (!uuidSchema.safeParse(groupId).success || !uuidSchema.safeParse(userId).success) return invalid();
+  return run(["remove_group_member", { p_group: groupId, p_user: userId }]);
+}
+
+export async function deleteGroup(groupId: string): Promise<ActionResult<null>> {
+  if (!uuidSchema.safeParse(groupId).success) return invalid();
+  return run(["delete_group", { p_group: groupId }]);
+}

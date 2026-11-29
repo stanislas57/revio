@@ -50,6 +50,8 @@ le minimum.
 
 ## 5. Groupes (« Prépa bac SES »)
 
+> **Fait** (migration `20261129150000`).
+
 - Tables : `groups` (id, name, owner, weekly_goal_minutes), `group_members` (group_id, user_id, role, joined_at).
 - RLS : un groupe n'est lisible que par ses membres. Invitation par lien ou par ami (réutiliser le mécanisme d'invitation par pseudo).
 - La barre « 6 h 20 / 10 h » = somme des minutes de séance **partagées** des membres sur la semaine, par membre (vue ou fonction
