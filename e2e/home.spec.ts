@@ -38,7 +38,8 @@ test("home: the landing's slogan, then organic cards that lead to their pages", 
 
 test("home: the next agenda item appears in « Prochains événements »", async ({ page }) => {
   await newAccount(page, "homeagenda");
-  await page.goto("/agenda");
+  // Open the week of that date: on a Sunday, tomorrow is not in the current week.
+  await page.goto(`/agenda?date=${tomorrowInParis()}`);
   await page.getByText("Saisie détaillée").click();
   await page.getByLabel("Titre").fill("Révision de chimie");
   await page.getByLabel("Date").fill(tomorrowInParis());

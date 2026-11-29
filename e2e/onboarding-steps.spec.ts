@@ -26,9 +26,10 @@ test("onboarding: one question per screen, then the answers are in « Mes inform
   await expect(levels.getByRole("radio", { name: /Terminale/ })).toHaveAttribute("aria-checked", "true");
   await next.click();
 
-  // 3. Gender (optional): "Je préfère ne pas répondre" is an answer, then "Terminer" opens the app.
+  // 3. Gender (optional): "Je ne veux pas répondre" is an answer, then "Terminer" opens the app.
   const genders = page.getByRole("radiogroup", { name: "Tu es…" });
-  await genders.getByRole("radio", { name: "Je préfère ne pas répondre" }).click();
+  await expect(genders.getByRole("radio")).toHaveCount(3);
+  await genders.getByRole("radio", { name: "Je ne veux pas répondre" }).click();
   await page.getByRole("button", { name: "Terminer" }).click();
   await expect(page.getByRole("heading", { name: "Personnalise Revio" })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Navigation principale" }).first()).toBeVisible();
@@ -42,7 +43,7 @@ test("onboarding: one question per screen, then the answers are in « Mes inform
   const info = page.locator("#mes-informations");
   await expect(info.getByText("École choisie :")).toContainText("Avignon Université");
   await expect(info.getByRole("radio", { name: /Terminale/ })).toHaveAttribute("aria-checked", "true");
-  await expect(info.getByRole("radio", { name: "Je préfère ne pas répondre" })).toHaveAttribute(
+  await expect(info.getByRole("radio", { name: "Je ne veux pas répondre" })).toHaveAttribute(
     "aria-checked",
     "true",
   );
@@ -56,12 +57,7 @@ test("onboarding: one question per screen, then the answers are in « Mes inform
   await info.getByRole("button", { name: "Effacer ma réponse sur le sexe" }).click();
   await expect(info.getByText("Réponse sur le sexe effacée.")).toBeVisible();
   await page.reload();
-  for (const name of [
-    "Fille ou femme",
-    "Garçon ou homme",
-    "Non-binaire ou autre",
-    "Je préfère ne pas répondre",
-  ]) {
+  for (const name of ["Fille ou femme", "Garçon ou homme", "Je ne veux pas répondre"]) {
     await expect(info.getByRole("radio", { name })).toHaveAttribute("aria-checked", "false");
   }
 });
@@ -91,7 +87,7 @@ test("onboarding: every question can be left empty, with the keyboard too, and R
   await expect(info.getByText("Aucune école choisie.")).toBeVisible();
   // The level chosen with the keyboard before going back was kept (Première), the gender was skipped.
   await expect(info.getByRole("radio", { name: /Première/ })).toHaveAttribute("aria-checked", "true");
-  await expect(info.getByRole("radio", { name: "Je préfère ne pas répondre" })).toHaveAttribute(
+  await expect(info.getByRole("radio", { name: "Je ne veux pas répondre" })).toHaveAttribute(
     "aria-checked",
     "false",
   );
