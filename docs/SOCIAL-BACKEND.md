@@ -45,6 +45,8 @@ le minimum.
 
 ## 4. Duel express
 
+> **Fait** (migration `20261129180000`).
+
 - Tables : `duels` (id, challenger, opponent, subject_label, status, created_at, expires_at), `duel_rounds` (duel_id, question,
   answers), `duel_scores` (duel_id, user_id, score). Questions : tirées des cartes de fiches (point 1) ou d'une banque à créer.
 - Règles : deux participants, 5 questions, scores calculés **côté serveur** ; « revanche » = nouveau duel.

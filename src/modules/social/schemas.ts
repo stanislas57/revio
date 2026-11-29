@@ -101,6 +101,8 @@ export const notificationRowSchema = z.object({
     "group_invite",
     "buddy_request",
     "buddy_accepted",
+    "duel_request",
+    "duel_finished",
   ]),
   actor_id: z.string(),
   read_at: z.string().nullable(),
@@ -155,4 +157,27 @@ export const sheetRowSchema = z.object({
   card_count: z.number().int(),
   hidden_at: z.string().nullable(),
   created_at: z.string(),
+});
+
+/** One row of `my_duels()`. */
+export const duelRowSchema = z.object({
+  id: z.string(),
+  sheet_id: z.string(),
+  sheet_title: z.string().nullable(),
+  subject_label: z.string().nullable(),
+  other_id: z.string(),
+  i_challenged: z.boolean(),
+  my_answered: z.number().int(),
+  my_score: z.number().int(),
+  other_answered: z.number().int(),
+  other_score: z.number().int().nullable(),
+  created_at: z.string(),
+  expires_at: z.string(),
+  finished_at: z.string().nullable(),
+});
+
+export const duelQuestionRowSchema = z.object({
+  position: z.number().int(),
+  question: z.string(),
+  choices: z.array(z.string()).length(4),
 });
