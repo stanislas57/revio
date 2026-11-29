@@ -33,7 +33,7 @@ test("planning: propose, accept, lock, replan keeps the locked session", async (
   const session = page.getByRole("listitem").filter({ hasText: "Réviser Maths" });
   await expect(session).toHaveCount(1);
   await expect(session.getByText("Recommandée")).toBeVisible();
-  await expect(session.getByText("08:00–08:45")).toBeVisible();
+  await expect(session.getByText(/08:00 – 08:45/)).toBeVisible();
   await session.getByText("Pourquoi cette séance ?").click();
   await expect(session.getByText(/Aucune note encore/)).toBeVisible();
 

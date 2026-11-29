@@ -14,6 +14,7 @@ const base: CalendarEvent = {
   startTime: "18:00:00",
   endTime: "19:30:00",
   recurrence: "none",
+  location: null,
   planStatus: null,
   planReason: null,
 };

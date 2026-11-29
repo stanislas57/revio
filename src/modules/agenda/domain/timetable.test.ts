@@ -4,12 +4,16 @@ import type { AgendaItem } from "./types";
 import {
   countdownLabel,
   durationMinutes,
+  findFreeSlots,
   formatDuration,
   hourBounds,
   itemState,
   layoutBlocks,
   localNow,
+  lunchBreak,
+  percentOf,
   progress,
+  revisedInWeek,
   summarize,
   toMinutes,
   toTime,
@@ -26,6 +30,7 @@ function item(partial: Partial<AgendaItem> & { key: string }): AgendaItem {
     startTime: null,
     endTime: null,
     recurring: false,
+    location: null,
     planStatus: null,
     planReason: null,
     ...partial,
@@ -174,5 +179,95 @@ describe("formatWeekRange", () => {
   it("writes the week of a month, or across two months", () => {
     expect(formatWeekRange("2026-11-23", "2026-11-29")).toBe("23 au 29 novembre");
     expect(formatWeekRange("2026-11-30", "2026-12-06")).toBe("30 nov. au 6 déc.");
+  });
+});
+
+describe("findFreeSlots", () => {
+  const day = (date: string, ...items: AgendaItem[]) => [date, items.map((i) => ({ ...i, date }))] as const;
+  const busy = (key: string, a: string, b: string, kind: AgendaItem["kind"] = "class") =>
+    item({ key, startTime: a, endTime: b, kind });
+  const days = ["2026-11-27", "2026-11-28", "2026-11-29"];
+
+  it("takes the first free 45 minutes of each day, never before now, spread over the days", () => {
+    const byDay = new Map([
+      day("2026-11-27", busy("a", "08:00", "17:00")),
+      day("2026-11-28", busy("b", "08:00", "16:00")),
+      day("2026-11-29"),
+    ]);
+    // Friday 16:20: the first free quarter after 16:35 is 17:00 (the class ends at 17:00).
+    expect(findFreeSlots(byDay, days, "2026-11-27", 16 * 60 + 20)).toEqual([
+      { date: "2026-11-27", startTime: "17:00", endTime: "17:45" },
+      { date: "2026-11-28", startTime: "16:00", endTime: "16:45" },
+      { date: "2026-11-29", startTime: "08:00", endTime: "08:45" },
+    ]);
+  });
+
+  it("gives a second slot of a day only when the days are not enough, and at most `max`", () => {
+    const byDay = new Map([day("2026-11-28", busy("a", "09:00", "10:00")), day("2026-11-29")]);
+    const slots = findFreeSlots(byDay, ["2026-11-28", "2026-11-29"], "2026-11-27", 0, 3);
+    expect(slots).toHaveLength(3);
+    expect(slots.filter((s) => s.date === "2026-11-28")).toHaveLength(2);
+  });
+
+  it("skips past days, too-short gaps and days that already hold three hours of revision", () => {
+    const byDay = new Map([
+      day("2026-11-26"),
+      day("2026-11-27", busy("a", "08:00", "20:30")),
+      day("2026-11-28", busy("s", "09:00", "12:00", "study")),
+    ]);
+    expect(findFreeSlots(byDay, ["2026-11-26", "2026-11-27", "2026-11-28"], "2026-11-27", 0)).toEqual([]);
+  });
+
+  it("never goes past 21 h", () => {
+    const byDay = new Map([day("2026-11-27", busy("a", "08:00", "20:30"))]);
+    expect(findFreeSlots(byDay, ["2026-11-27"], "2026-11-27", 0)).toEqual([]);
+  });
+});
+
+describe("lunchBreak", () => {
+  it("finds the gap that covers the middle of the day", () => {
+    const items = [
+      item({ key: "a", startTime: "10:15", endTime: "12:00" }),
+      item({ key: "b", startTime: "13:30", endTime: "15:30" }),
+    ];
+    expect(lunchBreak(items)).toEqual({ afterKey: "a", minutes: 90 });
+  });
+
+  it("ignores short gaps and gaps far from lunch", () => {
+    expect(
+      lunchBreak([
+        item({ key: "a", startTime: "12:00", endTime: "12:30" }),
+        item({ key: "b", startTime: "13:00", endTime: "14:00" }),
+      ]),
+    ).toBeNull();
+    expect(
+      lunchBreak([
+        item({ key: "a", startTime: "08:00", endTime: "09:00" }),
+        item({ key: "b", startTime: "10:30", endTime: "11:30" }),
+      ]),
+    ).toBeNull();
+  });
+});
+
+describe("revisedInWeek and percentOf", () => {
+  const daily = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27"].map((date, i) => ({
+    date,
+    minutes: (i + 1) * 10,
+  }));
+  it("adds the days of the week and says when the statistics cover it", () => {
+    expect(revisedInWeek(daily, "2026-11-23", "2026-11-29", "2026-11-27")).toEqual({
+      minutes: 150,
+      complete: true,
+    });
+    // A week that starts before the statistics begin is not complete.
+    expect(revisedInWeek(daily, "2026-11-16", "2026-11-22", "2026-11-27").complete).toBe(false);
+    // A week in the future has nothing to show.
+    expect(revisedInWeek(daily, "2026-12-07", "2026-12-13", "2026-11-27").complete).toBe(false);
+  });
+
+  it("gives a percentage capped at 100", () => {
+    expect(percentOf(330, 420)).toBe(79);
+    expect(percentOf(500, 420)).toBe(100);
+    expect(percentOf(10, 0)).toBe(0);
   });
 });

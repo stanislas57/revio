@@ -30,6 +30,8 @@ export type CalendarEvent = {
   startTime: string | null;
   endTime: string | null;
   recurrence: Recurrence;
+  /** Where it takes place ("Salle B12"), null when not given. */
+  location: string | null;
   /** Set for sessions planned by Revio; null for events typed by hand. */
   planStatus: PlanStatus | null;
   planReason: string | null;
@@ -51,9 +53,14 @@ export type AgendaItem = {
   startTime: string | null;
   endTime: string | null;
   recurring: boolean;
+  /** Where it takes place, null for an exam or when not given. */
+  location: string | null;
   planStatus: PlanStatus | null;
   planReason: string | null;
 };
+
+/** What is going on right now: a timed event of today that has started and not ended (for the menu card). */
+export type NowItem = { title: string; location: string | null; endTime: string; percent: number };
 
 export const KIND_LABELS: Record<EventKind | "exam", string> = {
   study: "Révision",

@@ -11,7 +11,7 @@ export function PageHeader({
   description,
   actions,
 }: {
-  title: string;
+  title: ReactNode;
   /** The small line above the title. */
   description?: string;
   /** Buttons or switches placed on the right of the title. */

@@ -14,6 +14,7 @@ const item = (date: string, title: string, startTime: string | null = null, endT
     startTime,
     endTime,
     recurring: false,
+    location: null,
     planStatus: null,
     planReason: null,
   }) satisfies AgendaItem;

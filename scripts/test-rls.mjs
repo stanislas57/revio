@@ -460,6 +460,19 @@ ok(
     )
   ).error,
 );
+ok(
+  "B gives an event a place, and C cannot read or change it",
+  !(await as(B, `update calendar_events set location = 'Salle B12' where title = 'Révision'`)).error &&
+    (await as(B, `select location from calendar_events where title = 'Révision'`)).rows?.[0]?.location ===
+      "Salle B12" &&
+    (await as(C, `select location from calendar_events`)).rows?.length === 0 &&
+    (await as(C, `update calendar_events set location = 'x' returning id`)).rows?.length === 0,
+);
+ok(
+  "a place is 1 to 60 characters",
+  !!(await as(B, `update calendar_events set location = '' where title = 'Révision'`)).error &&
+    !!(await as(B, `update calendar_events set location = repeat('x', 61) where title = 'Révision'`)).error,
+);
 ok("C cannot see B events", (await as(C, `select * from calendar_events`)).rows.length === 0);
 ok("anon cannot see events", ((await as(null, `select * from calendar_events`)).rows?.length ?? 0) === 0);
 ok(

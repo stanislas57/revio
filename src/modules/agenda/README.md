@@ -24,21 +24,31 @@ reste, replié sous « Saisie détaillée », pour l'heure précise, la répéti
 
 ## Emploi du temps : les trois vues (`agenda-header.tsx`, `week-grid.tsx`, `agenda-day.tsx`, `month-grid.tsx`)
 
-Design d'origine : l'archive « Emploi du temps organique » (vue semaine web, « Ma journée » et « Vue du mois » mobiles),
-adaptée à la **charte bêta 01** (D-24) : violet `#6950EE`, **Inter seule** (pas de Space Grotesk), jetons de `globals.css`.
+Apparence **exacte du design** « Emploi du temps organique » (D-33, D-36) : couleurs de l'archive sauf le noir, remplacé par
+le Violet profond `#332A8F`, Space Grotesk pour les titres, Inter pour le texte ; coins irréguliers (`components/organic.ts`),
+fond pointillé, cartes décalées.
 
-- **Semaine** : trois cartes (prochain contrôle avec décompte, révision prévue, cours de la semaine), la légende, puis la
-  grille horaire (8 h à 19 h, élargie si un créneau sort de cette plage ; 56 px par heure ; créneaux qui se chevauchent côte
-  à côte ; trait « maintenant » dans la colonne du jour). Chaque carte mène au jour, où l'on modifie ou supprime. Sous
-  768 px la grille défile sur le côté dans sa propre région (focusable au clavier), la page ne défile pas.
-- **Jour** : la bande des sept jours de la semaine (point = quelque chose de prévu, toque = contrôle), puis une frise
-  verticale : fait (coche), en cours (anneau rose, barre de progression, « Fin dans … »), à venir. Toutes les actions
-  d'avant restent (modifier, supprimer, accepter, verrouiller, chevauchement signalé).
-- **Mois** : grille avec pastille sombre pour aujourd'hui, pastille violette pour un jour de contrôle, points par type,
-  légende, puis « À venir » (les prochains contrôles, avec décompte).
-- Logique pure et testée : `domain/timetable.ts` (placement, durées, « maintenant » dans le fuseau, états de la frise).
-  La page est un instantané : « aujourd'hui » et « maintenant » sont lus une fois, à chaque chargement.
+- **Semaine** : trois cartes (prochain contrôle en dégradé, anneau de la semaine, créneaux libres avec « Tout planifier »),
+  la légende (Cours, Révision, Contrôle, Indisponible, Créneau suggéré, Maintenant), puis la grille horaire (8 h à 19 h,
+  élargie si besoin ; **1 px par minute**, soit 60 px par heure ; chevauchements côte à côte ; carte en cours cerclée de
+  magenta ; trait « maintenant » avec son heure). Les créneaux libres sont des cartes en pointillé : un appui planifie une
+  révision de 45 min. Sous 860 px la grille défile sur le côté dans sa propre région (focusable), la page ne défile pas.
+- **Jour** : bande des sept jours (« DS » un jour de contrôle), frise verticale (fait / en cours avec barre de progression et
+  « fin dans … » / à venir), « Pause déjeuner » entre deux cours, lieu affiché. Les actions d'avant restent.
+- **Mois** : pastille sombre avec point magenta pour aujourd'hui, dégradé pour un contrôle, bande lilas derrière les jours
+  d'étude consécutifs (**série**, au moins 10 min de séances réelles sur 30 jours), « 17 jours de série · record 23 » (vrai
+  `user_stats`), légende, « À venir ».
+- **Lieu** : colonne `calendar_events.location` (migration `20261129100000_event_location.sql`, 1 à 60 caractères,
+  facultatif, mêmes règles RLS que l'événement), champ « Lieu » du formulaire, affiché sur la carte et dans « En ce moment »
+  (menu latéral, `getNowItem`).
+- Logique pure et testée : `domain/timetable.ts` (placement, durées, « maintenant », `findFreeSlots`, `lunchBreak`,
+  `revisedInWeek`, `percentOf`). La page est un instantané : « aujourd'hui » et « maintenant » sont lus à chaque chargement.
 
-**Volontairement absent** (rien dans les données ne le permet, rien n'est inventé) : synchronisation avec un ENT
-(« cours synchronisés »), « Sarah te rejoint » et tout ce qui touche aux amis, créneaux suggérés avec XP, jokers de série et
-bandeau de série du mois, anneau « 78 % » de l'objectif. Les créneaux viennent de ce que la personne saisit.
+**Réel ou non** : le cercle de la semaine compare les minutes **réellement révisées** (séances) à l'objectif quotidien × 7 ;
+si les statistiques (30 jours) ne couvrent pas la semaine, il affiche la révision **prévue** et le dit. Les créneaux libres
+sont calculés à partir de l'agenda (45 min, 8 h–21 h, jamais avant maintenant, 3 h de révision par jour au plus) : convention
+Revio, pas une règle d'établissement.
+
+**Volontairement absent** (aucune donnée ne le permet, rien n'est inventé) : synchronisation ENT (« cours synchronisés »),
+carte « binôme » (Sarah) et tout ce qui touche aux amis, « +30 XP » sur les créneaux, jokers de série, coches de validation
+des cours, heures d'examen, flèche de retour.

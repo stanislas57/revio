@@ -50,6 +50,7 @@ export function EventForm({ subjects, event, defaultDate, onDone }: Props) {
           endTime: get("endTime"),
           recurrence,
           repeatUntil: get("repeatUntil"),
+          location: get("location"),
         };
         start(async () => {
           const res = event ? await updateEvent(event.id, input) : await addEvent(input);
@@ -125,6 +126,15 @@ export function EventForm({ subjects, event, defaultDate, onDone }: Props) {
         type="time"
         defaultValue={trimTime(event?.endTime ?? null) ?? ""}
         error={errors.endTime}
+      />
+      <Field
+        id={`${idp}location`}
+        name="location"
+        label="Lieu (facultatif)"
+        maxLength={60}
+        defaultValue={event?.location ?? ""}
+        error={errors.location}
+        hint="Salle, lieu…"
       />
       <div className="space-y-1.5">
         <Label htmlFor={`${idp}recurrence`}>Répétition</Label>

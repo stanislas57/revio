@@ -6,11 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatLongDate } from "../domain/dates";
-import { formatDuration, durationMinutes, itemState, progress } from "../domain/timetable";
+import { durationMinutes, formatDuration, itemState, lunchBreak, progress } from "../domain/timetable";
 import { KIND_LABELS, PLAN_STATUS_LABELS, type AgendaItem, type CalendarEvent } from "../domain/types";
 import { deleteEvent } from "../server/actions";
 import { setPlanStatus } from "@/modules/planning/server/actions";
-import { cardClass, tintOf } from "./kind-style";
+import { cardClass, subTextClass, tintOf } from "./kind-style";
+import { cardRadius } from "./organic";
 import { EventForm } from "./event-form";
 
 type Props = {
@@ -24,41 +25,40 @@ type Props = {
   subjects: { id: string; name: string }[];
 };
 
-/** The dot of the timeline: a check when done, a pink ring when in progress, a hollow circle when still to come. */
+/** The cards of the design are shifted a little, one after the other, so the timeline does not look ruled. */
+const STAGGER = [10, 4, 8];
+
+/** The dot of the timeline: a check when done, a ringed magenta dot when in progress, a hollow one for what is to come. */
 function Node({ state }: { state: "past" | "current" | "future" }) {
   if (state === "past") {
     return (
-      <span
-        aria-hidden
-        className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"
-      >
-        <Check className="size-4" />
+      <span aria-hidden className="grid size-3.5 place-items-center rounded-full bg-primary text-white">
+        <Check className="size-2.5" strokeWidth={3} />
       </span>
     );
   }
   if (state === "current") {
     return (
-      <span aria-hidden className="grid size-8 place-items-center rounded-full bg-revio-social/25">
-        <span className="size-4 rounded-full bg-revio-social-text" />
-      </span>
+      <span
+        aria-hidden
+        className="size-[18px] rounded-full bg-revio-social shadow-[0_0_0_6px_rgba(225,29,143,0.2)]"
+      />
     );
   }
-  return (
-    <span aria-hidden className="grid size-8 place-items-center">
-      <span className="size-4 rounded-full border-[3px] border-primary bg-card" />
-    </span>
-  );
+  return <span aria-hidden className="size-3.5 rounded-full border-[3px] border-primary bg-card" />;
 }
 
 /**
- * One day of the agenda as a vertical timeline (done, in progress, to come), with edit / delete for events
- * (exams are managed on Accueil).
+ * One day of the agenda as a vertical timeline as in the design: the start time on the left, a line with a dot
+ * (done, in progress, to come), the cards shifted a little, the lunch break written between two cards, and, for
+ * an event, the buttons to accept, lock, edit or delete it (tests are managed on Accueil).
  */
 export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, subjects }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const names = new Map(subjects.map((s) => [s.id, s.name]));
+  const lunch = lunchBreak(items);
 
   function changeStatus(id: string, status: "accepted" | "locked") {
     start(async () => {
@@ -69,7 +69,7 @@ export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, s
 
   return (
     <section aria-label={formatLongDate(date)} className="space-y-3">
-      <h2 className="text-center text-xl font-extrabold first-letter:uppercase md:text-left">
+      <h2 className="font-heading text-xl font-bold first-letter:uppercase">
         {formatLongDate(date)}
         {date === today && (
           <Badge variant="secondary" className="ml-2 align-middle normal-case">
@@ -78,16 +78,19 @@ export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, s
         )}
       </h2>
       {items.length === 0 ? (
-        <p className="rounded-3xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+        <p className="[border-radius:28px_22px_30px_24px/24px_30px_22px_28px] border border-dashed p-6 text-sm text-revio-text-readable">
           Rien de prévu.
         </p>
       ) : (
-        <ul className="relative space-y-3 before:absolute before:top-4 before:bottom-4 before:left-4 before:w-0.5 before:bg-brand-soft">
-          {items.map((item) => {
+        <ul className="relative space-y-2.5 before:absolute before:top-4 before:bottom-4 before:left-[53px] before:w-0.5 before:rounded-full before:bg-revio-lilac-line">
+          {items.map((item, index) => {
             const event = item.source === "event" ? events.get(item.id) : undefined;
             if (event && editing === item.key) {
               return (
-                <li key={item.key} className="relative rounded-3xl border bg-card p-4 text-left">
+                <li
+                  key={item.key}
+                  className="relative [border-radius:26px_20px_28px_22px/22px_28px_20px_26px] border bg-card p-4 text-left"
+                >
                   <EventForm
                     subjects={subjects}
                     event={event}
@@ -103,136 +106,176 @@ export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, s
               state === "current" && timed
                 ? progress({ startTime: item.startTime!, endTime: item.endTime! }, nowMinutes)
                 : null;
+            const place = item.location ?? (item.subjectId ? names.get(item.subjectId) : undefined);
             return (
-              <li key={item.key} className="relative flex gap-3">
-                <span className="relative z-10 shrink-0 pt-3">
-                  <Node state={state} />
-                </span>
-                <div
-                  className={cn(
-                    "min-w-0 flex-1 space-y-2 rounded-3xl p-4 text-left text-sm",
-                    cardClass(item.kind, tintOf(item.subjectId, subjects)),
-                    now && "ring-2 ring-revio-social-text",
-                  )}
-                >
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-semibold tabular-nums">
-                      {now && <span className="mr-2 uppercase">En cours</span>}
-                      {timed
-                        ? `${item.startTime}–${item.endTime} · ${formatDuration(durationMinutes(item))}`
-                        : "Journée"}
-                    </p>
-                    <p className="text-lg leading-snug font-extrabold break-words">{item.title}</p>
-                  </div>
-                  {now && (
-                    <div className="space-y-1">
-                      <div aria-hidden className="h-2 overflow-hidden rounded-pill bg-white/50">
-                        <div
-                          className="h-full rounded-pill bg-revio-social-text"
-                          style={{ width: `${now.percent}%` }}
-                        />
+              <li key={item.key} className="relative space-y-2.5">
+                <div className="grid grid-cols-[38px_30px_minmax(0,1fr)] items-start gap-x-2">
+                  <span className="pt-4 text-right text-[11px] text-revio-text-secondary tabular-nums">
+                    {item.startTime ?? ""}
+                  </span>
+                  <span className="relative z-10 grid justify-items-center pt-[18px]">
+                    <Node state={state} />
+                  </span>
+                  <div
+                    style={{ ...cardRadius(index), marginLeft: STAGGER[index % STAGGER.length] }}
+                    className={cn(
+                      "min-w-0 space-y-2 text-left text-sm",
+                      now ? "px-4 py-3.5" : "px-3.5 py-3",
+                      now
+                        ? "bg-card text-foreground shadow-[0_0_0_2px_var(--revio-social),0_10px_22px_rgba(225,29,143,0.16)]"
+                        : cardClass(item.kind, tintOf(item.subjectId, subjects)),
+                    )}
+                  >
+                    <div className="space-y-0.5">
+                      <p
+                        className={cn(
+                          "flex flex-wrap items-center gap-x-2 text-[11px] font-semibold tabular-nums",
+                          now ? "text-revio-social-text" : subTextClass(item.kind),
+                        )}
+                      >
+                        {now && <span className="uppercase">En cours ·</span>}
+                        <span>
+                          {timed
+                            ? `${item.startTime} – ${item.endTime} · ${formatDuration(durationMinutes(item))}`
+                            : "Journée"}
+                        </span>
+                      </p>
+                      <p className="font-heading text-[15px] leading-snug font-bold break-words">
+                        {item.title}
+                      </p>
+                    </div>
+                    {now && (
+                      <div className="space-y-1">
+                        <div aria-hidden className="h-1.5 overflow-hidden rounded-pill bg-revio-lilac">
+                          <div
+                            className="h-full rounded-pill bg-revio-social-text"
+                            style={{ width: `${now.percent}%` }}
+                          />
+                        </div>
+                        <p className="text-xs text-revio-text-readable">
+                          {place ? `${place} · ` : ""}fin dans {formatDuration(now.minutesLeft)}
+                        </p>
                       </div>
-                      <p className="text-xs">Fin dans {formatDuration(now.minutesLeft)}</p>
-                    </div>
-                  )}
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                    <span>{KIND_LABELS[item.kind]}</span>
-                    {item.subjectId && names.get(item.subjectId) && (
-                      <span>· {names.get(item.subjectId)}</span>
                     )}
-                    {item.recurring && (
-                      <span className="inline-flex items-center gap-1">
-                        <Repeat className="size-3" aria-hidden /> répété
-                      </span>
-                    )}
-                    {conflicts.has(item.key) && (
-                      <span className="inline-flex items-center gap-1 font-bold">
-                        <TriangleAlert className="size-3" aria-hidden /> chevauche un autre créneau
-                      </span>
-                    )}
-                    {item.planStatus && (
-                      <Badge variant="secondary" className="text-secondary-foreground">
-                        {PLAN_STATUS_LABELS[item.planStatus]}
-                      </Badge>
-                    )}
-                    {item.source === "exam" && <span>· modifiable depuis l&apos;Accueil</span>}
-                  </p>
-                  {item.planReason && (
-                    <details className="text-xs">
-                      <summary className="min-h-6 cursor-pointer">Pourquoi cette séance ?</summary>
-                      <p className="mt-1">{item.planReason}</p>
-                    </details>
-                  )}
-                  {event && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      {item.planStatus === "recommended" && (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          className="min-h-11 shadow-none"
-                          disabled={pending}
-                          aria-label={`Accepter ${item.title}`}
-                          onClick={() => changeStatus(event.id, "accepted")}
-                        >
-                          Accepter
-                        </Button>
+                    <p
+                      className={cn(
+                        "flex flex-wrap items-center gap-x-2 gap-y-1 text-xs",
+                        !now && subTextClass(item.kind),
                       )}
-                      {item.planStatus === "accepted" && (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          className="min-h-11 shadow-none"
-                          disabled={pending}
-                          aria-label={`Verrouiller ${item.title}`}
-                          onClick={() => changeStatus(event.id, "locked")}
-                        >
-                          Verrouiller
-                        </Button>
+                    >
+                      <span>{KIND_LABELS[item.kind]}</span>
+                      {!now && place && <span>· {place}</span>}
+                      {item.recurring && (
+                        <span className="inline-flex items-center gap-1">
+                          <Repeat className="size-3" aria-hidden /> répété
+                        </span>
                       )}
-                      {item.planStatus === "locked" && (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          className="min-h-11 shadow-none"
-                          disabled={pending}
-                          aria-label={`Déverrouiller ${item.title}`}
-                          onClick={() => changeStatus(event.id, "accepted")}
-                        >
-                          Déverrouiller
-                        </Button>
+                      {conflicts.has(item.key) && (
+                        <span className="inline-flex items-center gap-1 font-bold">
+                          <TriangleAlert className="size-3" aria-hidden /> chevauche un autre créneau
+                        </span>
                       )}
-                      <Button
-                        size="icon-lg"
-                        variant="secondary"
-                        className="shadow-none"
-                        aria-label={`Modifier ${item.title}`}
-                        onClick={() => setEditing(item.key)}
-                      >
-                        <Pencil />
-                      </Button>
-                      <Button
-                        size="icon-lg"
-                        variant="secondary"
-                        className="shadow-none"
-                        aria-label={`Supprimer ${item.title}`}
-                        disabled={pending}
-                        onClick={() => {
-                          if (
-                            event.recurrence !== "none" &&
-                            !window.confirm("Supprimer tout l'événement répété (toutes les occurrences) ?")
-                          )
-                            return;
-                          start(async () => {
-                            const res = await deleteEvent(event.id);
-                            setMessage(res.ok ? null : res.error.message);
-                          });
-                        }}
-                      >
-                        <Trash2 />
-                      </Button>
-                    </div>
-                  )}
+                      {item.planStatus && (
+                        <Badge variant="secondary" className="text-secondary-foreground">
+                          {PLAN_STATUS_LABELS[item.planStatus]}
+                        </Badge>
+                      )}
+                      {item.source === "exam" && <span>· modifiable depuis l&apos;Accueil</span>}
+                    </p>
+                    {item.planReason && (
+                      <details className="text-xs">
+                        <summary className="min-h-6 cursor-pointer">Pourquoi cette séance ?</summary>
+                        <p className="mt-1">{item.planReason}</p>
+                      </details>
+                    )}
+                    {event && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {item.planStatus === "recommended" && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="min-h-11 shadow-none"
+                            disabled={pending}
+                            aria-label={`Accepter ${item.title}`}
+                            onClick={() => changeStatus(event.id, "accepted")}
+                          >
+                            Accepter
+                          </Button>
+                        )}
+                        {item.planStatus === "accepted" && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="min-h-11 shadow-none"
+                            disabled={pending}
+                            aria-label={`Verrouiller ${item.title}`}
+                            onClick={() => changeStatus(event.id, "locked")}
+                          >
+                            Verrouiller
+                          </Button>
+                        )}
+                        {item.planStatus === "locked" && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="min-h-11 shadow-none"
+                            disabled={pending}
+                            aria-label={`Déverrouiller ${item.title}`}
+                            onClick={() => changeStatus(event.id, "accepted")}
+                          >
+                            Déverrouiller
+                          </Button>
+                        )}
+                        <Button
+                          size="icon-lg"
+                          variant="secondary"
+                          className="shadow-none"
+                          aria-label={`Modifier ${item.title}`}
+                          onClick={() => setEditing(item.key)}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          size="icon-lg"
+                          variant="secondary"
+                          className="shadow-none"
+                          aria-label={`Supprimer ${item.title}`}
+                          disabled={pending}
+                          onClick={() => {
+                            if (
+                              event.recurrence !== "none" &&
+                              !window.confirm("Supprimer tout l'événement répété (toutes les occurrences) ?")
+                            )
+                              return;
+                            start(async () => {
+                              const res = await deleteEvent(event.id);
+                              setMessage(res.ok ? null : res.error.message);
+                            });
+                          }}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
+                {lunch?.afterKey === item.key && (
+                  <div className="grid grid-cols-[38px_30px_minmax(0,1fr)] items-center gap-x-2">
+                    <span />
+                    <span />
+                    <p className="flex items-center gap-2 text-xs text-revio-text-secondary">
+                      <span
+                        aria-hidden
+                        className="h-0 flex-1 border-t-2 border-dotted border-revio-lilac-line"
+                      />
+                      Pause déjeuner · {formatDuration(lunch.minutes)}
+                      <span
+                        aria-hidden
+                        className="h-0 flex-1 border-t-2 border-dotted border-revio-lilac-line"
+                      />
+                    </p>
+                  </div>
+                )}
               </li>
             );
           })}

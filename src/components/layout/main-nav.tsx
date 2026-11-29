@@ -6,6 +6,7 @@ import { DesktopSidebar } from "@/components/revio/desktop-sidebar";
 import { MobileDock, type NavItem as RevioNavItem } from "@/components/revio/mobile-dock";
 import { TopNav } from "@/components/revio/top-nav";
 import { Zap } from "lucide-react";
+import type { NowItem } from "@/modules/agenda/domain/types";
 import { activeNavHref, NAV_ITEMS, PROFILE_HREF } from "./nav-items";
 
 export type ShellProfile = {
@@ -32,7 +33,15 @@ const TOP_ITEMS: RevioNavItem[] = [...SIDEBAR_ITEMS, { href: FOCUS, label: "Rév
 const MOBILE_ITEMS = SIDEBAR_ITEMS as [RevioNavItem, RevioNavItem, RevioNavItem, RevioNavItem];
 
 /** Desktop (md+): the white sidebar with the "Réviser maintenant" button and the profile card. */
-export function ShellSidebar({ profile, footer }: { profile: ShellProfile; footer: ReactNode }) {
+export function ShellSidebar({
+  profile,
+  footer,
+  nowItem,
+}: {
+  profile: ShellProfile;
+  footer: ReactNode;
+  nowItem?: NowItem | null;
+}) {
   const pathname = usePathname();
   return (
     <DesktopSidebar
@@ -49,6 +58,7 @@ export function ShellSidebar({ profile, footer }: { profile: ShellProfile; foote
       reviseHref={FOCUS}
       reviseActive={activeNavHref(pathname, [{ href: FOCUS }]) === FOCUS}
       profile={profile}
+      nowItem={nowItem}
       footer={footer}
     />
   );
