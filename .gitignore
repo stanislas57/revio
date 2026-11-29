@@ -55,3 +55,6 @@ supabase/.branches
 
 # local fake Supabase data (scripts/fake-supabase.mjs --data)
 .fake-supabase/
+
+# OCR engine copied from node_modules (scripts/copy-ocr-assets.mjs)
+/public/ocr/

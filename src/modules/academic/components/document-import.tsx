@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +24,9 @@ type Row = {
 // The call itself can fail (connection lost, request refused, new version deployed): without this, the whole
 // page is replaced by the generic error screen.
 const SEND_FAILED = "L'envoi a échoué. Vérifie ta connexion, recharge la page, puis réessaie.";
+
+const PICTURE_WARNING =
+  "Texte lu sur une image : la lecture d'une photo se trompe souvent (chiffres, lignes manquantes). Compare chaque matière et chaque note au document. Le texte lu est repris dans le champ « Ou colle le texte » si tu annules, pour le corriger.";
 
 const toText = (n: number) => String(n).replace(".", ",");
 const toNumber = (s: string) => Number(s.trim().replace(",", "."));
@@ -50,6 +53,9 @@ export function DocumentImport() {
   const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [text, setText] = useState("");
+  const [progress, setProgress] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [analyzing, startAnalyze] = useTransition();
   const [saving, startSave] = useTransition();
 
@@ -93,18 +99,37 @@ export function DocumentImport() {
 
   async function analyze(form: FormData) {
     const file = form.get("file");
-    let text = String(form.get("text") ?? "");
+    let content = text;
+    let fromPicture = false;
     if (file instanceof File && file.size > 0) {
-      const read = await readDocumentText(file);
+      const read = await readDocumentText(file, (page, pages) =>
+        setProgress(
+          pages > 1
+            ? `Lecture des images : page ${page} sur ${pages}…`
+            : "Lecture de l'image… (jusqu'à une minute)",
+        ),
+      );
+      setProgress(null);
       if (!read.ok) return setError(TEXT_FAILURE_MESSAGES[read.reason]);
-      text = read.text;
+      content = read.text;
+      fromPicture = read.fromPicture;
+      // The text read on a picture stays visible and editable: the user can fix it and analyse again.
+      // The file is let go so that a second analysis reads the corrected text, not the picture again.
+      if (fromPicture) {
+        setText(read.text);
+        if (fileInput.current) fileInput.current.value = "";
+      }
     }
-    const res = await analyzeDocument(text).catch(() => null);
+    const res = await analyzeDocument(content).catch(() => null);
     if (!res) return setError(SEND_FAILED);
     if (!res.ok) return setError(res.error.message);
-    setWarnings(res.data.warnings);
+    setWarnings(fromPicture ? [PICTURE_WARNING, ...res.data.warnings] : res.data.warnings);
     if (res.data.subjects.length === 0) {
-      setError(res.data.warnings[0] ?? "Aucune matière trouvée.");
+      setError(
+        fromPicture
+          ? "Aucune matière reconnue dans le texte lu sur l'image. Corrige ce texte dans le champ ci-dessous, puis relance l'analyse, ou reprends la photo bien à plat et éclairée."
+          : (res.data.warnings[0] ?? "Aucune matière trouvée."),
+      );
       return;
     }
     setRows(toRows(res.data.subjects));
@@ -117,10 +142,11 @@ export function DocumentImport() {
           <FileText className="size-5" aria-hidden /> Importer un relevé ou une fiche de matières
         </CardTitle>
         <CardDescription>
-          Dépose un relevé de notes, un bulletin ou ta fiche de matières et coefficients (PDF avec du texte,
-          CSV ou fichier texte ; les scans et les photos ne sont pas lus). Le fichier reste sur ton appareil :
-          seul son texte est envoyé pour être analysé, sans être enregistré. Tu vérifies les matières
-          proposées avant tout ajout. La lecture est automatique et peut se tromper.
+          Dépose un relevé de notes, un bulletin ou ta fiche de matières et coefficients : PDF, photo ou scan
+          (JPEG, PNG), CSV ou fichier texte. Le fichier reste sur ton appareil, même une photo : son texte est
+          lu dans ton navigateur, puis seul ce texte est envoyé pour être analysé, sans être enregistré. Tu
+          vérifies les matières proposées avant tout ajout. La lecture est automatique et peut se tromper,
+          surtout sur une photo.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -139,9 +165,10 @@ export function DocumentImport() {
               <Label htmlFor="import-file">Document (25 Mo maximum)</Label>
               <Input
                 id="import-file"
+                ref={fileInput}
                 name="file"
                 type="file"
-                accept=".pdf,.csv,.txt,text/*,application/pdf"
+                accept=".pdf,.csv,.txt,text/*,application/pdf,image/*"
                 className="h-11"
               />
             </div>
@@ -152,13 +179,20 @@ export function DocumentImport() {
                 name="text"
                 rows={4}
                 maxLength={200000}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
                 placeholder={"Mathématiques coef 4 14,5\nAnglais coef 2 12"}
                 className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
               />
             </div>
             <Button type="submit" className="h-11" disabled={analyzing}>
-              {analyzing ? "Lecture…" : "Analyser le document"}
+              {analyzing ? (progress ?? "Lecture…") : "Analyser le document"}
             </Button>
+            {progress && (
+              <p role="status" className="text-sm text-muted-foreground">
+                La lecture se fait sur ton appareil : garde cette page ouverte.
+              </p>
+            )}
           </form>
         ) : (
           <div className="space-y-4">

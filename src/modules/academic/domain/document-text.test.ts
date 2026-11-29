@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { MAX_FILE_BYTES, readDocumentText } from "./document-text";
 
-/** Invented one-page PDF, hand-made. `content` is the page's drawing instructions. */
-function pdf(content: string): Blob {
+/** Invented PDF, hand-made: `pages` pages that all draw `content`. */
+function pdf(content: string, pages = 1): Blob {
+  const kids = Array.from({ length: pages }, (_, i) => `${i + 5} 0 R`).join(" ");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Type /Pages /Kids [${kids}] /Count ${pages} >>`,
     `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ...Array.from(
+      { length: pages },
+      () =>
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 3 0 R /Resources << /Font << /F1 4 0 R >> >> >>",
+    ),
   ];
   let out = "%PDF-1.4\n";
   const offsets: number[] = [];
@@ -31,11 +36,22 @@ describe("readDocumentText", () => {
     expect(await readDocumentText(pdf(content))).toEqual({
       ok: true,
       text: "Mathematiques coef 4 14,5\nAnglais coef 2 12",
+      fromPicture: false,
     });
   });
 
-  it("says that a PDF made only of drawings is a scan", async () => {
-    expect(await readDocumentText(pdf("50 50 400 600 re f"))).toEqual({ ok: false, reason: "scan" });
+  // Reading the pictures themselves needs a browser: e2e/document-import.spec.ts.
+  it("does not start reading the pictures of a long PDF without text", async () => {
+    expect(await readDocumentText(pdf("50 50 400 600 re f", 11))).toEqual({
+      ok: false,
+      reason: "too_many_pictures",
+    });
+  });
+
+  it("recognises an iPhone HEIC photo by its first bytes", async () => {
+    const heic = new Uint8Array([0, 0, 0, 24, ...Buffer.from("ftypheic"), 0, 0, 0, 0]);
+    // No browser here, so no picture decoder: the same answer as a browser that cannot open HEIC.
+    expect(await readDocumentText(new Blob([heic]))).toEqual({ ok: false, reason: "image_format" });
   });
 
   it("refuses a file over the limit without reading it", async () => {
@@ -56,6 +72,10 @@ describe("readDocumentText", () => {
 
   it("reads a CSV saved in the old Windows encoding", async () => {
     const latin1 = new Uint8Array([...Buffer.from("Matière;Coef;Note", "latin1")]);
-    expect(await readDocumentText(new Blob([latin1]))).toEqual({ ok: true, text: "Matière;Coef;Note" });
+    expect(await readDocumentText(new Blob([latin1]))).toEqual({
+      ok: true,
+      text: "Matière;Coef;Note",
+      fromPicture: false,
+    });
   });
 });
