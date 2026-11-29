@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { MOTION_INIT_SCRIPT } from "@/components/layout/motion-script";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Inter for everything, titles included (charter bêta 01, page 3). Variable font (100-900, SIL OFL),
@@ -10,6 +11,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: { default: "Revio", template: "%s · Revio" },
   description: "Révise mieux, ensemble : notes, planning, sessions Focus et défis entre amis.",
 };
