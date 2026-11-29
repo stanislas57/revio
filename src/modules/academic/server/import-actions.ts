@@ -11,34 +11,25 @@ import {
   parseAcademicText,
   type ParsedDocument,
 } from "../domain/document-parser";
-import { readDocumentText } from "./document-text";
+import { MAX_TEXT_CHARS } from "../domain/document-text";
 
-const MESSAGES = {
-  too_big: "Ce document est trop gros (4 Mo et 30 pages au maximum).",
-  unsupported: "Format non pris en charge. Dépose un PDF avec du texte, un CSV ou un fichier texte.",
-  scan: "Ce PDF semble être un scan (une image) : Revio ne sait pas encore lire les images. Colle le texte du document ci-dessous, ou saisis tes matières à la main.",
-  unreadable: "Impossible de lire ce document.",
-} as const;
+const textSchema = z
+  .string()
+  .trim()
+  .min(1, { error: "Choisis un fichier ou colle du texte." })
+  .max(MAX_TEXT_CHARS, { error: "Ce texte est trop long." });
 
 /**
- * Reads a document (PDF with text, CSV or text file) or pasted text, and returns a PROPOSAL of subjects,
- * coefficients and grades. Nothing is saved and the file is not kept: it is read in memory and dropped.
+ * Reads the text of a document (extracted in the browser, or pasted) and returns a PROPOSAL of subjects,
+ * coefficients and grades. Nothing is saved and the file itself never reaches the server.
  */
-export async function analyzeDocument(formData: FormData): Promise<ActionResult<ParsedDocument>> {
+export async function analyzeDocument(text: string): Promise<ActionResult<ParsedDocument>> {
   await requireUser();
-  const pasted = formData.get("text");
-  const file = formData.get("file");
-  let text: string;
-  if (file instanceof File && file.size > 0) {
-    const res = await readDocumentText(file);
-    if (!res.ok) return fail({ code: "validation", message: MESSAGES[res.reason] });
-    text = res.text;
-  } else if (typeof pasted === "string" && pasted.trim().length > 0) {
-    text = pasted.slice(0, 200_000);
-  } else {
-    return fail({ code: "validation", message: "Choisis un fichier ou colle du texte." });
+  const parsed = textSchema.safeParse(text);
+  if (!parsed.success) {
+    return fail({ code: "validation", message: parsed.error.issues[0]?.message ?? "Texte invalide." });
   }
-  return succeed(parseAcademicText(text));
+  return succeed(parseAcademicText(parsed.data));
 }
 
 const importSchema = z.object({
