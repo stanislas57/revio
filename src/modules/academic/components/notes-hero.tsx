@@ -26,8 +26,8 @@ export function NotesHero({ dashboard, scenarioCount }: { dashboard: Dashboard; 
     {
       href: "/notes/simulateur",
       Icon: SlidersHorizontal,
-      title: "Simulateur",
-      hint: "Et si j'avais… ?",
+      title: "Quelle note viser ?",
+      hint: "Simulateur : au prochain contrôle",
       deep: false,
     },
     {

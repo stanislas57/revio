@@ -15,6 +15,9 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
       <Link href="/" className="text-2xl font-bold tracking-tight">
         Revio
       </Link>
+      <p className="max-w-sm text-center text-sm text-pretty text-muted-foreground">
+        Calcule ta moyenne et sache quelle note viser au prochain contrôle.
+      </p>
       {configured ? (
         <AuthForm next={next} />
       ) : (

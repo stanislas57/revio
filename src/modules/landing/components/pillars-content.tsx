@@ -66,12 +66,12 @@ export function PillarStatusBadge({ status }: { status: PillarStatus }) {
 export function PillarsHeading({ id }: { id: string }) {
   return (
     <div className="mx-auto max-w-2xl space-y-3 text-center">
-      <h2 id={id} className="landing-display text-4xl sm:text-5xl">
-        Quatre idées, <em className="text-brand-text">une seule application</em>
+      <h2 id={id} className="landing-display text-3xl sm:text-4xl">
+        Et aussi, <em className="text-brand-text">pour tenir le rythme</em>
       </h2>
       <p className="text-muted-foreground">
-        Revio réunit le suivi des notes, l&apos;organisation, le réseau social et le jeu. Certaines fonctions
-        sont en cours de construction, d&apos;autres arriveront plus tard.
+        Une fois la note visée, il reste à réviser : motivation, amis et organisation viennent en soutien.
+        Certaines fonctions sont en cours de construction, d&apos;autres arriveront plus tard.
       </p>
     </div>
   );

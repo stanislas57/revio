@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // routes are never reachable anonymously.
 test("landing page links to login", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: /Moins de stress/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Calcule ta moyenne/ })).toBeVisible();
   await page
     .getByRole("link", { name: /se connecter/i })
     .first()
@@ -31,4 +31,5 @@ test("public demo shows sample screens without Supabase", async ({ page }) => {
   await expect(page).toHaveURL(/\/demo$/);
   await expect(page.getByText("Pas encore disponible")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Social" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quelle note viser ?" })).toBeVisible();
 });

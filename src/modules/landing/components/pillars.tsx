@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MockBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
 import { DEMO_FRIENDS_LIVE, DEMO_SESSION_XP, DEMO_XP } from "../demo-data";
-import { FriendsDemo, GradeSimulator, PlanDemo, StreakDemo, XpDemo } from "./pillar-demos";
-import { AveragesNote, PillarStatusBadge, PillarsHeading, pillar, type PillarId } from "./pillars-content";
+import { FriendsDemo, PlanDemo, StreakDemo, XpDemo } from "./pillar-demos";
+import { PillarStatusBadge, PillarsHeading, pillar, type PillarId } from "./pillars-content";
 import { Reveal } from "./reveal";
 import { useInViewOnce, usePrefersReducedMotion } from "./use-in-view-once";
 
@@ -53,7 +53,7 @@ function Tile({
 }
 
 /**
- * The four pillars as a bento grid where each tile reacts. When the grid comes into view, once: the XP figure
+ * The other pillars, secondary to the grades, as a grid where each tile reacts. When the grid comes into view, once: the XP figure
  * climbs by the XP of a session, the streak lights up day after day, friends switch to "en révision". Every
  * tile also has its own buttons. With reduced motion the final state is shown at once; nothing moves in a loop.
  */
@@ -86,27 +86,18 @@ export function Pillars({ id = "piliers" }: { id?: string }) {
         <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-center text-sm text-muted-foreground">
           <MockBadge /> Chaque case réagit : touche les boutons. Exemples, données inventées.
         </p>
-        <ul ref={grid} className="mt-10 grid gap-4 md:grid-cols-6">
-          <li className="md:col-span-4 md:row-span-2">
-            <Tile
-              pillarId="notes"
-              caption="Et si j'avais 14 en Droit ? Change la note, la moyenne suit."
-              className="h-full"
-            >
-              <GradeSimulator />
-            </Tile>
-          </li>
-          <li className="md:col-span-2">
+        <ul ref={grid} className="mt-10 grid gap-4 md:grid-cols-2">
+          <li>
             <Tile pillarId="motivation" subtitle="XP" className="h-full">
               <XpDemo climbFrom={DEMO_XP - DEMO_SESSION_XP} active={inView} />
             </Tile>
           </li>
-          <li className="md:col-span-2">
+          <li>
             <Tile pillarId="motivation" subtitle="Série" className="h-full">
               <StreakDemo litDays={litDays} />
             </Tile>
           </li>
-          <li className="md:col-span-3">
+          <li>
             <Tile
               pillarId="amis"
               caption="Tu vois qui révise, tu encourages. Jamais tes notes."
@@ -115,13 +106,12 @@ export function Pillars({ id = "piliers" }: { id?: string }) {
               <FriendsDemo studyingNow={live} />
             </Tile>
           </li>
-          <li className="md:col-span-3">
+          <li>
             <Tile pillarId="organiser" caption="Coche une séance : la semaine avance." className="h-full">
               <PlanDemo />
             </Tile>
           </li>
         </ul>
-        <AveragesNote />
       </Reveal>
     </section>
   );
