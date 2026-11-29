@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AgendaDay } from "@/modules/agenda/components/agenda-day";
 import { AgendaHeader } from "@/modules/agenda/components/agenda-header";
+import { AgendaSoonRow, DayCardsMock } from "@/modules/agenda/components/soon";
 import { DayStrip } from "@/modules/agenda/components/day-strip";
 import { EventForm } from "@/modules/agenda/components/event-form";
 import { QuickAdd } from "@/modules/agenda/components/quick-add";
@@ -100,6 +101,7 @@ export default async function AgendaPage({
               subjects={data.subjects}
               slots={slots}
             />
+            <AgendaSoonRow />
           </>
         )}
 
@@ -133,6 +135,7 @@ export default async function AgendaPage({
               events={events}
               subjects={data.subjects}
             />
+            {date >= today && <DayCardsMock />}
           </div>
         )}
 

@@ -271,3 +271,10 @@ describe("revisedInWeek and percentOf", () => {
     expect(percentOf(10, 0)).toBe(0);
   });
 });
+
+describe("hourBounds with a late suggestion", () => {
+  it("widens the grid so a slot ending after 19 h is inside it", () => {
+    const slot = { startTime: "18:45", endTime: "19:30" } as AgendaItem;
+    expect(hourBounds([[slot]]).last).toBe(20);
+  });
+});

@@ -10,6 +10,7 @@ import type { ParsedSubject } from "../domain/document-parser";
 import { readDocumentText, TEXT_FAILURE_MESSAGES } from "../domain/document-text";
 import { analyzeDocument, importSubjects } from "../server/import-actions";
 import { FormMessage } from "./fields";
+import { PhoneUploadMock } from "./soon";
 
 type Row = {
   key: number;
@@ -234,6 +235,7 @@ export function DocumentImport() {
               >
                 <Camera aria-hidden /> Prendre une photo
               </Button>
+              <PhoneUploadMock />
             </div>
           </div>
           <div className="space-y-2">

@@ -33,3 +33,12 @@ export function MockBadge() {
     </Badge>
   );
 }
+
+/** « Bientôt »: next to a control that is shown as in the design but does nothing yet (it is off, never a fake button). */
+export function SoonBadge() {
+  return (
+    <Badge variant="outline" className="border-amber-500/50 bg-background text-amber-700 dark:text-amber-400">
+      Bientôt
+    </Badge>
+  );
+}

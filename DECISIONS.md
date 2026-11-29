@@ -361,3 +361,11 @@ Revues lors de l'audit du 27/11/2026.
   **affichés avec des exemples** (marqués, boutons éteints) ; Stan code le fond (`docs/SOCIAL-BACKEND.md`), une PR chacun.
 - **Recherche de l'en-tête** : les premières lettres d'un pseudo (3 à 24), comme « Ajouter un ami » ; pas de recherche de fiches
   tant qu'il n'y en a pas.
+
+### D-40 — Éléments « bientôt » de l'Agenda et de Notes (décidée par Charles le 29/11/2026, sans relecture de Stan)
+
+- Les éléments du design sans fond (ENT, binôme, +30 XP, jokers, coches, heures d'examen, « Prêt à X % », Trimestre / Année,
+  « Envoyer depuis mon téléphone », 3 rythmes, « Appliquer le scénario », quiz) sont **affichés avec « Bientôt » ou « Données
+  d'exemple »**, boutons éteints, comme pour Social (D-39). Aucune table, aucune migration, aucun calcul modifié.
+- Ce qui est réel : la flèche de retour (Jour et Mois vers la semaine) et « Réviser N min ce soir » (ouvre Focus).
+- Le fond est à coder par Stan, une PR par élément : `docs/SOON-BACKEND.md`.

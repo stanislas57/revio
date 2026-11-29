@@ -1,3 +1,4 @@
+import { SoonBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
 
 const swatch = "h-4 w-[22px] [border-radius:9px_6px_8px_7px]";
@@ -21,6 +22,11 @@ export function Legend({ variant = "week" }: { variant?: "week" | "month" }) {
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="size-1.5 rounded-full bg-primary" />
           Révision prévue
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="size-3.5 rounded-full border-2 border-dashed border-primary" />
+          Joker utilisé
+          <SoonBadge />
         </li>
       </ul>
     );

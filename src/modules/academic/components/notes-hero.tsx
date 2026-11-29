@@ -5,6 +5,7 @@ import type { Dashboard } from "../domain/dashboard";
 import { formatShortDate } from "../domain/dates";
 import { formatAverage, formatAverage1, formatDelta1, formatMinutes } from "../domain/format";
 import { nextMention, type Trend } from "../domain/overview";
+import { ReadinessMock } from "./soon";
 import { Sparkline } from "./sparkline";
 
 const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "UTC" });
@@ -104,6 +105,7 @@ export function NextExamCard({ dashboard }: { dashboard: Dashboard }) {
         {next.title} · {formatShortDate(next.examOn)}
         {next.subjectName ? ` · ${next.subjectName}` : ""}
       </span>
+      <ReadinessMock onDark className="mt-1" />
     </Link>
   );
 }

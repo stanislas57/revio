@@ -4,6 +4,7 @@ import { Plus, Upload } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { ChunkyButton } from "@/components/revio/chunky-button";
 import { Button } from "@/components/ui/button";
+import { PeriodToggleMock } from "@/modules/academic/components/soon";
 import { ExamsTimeline } from "@/modules/academic/components/exams-timeline";
 import { NotesHub } from "@/modules/academic/components/notes-hub";
 import { AverageCard, NextExamCard, NotesLinks } from "@/modules/academic/components/notes-hero";
@@ -41,6 +42,7 @@ export default async function NotesPage() {
         description={eyebrow}
         actions={
           <>
+            <PeriodToggleMock />
             <Button
               asChild
               variant="outline"

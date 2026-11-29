@@ -41,7 +41,15 @@ const shortDay = new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "
  */
 export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Props) {
   const days = eachDay(from, addDays(from, 6));
-  const { first, last } = hourBounds(days.map((d) => byDay.get(d) ?? []));
+  // The free slots count too: a late suggestion must not hang below the last hour.
+  const { first, last } = hourBounds(
+    days.map((d) => [
+      ...(byDay.get(d) ?? []),
+      ...slots
+        .filter((s) => s.date === d)
+        .map((s) => ({ startTime: s.startTime, endTime: s.endTime }) as AgendaItem),
+    ]),
+  );
   const height = (last - first) * 60 * MINUTE_PX;
   const hours = Array.from({ length: last - first }, (_, i) => first + i);
   const subjectName = new Map(subjects.map((s) => [s.id, s.name]));
