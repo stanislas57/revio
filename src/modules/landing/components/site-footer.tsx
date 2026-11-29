@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { RevioLogo } from "@/components/revio/logo";
 
 export function SiteFooter() {
@@ -8,6 +9,12 @@ export function SiteFooter() {
           <RevioLogo className="text-lg text-foreground" /> · Version de démonstration, en cours de
           construction.
         </p>
+        <Link
+          href="/calculateur/note-a-viser"
+          className="inline-flex min-h-11 w-fit items-center rounded-md underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          Calculateur de note à viser
+        </Link>
         <a
           href="#top"
           className="inline-flex min-h-11 w-fit items-center rounded-md underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"

@@ -231,6 +231,15 @@ Numérotée D-24 par erreur jusqu'au 27/11/2026 (doublon avec la charte bêta), 
 - Menu : Notes passe juste après Accueil (Accueil, Notes, Social, Agenda), ce qui modifie l'ordre de D-27.
 - Aucune règle de calcul ne change, et la page ne promet pas de valider l'année.
 
+### D-32 — Première page publique pour le référencement (décidée par Stan le 29/11/2026)
+
+- `/calculateur/note-a-viser` : calcul de la note à viser sans compte. Tout se fait dans le navigateur, rien
+  n'est envoyé ni enregistré ; même calcul que le simulateur connecté (`requiredGrade`), convention Revio affichée.
+- `sitemap.xml` et `robots.txt` ajoutés : seules la page d'accueil et le calculateur sont proposés à l'indexation,
+  les écrans connectés, invitations et pages internes sont exclus.
+- URL du site : `NEXT_PUBLIC_SITE_URL` si défini (futur domaine), sinon l'URL de production fournie par Vercel.
+- Pas de publicité à ce stade (voir la question Vercel Hobby dans « Ouvertes »).
+
 ## Ouvertes
 
 Revues lors de l'audit du 27/11/2026.
