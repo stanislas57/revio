@@ -1,17 +1,18 @@
 "use client";
 
-// Inspiration : shadcn/ui — Sidebar (MIT) · implémentation originale pour Revio
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { RevioLogo } from "./logo";
+import { BrandMark } from "./brand-mark";
 import type { NavItem } from "./mobile-dock";
 import { XpBar } from "./xp-bar";
 
 /**
- * White vertical menu of the charter: the "revio." logo, the entries (the active one on soft purple), the violet
- * "Réviser maintenant" button and the profile card (XP bar). From 768 px up.
+ * The menu of the design: a floating Deep Violet panel with the irregular corners of the design, the logo ring,
+ * the entries (the current one on a lighter violet, a Notes-like entry showing its sub-pages on a vertical line),
+ * the violet-to-magenta "Réviser maintenant" button, and, under a thin line, the person (profile link, XP bar)
+ * and the account actions. From 768 px up.
  */
 export function DesktopSidebar({
   items,
@@ -31,72 +32,99 @@ export function DesktopSidebar({
   activeChildHref?: string;
   reviseHref: string;
   profile: { name: string; subtitle: string; initials: string; level: number; xp: number; xpMax: number };
-  /** The profile card leads here (the profile has no entry of its own in the menu). */
+  /** The profile row leads here (the profile has no entry of its own in the menu). */
   profileHref?: string;
   /** Where the logo leads (the app home). */
   homeHref?: string;
   /** The revise button leads to the current page: marks it `aria-current`. */
   reviseActive?: boolean;
-  /** Below the profile card: account actions (sign out, theme). */
+  /** Below the profile row: account actions (sign out, theme). */
   footer?: ReactNode;
   className?: string;
 }) {
+  const identity = (
+    <>
+      <span
+        aria-hidden
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15 text-sm font-bold text-white"
+      >
+        {profile.initials}
+      </span>
+      <span className="min-w-0 text-left text-sm">
+        {profileHref && <span className="sr-only">Mon profil : </span>}
+        <span className="block truncate font-semibold text-white">{profile.name}</span>
+        <span className="block truncate text-xs text-revio-deep-text">{profile.subtitle}</span>
+      </span>
+    </>
+  );
+
   return (
     <aside
-      className={cn("flex w-60 flex-col gap-5 border-r bg-sidebar p-4 text-sidebar-foreground", className)}
+      aria-label="Menu"
+      className={cn(
+        "flex w-56 flex-col gap-[22px] [border-radius:40px_30px_44px_34px/34px_42px_30px_40px] bg-revio-deep px-[18px] py-[26px] text-white",
+        className,
+      )}
     >
       <Link
         href={homeHref}
-        className="flex min-h-11 items-center justify-center rounded-md px-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex min-h-11 items-center rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-white/70"
       >
-        <RevioLogo className="text-[1.75rem]" />
+        <BrandMark tone="dark" />
       </Link>
+
       <nav aria-label="Navigation principale">
-        <ul className="space-y-1">
+        <ul className="flex flex-col gap-1">
           {items.map(({ href, label, Icon, badge, children }) => {
             const active = href === activeHref;
+            const hasChildren = !!children && children.length > 0;
             return (
               <li key={href}>
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center justify-center gap-3 rounded-xl px-3 text-sm transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none",
-                    active
-                      ? "[border-radius:20px_14px_18px_12px/14px_20px_12px_18px] bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    "flex min-h-[46px] items-center gap-3 rounded-2xl px-3.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-white/70 motion-reduce:transition-none",
+                    active && !hasChildren
+                      ? "[border-radius:22px_16px_20px_18px] bg-revio-deep-soft font-semibold text-white"
+                      : active
+                        ? "font-semibold text-white"
+                        : "font-medium text-revio-deep-text hover:bg-white/10 hover:text-white",
                   )}
                 >
-                  <Icon className="size-5" aria-hidden />
+                  <Icon className="size-5 shrink-0" aria-hidden />
                   <span>{label}</span>
                   {badge ? (
-                    <span className="rounded-pill bg-revio-social px-2 py-0.5 text-xs font-bold text-revio-midnight">
+                    <span className="ml-auto rounded-pill bg-revio-social-text px-2 py-0.5 text-xs font-bold text-white">
                       {badge}
                       <span className="sr-only"> nouveau{badge > 1 ? "x" : ""}</span>
                     </span>
                   ) : null}
                 </Link>
-                {active && children && children.length > 0 && (
+                {active && hasChildren && (
                   <ul
                     aria-label={`${label} : pages`}
-                    className="mt-1 ml-5 space-y-0.5 border-l-2 border-brand-soft pl-3"
+                    className="mt-0.5 ml-6 flex flex-col gap-0.5 border-l-2 border-revio-deep-soft pl-3"
                   >
-                    {children.map((child) => (
-                      <li key={child.href}>
-                        <Link
-                          href={child.href}
-                          aria-current={child.href === activeChildHref ? "page" : undefined}
-                          className={cn(
-                            "flex min-h-11 items-center rounded-xl px-3 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                            child.href === activeChildHref
-                              ? "bg-brand-soft font-semibold text-brand-soft-foreground"
-                              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                          )}
-                        >
-                          {child.label}
-                        </Link>
-                      </li>
-                    ))}
+                    {children.map((child) => {
+                      const current = child.href === activeChildHref;
+                      return (
+                        <li key={child.href}>
+                          <Link
+                            href={child.href}
+                            aria-current={current ? "page" : undefined}
+                            className={cn(
+                              "flex min-h-11 items-center px-3 text-left text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-white/70",
+                              current
+                                ? "[border-radius:20px_14px_18px_16px] bg-revio-deep-soft font-semibold text-white"
+                                : "rounded-[14px] font-medium text-revio-deep-text hover:bg-white/10 hover:text-white",
+                            )}
+                          >
+                            {child.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </li>
@@ -104,44 +132,29 @@ export function DesktopSidebar({
           })}
         </ul>
       </nav>
+
       <Link
         href={reviseHref}
         aria-current={reviseActive ? "page" : undefined}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-[0_4px_0_var(--edge-primary)] transition-[transform,box-shadow,background-color] duration-100 outline-none hover:bg-revio-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 active:translate-y-1 active:shadow-none motion-reduce:transition-none"
+        className="flex min-h-[54px] items-center justify-center gap-2.5 [border-radius:28px_20px_26px_22px/22px_28px_20px_26px] bg-[image:var(--revio-cta-gradient)] font-heading text-base font-semibold text-white outline-none hover:brightness-110 focus-visible:ring-[3px] focus-visible:ring-white/70"
       >
-        <Zap className="size-4" aria-hidden /> Réviser maintenant
+        <Zap className="size-5" strokeWidth={2.4} aria-hidden /> Réviser maintenant
       </Link>
-      <div className="mt-auto space-y-3 rounded-2xl border bg-card p-3 text-center">
-        {(() => {
-          const identity = (
-            <div className="flex flex-col items-center gap-2">
-              <span
-                aria-hidden
-                className="flex size-10 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand-soft-foreground"
-              >
-                {profile.initials}
-              </span>
-              <p className="min-w-0 text-sm">
-                {profileHref && <span className="sr-only">Mon profil : </span>}
-                <span className="block truncate font-semibold">{profile.name}</span>
-                <span className="block truncate text-xs text-muted-foreground">{profile.subtitle}</span>
-              </p>
-            </div>
-          );
-          return profileHref ? (
-            <Link
-              href={profileHref}
-              className="block rounded-xl outline-none hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              {identity}
-            </Link>
-          ) : (
-            identity
-          );
-        })()}
-        <XpBar level={profile.level} xp={profile.xp} xpMax={profile.xpMax} />
+
+      <div className="mt-1 space-y-3 border-t border-white/15 pt-4">
+        {profileHref ? (
+          <Link
+            href={profileHref}
+            className="flex min-h-11 items-center gap-3 rounded-2xl p-1 outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-white/70"
+          >
+            {identity}
+          </Link>
+        ) : (
+          <div className="flex items-center gap-3 p-1">{identity}</div>
+        )}
+        <XpBar level={profile.level} xp={profile.xp} xpMax={profile.xpMax} tone="deep" />
+        {footer}
       </div>
-      {footer}
     </aside>
   );
 }

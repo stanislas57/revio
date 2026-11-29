@@ -47,7 +47,7 @@ export function KudosButton({
         onClick={send}
         disabled={sent}
         className={cn(
-          "inline-flex min-h-11 items-center gap-2 rounded-pill bg-revio-social px-5 text-sm font-semibold text-revio-midnight outline-none",
+          "inline-flex min-h-11 items-center gap-2 rounded-pill bg-revio-social-text px-5 text-sm font-semibold text-white outline-none dark:text-revio-midnight",
           "transition-transform duration-[var(--dur-micro)] hover:scale-[1.03] active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100",
           "focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-70 disabled:hover:scale-100",
           className,

@@ -98,10 +98,8 @@ export function ChoiceGrid<V extends string>({
               onClick={() => onChange(c.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-card px-3 py-3 text-center font-bold transition-[transform,box-shadow,background-color,border-color] duration-100 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:translate-y-1 active:shadow-none motion-reduce:transition-none motion-reduce:active:translate-y-0",
-                selected
-                  ? "border-brand bg-brand-soft text-brand-soft-foreground shadow-[0_4px_0_var(--edge-primary)]"
-                  : "shadow-[0_4px_0_var(--edge-neutral)] hover:bg-muted",
+                "relative flex min-h-14 flex-col items-center justify-center gap-1 [border-radius:22px_16px_20px_18px/18px_22px_16px_20px] border-2 bg-card px-3 py-3 text-center font-bold transition-[transform,background-color,border-color] duration-100 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+                selected ? "border-brand bg-brand-soft text-brand-soft-foreground" : "hover:bg-muted",
               )}
             >
               {selected && (

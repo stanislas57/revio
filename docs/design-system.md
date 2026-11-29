@@ -1,164 +1,134 @@
-# Design system Revio : charte graphique bêta 01
+# Design system Revio : le design « Emploi du temps, Social, Notes »
 
-Source : **« Charte graphique & interface produit », version bêta 01** (`design/charte-beta-01.pdf`). Elle remplace la
-palette « Revio ADN » (violet `#7B2FF7`, magenta, encre, Space Grotesk) : décision D-24 de `DECISIONS.md`.
-Direction : violet électrique et citron vert, Inter, cartes arrondies, interfaces épurées.
+Source : l'archive de design fournie par Charles (« Revio · Emploi du temps organique », « Social », « Notes »). Depuis **D-33**,
+les couleurs et la typographie sont celles de ce design, **sauf le noir**, remplacé par le Violet profond `#332A8F`
+(D-27). Cela remplace la palette de la charte bêta 01 (D-24). Le fond crème de la landing est conservé.
 
 Les jetons sont dans `src/app/globals.css`, en clair (`:root`) et en sombre (`.dark`). Ils sont utilisables comme classes
-Tailwind (`bg-revio-primary`, `bg-revio-lime`, `text-revio-streak-text`…) et à travers les variables shadcn
-(`--primary`, `--background`, `--ring`…). Les composants consomment ces jetons : aucune couleur écrite en dur, à part les
-couleurs des matières choisies par l'utilisateur et la page de démonstration de la palette.
+Tailwind (`bg-revio-primary`, `bg-revio-deep`, `text-revio-social-text`…) et à travers les variables shadcn (`--primary`,
+`--background`, `--ring`…). Les composants consomment ces jetons : aucune couleur écrite en dur, à part les couleurs des
+matières choisies par l'utilisateur, le logo (dégradé du design) et la page de démonstration de la palette.
 
-## Palette (valeurs de la charte, page 2)
+## Palette
 
-| Couleur         | Jeton                                          | Valeur    | Usage                                                          |
-| --------------- | ---------------------------------------------- | --------- | -------------------------------------------------------------- |
-| Revio Purple    | `--revio-primary` (`--primary`, `--brand`)     | `#6950EE` | logo, boutons principaux, navigation (texte blanc : 5,27:1)    |
-| (survol)        | `--revio-primary-hover` (`--brand-text`)       | `#5840D8` | survol, et **texte / liens violets sur fond clair** (6,69:1)   |
-| Electric Lime   | `--revio-lime`                                 | `#D6FA72` | XP, récompenses, progression : **en fond**, jamais en texte    |
-| Cream White     | `--revio-landing`                              | `#F8F8F3` | fond de la landing page                                        |
-| Cloud White     | `--revio-cloud` (`--background`)               | `#F7F7FB` | fond de l'application                                          |
-| Midnight Black  | `--revio-text`, `--revio-midnight`             | `#181921` | titres et texte ; texte sur citron, rose, orange et vert       |
-| Pure White      | `--revio-surface` (`--card`)                   | `#FFFFFF` | cartes et surfaces                                             |
-| Soft Purple     | `--revio-primary-light` (`--secondary`)        | `#EEEBFF` | sélections, élément actif du menu, fonds légers                |
-| Muted Grey      | `--revio-text-secondary` (`--input`)           | `#858391` | décoratif seulement (3,72:1) ; bordure des champs de saisie    |
-| (texte lisible) | `--revio-text-readable` (`--muted-foreground`) | `#656371` | petit texte secondaire (5,87:1 sur blanc)                      |
-| Border Grey     | `--revio-border` (`--border`)                  | `#EAE9F0` | bordures et séparateurs (décoratifs)                           |
-| Success Green   | `--revio-success`                              | `#22C55E` | réussite, point « en direct »                                  |
-| Streak Orange   | `--revio-streak`                               | `#F59E0B` | séries et régularité                                           |
-| Social Pink     | `--revio-social`                               | `#ED5682` | likes, kudos, réactions                                        |
-| (erreur)        | `--revio-error`                                | `#EF4444` | signal d'erreur, toujours accompagné d'un texte ou d'une icône |
+| Couleur                 | Jeton                                                | Valeur                       | Usage                                                                                   |
+| ----------------------- | ---------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
+| Violet Revio            | `--revio-primary` (`--primary`, `--brand`)           | `#7B2FF7`                    | boutons, liens, logo (texte blanc 5,85:1 ; en texte sur blanc 5,85:1)                   |
+| (survol)                | `--revio-primary-hover` (`--brand-text`)             | `#5B1BC4`                    | survol, et **texte violet sur fond lavande** (7,9:1)                                    |
+| Lavande                 | `--revio-primary-light` (`--secondary`)              | `#F6F1FF`                    | sélections, fonds légers, onglets                                                       |
+| Violet profond          | `--revio-deep`                                       | `#332A8F` (sombre `#4A3DBB`) | **remplace le noir** : menu, onglet actif, pastille d'aujourd'hui, créneaux de révision |
+| (sur le profond)        | `--revio-deep-soft`, `--revio-deep-text`             | `#4B3FA8`, `#CFC6E6`         | entrée active du menu ; texte atténué du menu                                           |
+| Magenta                 | `--revio-social`                                     | `#E11D8F`                    | **décoration seulement** : la vague, le point « en révision », le trait « maintenant »  |
+| (texte magenta)         | `--revio-social-text`                                | `#C0157A`                    | texte magenta et fonds portant du texte blanc (5,79:1)                                  |
+| Rose doux               | `--revio-social-soft`                                | `#FDEAF5`                    | fonds roses (cours alternés, échéances)                                                 |
+| Citron                  | `--revio-lime`                                       | `#C6F432`                    | XP, récompenses, progression : **en fond**, avec du texte sombre                        |
+| Texte                   | `--revio-text`, `--revio-midnight`                   | `#1A1030`                    | titres et texte ; texte sur citron, rose, orange et vert                                |
+| Gris du design          | `--revio-text-secondary`                             | `#6B6280`                    | petit texte gris (5,7:1 sur blanc)                                                      |
+| (texte lisible)         | `--revio-text-readable` (`--muted-foreground`)       | `#574E6B`                    | texte secondaire (7,0:1 sur lavande)                                                    |
+| Bordure                 | `--revio-border` (`--border`)                        | `#E7DDFB`                    | bordures et séparateurs (décoratifs)                                                    |
+| Fond de l'app           | `--revio-cloud` (`--background`)                     | `#FFFFFF`                    | fond des pages (le design est sur blanc, avec deux formes douces)                       |
+| Fond de la landing      | `--revio-landing`                                    | `#F8F8F3`                    | crème, inchangé                                                                         |
+| Succès / série / erreur | `--revio-success`, `--revio-streak`, `--revio-error` | inchangés                    | hors design ; versions « texte » ci-dessous                                             |
 
-La note d'accessibilité de la charte est appliquée telle quelle : `#656371` pour le petit texte, `#5840D8` pour les liens
-violets sur fond clair, citron jamais en texte sur blanc, `#EF4444` seulement comme signal.
+Dégradé du design (`--revio-cta-gradient`, aussi `--revio-exam-gradient`) : `#7B2FF7` → `#A322D0` → `#C0157A`, pour les
+grands boutons, les contrôles et les examens. Texte blanc dessus : 5,68:1 au minimum.
 
 ## Jetons ajoutés pour tenir le contraste
 
-Les valeurs de la charte ne sont pas modifiées. Là où une couleur de la charte est une couleur de fond, un jeton de
-texte l'accompagne :
+Le magenta du design `#E11D8F` fait 4,4:1 en texte sur blanc : il ne sert donc qu'en décoration, et le texte magenta (ou le
+fond qui porte du texte blanc) utilise `--revio-social-text`. Le texte sur citron, rose, orange et vert reste sombre.
 
-| Jeton                     | Clair     | Sombre    | Pourquoi                                                             |
-| ------------------------- | --------- | --------- | -------------------------------------------------------------------- |
-| `--revio-social-text`     | `#C2185B` | `#F47BA0` | `#ED5682` en texte sur blanc fait 3,36:1                             |
-| `--revio-streak-text`     | `#B45309` | `#F59E0B` | `#F59E0B` en texte sur blanc fait 2,15:1                             |
-| `--revio-success-text`    | `#15803D` | `#4ADE80` | `#22C55E` en texte sur blanc fait 2,28:1                             |
-| `--destructive`           | `#DC2626` | `#FCA5A5` | `#EF4444` en texte sur blanc fait 3,76:1                             |
-| `--revio-primary-on-dark` | —         | `#A99BFF` | `#6950EE` en texte sur `#20202C` fait 3,05:1 ; ce violet fait 6,76:1 |
+| Jeton                     | Clair     | Sombre    | Pourquoi                                                                  |
+| ------------------------- | --------- | --------- | ------------------------------------------------------------------------- |
+| `--revio-social-text`     | `#C0157A` | `#F58BC6` | `#E11D8F` en texte sur blanc fait 4,4:1                                   |
+| `--revio-streak-text`     | `#B45309` | `#F59E0B` | `#F59E0B` en texte sur blanc fait 2,15:1                                  |
+| `--revio-success-text`    | `#15803D` | `#4ADE80` | `#22C55E` en texte sur blanc fait 2,28:1                                  |
+| `--destructive`           | `#DC2626` | `#FCA5A5` | `#EF4444` en texte sur blanc fait 3,76:1                                  |
+| `--revio-primary-on-dark` | —         | `#A99BFF` | `#7B2FF7` en texte sur `#20202C` est trop faible ; ce violet fait 6,76:1  |
+| `--input` (bordure champ) | `#8A80A6` | `#76738D` | la bordure du design `#E7DDFB` ne ferait que 1,3:1 (WCAG 1.4.11) : 3,67:1 |
 
-Sur ces fonds colorés (citron, rose, orange, vert), le texte est toujours Midnight Black (`text-revio-midnight`, identique
-dans les deux thèmes) : jamais du blanc, qui échoue sur le rose (3,36:1) et l'orange (2,15:1).
+## Typographie et formes
 
-## Typographie et formes (charte, page 3)
+- **Space Grotesk** (SIL OFL) pour les titres, les chiffres et les grands boutons, en gras (700 ; 600 pour les boutons) ;
+  **Inter** (SIL OFL) pour le texte courant. Les deux sont auto-hébergées par `next/font` : aucun appel à Google quand on visite
+  le site. `font-heading` = Space Grotesk. Chiffres tabulaires (`tabular-nums`).
+- Titre de page : Space Grotesk 700, **30 px sur mobile, 40 px dès 768 px**, `letter-spacing -0.03em`, petite ligne grise
+  au-dessus, vague magenta en dessous (`PageHeader`, `WavyUnderline`). Alignés à gauche.
+- **Coins irréguliers** du design : boutons `26px 18px 24px 20px / 20px 26px 18px 24px` (ronds pour les boutons icône),
+  champs `22px 16px 20px 18px / 18px 22px 16px 20px`, cartes `28px 24px 26px 22px / 22px 28px 24px 26px`, menu
+  `40px 30px 44px 34px / 34px 42px 30px 40px`, barre mobile `30px 24px 28px 26px / 26px 30px 24px 28px`.
+- **Boutons plats** (D-33 ; ils étaient « 3D » avant) : `default` violet, `gradient` violet-magenta, `deep` violet profond,
+  `outline` (bordure lavande), `dashed` (pointillé violet), `secondary`, `reward` (citron). Pas de bord bas ni de
+  descente : à l'appui le bouton rétrécit de 2 %. Hauteurs : 48 px (défaut et `lg`), 56 px (`xl`), 44 px (icône).
+- Champs : 48 px de haut, texte aligné à gauche, 15 px.
+- Ombres légères. Mouvement : 150 ms (`--dur-micro`) à 250 ms (`--dur-base`) ; tout est coupé avec `prefers-reduced-motion`.
+- Icônes Lucide (contour, 2 px).
+- **Menu** : sur ordinateur, panneau flottant Violet profond à gauche (logo à anneau, entrées, sous-pages de Notes sur une
+  ligne verticale, bouton « Réviser maintenant » en dégradé, puis le profil, la barre d'XP et les actions du compte) ; sur
+  mobile, barre flottante Violet profond avec le bouton éclair en relief au milieu. Le menu **en haut** reste le choix par
+  défaut (D-29) et l'ordre est Accueil, Notes, Social, Agenda (D-31) ; la barre latérale se choisit dans Profil > Apparence.
 
-- **Inter seule**, police variable 100 à 900, SIL OFL, auto-hébergée par `next/font` (aucun appel externe à l'exécution).
-  `font-heading` reste le crochet des titres et des chiffres (même famille). Chiffres tabulaires (`tabular-nums`).
+## Mode sombre
 
-| Élément            | Taille                  | Graisse | Dans le code                      |
-| ------------------ | ----------------------- | ------- | --------------------------------- |
-| Titre landing page | 42 px (mobile) à 88 px  | 900     | `.landing-display`, hero          |
-| Titre de page      | 32 px, 36 px dès 768 px | 800     | `PageHeader`                      |
-| Titre de section   | 24 px                   | 700     | `h2` des sections                 |
-| Titre de carte     | 16 à 18 px              | 600-700 | `CardTitle`, titres de composants |
-| Texte              | 14 à 16 px              | 400     | corps                             |
-| Bouton             | 14 px                   | 600     | `Button` (shadcn)                 |
-| Texte secondaire   | 12 à 13 px              | 400     | `text-xs text-muted-foreground`   |
-| Statistiques et XP | 24 px (mobile) à 28 px  | 800     | `StatCard`, carte de niveau       |
+Fond `#14141E`, surfaces `#20202C`, bordures `#303041`, texte `#F4F2FB`, texte secondaire `#A09EB3`, lavande `#332952`. Les
+boutons restent violets avec du texte blanc ; le violet **en texte** devient `#A99BFF` ; le Violet profond passe à `#4A3DBB`.
+La landing suit le fond sombre (`--revio-landing` vaut `#14141E`). Le design lui-même n'a pas de mode sombre : celui-ci est
+une adaptation.
 
-- Rayons : champs 8 px (`rounded-sm`), boutons 12 px (`rounded-md`), cartes 16 à 18 px (`rounded-lg`, `rounded-xl`),
-  sections 24 px (`rounded-2xl`), pastilles (`rounded-pill`). Bordures 1 px.
-- Ombres légères : `shadow-sm` (`0 2px 8px rgb(24 25 33 / .04)`), `shadow-md` (`0 8px 24px rgb(24 25 33 / .07)`).
-- Mouvement : 150 ms (`--dur-micro`) à 250 ms (`--dur-base`) ; tout est coupé avec `prefers-reduced-motion`.
-- Icônes Lucide (contour). Dégradés limités : un seul, le fond du hero de la landing (crème vers Soft Purple).
-- Navigation : barre latérale blanche sur ordinateur, barre inférieure sur mobile (charte, page 3).
+## Style organique
 
-## Mode sombre (charte, page 6)
-
-Fond `#14141E`, surfaces `#20202C`, bordures `#303041`, texte `#F4F2FB`, texte secondaire `#A09EB3`, Soft Purple `#332952`.
-Les boutons restent Revio Purple avec du texte blanc ; le violet **en texte** devient `#A99BFF` ; le point du logo devient
-citron, comme sur la maquette sombre de la charte. La landing suit le fond sombre (`--revio-landing` vaut `#14141E`).
-
-## Style organique (inspiration Duolingo, couleurs Revio)
-
-- **Boutons « 3D »** : tous les boutons (`components/ui/button.tsx`, `ChunkyButton` pour la grande taille `xl`) ont des
-  coins arrondis, un texte en gras et un bord bas plus foncé (`box-shadow`, jetons `--edge-*`) qui disparaît quand on
-  appuie : le bouton descend de 4 px. Variante `reward` (citron) réservée aux récompenses et à l'XP.
 - **Cartes organiques** (`OrganicCard`, classe `.organic-card`) : coins généreux et irréguliers qui changent lentement de
-  forme (14 s), halo en dégradé (violet, rose, citron) qui pulse (6 s). Seules la forme et les couleurs bougent ; le
-  contenu ne se déplace jamais.
+  forme (14 s), halo en dégradé qui pulse (6 s). Seules la forme et les couleurs bougent ; le contenu ne se déplace jamais.
+  Tons : `default`, `primary`, `deep` (Violet profond), `exam` (dégradé).
+- **Formes de fond** (`PageBlobs`) : deux grandes formes douces (lavande en haut à droite, rose en bas à gauche), placées
+  comme dans le design, décoratives.
 - **Grille de choix** (`ChoiceGrid`) : grandes cases de 56 px au moins, groupe de boutons radio (flèches, Début, Fin),
   case choisie en violet avec une coche.
 - **Mouvement** : toute animation continue s'arrête avec `prefers-reduced-motion` **ou** avec le réglage « Réduire les
   animations » (Profil > Apparence, enregistré sur l'appareil, appliqué avant le premier affichage), qui permet à chacun
   d'arrêter un mouvement de plus de 5 secondes (WCAG 2.2.2).
-- **Centrage** : tout le texte est centré (en-têtes de page, cartes, formulaires, dialogues, barre latérale, landing).
-  Dans un formulaire, chaque ligne de champs et de boutons se centre (`form :where(.flex)` dans `globals.css`).
+- **Alignement** : le contenu est aligné à gauche, comme le design (en-têtes de page, cartes, champs). Les écrans qui n'ont
+  pas de maquette (Accueil, Focus, onboarding) gardent leurs blocs centrés.
 
 ## Contrastes mesurés (WCAG 2.x, calcul à partir des valeurs de `globals.css`)
 
 Texte : 4,5:1 minimum. Éléments non textuels (bordure de champ, anneau de focus, barres) : 3:1. Audit axe-core (WCAG 2.2 AA)
-de 17 pages en clair et en sombre, à 375 px et à 1 440 px : **0 violation**.
+des écrans connectés (13 pages, menu à gauche et en haut, mobile et ordinateur, clair et sombre) et des pages publiques :
+**0 violation**.
 
-| Thème    | Paire                                          | Couleurs              | Ratio | Minimum | Résultat |
-| -------- | ---------------------------------------------- | --------------------- | ----- | ------- | -------- |
-| clair    | texte sur le fond de l'app                     | `#181921` / `#f7f7fb` | 16,38 | 4,5     | ✅       |
-| clair    | texte sur le fond de la landing                | `#181921` / `#f8f8f3` | 16,43 | 4,5     | ✅       |
-| clair    | texte sur carte                                | `#181921` / `#ffffff` | 17,5  | 4,5     | ✅       |
-| clair    | texte sur bouton principal (violet)            | `#ffffff` / `#6950ee` | 5,27  | 4,5     | ✅       |
-| clair    | violet texte / lien sur le fond                | `#5840d8` / `#f7f7fb` | 6,26  | 4,5     | ✅       |
-| clair    | violet texte / lien sur carte                  | `#5840d8` / `#ffffff` | 6,69  | 4,5     | ✅       |
-| clair    | violet texte sur la landing                    | `#5840d8` / `#f8f8f3` | 6,28  | 4,5     | ✅       |
-| clair    | texte sur Soft Purple (actif, badge)           | `#5840d8` / `#eeebff` | 5,72  | 4,5     | ✅       |
-| clair    | bouton secondaire                              | `#5840d8` / `#eeebff` | 5,72  | 4,5     | ✅       |
-| clair    | texte secondaire sur le fond                   | `#656371` / `#f7f7fb` | 5,49  | 4,5     | ✅       |
-| clair    | texte secondaire sur carte                     | `#656371` / `#ffffff` | 5,87  | 4,5     | ✅       |
-| clair    | texte secondaire sur zone neutre               | `#656371` / `#efeef4` | 5,09  | 4,5     | ✅       |
-| clair    | texte secondaire sur la landing                | `#656371` / `#f8f8f3` | 5,51  | 4,5     | ✅       |
-| clair    | texte secondaire sur Soft Purple (bas du hero) | `#656371` / `#eeebff` | 5,02  | 4,5     | ✅       |
-| clair    | midnight sur citron vert (+XP)                 | `#181921` / `#d6fa72` | 14,82 | 4,5     | ✅       |
-| clair    | midnight sur Social Pink (kudos)               | `#181921` / `#ed5682` | 5,21  | 4,5     | ✅       |
-| clair    | midnight sur Streak Orange (série)             | `#181921` / `#f59e0b` | 8,15  | 4,5     | ✅       |
-| clair    | midnight sur Success Green                     | `#181921` / `#22c55e` | 7,68  | 4,5     | ✅       |
-| clair    | rose en texte sur carte                        | `#c2185b` / `#ffffff` | 5,87  | 4,5     | ✅       |
-| clair    | orange en texte sur carte                      | `#b45309` / `#ffffff` | 5,02  | 4,5     | ✅       |
-| clair    | vert en texte sur carte                        | `#15803d` / `#ffffff` | 5,02  | 4,5     | ✅       |
-| clair    | erreur en texte sur carte                      | `#dc2626` / `#ffffff` | 4,83  | 4,5     | ✅       |
-| clair    | erreur en texte sur le fond                    | `#dc2626` / `#f7f7fb` | 4,52  | 4,5     | ✅       |
-| clair    | entrée active du menu                          | `#5840d8` / `#eeebff` | 5,72  | 4,5     | ✅       |
-| clair    | entrée du menu                                 | `#656371` / `#ffffff` | 5,87  | 4,5     | ✅       |
-| clair    | bordure de champ (non-texte)                   | `#858391` / `#ffffff` | 3,72  | 3,0     | ✅       |
-| clair    | anneau de focus (non-texte)                    | `#6950ee` / `#f7f7fb` | 4,93  | 3,0     | ✅       |
-| clair    | arc de l'anneau sur sa piste (non-texte)       | `#6950ee` / `#eeebff` | 4,51  | 3,0     | ✅       |
-| sombre   | texte sur le fond de l'app                     | `#f4f2fb` / `#14141e` | 16,49 | 4,5     | ✅       |
-| sombre   | texte sur le fond de la landing                | `#f4f2fb` / `#14141e` | 16,49 | 4,5     | ✅       |
-| sombre   | texte sur carte                                | `#f4f2fb` / `#20202c` | 14,52 | 4,5     | ✅       |
-| sombre   | texte sur bouton principal (violet)            | `#ffffff` / `#6950ee` | 5,27  | 4,5     | ✅       |
-| sombre   | violet texte / lien sur le fond                | `#a99bff` / `#14141e` | 7,68  | 4,5     | ✅       |
-| sombre   | violet texte / lien sur carte                  | `#a99bff` / `#20202c` | 6,76  | 4,5     | ✅       |
-| sombre   | violet texte sur la landing                    | `#a99bff` / `#14141e` | 7,68  | 4,5     | ✅       |
-| sombre   | texte sur Soft Purple (actif, badge)           | `#f4f2fb` / `#332952` | 11,99 | 4,5     | ✅       |
-| sombre   | bouton secondaire                              | `#f4f2fb` / `#332952` | 11,99 | 4,5     | ✅       |
-| sombre   | texte secondaire sur le fond                   | `#a09eb3` / `#14141e` | 7,0   | 4,5     | ✅       |
-| sombre   | texte secondaire sur carte                     | `#a09eb3` / `#20202c` | 6,16  | 4,5     | ✅       |
-| sombre   | texte secondaire sur zone neutre               | `#a09eb3` / `#2a2a38` | 5,41  | 4,5     | ✅       |
-| sombre   | texte secondaire sur la landing                | `#a09eb3` / `#14141e` | 7,0   | 4,5     | ✅       |
-| sombre   | texte secondaire sur Soft Purple (bas du hero) | `#a09eb3` / `#332952` | 5,09  | 4,5     | ✅       |
-| sombre   | midnight sur citron vert (+XP)                 | `#181921` / `#d6fa72` | 14,82 | 4,5     | ✅       |
-| sombre   | midnight sur Social Pink (kudos)               | `#181921` / `#ed5682` | 5,21  | 4,5     | ✅       |
-| sombre   | midnight sur Streak Orange (série)             | `#181921` / `#f59e0b` | 8,15  | 4,5     | ✅       |
-| sombre   | midnight sur Success Green                     | `#181921` / `#22c55e` | 7,68  | 4,5     | ✅       |
-| sombre   | rose en texte sur carte                        | `#f47ba0` / `#20202c` | 6,28  | 4,5     | ✅       |
-| sombre   | orange en texte sur carte                      | `#f59e0b` / `#20202c` | 7,5   | 4,5     | ✅       |
-| sombre   | vert en texte sur carte                        | `#4ade80` / `#20202c` | 9,24  | 4,5     | ✅       |
-| sombre   | erreur en texte sur carte                      | `#fca5a5` / `#20202c` | 8,48  | 4,5     | ✅       |
-| sombre   | erreur en texte sur le fond                    | `#fca5a5` / `#14141e` | 9,63  | 4,5     | ✅       |
-| sombre   | entrée active du menu                          | `#f4f2fb` / `#332952` | 11,99 | 4,5     | ✅       |
-| sombre   | entrée du menu                                 | `#a09eb3` / `#20202c` | 6,16  | 4,5     | ✅       |
-| sombre   | bordure de champ (non-texte)                   | `#76738d` / `#20202c` | 3,53  | 3,0     | ✅       |
-| sombre   | anneau de focus (non-texte)                    | `#a99bff` / `#14141e` | 7,68  | 3,0     | ✅       |
-| sombre   | arc de l'anneau sur sa piste (non-texte)       | `#a99bff` / `#332952` | 5,58  | 3,0     | ✅       |
-| les deux | blanc sur carte violette (niveau, épique)      | `#FFFFFF` / `#6950EE` | 5,27  | 4,5     | ✅       |
-| les deux | barre citron sur carte violette (non-texte)    | `#D6FA72` / `#6950EE` | 4,46  | 3,0     | ✅       |
-| les deux | blanc sur bouton destructif                    | `#FFFFFF` / `#DC2626` | 4,83  | 4,5     | ✅       |
+| Thème  | Paire                                            | Couleurs              | Ratio | Minimum | Résultat                                 |
+| ------ | ------------------------------------------------ | --------------------- | ----- | ------- | ---------------------------------------- |
+| clair  | texte sur le fond de l'app                       | `#1a1030` / `#ffffff` | 18,09 | 4,5     | ✅                                       |
+| clair  | texte sur le fond de la landing                  | `#1a1030` / `#f8f8f3` | 16,98 | 4,5     | ✅                                       |
+| clair  | texte sur bouton principal (violet)              | `#ffffff` / `#7b2ff7` | 5,85  | 4,5     | ✅                                       |
+| clair  | violet texte / lien sur le fond                  | `#7b2ff7` / `#ffffff` | 5,85  | 4,5     | ✅                                       |
+| clair  | violet texte / lien sur fond lavande             | `#5b1bc4` / `#f6f1ff` | 7,9   | 4,5     | ✅                                       |
+| clair  | texte secondaire (lisible) sur fond lavande      | `#574e6b` / `#f6f1ff` | 7,0   | 4,5     | ✅                                       |
+| clair  | petit texte gris du design sur le fond           | `#6b6280` / `#ffffff` | 5,7   | 4,5     | ✅                                       |
+| clair  | petit texte gris du design sur fond lavande      | `#6b6280` / `#f6f1ff` | 5,14  | 4,5     | ✅                                       |
+| clair  | texte blanc sur magenta foncé (badges, boutons)  | `#ffffff` / `#c0157a` | 5,79  | 4,5     | ✅                                       |
+| clair  | magenta foncé texte sur le fond                  | `#c0157a` / `#ffffff` | 5,79  | 4,5     | ✅                                       |
+| clair  | magenta foncé texte sur rose doux                | `#c0157a` / `#fdeaf5` | 5,03  | 4,5     | ✅                                       |
+| clair  | magenta du design `#E11D8F` en texte sur le fond | `#e11d8f` / `#ffffff` | 4,4   | 4,5     | ⛔ décoration seulement, jamais du texte |
+| clair  | texte sur citron                                 | `#1a1030` / `#c6f432` | 14,12 | 4,5     | ✅                                       |
+| clair  | texte blanc sur violet profond                   | `#ffffff` / `#332a8f` | 11,24 | 4,5     | ✅                                       |
+| clair  | texte du menu (lavande) sur violet profond       | `#cfc6e6` / `#332a8f` | 6,89  | 4,5     | ✅                                       |
+| clair  | texte blanc sur l'entrée active du menu          | `#ffffff` / `#4b3fa8` | 8,15  | 4,5     | ✅                                       |
+| clair  | texte du menu sur l'entrée active                | `#cfc6e6` / `#4b3fa8` | 5,0   | 4,5     | ✅                                       |
+| clair  | texte blanc sur le dégradé, côté violet          | `#ffffff` / `#7b2ff7` | 5,85  | 4,5     | ✅                                       |
+| clair  | texte blanc sur le dégradé, milieu               | `#ffffff` / `#a322d0` | 5,68  | 4,5     | ✅                                       |
+| clair  | texte blanc sur le dégradé, côté magenta         | `#ffffff` / `#c0157a` | 5,79  | 4,5     | ✅                                       |
+| clair  | bordure des champs sur le fond                   | `#8a80a6` / `#ffffff` | 3,67  | 3       | ✅                                       |
+| sombre | texte sur le fond                                | `#f4f2fb` / `#14141e` | 16,49 | 4,5     | ✅                                       |
+| sombre | texte sur carte                                  | `#f4f2fb` / `#20202c` | 14,52 | 4,5     | ✅                                       |
+| sombre | texte blanc sur bouton principal                 | `#ffffff` / `#7b2ff7` | 5,85  | 4,5     | ✅                                       |
+| sombre | violet texte sur carte                           | `#a99bff` / `#20202c` | 6,76  | 4,5     | ✅                                       |
+| sombre | rose texte sur carte                             | `#f58bc6` / `#20202c` | 7,2   | 4,5     | ✅                                       |
+| sombre | texte sombre sur rose clair (badges)             | `#1a1030` / `#f58bc6` | 8,09  | 4,5     | ✅                                       |
+| sombre | texte blanc sur violet profond                   | `#ffffff` / `#4a3dbb` | 7,85  | 4,5     | ✅                                       |
+| sombre | texte du menu sur violet profond                 | `#cfc6e6` / `#4a3dbb` | 4,81  | 4,5     | ✅                                       |
+| sombre | texte blanc sur l'entrée active du menu          | `#ffffff` / `#5d4fc9` | 6,13  | 4,5     | ✅                                       |
+| sombre | bordure des champs sur carte                     | `#76738d` / `#20202c` | 3,53  | 3       | ✅                                       |
 
 ## Composants (`src/components/revio/`)
 

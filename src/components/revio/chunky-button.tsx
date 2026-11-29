@@ -2,12 +2,10 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Inspiration : Duolingo (boutons « 3D ») et Uiverse (MIT) · implémentation originale pour Revio, sans code copié
-
 /**
- * The big Duolingo-like button: thick, rounded, a solid darker edge at the bottom that disappears when it is
- * pressed. A thin wrapper of `Button` (same variants, `xl` size by default), so links work with `asChild`.
- * `reward` is for rewards and XP only (Electric Lime).
+ * The big button of the design: flat, with the design's organic corners, Space Grotesk 600 (D-33; it was a 3D
+ * "chunky" button before). A thin wrapper of `Button` (same variants, `xl` size by default), so links work with
+ * `asChild`. `reward` is for rewards and XP only (lime); `gradient` is the violet to magenta of the design.
  */
 export function ChunkyButton({
   className,

@@ -244,6 +244,27 @@ Numérotée D-24 par erreur jusqu'au 27/11/2026 (doublon avec la charte bêta), 
 - URL du site : `NEXT_PUBLIC_SITE_URL` si défini (futur domaine), sinon l'URL de production fournie par Vercel.
 - Pas de publicité à ce stade (voir la question Vercel Hobby dans « Ouvertes »).
 
+### D-33 — Couleurs et typographie exactes du design, sauf le noir (décidée par Charles le 29/11/2026, sans relecture de Stan)
+
+Charles a fourni l'archive de design « Emploi du temps, Social, Notes » et demandé de la reproduire exactement, en ne
+remplaçant que le noir. Réponses données à nos questions :
+
+- **Couleurs** : celles du design (violet `#7B2FF7`, magenta `#E11D8F`, lavande `#F6F1FF`, citron `#C6F432`, texte
+  `#1A1030`), **sauf le noir**, remplacé par le Violet profond `#332A8F` (D-27). **Remplace la palette de la charte bêta
+  01 (D-24)**, sur tout le site, landing comprise (qui garde son fond crème). Le magenta `#E11D8F` fait 4,4:1 en texte :
+  il reste décoratif, le texte magenta est `#C0157A` (5,79:1). La bordure des champs reste à 3,67:1 (WCAG 1.4.11) au lieu
+  du `#E7DDFB` du design (1,3:1). Mesures dans `docs/design-system.md`.
+- **Typographie** : Space Grotesk pour les titres, les chiffres et les grands boutons, Inter pour le texte courant
+  (remplace « Inter seule » de D-24). Gratuite (SIL OFL), auto-hébergée par `next/font`, licence dans
+  `THIRD_PARTY_NOTICES.md`. Aucune dépense.
+- **Boutons et champs plats** à coins organiques irréguliers (plus de boutons « 3D »), comme le design.
+- **Menu** : le panneau latéral et la barre mobile flottante ont l'apparence exacte du design. **Les choix de Stan sont
+  gardés** : menu en haut par défaut (D-29) et ordre Accueil, Notes, Social, Agenda (D-31).
+- **Fonctions du design absentes de l'application** : celles qui se calculent avec les données existantes ou demandent une
+  petite migration sont ajoutées avec l'Agenda et Notes ; binôme, groupes, ligue, duel express et fiches partagées le seront
+  ensuite, une PR chacune, avec leur table, leur RLS et leurs tests. **La synchronisation avec un ENT est exclue**
+  (intégration externe avec les établissements).
+
 ## Ouvertes
 
 Revues lors de l'audit du 27/11/2026.

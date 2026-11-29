@@ -1,14 +1,15 @@
 import { cn } from "@/lib/utils";
 
-/** The hand-drawn underline of the page titles (Revio's organic touch): a pink wave, decorative. */
+/**
+ * The hand-drawn underline of the page titles (the design's wave): magenta, decoration only. 100 px wide on a
+ * phone, 160 px from 768 px, always the same wave.
+ */
 export function WavyUnderline({ className }: { className?: string }) {
   return (
     <svg
-      width="180"
-      height="14"
       viewBox="0 0 180 14"
       aria-hidden="true"
-      className={cn("text-revio-social", className)}
+      className={cn("h-auto w-[100px] text-revio-social md:w-[160px]", className)}
     >
       <path
         d="M2 8 C 20 1, 38 15, 58 8 S 96 1, 116 8 S 154 15, 178 7"

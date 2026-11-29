@@ -1,14 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { MOTION_INIT_SCRIPT } from "@/components/layout/motion-script";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-// Inter for everything, titles included (charter bêta 01, page 3). Variable font (100-900, SIL OFL),
-// self-hosted at build by next/font.
+// Inter for the running text (variable font, SIL OFL) and, since D-33, Space Grotesk for the titles, the figures
+// and the big buttons, as in the design (SIL OFL). Both are self-hosted at build by next/font: no request to
+// Google when the site is visited.
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
@@ -21,14 +28,18 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7fb" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#14141e" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" suppressHydrationWarning className={`${inter.variable} h-full antialiased`}>
+    <html
+      lang="fr"
+      suppressHydrationWarning
+      className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
+    >
       <head>
         {/* Applies "Réduire les animations" before the first paint (static, no user data). */}
         <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />

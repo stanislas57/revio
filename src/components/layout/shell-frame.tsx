@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { RevioLogo } from "@/components/revio/logo";
+import { BrandMark } from "@/components/revio/brand-mark";
 import { PageBlobs } from "@/components/revio/page-blobs";
 import { cn } from "@/lib/utils";
 import { ShellDock, ShellSidebar, ShellTopNav, type ShellProfile } from "./main-nav";
@@ -33,35 +33,38 @@ export function ShellFrame({
   const top = layout === "top";
 
   // One tree for both layouts: the page (`children`) keeps its position, so switching the layout never remounts
-  // it (the switcher keeps its state and the page does not reload its data).
+  // it (the switcher keeps its state and the page does not reload its data). The page is white with the two
+  // soft shapes of the design; the content sits in a 1440 px column with 24 px around it.
   return (
-    <div className="flex min-h-dvh" data-nav-layout={layout}>
-      {!top && (
-        <div className="sticky top-0 hidden h-dvh shrink-0 md:block">
-          <ShellSidebar profile={profile} footer={sidebarFooter} />
-        </div>
-      )}
-
-      <div className="app-column flex min-w-0 flex-1 flex-col">
-        {top ? (
-          <ShellTopNav profile={profile} actions={headerActions} levelName={profile.subtitle} />
-        ) : (
-          <header className="flex h-14 items-center justify-between border-b bg-card px-4 md:hidden">
-            <Link
-              href="/accueil"
-              className="-mx-1 flex min-h-11 items-center rounded-md px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <RevioLogo className="text-2xl" />
-            </Link>
-            <div className="flex items-center gap-1">{mobileActions}</div>
-          </header>
+    <div className="relative min-h-dvh overflow-x-clip" data-nav-layout={layout}>
+      <PageBlobs />
+      <div className="relative mx-auto flex min-h-dvh max-w-[1440px] flex-col md:flex-row md:gap-6">
+        {!top && (
+          <div className="hidden shrink-0 md:block md:py-6 md:pl-6">
+            <div className="sticky top-6">
+              <ShellSidebar profile={profile} footer={sidebarFooter} />
+            </div>
+          </div>
         )}
-        <div className="relative flex-1 overflow-x-clip">
-          <PageBlobs />
+
+        <div className="app-column flex min-w-0 flex-1 flex-col">
+          {top ? (
+            <ShellTopNav profile={profile} actions={headerActions} levelName={profile.subtitle} />
+          ) : (
+            <header className="flex h-16 items-center justify-between px-4 md:hidden">
+              <Link
+                href="/accueil"
+                className="-mx-1 flex min-h-11 items-center rounded-2xl px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                <BrandMark />
+              </Link>
+              <div className="flex items-center gap-1">{mobileActions}</div>
+            </header>
+          )}
           <main
             className={cn(
-              "relative mx-auto w-full max-w-5xl px-4 py-6 text-center md:px-8 md:py-8",
-              !top && "pb-28",
+              "relative mx-auto w-full max-w-6xl px-4 py-4 text-left md:px-6 md:py-6",
+              !top && "pb-32 md:pb-6",
             )}
           >
             {children}
@@ -70,7 +73,7 @@ export function ShellFrame({
       </div>
 
       {!top && (
-        <div className="fixed inset-x-0 bottom-0 z-40 md:hidden">
+        <div className="fixed inset-x-4 bottom-5 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
           <ShellDock />
         </div>
       )}

@@ -9,7 +9,7 @@ import { NavLayoutProvider } from "./nav-layout-provider";
 import { ShellFrame } from "./shell-frame";
 import { ThemeToggle } from "./theme-toggle";
 
-function SignOutButton({ compact = false }: { compact?: boolean }) {
+function SignOutButton({ compact = false, onDark = false }: { compact?: boolean; onDark?: boolean }) {
   return (
     <form action="/auth/deconnexion" method="post">
       <Button
@@ -17,7 +17,11 @@ function SignOutButton({ compact = false }: { compact?: boolean }) {
         variant="ghost"
         size={compact ? "icon" : "sm"}
         aria-label="Se déconnecter"
-        className={cn("min-h-11", compact && "size-11")}
+        className={cn(
+          "min-h-11",
+          compact && "size-11",
+          onDark && "text-white hover:bg-white/10 hover:text-white",
+        )}
       >
         <LogOut className="size-4" aria-hidden />
         {!compact && "Se déconnecter"}
@@ -65,13 +69,13 @@ export function AppShell({
       <ShellFrame
         profile={profile}
         sidebarFooter={
-          <div className="space-y-1 border-t pt-3">
-            <p className="truncate px-2 text-center text-xs text-muted-foreground" title={email}>
+          <div className="space-y-1">
+            <p className="truncate px-2 text-xs text-revio-deep-text" title={email}>
               {email}
             </p>
-            <div className="flex items-center justify-center gap-2">
-              <SignOutButton />
-              <ThemeToggle />
+            <div className="flex items-center justify-between">
+              <SignOutButton onDark />
+              <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />
             </div>
           </div>
         }
