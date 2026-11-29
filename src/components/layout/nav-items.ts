@@ -9,14 +9,13 @@ export type NavItem = {
 };
 
 /**
- * The four entries of the menu (Accueil, Social, Notes, Agenda), in the order of the design, each on an existing
- * route. All four are on the mobile bar too, around the raised "Réviser" button (Focus). The profile, the
+ * The four entries of the menu (Accueil, Notes, Social, Agenda), each on an existing route. Notes comes right
+ * after the home: the average and the grade to aim for are the first use of the app (D-31). All four are on the mobile bar too, around the raised "Réviser" button (Focus). The profile, the
  * statistics and the ranking have no entry of their own: the profile is the card of the sidebar (and the avatar
  * of the header), the statistics a link of the profile, the ranking a link of Social.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/accueil", label: "Accueil", icon: Home },
-  { href: "/social", label: "Social", icon: Users },
   {
     href: "/notes",
     label: "Notes",
@@ -28,6 +27,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
       { href: "/notes/importer", label: "Importer · ajouter" },
     ],
   },
+  { href: "/social", label: "Social", icon: Users },
   { href: "/agenda", label: "Agenda", icon: CalendarDays },
 ];
 

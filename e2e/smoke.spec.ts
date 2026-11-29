@@ -31,4 +31,5 @@ test("public demo shows sample screens without Supabase", async ({ page }) => {
   await expect(page).toHaveURL(/\/demo$/);
   await expect(page.getByText("Pas encore disponible")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Social" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quelle note viser ?" })).toBeVisible();
 });

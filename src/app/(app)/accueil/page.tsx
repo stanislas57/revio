@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChunkyButton } from "@/components/revio/chunky-button";
 import { HomeNotesCard } from "@/modules/academic/components/home-notes-card";
 import { buildDashboard } from "@/modules/academic/domain/dashboard";
 import { HomeUpcomingCard } from "@/modules/agenda/components/home-upcoming-card";
@@ -51,30 +53,38 @@ export default async function AccueilPage() {
 
   return (
     <div data-page-background="landing" className="space-y-10">
-      {/* The landing's first slogan, same words and same typography (charter bêta 01). */}
-      <section aria-labelledby="home-title" className="space-y-4 pt-6 pb-2 text-center sm:pt-10">
+      {/* The landing's title, same words and same typography: the average and the grade to aim for come first. */}
+      <section aria-labelledby="home-title" className="space-y-5 pt-6 pb-2 text-center sm:pt-10">
         <p className="inline-flex items-center rounded-pill bg-brand-soft px-3 py-1 text-xs font-bold tracking-wide text-brand-soft-foreground uppercase">
           Accueil{name ? ` · Salut, ${name} !` : ""}
         </p>
         <h1
           id="home-title"
-          className="landing-display text-[2.625rem] leading-[0.98] text-balance sm:text-[4rem] lg:text-[5.5rem]"
+          className="landing-display text-[2.25rem] leading-[1.02] text-balance sm:text-[3.5rem]"
         >
-          Moins de stress.
-          <br />
-          <em className="text-brand-text">Plus de progrès.</em>
+          Calcule ta moyenne. <em className="block text-brand-text">Sache quelle note viser.</em>
         </h1>
+        {/* The simulator needs a subject: without one, the button says what to do first. */}
+        <ChunkyButton asChild size="lg" className="min-h-11">
+          {dashboard.activeSubjects.length === 0 ? (
+            <Link href="/notes/importer#ajouter-matiere">Ajouter ma première matière</Link>
+          ) : (
+            <Link href="/notes/simulateur">Quelle note viser ?</Link>
+          )}
+        </ChunkyButton>
       </section>
 
       <section aria-label="Ton tableau de bord" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="sm:col-span-2 lg:col-span-3">
+          <HomeNotesCard dashboard={dashboard} subjectNames={names} />
+        </div>
         <div className="sm:col-span-2">
           <HomeLevelCard level={stats.level} />
         </div>
         <HomeStreakCard streak={stats.streak} />
         <HomeSessionsCard sessions={stats.sessionsCount} totalMinutes={stats.totalMinutes} />
         <HomeFriendsCard friends={friends.length} studyingNow={live.length} />
-        <HomeNotesCard dashboard={dashboard} subjectNames={names} />
-        <div className="sm:col-span-2 lg:col-span-3">
+        <div className="sm:col-span-2 lg:col-span-1">
           <HomeUpcomingCard items={upcoming} today={today} />
         </div>
       </section>

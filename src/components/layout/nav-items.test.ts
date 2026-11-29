@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { activeNavHref, NAV_ITEMS, PROFILE_HREF } from "./nav-items";
 
 describe("the menu", () => {
-  it("has the four entries of the design, in order", () => {
+  it("has the four entries of the design, in order, Notes first after the home", () => {
     expect(NAV_ITEMS.map((i) => [i.label, i.href])).toEqual([
       ["Accueil", "/accueil"],
-      ["Social", "/social"],
       ["Notes", "/notes"],
+      ["Social", "/social"],
       ["Agenda", "/agenda"],
     ]);
   });
