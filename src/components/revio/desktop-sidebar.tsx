@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { NowItem } from "@/modules/agenda/domain/types";
 import { BrandMark } from "./brand-mark";
 import type { NavItem } from "./mobile-dock";
 import { XpBar } from "./xp-bar";
@@ -23,6 +24,7 @@ export function DesktopSidebar({
   profileHref,
   homeHref = "/",
   reviseActive = false,
+  nowItem,
   footer,
   className,
 }: {
@@ -38,6 +40,8 @@ export function DesktopSidebar({
   homeHref?: string;
   /** The revise button leads to the current page: marks it `aria-current`. */
   reviseActive?: boolean;
+  /** The event in progress (the design's « En ce moment » card), shown under the button. */
+  nowItem?: NowItem | null;
   /** Below the profile row: account actions (sign out, theme). */
   footer?: ReactNode;
   className?: string;
@@ -140,6 +144,22 @@ export function DesktopSidebar({
       >
         <Zap className="size-5" strokeWidth={2.4} aria-hidden /> Réviser maintenant
       </Link>
+
+      {nowItem && (
+        <section
+          aria-label="En ce moment"
+          className="flex flex-col gap-2 [border-radius:26px_20px_28px_18px/20px_28px_18px_26px] bg-white/10 p-4"
+        >
+          <p className="text-xs tracking-[0.06em] text-revio-deep-text uppercase">En ce moment</p>
+          <p className="font-heading text-[17px] leading-tight font-bold">{nowItem.title}</p>
+          <p className="text-[13px] text-revio-deep-text">
+            {nowItem.location ? `${nowItem.location} · ` : ""}fin à {nowItem.endTime}
+          </p>
+          <div aria-hidden className="h-1.5 rounded-pill bg-white/20">
+            <div className="h-1.5 rounded-pill bg-revio-social" style={{ width: `${nowItem.percent}%` }} />
+          </div>
+        </section>
+      )}
 
       <div className="mt-1 space-y-3 border-t border-white/15 pt-4">
         {profileHref ? (

@@ -150,3 +150,111 @@ export function countdownLabel(days: number): string {
   if (days === 1) return "Demain";
   return `J-${days}`;
 }
+
+export type FreeSlot = { date: string; startTime: string; endTime: string };
+
+export const SLOT_DAY_START = 8 * 60;
+export const SLOT_DAY_END = 21 * 60;
+export const SLOT_LENGTH = 45;
+/** A day with this much revision planned already gets no more suggestion (the planning uses the same ceiling). */
+export const SLOT_DAY_STUDY_CEILING = 180;
+
+function busyIntervals(items: AgendaItem[]): [number, number][] {
+  return items
+    .filter((i) => i.startTime !== null && i.endTime !== null && durationMinutes(i) > 0)
+    .map((i): [number, number] => [toMinutes(i.startTime!), toMinutes(i.endTime!)])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+/** The free 45-minute slots of the days (at most `max`, chronological): between 8 h and 21 h, never before now. */
+export function findFreeSlots(
+  byDay: Map<string, AgendaItem[]>,
+  days: string[],
+  today: string,
+  nowMinutes: number,
+  max = 3,
+): FreeSlot[] {
+  const perDay = new Map<string, FreeSlot[]>();
+  for (const date of days) {
+    if (date < today) continue;
+    const items = byDay.get(date) ?? [];
+    const study = items.filter((i) => i.kind === "study").reduce((n, i) => n + durationMinutes(i), 0);
+    if (study >= SLOT_DAY_STUDY_CEILING) continue;
+    let cursor = SLOT_DAY_START;
+    if (date === today) cursor = Math.max(cursor, Math.ceil((nowMinutes + 15) / 15) * 15);
+    const slots: FreeSlot[] = [];
+    for (const [start, end] of [...busyIntervals(items), [SLOT_DAY_END, SLOT_DAY_END] as [number, number]]) {
+      const from = Math.ceil(cursor / 15) * 15;
+      if (start - from >= SLOT_LENGTH && from + SLOT_LENGTH <= SLOT_DAY_END) {
+        slots.push({ date, startTime: toTime(from), endTime: toTime(from + SLOT_LENGTH) });
+      }
+      cursor = Math.max(cursor, end);
+    }
+    if (slots.length > 0) perDay.set(date, slots);
+  }
+  // One per day first (so the week is spread), then the second of each day, until `max`.
+  const out: FreeSlot[] = [];
+  for (let round = 0; out.length < max; round++) {
+    let any = false;
+    for (const date of days) {
+      const slot = perDay.get(date)?.[round];
+      if (slot && out.length < max) {
+        out.push(slot);
+        any = true;
+      }
+    }
+    if (!any) break;
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
+}
+
+/**
+ * The lunch break of a day: the gap between two timed items that covers the middle of the day (12 h to 14 h) for
+ * at least 30 minutes and lasts 45 minutes or more. Null when there is none.
+ */
+export function lunchBreak(items: AgendaItem[]): { afterKey: string; minutes: number } | null {
+  const timed = items
+    .filter((i) => i.startTime !== null && i.endTime !== null && durationMinutes(i) > 0)
+    .sort((a, b) => toMinutes(a.startTime!) - toMinutes(b.startTime!));
+  let best: { afterKey: string; minutes: number } | null = null;
+  let reach = -1;
+  let reachKey = "";
+  for (const item of timed) {
+    const start = toMinutes(item.startTime!);
+    if (reach >= 0 && start > reach) {
+      const overlap = Math.min(start, 14 * 60) - Math.max(reach, 12 * 60);
+      if (start - reach >= 45 && overlap >= 30 && (!best || start - reach > best.minutes)) {
+        best = { afterKey: reachKey, minutes: start - reach };
+      }
+    }
+    if (toMinutes(item.endTime!) > reach) {
+      reach = toMinutes(item.endTime!);
+      reachKey = item.key;
+    }
+  }
+  return best;
+}
+
+/**
+ * Minutes revised in the days of a week, from the daily statistics (the last 30 days). `complete` is false when the
+ * statistics do not reach back to the first day of the week, so the figure would be too low to be shown as a total.
+ */
+export function revisedInWeek(
+  daily: { date: string; minutes: number }[],
+  from: string,
+  to: string,
+  today: string,
+): { minutes: number; complete: boolean } {
+  const known = new Set(daily.map((d) => d.date));
+  const end = to < today ? to : today;
+  let complete = from <= end;
+  for (const day of eachDay(from, from <= end ? end : from))
+    if (day <= end && !known.has(day)) complete = false;
+  const minutes = daily.filter((d) => d.date >= from && d.date <= to).reduce((n, d) => n + d.minutes, 0);
+  return { minutes, complete };
+}
+
+/** 0 to 100, capped. */
+export function percentOf(done: number, goal: number): number {
+  return goal <= 0 ? 0 : Math.min(100, Math.round((done / goal) * 100));
+}

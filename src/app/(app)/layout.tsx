@@ -9,6 +9,7 @@ import { loadNavLayout, loadShellProfile } from "@/modules/profile/server/querie
 import { loadMyEducation } from "@/modules/profile/server/school";
 import { InviteAcceptor } from "@/modules/social/components/invite-acceptor";
 import { INVITE_COOKIE } from "@/modules/social/domain/invite";
+import { getNowItem } from "@/modules/agenda/server/queries";
 import { countUnreadNotifications } from "@/modules/social/server/notifications";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -27,10 +28,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   // An invitation link opened before signing up: the friend request is sent now, once the app is open.
   const hasInvite = cookieStore.has(INVITE_COOKIE);
 
-  const [navLayout, unread] = await Promise.all([
+  const [navLayout, unread, nowItem] = await Promise.all([
     loadNavLayout(supabase, user.id),
     // The badge is a bonus: if the count cannot be read, the app opens without it.
     countUnreadNotifications().catch(() => 0),
+    // The « En ce moment » card is a bonus too.
+    getNowItem().catch(() => null),
   ]);
 
   const level = levelProgress(me.totalXp);
@@ -39,6 +42,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <AppShell
       email={user.email ?? ""}
       navLayout={navLayout}
+      nowItem={nowItem}
       profile={{
         name,
         subtitle: `${level.current.name}`,

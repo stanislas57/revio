@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BrandMark } from "@/components/revio/brand-mark";
 import { PageBlobs } from "@/components/revio/page-blobs";
 import { cn } from "@/lib/utils";
+import type { NowItem } from "@/modules/agenda/domain/types";
 import { ShellDock, ShellSidebar, ShellTopNav, type ShellProfile } from "./main-nav";
 import { useNavLayout } from "./nav-layout-provider";
 
@@ -18,6 +19,7 @@ export function ShellFrame({
   sidebarFooter,
   headerActions,
   mobileActions,
+  nowItem,
   children,
 }: {
   profile: ShellProfile;
@@ -27,6 +29,8 @@ export function ShellFrame({
   headerActions: ReactNode;
   /** Same actions, compact, in the small header of the sidebar layout on mobile. */
   mobileActions: ReactNode;
+  /** The event in progress, for the sidebar card. */
+  nowItem?: NowItem | null;
   children: ReactNode;
 }) {
   const { layout } = useNavLayout();
@@ -42,7 +46,7 @@ export function ShellFrame({
         {!top && (
           <div className="hidden shrink-0 md:block md:py-6 md:pl-6">
             <div className="sticky top-6">
-              <ShellSidebar profile={profile} footer={sidebarFooter} />
+              <ShellSidebar profile={profile} footer={sidebarFooter} nowItem={nowItem} />
             </div>
           </div>
         )}

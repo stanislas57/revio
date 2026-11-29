@@ -22,6 +22,7 @@ function item(p: Partial<AgendaItem> & { date: string }): AgendaItem {
     startTime: "09:00",
     endTime: "10:00",
     recurring: false,
+    location: null,
     planStatus: null,
     planReason: null,
     ...p,

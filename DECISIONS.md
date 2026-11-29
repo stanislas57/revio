@@ -310,3 +310,13 @@ Revues lors de l'audit du 27/11/2026.
 - Un nom absent de `subject-catalog.json` est **ignoré** ; l'écran dit combien de lignes l'ont été. Revers : une
   vraie matière absente du répertoire (cours propre à une école) doit être ajoutée à la main, ou ajoutée au
   répertoire (`scripts/data/subjects-curated.json`).
+
+### D-36 — Agenda exact du design et premières fonctions (décidée par Charles le 29/11/2026, sans relecture de Stan)
+
+- **Apparence** : Agenda refait à l'identique de l'archive (semaine, jour, mois), couleurs de D-33 ; menu et ordre de D-29 / D-31
+  inchangés. Module `agenda` (à Stan) modifié sans changement de structure.
+- **Nouvelle migration** `20261129100000_event_location.sql` : `calendar_events.location` (facultatif, 60 caractères), RLS
+  inchangée (propriétaire), cas ajoutés à `scripts/test-rls.mjs`.
+- **Calculs, conventions Revio** : créneaux libres de 45 min (8 h–21 h, 3 h de révision par jour au plus), série d'étude (≥ 10 min
+  par jour). Rien n'est planifié sans appui de la personne.
+- **Numéro** : deux décisions portent « D-33 » (couleurs, répertoire des matières) ; à renuméroter par Stan ou Charles.

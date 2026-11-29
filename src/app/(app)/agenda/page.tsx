@@ -6,18 +6,21 @@ import { DayStrip } from "@/modules/agenda/components/day-strip";
 import { EventForm } from "@/modules/agenda/components/event-form";
 import { QuickAdd } from "@/modules/agenda/components/quick-add";
 import { Legend } from "@/modules/agenda/components/legend";
-import { MonthGrid } from "@/modules/agenda/components/month-grid";
+import { MonthGrid, StreakChip } from "@/modules/agenda/components/month-grid";
 import { SummaryCards } from "@/modules/agenda/components/summary-cards";
 import { UpcomingExams } from "@/modules/agenda/components/upcoming-exams";
 import { WeekGrid } from "@/modules/agenda/components/week-grid";
 import { startOfMonth } from "@/modules/agenda/domain/dates";
-import { localNow, summarize } from "@/modules/agenda/domain/timetable";
+import { eachDay } from "@/modules/agenda/domain/dates";
+import { findFreeSlots, localNow, revisedInWeek, summarize } from "@/modules/agenda/domain/timetable";
 import { expandRange, findConflicts } from "@/modules/agenda/domain/occurrences";
 import { viewRange } from "@/modules/agenda/domain/range";
 import { PlanCard } from "@/modules/planning/components/plan-card";
 import { getAgendaData, getUpcomingExams } from "@/modules/agenda/server/queries";
 import { viewParamsSchema } from "@/modules/agenda/schemas";
 import { requireUser } from "@/lib/auth";
+import { getStudyStats } from "@/modules/focus/server/stats";
+import { getMyGamification } from "@/modules/gamification/server/queries";
 import { loadSettings } from "@/modules/profile/server/queries";
 
 export const metadata: Metadata = { title: "Agenda" };
@@ -43,42 +46,77 @@ export default async function AgendaPage({
   const week = viewRange("semaine", date);
   const fetched = params.vue === "jour" ? week : { from, to };
 
-  const [data, upcoming] = await Promise.all([
+  // The statistics and the streak are extras: when they fail the page still shows the agenda.
+  const [data, upcoming, stats, gamification] = await Promise.all([
     getAgendaData(fetched.from, fetched.to),
     params.vue === "jour" ? Promise.resolve([]) : getUpcomingExams(today, 3),
+    params.vue === "jour" ? Promise.resolve(null) : getStudyStats().catch(() => null),
+    params.vue === "mois" ? getMyGamification().catch(() => null) : Promise.resolve(null),
   ]);
   const byDay = expandRange(data.events, data.exams, fetched.from, fetched.to);
   const events = new Map(data.events.map((e) => [e.id, e]));
+  const weekSummary = summarize(byDay, from, to);
+  const slots = params.vue === "semaine" ? findFreeSlots(byDay, eachDay(from, to), today, now.minutes) : [];
+  const revised = stats ? revisedInWeek(stats.daily, from, to, today) : null;
+  const seriesDays = new Set((stats?.daily ?? []).filter((d) => d.minutes >= 10).map((d) => d.date));
+  let classes = 0;
+  let studies = 0;
+  for (const day of eachDay(from, to))
+    for (const item of byDay.get(day) ?? []) {
+      if (item.kind === "class") classes++;
+      if (item.kind === "study") studies++;
+    }
 
   return (
     <>
       <div className="space-y-6">
-        <AgendaHeader view={params.vue} date={date} today={today} from={from} to={to} />
+        <AgendaHeader
+          view={params.vue}
+          date={date}
+          today={today}
+          from={from}
+          to={to}
+          counts={{ classes, studies, slots: slots.length }}
+        />
 
         {params.vue === "semaine" && (
           <>
-            <SummaryCards nextExam={upcoming[0] ?? null} today={today} summary={summarize(byDay, from, to)} />
-            <Legend withNow />
+            <SummaryCards
+              nextExam={upcoming[0] ?? null}
+              today={today}
+              week={{
+                done: revised?.complete ? revised.minutes : null,
+                planned: weekSummary.studyMinutes,
+                goal: settings.dailyGoalMinutes * 7,
+              }}
+              slots={slots}
+            />
+            <Legend />
             <WeekGrid
               from={from}
               today={today}
               nowMinutes={now.minutes}
               byDay={byDay}
               subjects={data.subjects}
+              slots={slots}
             />
           </>
         )}
 
         {params.vue === "mois" && (
           <>
+            {gamification && (
+              <StreakChip current={gamification.streak.currentDays} record={gamification.streak.recordDays} />
+            )}
             <MonthGrid
               from={from}
               to={to}
               month={startOfMonth(date).slice(0, 7)}
               today={today}
               byDay={byDay}
+              seriesDays={seriesDays}
             />
-            <Legend />
+            <Legend variant="month" />
             <UpcomingExams exams={upcoming} today={today} />
           </>
         )}

@@ -35,6 +35,10 @@
   --color-revio-deep-soft: var(--revio-deep-soft);
   --color-revio-deep-text: var(--revio-deep-text);
   --color-revio-social-soft: var(--revio-social-soft);
+  --color-revio-lilac: var(--revio-lilac);
+  --color-revio-blush: var(--revio-blush);
+  --color-revio-lilac-line: var(--revio-lilac-line);
+  --color-revio-band: var(--revio-band);
   --color-revio-text-readable: var(--revio-text-readable);
   --color-revio-text-secondary: var(--revio-text-secondary);
   --color-revio-border: var(--revio-border);
@@ -115,6 +119,12 @@
   --revio-streak: #f59e0b; /* Streak Orange: fill / icon, with midnight text */
   --revio-social: #e11d8f; /* the design's magenta: DECORATION and fills (the wave, the live dot, the now line) */
   --revio-social-soft: #fdeaf5; /* the design's soft pink */
+  /* The timetable of the design: the two course tints, the outline of a card, the dots of the grid, the streak band. */
+  --revio-lilac: #e4d4ff;
+  --revio-blush: #fde4f2;
+  --revio-lilac-line: #d9c8fa;
+  --revio-dots: #dccff5;
+  --revio-band: #ebddff;
   --revio-error: #ef4444; /* error SIGNAL (border, icon), always with a text */
   /* ---- Additions, for WCAG AA text where the charter colour is a fill colour (measured) ---- */
   --revio-success-text: #15803d; /* 5.02:1 on white */
@@ -184,6 +194,11 @@
   --revio-deep: #4a3dbb; /* lighter, so it stays visible on the dark surfaces: white text 7.85:1 */
   --revio-deep-soft: #5d4fc9; /* white 6.3:1 */
   --revio-social-soft: #3a1f42;
+  --revio-lilac: #3b2e68;
+  --revio-blush: #4a2347;
+  --revio-lilac-line: #5d4d94;
+  --revio-dots: #3f3a57;
+  --revio-band: #3d3470;
   --revio-primary-light: #332952;
   --revio-border: #303041;
   --revio-text: #f4f2fb;

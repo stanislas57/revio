@@ -46,6 +46,7 @@ export function expandRange(
         startTime: trimTime(event.startTime),
         endTime: trimTime(event.endTime),
         recurring: event.recurrence !== "none",
+        location: event.location,
         planStatus: event.planStatus,
         planReason: event.planReason,
       });
@@ -64,6 +65,7 @@ export function expandRange(
       startTime: null,
       endTime: null,
       recurring: false,
+      location: null,
       planStatus: null,
       planReason: null,
     });

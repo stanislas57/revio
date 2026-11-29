@@ -21,6 +21,7 @@ function columns(d: ReturnType<typeof eventSchema.parse>) {
     start_time: d.startTime,
     end_time: d.endTime,
     recurrence: d.recurrence,
+    location: d.location,
   };
 }
 
