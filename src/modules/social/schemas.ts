@@ -98,6 +98,8 @@ export const notificationRowSchema = z.object({
     "post_comment",
     "session_joined",
     "group_invite",
+    "buddy_request",
+    "buddy_accepted",
   ]),
   actor_id: z.string(),
   read_at: z.string().nullable(),
@@ -133,4 +135,13 @@ export const groupProgressRowSchema = z.object({
   avatar_url: z.string().nullable(),
   minutes: z.number().int(),
   is_me: z.boolean(),
+});
+
+export const buddyRowSchema = z.object({
+  id: z.string(),
+  requester_id: z.string(),
+  addressee_id: z.string(),
+  status: z.enum(["pending", "accepted"]),
+  meet_at: z.string().nullable(),
+  meet_label: z.string().nullable(),
 });

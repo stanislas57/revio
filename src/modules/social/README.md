@@ -34,7 +34,7 @@ une note. Limites : le lien n'expire pas (changer de pseudo l'invalide) et il n'
 Carte « En révision maintenant » (amis en séance partagée), fil d'activité en cartes, « Mes amis », demandes, ajout et invitation ;
 à côté du fil, « Classement de la semaine » (les XP de la semaine de toi et de tes amis, jamais une note). Un palier de série
 du fil est une carte violet profond qui invite à un bravo. **Absents faute de données** (aucune table, aucun serveur) : duel
-express, binôme, ligue, groupes, « Ma classe », fiches partagées. Rien n'est simulé : ils n'apparaissent pas.
+express, ligue, groupes, « Ma classe », fiches partagées. Rien n'est simulé : ils n'apparaissent pas.
 
 ## Social exact du design (D-39)
 
@@ -95,3 +95,13 @@ ses invités ; on n'y entre qu'en acceptant, et les membres qui ne sont pas amis
 retire. Si la personne qui possède le groupe part, il passe au plus ancien membre ; vide, il disparaît. Une invitation entre
 deux personnes qui se bloquent est retirée ; bloqué·es, elles ne se voient plus dans la barre (leurs minutes ne sont alors pas
 comptées pour l'une chez l'autre). Pas de renommage ni de changement d'objectif, pas d'invitation par lien.
+
+## Binôme (migration `20261129160000_social_buddies.sql`)
+
+Un ami propose, l'autre accepte ; un seul binôme à la fois et une seule proposition envoyée en attente. **Série à deux**
+(`buddy_streak`) : jours consécutifs où les deux ont validé leur journée (règle de la série personnelle : 10 minutes de séances
+terminées, chacun dans son fuseau), depuis le jour du binôme ; aujourd'hui ne la casse pas tant qu'il n'est pas fini. Elle dit
+donc au binôme quels jours tu as validés, **séances privées comprises** : la proposition le dit avant d'accepter ; seul le
+nombre sort de la base. « Révise en ce moment » vient du statut en direct habituel. Rendez-vous : un moment dans les 30 jours
+et 40 caractères sans lien, vus des deux seulement, affichés jusqu'à une heure après (aucun rappel envoyé). Retirer l'ami ou
+le bloquer met fin au binôme. Conventions Revio.

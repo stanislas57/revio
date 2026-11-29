@@ -44,6 +44,19 @@ export async function GET() {
   const friendships = [...(sent.data ?? []), ...(received.data ?? [])];
   data.friendships = friendships;
 
+  // Study buddy rows name two people, like friendships. Skipped on a database without the table.
+  const buddyRows = await Promise.all(
+    ["requester_id", "addressee_id"].map((column) =>
+      supabase.from("buddies").select("*").eq(column, user.id),
+    ),
+  );
+  const buddyError = buddyRows.find((r) => r.error)?.error;
+  if (buddyError && !MISSING_TABLE.has(buddyError.code)) {
+    return NextResponse.json({ error: "Export impossible pour le moment." }, { status: 500 });
+  }
+  if (buddyError) skippedTables.push("buddies");
+  data.buddies = buddyRows.flatMap((r) => r.data ?? []);
+
   const now = new Date();
   return new NextResponse(
     JSON.stringify(buildExport({ now, email: user.email ?? null, data, skippedTables }), null, 2),

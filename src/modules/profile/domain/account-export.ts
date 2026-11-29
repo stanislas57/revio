@@ -31,7 +31,7 @@ export const EXPORT_TABLES = [
   { key: "groupMemberships", table: "group_members", column: "user_id" },
 ] as const;
 
-export type ExportKey = (typeof EXPORT_TABLES)[number]["key"] | "friendships";
+export type ExportKey = (typeof EXPORT_TABLES)[number]["key"] | "friendships" | "buddies";
 
 export type ExportDocument = {
   format: "revio-export";
@@ -46,7 +46,7 @@ export type ExportDocument = {
 };
 
 export const EXPORT_NOTES = [
-  "Ce fichier contient les données que Revio garde sur toi : ton profil, tes réglages, tes matières, notes, examens, scénarios du simulateur, trophées, notifications, événements d'agenda, séances, XP, statistiques, publications, réactions, commentaires, signalements, personnes bloquées, groupes et amitiés.",
+  "Ce fichier contient les données que Revio garde sur toi : ton profil, tes réglages, tes matières, notes, examens, scénarios du simulateur, trophées, notifications, événements d'agenda, séances, XP, statistiques, publications, réactions, commentaires, signalements, personnes bloquées, groupes, binôme et amitiés.",
   "Les amitiés ne contiennent que les identifiants des deux comptes. Les données des autres utilisateurs ne sont pas incluses.",
   "Les moyennes affichées dans l'application sont calculées (convention Revio) et ne sont pas stockées : elles ne figurent pas ici.",
 ];

@@ -432,3 +432,5 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   arrête, la séance rejointe continue ; aucune XP nouvelle.
 - **Groupes** : entrée sur invitation d'un ami acceptée ; 8 personnes et 5 groupes au plus ; la barre ne compte que les
   séances publiées dans le fil.
+- **Binôme** : un seul à la fois, accepté par les deux ; la série révèle les jours validés de l'autre (séances privées
+  comprises), annoncé avant d'accepter ; rendez-vous sans rappel.

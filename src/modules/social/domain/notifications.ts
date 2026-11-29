@@ -9,6 +9,8 @@ const TEXT: Readonly<Record<NotificationKind, string>> = {
   post_comment: "a commenté une de tes séances.",
   session_joined: "t'a rejoint en révision.",
   group_invite: "t'a invité·e dans un groupe.",
+  buddy_request: "te propose un binôme.",
+  buddy_accepted: "a accepté ton binôme.",
 };
 
 export function notificationText(n: Pick<NotificationItem, "kind">): string {

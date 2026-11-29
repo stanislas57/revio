@@ -98,7 +98,14 @@ export type LiveFriend = {
 
 /** Internal notification (S-21). Never carries a grade, a subject, a duration or the text of a comment. */
 export type NotificationKind =
-  "friend_request" | "friend_accepted" | "post_reaction" | "post_comment" | "session_joined" | "group_invite";
+  | "friend_request"
+  | "friend_accepted"
+  | "post_reaction"
+  | "post_comment"
+  | "session_joined"
+  | "group_invite"
+  | "buddy_request"
+  | "buddy_accepted";
 
 export type NotificationItem = {
   id: string;
@@ -133,4 +140,16 @@ export type StudyGroup = {
   members: GroupMember[];
   /** People invited who have not answered. */
   invited: PublicUser[];
+};
+
+export type BuddyState = {
+  me: PublicUser;
+  active: {
+    id: Uuid;
+    partner: PublicUser;
+    streakDays: number;
+    /** Already worded in the caller's time zone; null once it is past. */
+    meeting: { when: string; label: string | null } | null;
+  } | null;
+  proposals: { id: Uuid; user: PublicUser; incoming: boolean }[];
 };
