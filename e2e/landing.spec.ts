@@ -5,7 +5,7 @@ test.describe("landing page", () => {
   test("has its sections and a single main heading", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    for (const name of [/quatre idées/i, /à quoi ça ressemble/i, /questions fréquentes/i]) {
+    for (const name of [/tes notes/i, /pour tenir le rythme/i, /côté révisions/i, /questions fréquentes/i]) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     }
   });
@@ -47,7 +47,7 @@ test.describe("landing page", () => {
   });
 });
 
-// The hero of the charter (no orbiting cards, no demo views) and the pillars grid.
+// The hero (the grade to aim for, no orbiting cards, no demo views), the notes section and the other pillars.
 test.describe("landing hero", () => {
   for (const width of [375, 768, 1024, 1440]) {
     test(`does not scroll horizontally at ${width}px, light and dark`, async ({ browser }) => {
@@ -70,23 +70,45 @@ test.describe("landing hero", () => {
     });
   }
 
-  test("shows the charter's pill, title, subtitle, both buttons and the loop band", async ({ page }) => {
+  test("says first that Revio computes the average and the grade to aim for", async ({ page }) => {
     await page.goto("/");
     const hero = page.locator("section", { has: page.getByRole("heading", { level: 1 }) });
-    await expect(hero.getByText("La nouvelle façon de réviser")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Moins de stress\.\s*Plus de progrès\./);
-    await expect(
-      hero.getByText("Organise tes révisions, gagne de l'XP et progresse avec tes amis."),
-    ).toBeVisible();
+    await expect(hero.getByText("Moyenne et notes à viser")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      /Calcule ta moyenne\.\s*Sache quelle note viser\./,
+    );
+    await expect(hero).toContainText("réussir ton année");
     await expect(hero.getByRole("link", { name: "Rejoindre la bêta" })).toHaveAttribute("href", "/connexion");
     await expect(hero.getByRole("link", { name: "Explorer la démo" })).toHaveAttribute("href", "/demo");
     await expect(page.getByRole("list", { name: "La boucle de Revio" }).getByRole("listitem")).toHaveText([
       // The ✦ separators are decorative (aria-hidden) but part of the text content.
-      /^Planifie✦?$/,
-      /^Révise✦?$/,
-      /^Gagne de l'XP✦?$/,
-      /^Recommence$/,
+      /^Saisis tes notes✦?$/,
+      /^Vois ta moyenne✦?$/,
+      /^Vise la bonne note✦?$/,
+      /^Révise$/,
     ]);
+    // The grades come before the other features.
+    const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id));
+    expect(ids.slice(0, 2)).toEqual(["notes", "piliers"]);
+  });
+
+  test("the hero example gives the grade to aim for, or says one grade is not enough", async ({ page }) => {
+    await page.goto("/");
+    const demo = page.getByRole("article", { name: "Quelle note viser ?" });
+    await expect(demo.getByText("Données d'exemple")).toBeVisible();
+    await expect(demo).toContainText("convention Revio");
+    await expect(demo).toContainText("Moyenne actuelle : 9,42/20");
+    const answer = demo.getByRole("status");
+    // Retried as a whole: a click made before the page is interactive does nothing.
+    await expect(async () => {
+      await demo.getByRole("button", { name: "11/20" }).click();
+      await expect(answer).toContainText("17,5/20", { timeout: 500 });
+    }).toPass();
+    await demo.getByRole("button", { name: "10/20" }).click();
+    await expect(answer).toContainText("11,5/20");
+    await demo.getByRole("button", { name: "12/20" }).click();
+    await expect(answer).toContainText("Une seule note ne suffit pas");
+    await expect(demo.getByRole("button", { name: "12/20" })).toHaveAttribute("aria-pressed", "true");
   });
 
   test("has no orbiting cards, no pause button and no demo view", async ({ page }) => {
@@ -114,16 +136,15 @@ test.describe("landing hero", () => {
     expect(running).toBe(0);
   });
 
-  test("the pillars are a grid of five tiles, each with its status, labelled as examples", async ({
+  test("the other pillars are a grid of four tiles, each with its status, labelled as examples", async ({
     page,
   }) => {
     await page.goto("/");
     const section = page.locator("#piliers");
     await section.scrollIntoViewIfNeeded();
     const tiles = section.getByRole("article");
-    await expect(tiles).toHaveCount(5);
+    await expect(tiles).toHaveCount(4);
     for (const name of [
-      "Comprendre ses notes",
       "Rester motivé · XP",
       "Rester motivé · Série",
       "Réviser avec ses amis",
@@ -131,10 +152,12 @@ test.describe("landing hero", () => {
     ]) {
       await expect(section.getByRole("article", { name })).toBeVisible();
     }
-    await expect(section.getByText("En construction", { exact: true })).toHaveCount(4);
+    await expect(section.getByText("En construction", { exact: true })).toHaveCount(3);
     await expect(section.getByText("Bientôt", { exact: true })).toHaveCount(1);
     await expect(section.getByText("Données d'exemple")).toBeVisible();
-    await expect(section).toContainText("convention Revio");
+    const notes = page.locator("#notes");
+    await expect(notes.getByRole("article", { name: "Comprendre ses notes" })).toBeVisible();
+    await expect(notes).toContainText("convention Revio");
   });
 
   test("each tile reacts to its own buttons", async ({ page }) => {
@@ -144,7 +167,7 @@ test.describe("landing hero", () => {
     await section.scrollIntoViewIfNeeded();
 
     // Notes: the next grade in Droit moves the overall average (computed by the academic engine).
-    const notes = section.getByRole("article", { name: "Comprendre ses notes" });
+    const notes = page.getByRole("article", { name: "Comprendre ses notes" });
     await expect(notes).toContainText("13,72 → 14,06");
     await notes.getByRole("button", { name: "Monter la note d'un point" }).click();
     await expect(notes).toContainText("13,72 → 14,17");

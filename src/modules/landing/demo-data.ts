@@ -7,6 +7,17 @@
 import { levelProgress } from "@/modules/gamification/domain/levels";
 import { XP_RULES } from "@/modules/gamification/domain/xp";
 
+// ---- Grade to aim for (hero) --------------------------------------------------------------------------
+// One grade per subject, on /20. The next test is in "droit", coefficient 1, on /20.
+export const DEMO_NEXT_EXAM_SUBJECTS = [
+  { id: "droit", name: "Droit", grade: 8, coef: 4 },
+  { id: "eco", name: "Économie", grade: 9.5, coef: 3 },
+  { id: "maths", name: "Maths", grade: 9.5, coef: 3 },
+  { id: "anglais", name: "Anglais", grade: 12, coef: 2 },
+] as const;
+export const DEMO_NEXT_EXAM = { subjectId: "droit", coefficient: 1, maxValue: 20 };
+export const DEMO_TARGETS = [10, 11, 12] as const;
+
 // ---- XP and level -----------------------------------------------------------------------------------
 export const DEMO_XP = 4280;
 export const DEMO_LEVEL = levelProgress(DEMO_XP); // Challenger, 64 % towards Expert, 720 XP missing

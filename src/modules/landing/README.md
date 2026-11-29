@@ -2,14 +2,20 @@
 
 Page d'accueil publique (`src/app/page.tsx`). Aucun appel serveur, aucun appel à Supabase.
 
+## Hiérarchie de la page
+
+L'usage premier de Revio passe avant le reste : **calculer sa moyenne et la note à viser**. Ordre : hero avec exemple
+de note à viser, section Notes (`#notes`), puis en second plan les autres piliers (`#piliers`), les aperçus, la FAQ et
+le bandeau final. La page ne promet que ce que fait le simulateur de l'app : **une seule** prochaine évaluation,
+convention Revio, ni compensation ni note éliminatoire, aucune garantie de valider l'année.
+
 ## Ce qui est statique et ce qui est interactif
 
-- **Statique (rendu serveur)** : en-tête, hero de la charte (pastille, titre, sous-titre, boutons « Rejoindre la bêta »
-  et « Explorer la démo », bandeau « Planifie ✦ Révise ✦ Gagne de l'XP ✦ Recommence »), FAQ, bandeau final,
-  pied de page, aperçus (`preview.tsx`).
-- **Îlots interactifs (JavaScript client)** : `pillars.tsx` (grille « bento » des quatre piliers, ancre `#piliers`),
-  `reveal.tsx` et `xp-count.tsx` (apparition au défilement, compteur). Le hero n'a plus de cartes en orbite ni de vues de démo plein écran
-  (retirées : la démo complète est sur `/demo`).
+- **Statique (rendu serveur)** : en-tête, texte du hero et bandeau « Saisis tes notes ✦ Vois ta moyenne ✦ Vise la
+  bonne note ✦ Révise », étapes de la section Notes, FAQ, bandeau final, pied de page, aperçus (`preview.tsx`).
+- **Îlots interactifs (JavaScript client)** : `target-demo.tsx` (hero : objectif 10, 11 ou 12 → note à viser,
+  calculée par `academic/domain`), la note simulée de la section Notes (`GradeSimulator`), `pillars.tsx` (grille des
+  autres piliers), `reveal.tsx` et `xp-count.tsx`. La démo complète est sur `/demo`.
 
 ## Données de démo
 
@@ -20,12 +26,12 @@ d'objectif du jour).
 
 ## Les piliers (`pillars.tsx`)
 
-Une grille de cinq cases : Notes (grande case), Rester motivé · XP, Rester motivé · Série, Amis, S'organiser. Chaque
+Une grille de quatre cases, sous les notes : Rester motivé · XP, Rester motivé · Série, Amis, S'organiser. Chaque
 case porte le nom de son pilier et son statut (« En construction », « Bientôt »), et a ses propres boutons
-(`pillar-demos.tsx`) : note simulée en Droit (moyenne calculée par `academic/domain`, convention Revio), séance de
-25 min qui rapporte +25 XP (niveaux de `gamification/domain`, le citron seulement pour l'XP), jour de série à valider,
-bravo à un ami (un par ami, aucun compteur), séances de la semaine à cocher. Quand la grille arrive à l'écran, une
-seule fois : l'XP monte, la série s'allume jour après jour, les amis passent « en révision »
+(`pillar-demos.tsx`) : séance de 25 min qui rapporte +25 XP (niveaux de `gamification/domain`, le citron seulement
+pour l'XP), jour de série à valider, bravo à un ami (un par ami, aucun compteur), séances de la semaine à cocher.
+Quand la grille arrive à l'écran, une seule fois : l'XP monte, la série s'allume jour après jour, les amis passent
+« en révision »
 (`use-in-view-once.ts`). Avec `prefers-reduced-motion`, l'état final s'affiche directement. Textes et statuts des
 piliers : `pillars-content.tsx`.
 
