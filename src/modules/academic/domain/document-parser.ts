@@ -2,7 +2,10 @@
  * Reads the text of a transcript ("relevé de notes", "bulletin") or of a subjects and coefficients sheet
  * and proposes subjects, coefficients and grades. Plain rules, no AI, no network: the result is only a
  * PROPOSAL that the user checks and corrects before anything is saved (see import-review.tsx).
+ * Names are compared with Revio's repertoire of subjects (subject-catalog.ts): a known name gets its full
+ * spelling ("HIST-GEO" -> "Histoire-géographie"), an unknown one is kept with a note.
  */
+import { findSubject, subjectKey } from "./subject-catalog";
 
 export type ParsedGrade = { value: number; maxValue: number };
 
@@ -19,6 +22,9 @@ export type ParsedSubject = {
 export type ParsedDocument = { subjects: ParsedSubject[]; warnings: string[] };
 
 export const MAX_SUBJECTS = 40;
+
+const UNKNOWN_SUBJECT =
+  "Absente du répertoire des matières de Revio : vérifie qu'il s'agit bien d'une matière.";
 export const MAX_GRADES_PER_SUBJECT = 20;
 
 const NUMBER = String.raw`\d+(?:[.,]\d+)?`;
@@ -145,7 +151,8 @@ function parseLine(line: string): Omit<ParsedSubject, "semester"> | null {
   }
 
   // The name is what comes before the first number.
-  const firstDigit = rest.search(/\d/);
+  // The digit of a language level ("Anglais LV1") belongs to the name.
+  const firstDigit = rest.search(/(?<!\bLV ?)\d/i);
   const name = cleanName(firstDigit < 0 ? rest : rest.slice(0, firstDigit));
   if (name.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 3 || name.length > 80 || isNotASubject(name)) return null;
   const numbersPart = firstDigit < 0 ? "" : rest.slice(firstDigit);
@@ -200,8 +207,18 @@ export function parseAcademicText(text: string): ParsedDocument {
   let semester: string | null = null;
   let columns: Columns | null = null;
 
-  const add = (s: Omit<ParsedSubject, "semester">) => {
-    const key = fold(s.name);
+  const add = (read: Omit<ParsedSubject, "semester">) => {
+    const match = findSubject(read.name);
+    const s = match
+      ? {
+          ...read,
+          name: match.name,
+          notes: match.renamed
+            ? [...read.notes, `Nom complété d'après le répertoire (lu « ${read.name} »).`]
+            : read.notes,
+        }
+      : { ...read, notes: [...read.notes, UNKNOWN_SUBJECT] };
+    const key = subjectKey(s.name);
     const existing = byName.get(key);
     if (existing) {
       existing.grades.push(...s.grades);

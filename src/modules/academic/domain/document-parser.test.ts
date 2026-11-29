@@ -82,13 +82,34 @@ describe("parseAcademicText", () => {
     ]);
   });
 
-  it("reads a sheet of subjects and coefficients without grades", () => {
+  it("reads a sheet of subjects and coefficients without grades, abbreviations completed", () => {
     const { subjects } = parseAcademicText("Français coef 4\nMathématiques coef 5\nEPS coef 2");
     expect(subjects.map((s) => [s.name, s.coefficient, s.grades.length])).toEqual([
       ["Français", 4, 0],
       ["Mathématiques", 5, 0],
-      ["EPS", 2, 0],
+      ["Éducation physique et sportive", 2, 0],
     ]);
+  });
+
+  it("completes a report card's abbreviations from the repertoire and says so", () => {
+    const { subjects } = parseAcademicText(
+      "HIST-GEO coef 3 13,5\nANGLAIS LV1 coef 2 14\nMATHEMATIQUES coef 4 12",
+    );
+    expect(subjects.map((s) => s.name)).toEqual(["Histoire-géographie", "Anglais LV1", "Mathématiques"]);
+    expect(subjects[0]?.notes.join(" ")).toMatch(/lu « HIST-GEO »/);
+    expect(subjects[2]?.notes).toEqual([]);
+  });
+
+  it("keeps a subject missing from the repertoire, with a note", () => {
+    const [s] = parseAcademicText("Atelier de cuisine moléculaire coef 1 15").subjects;
+    expect(s?.name).toBe("Atelier de cuisine moléculaire");
+    expect(s?.notes.join(" ")).toMatch(/Absente du répertoire/);
+  });
+
+  it("merges an abbreviation and the full name of the same subject", () => {
+    const { subjects } = parseAcademicText("SVT 12\nSciences de la vie et de la Terre 16");
+    expect(subjects).toHaveLength(1);
+    expect(subjects[0]?.grades).toHaveLength(2);
   });
 
   it("warns when nothing can be read", () => {

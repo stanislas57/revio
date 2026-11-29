@@ -260,3 +260,11 @@ Revues lors de l'audit du 27/11/2026.
 ## Refermées lors de l'audit du 27/11/2026
 
 - Pseudo obligatoire avant Social : **en place** (S-04, #21).
+
+### D-33 — Répertoire des matières pour lire les relevés (demandé par Stan le 29/11/2026, sans relecture de Charles)
+
+- **Fichier généré** `subject-catalog.json` (4 521 matières) à partir de la BCN (Éducation nationale), des programmes
+  nationaux du BUT et d'une liste écrite par Revio. Pas de table en base : il ne sert qu'à l'analyse, côté serveur.
+- **Il aide, il ne filtre pas** : une matière inconnue est proposée avec une note. Les abréviations des bulletins sont
+  développées et signalées. Détails, sources et limites : `docs/SUBJECTS.md`.
+- **Licence BCN à confirmer** avant toute rediffusion du fichier hors de Revio.

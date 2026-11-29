@@ -45,14 +45,15 @@ test("a transcript PDF is read, checked by the user, then imported without being
   await page.getByRole("button", { name: "Analyser le document" }).click();
 
   await expect(page.getByText("Vérifie les 2 lignes proposées")).toBeVisible();
-  await expect(page.locator("#name-0")).toHaveValue("Mathematiques");
+  // Spelling completed from Revio's repertoire of subjects.
+  await expect(page.locator("#name-0")).toHaveValue("Mathématiques");
   // The user corrects a line before importing.
   await page.locator("#coef-0").fill("5");
   await page.getByRole("button", { name: "Importer les lignes cochées" }).click();
   await expect(page.getByText("2 matières et 2 notes ajoutées.")).toBeVisible();
 
   await page.goto("/notes");
-  await expect(page.getByText("Mathematiques").first()).toBeVisible();
+  await expect(page.getByText("Mathématiques").first()).toBeVisible();
   await expect(page.getByText("Anglais").first()).toBeVisible();
 });
 
@@ -67,7 +68,7 @@ test("pasted text and a CSV work; an unchecked line is not imported; a second im
     buffer: Buffer.from("Matière;Coef;Note\nPhilosophie;3;13,5\nEPS;1;17\n", "utf8"),
   });
   await page.getByRole("button", { name: "Analyser le document" }).click();
-  await page.getByRole("checkbox", { name: "Importer EPS" }).uncheck();
+  await page.getByRole("checkbox", { name: "Importer Éducation physique et sportive" }).uncheck();
   await page.getByRole("button", { name: "Importer les lignes cochées" }).click();
   await expect(page.getByText("1 matière et 1 note ajoutées.")).toBeVisible();
 
