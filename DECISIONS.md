@@ -175,6 +175,10 @@ Numérotée D-24 par erreur jusqu'au 27/11/2026 (doublon avec la charte bêta), 
   sont pas lus (pas d'OCR) ; une API d'IA payante reste exclue sans l'accord des deux fondateurs.
 - **Dépendance ajoutée** : `unpdf` (MIT, gratuit) pour extraire le texte d'un PDF. Réglage partagé :
   `serverActions.bodySizeLimit = 5mb` dans `next.config.ts` (fichier de 4 Mo maximum, revérifié côté serveur).
+- **Modifié le 29/11/2026** : le fichier est désormais lu **dans le navigateur** (25 Mo et 30 pages au maximum) et
+  seul son texte est envoyé au serveur. Un relevé photographié de 16 Mo affichait la page d'erreur générale : l'envoi
+  dépassait la limite d'une requête et échouait avant notre code. Le réglage `bodySizeLimit` est retiré. Les scans
+  et photos ne sont toujours pas lus.
 - **Pas de nouvelle porte d'entrée** : la carte « Personnalise Revio » de l'Accueil est facultative et ne bloque rien.
 
 ### D-25 — Tout gratuit pour l'instant, publicité plus tard (décidée par Stan le 27/11/2026, sans relecture de Charles)

@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ParsedSubject } from "../domain/document-parser";
+import { readDocumentText, TEXT_FAILURE_MESSAGES } from "../domain/document-text";
 import { analyzeDocument, importSubjects } from "../server/import-actions";
 import { FormMessage } from "./fields";
 
@@ -19,6 +20,10 @@ type Row = {
   grades: { value: string; maxValue: string }[];
   notes: string[];
 };
+
+// The call itself can fail (connection lost, request refused, new version deployed): without this, the whole
+// page is replaced by the generic error screen.
+const SEND_FAILED = "L'envoi a échoué. Vérifie ta connexion, recharge la page, puis réessaie.";
 
 const toText = (n: number) => String(n).replace(".", ",");
 const toNumber = (s: string) => Number(s.trim().replace(",", "."));
@@ -72,7 +77,8 @@ export function DocumentImport() {
       return;
     }
     startSave(async () => {
-      const res = await importSubjects({ subjects: payload });
+      const res = await importSubjects({ subjects: payload }).catch(() => null);
+      if (!res) return setError(SEND_FAILED);
       if (res.ok) {
         setError(null);
         setRows(null);
@@ -85,6 +91,25 @@ export function DocumentImport() {
     });
   }
 
+  async function analyze(form: FormData) {
+    const file = form.get("file");
+    let text = String(form.get("text") ?? "");
+    if (file instanceof File && file.size > 0) {
+      const read = await readDocumentText(file);
+      if (!read.ok) return setError(TEXT_FAILURE_MESSAGES[read.reason]);
+      text = read.text;
+    }
+    const res = await analyzeDocument(text).catch(() => null);
+    if (!res) return setError(SEND_FAILED);
+    if (!res.ok) return setError(res.error.message);
+    setWarnings(res.data.warnings);
+    if (res.data.subjects.length === 0) {
+      setError(res.data.warnings[0] ?? "Aucune matière trouvée.");
+      return;
+    }
+    setRows(toRows(res.data.subjects));
+  }
+
   return (
     <Card id="importer" className="scroll-mt-20">
       <CardHeader>
@@ -93,8 +118,9 @@ export function DocumentImport() {
         </CardTitle>
         <CardDescription>
           Dépose un relevé de notes, un bulletin ou ta fiche de matières et coefficients (PDF avec du texte,
-          CSV ou fichier texte). Revio le lit sur le serveur sans l&apos;enregistrer, puis te propose des
-          matières que tu vérifies avant tout ajout. La lecture est automatique et peut se tromper.
+          CSV ou fichier texte ; les scans et les photos ne sont pas lus). Le fichier reste sur ton appareil :
+          seul son texte est envoyé pour être analysé, sans être enregistré. Tu vérifies les matières
+          proposées avant tout ajout. La lecture est automatique et peut se tromper.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -106,20 +132,11 @@ export function DocumentImport() {
               const form = new FormData(e.currentTarget);
               setDone(null);
               setError(null);
-              startAnalyze(async () => {
-                const res = await analyzeDocument(form);
-                if (!res.ok) return setError(res.error.message);
-                setWarnings(res.data.warnings);
-                if (res.data.subjects.length === 0) {
-                  setError(res.data.warnings[0] ?? "Aucune matière trouvée.");
-                  return;
-                }
-                setRows(toRows(res.data.subjects));
-              });
+              startAnalyze(() => analyze(form));
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="import-file">Document (4 Mo maximum)</Label>
+              <Label htmlFor="import-file">Document (25 Mo maximum)</Label>
               <Input
                 id="import-file"
                 name="file"

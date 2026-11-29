@@ -90,3 +90,27 @@ test("a file that is not a document is refused with a clear message", async ({ p
   await page.getByRole("button", { name: "Analyser le document" }).click();
   await expect(page.getByText(/Format non pris en charge/)).toBeVisible();
 });
+
+test("a heavy PDF made of images gets an explanation instead of the error page", async ({ page }) => {
+  await newAccount(page, "scan");
+  await page.goto("/notes/importer");
+  // No text layer, and heavier than what a server request accepts (padding after the end of the file).
+  const photos = Buffer.concat([pdfWithLines([]), Buffer.alloc(6 * 1024 * 1024, " ")]);
+  await page
+    .getByLabel(/^Document/)
+    .setInputFiles({ name: "releve-photo.pdf", mimeType: "application/pdf", buffer: photos });
+  await page.getByRole("button", { name: "Analyser le document" }).click();
+  await expect(page.getByText(/seulement des images \(scan ou photos\)/)).toBeVisible();
+  await expect(page.getByText("Une erreur est survenue")).toHaveCount(0);
+});
+
+test("a failed request keeps the page and says so", async ({ page }) => {
+  await newAccount(page, "offline");
+  await page.goto("/notes/importer");
+  await page.getByLabel("Ou colle le texte du document").fill("Anglais coef 2 12");
+  await page.route("**/notes/importer", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await page.getByRole("button", { name: "Analyser le document" }).click();
+  await expect(page.getByText(/L'envoi a échoué/)).toBeVisible();
+});
