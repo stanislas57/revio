@@ -33,6 +33,7 @@ export async function updateNotificationPrefs(
       notify_friend_requests: parsed.data.friendRequests,
       notify_friend_accepted: parsed.data.friendAccepted,
       notify_reactions: parsed.data.reactions,
+      notify_comments: parsed.data.comments,
     },
     { onConflict: "user_id" },
   );

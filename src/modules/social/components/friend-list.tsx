@@ -1,7 +1,7 @@
 import { Flame, Sparkles } from "lucide-react";
 import type { Friend } from "../contracts";
 import { userLabel } from "../domain/names";
-import { RemoveFriendButton } from "./friend-buttons";
+import { BlockUserButton, RemoveFriendButton } from "./friend-buttons";
 import { UserAvatar } from "./user-avatar";
 
 export function FriendList({ friends }: { friends: Friend[] }) {
@@ -26,7 +26,10 @@ export function FriendList({ friends }: { friends: Friend[] }) {
               <span>{f.studyingNow ? "En révision" : "Pas en séance"}</span>
             </p>
           </div>
-          <RemoveFriendButton friendshipId={f.friendshipId} name={userLabel(f.user)} />
+          <div className="flex shrink-0">
+            <RemoveFriendButton friendshipId={f.friendshipId} name={userLabel(f.user)} />
+            <BlockUserButton userId={f.user.id} name={userLabel(f.user)} />
+          </div>
         </li>
       ))}
     </ul>

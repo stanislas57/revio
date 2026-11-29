@@ -7,6 +7,7 @@ import { NotImplemented } from "@/components/states/not-implemented";
 import { Button } from "@/components/ui/button";
 import { FIXTURE_PROFILE_FRIEND } from "@/modules/social/fixtures-profiles";
 import { getMyProfile } from "@/modules/profile/server/queries";
+import { BlockedList } from "@/modules/social/components/blocked-list";
 import { AutoRefresh } from "@/modules/social/components/auto-refresh";
 import { FeedCard } from "@/modules/social/components/feed-card";
 import { FriendList } from "@/modules/social/components/friend-list";
@@ -27,7 +28,13 @@ import { SocialSearch, SocialTabs, type SocialTab } from "@/modules/social/compo
 import { searchUsers } from "@/modules/social/server/actions";
 import { getWeeklyLeaderboard } from "@/modules/social/server/leaderboard";
 import { countUnreadNotifications } from "@/modules/social/server/notifications";
-import { getFeed, getLiveFriends, listFriendRequests, listFriends } from "@/modules/social/server/queries";
+import {
+  getFeed,
+  getLiveFriends,
+  listBlockedUsers,
+  listFriendRequests,
+  listFriends,
+} from "@/modules/social/server/queries";
 
 export const metadata: Metadata = { title: "Social" };
 
@@ -43,7 +50,7 @@ export default async function SocialPage({
     first(raw.onglet) === "classe" ? "classe" : first(raw.onglet) === "groupes" ? "groupes" : "amis";
   const q = (first(raw.q) ?? "").trim().slice(0, 24);
 
-  const [profile, feed, live, friends, requests, unread, board] = await Promise.all([
+  const [profile, feed, live, friends, requests, unread, board, blocked] = await Promise.all([
     getMyProfile(),
     getFeed(),
     getLiveFriends(),
@@ -52,6 +59,7 @@ export default async function SocialPage({
     countUnreadNotifications(),
     // The ranking card is a bonus: if it cannot be read, the rest of the page still opens.
     getWeeklyLeaderboard().catch(() => null),
+    listBlockedUsers(),
   ]);
   const search = q.length >= 3 ? await searchUsers(q) : null;
   const incoming = requests.filter((r) => r.direction === "incoming");
@@ -165,6 +173,7 @@ export default async function SocialPage({
                 ) : (
                   <p className="text-sm text-revio-text-readable">Aucun ami pour l&apos;instant.</p>
                 )}
+                <BlockedList people={blocked} />
               </section>
 
               <section id="ajouter-ami" className="scroll-mt-20 space-y-3" aria-labelledby="add-title">
@@ -200,7 +209,9 @@ export default async function SocialPage({
                     href: "/social/notifications",
                     title: "Notifications",
                     description:
-                      unread > 0 ? `${unread} non lue${unread > 1 ? "s" : ""}` : "Demandes d'ami et bravos.",
+                      unread > 0
+                        ? `${unread} non lue${unread > 1 ? "s" : ""}`
+                        : "Demandes d'ami, réactions et commentaires.",
                     icon: Bell,
                   },
                   {

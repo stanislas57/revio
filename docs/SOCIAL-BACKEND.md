@@ -24,6 +24,8 @@ le minimum.
 
 ## 2. Réactions éclair et cœur, commentaires
 
+> **Fait** (migration `20261129130000`, voir `src/modules/social/README.md`). La suite de cette section est la proposition d'origine.
+
 - Aujourd'hui : `post_reactions` ne connaît que le bravo. Ajouter un `kind` (`bravo`, `fire`, `bolt`, `heart`) avec unique
   (post_id, user_id, kind), et une table `post_comments` (post_id, author, body ≤ 280, created_at).
 - Commentaires : visibles de l'auteur du post et de ses amis ; suppression par l'auteur du commentaire ou du post ; **modération** :

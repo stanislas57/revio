@@ -980,6 +980,200 @@ ok(
   await db.exec(`delete from public.app_admins`);
 }
 
+// Social: reaction kinds, comments, reports and blocks. F is friends with G and H; G and H are not friends.
+{
+  const F = "00000000-0000-0000-0000-0000000000f1";
+  const G = "00000000-0000-0000-0000-0000000000f2";
+  const H = "00000000-0000-0000-0000-0000000000f3";
+  const X = "00000000-0000-0000-0000-0000000000f4"; // stranger
+  for (const [id, name] of [
+    [F, "fff"],
+    [G, "ggg"],
+    [H, "hhh"],
+    [X, "xxx"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${name}@x.fr`]);
+  }
+  for (const other of [G, H]) {
+    await db.query(
+      `insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`,
+      [F, other],
+    );
+  }
+  const post = (
+    await db.query(
+      `insert into posts (user_id, duration_minutes, earned_xp, streak_days) values ($1, 30, 30, 1) returning id`,
+      [F],
+    )
+  ).rows[0].id;
+  const count = async (uid, sql, params) => (await as(uid, sql, params)).rows?.length;
+  const react = (uid, kind) =>
+    as(uid, `insert into post_reactions (post_id, kind) values ($1, $2)`, [post, kind]);
+
+  ok(
+    "a friend reacts with a bravo, a bolt and a heart",
+    !(await react(G, "bravo")).error && !(await react(G, "bolt")).error && !(await react(G, "heart")).error,
+  );
+  ok("the same kind twice is rejected", !!(await react(G, "heart")).error);
+  ok("an unknown kind is rejected", !!(await react(G, "angry")).error);
+  ok("a stranger cannot react with a heart", !!(await react(X, "heart")).error);
+
+  const comment = (uid, body) =>
+    as(uid, `insert into post_comments (post_id, body) values ($1, $2) returning id`, [post, body]);
+  const cG = (await comment(G, "Bravo !")).rows?.[0]?.id;
+  ok("a friend comments", !!cG);
+  ok(
+    "the post author and their other friends read it",
+    (await count(F, `select id from post_comments`)) === 1 &&
+      (await count(H, `select id from post_comments`)) === 1,
+  );
+  ok("a stranger reads no comment", (await count(X, `select id from post_comments`)) === 0);
+  ok("a stranger cannot comment", !!(await comment(X, "coucou")).error);
+  ok("anon cannot read comments", !!(await as(null, `select * from post_comments`)).error);
+  ok(
+    "cannot comment as somebody else",
+    !!(await as(H, `insert into post_comments (post_id, user_id, body) values ($1, '${G}', 'x')`, [post]))
+      .error,
+  );
+  ok(
+    "client cannot choose the date or the hidden flag",
+    !!(
+      await as(
+        H,
+        `insert into post_comments (post_id, body, created_at) values ($1, 'x', now() - interval '1 day')`,
+        [post],
+      )
+    ).error,
+  );
+  ok("a comment cannot be edited", !!(await as(G, `update post_comments set body = 'autre'`)).error);
+  ok("an empty comment is rejected", !!(await comment(G, "   ")).error);
+  ok("281 characters are rejected", !!(await comment(G, "a".repeat(281))).error);
+  ok(
+    "a link is rejected",
+    !!(await comment(G, "viens sur discord.gg/abc")).error && !!(await comment(G, "https://x.test")).error,
+  );
+  ok("an ordinary sentence with dots is accepted", !(await comment(H, "Fini.Comme prévu, à 18.30")).error);
+
+  ok(
+    "the post author is notified of a comment, without its text",
+    (await count(F, `select * from notifications where kind='post_comment' and actor_id='${G}'`)) === 1,
+  );
+  ok(
+    "another friend cannot delete a comment",
+    (await count(H, `delete from post_comments where id=$1 returning id`, [cG])) === 0,
+  );
+  ok(
+    "the post author can delete a comment",
+    (await count(F, `delete from post_comments where id=$1 returning id`, [cG])) === 1,
+  );
+  ok(
+    "deleting a comment removes its notification",
+    (await count(F, `select * from notifications where kind='post_comment' and actor_id='${G}'`)) === 0,
+  );
+
+  await as(
+    F,
+    `insert into user_settings (notify_comments) values (false) on conflict (user_id) do update set notify_comments=false`,
+  );
+  const c2 = (await comment(G, "Encore")).rows[0].id;
+  ok(
+    "a switched-off comment notification is never inserted",
+    (await count(F, `select * from notifications where kind='post_comment' and actor_id='${G}'`)) === 0,
+  );
+
+  // reports
+  const report = (uid, id) =>
+    as(uid, `insert into comment_reports (comment_id, reason) values ($1, 'insult')`, [id]);
+  ok("cannot report my own comment", !!(await report(G, c2)).error);
+  ok("a stranger cannot report an invisible comment", !!(await report(X, c2)).error);
+  ok(
+    "cannot report in another name",
+    !!(await as(H, `insert into comment_reports (comment_id, user_id) values ($1, '${F}')`, [c2])).error,
+  );
+  ok("a friend reports a comment", !(await report(H, c2)).error);
+  ok(
+    "it disappears for the reporter only",
+    (await count(H, `select id from post_comments where id=$1`, [c2])) === 0 &&
+      (await count(F, `select id from post_comments where id=$1`, [c2])) === 1,
+  );
+  ok(
+    "reports are private to the reporter",
+    (await count(F, `select * from comment_reports`)) === 0 &&
+      (await count(G, `select * from comment_reports`)) === 0,
+  );
+  ok("a report cannot be withdrawn or edited", !!(await as(H, `delete from comment_reports`)).error);
+  ok("a second reporter reports it", !(await report(F, c2)).error);
+  ok(
+    "after two reporters it is hidden from everybody else",
+    (await count(F, `select id from post_comments where id=$1`, [c2])) === 0,
+  );
+  ok(
+    "its author still reads it, marked hidden",
+    (await as(G, `select hidden_at from post_comments where id=$1`, [c2])).rows?.[0]?.hidden_at != null,
+  );
+
+  // rate limit
+  await db.query(`delete from post_comments`);
+  await db.query(
+    `insert into post_comments (post_id, user_id, body) select $1, $2, 'n' || n from generate_series(1, 20) n`,
+    [post, H],
+  );
+  ok("the 21st comment in ten minutes is rejected", !!(await comment(H, "de trop")).error);
+  await db.query(`delete from post_comments`);
+
+  // blocks
+  await comment(G, "de G");
+  await comment(H, "de H");
+  ok("H blocks G (a friend of a friend)", !(await as(H, `select block_user($1)`, [G])).error);
+  ok(
+    "blocking hides each other's comments, both ways",
+    (await count(H, `select id from post_comments`)) === 1 &&
+      (await count(G, `select id from post_comments`)) === 1,
+  );
+  ok("the post author still reads both", (await count(F, `select id from post_comments`)) === 2);
+  ok("the blocked person cannot see who blocked them", (await count(G, `select * from user_blocks`)) === 0);
+  ok(
+    "a third party cannot probe a block",
+    (await as(F, `select is_blocked_with($1) as b`, [G])).rows?.[0]?.b === false,
+  );
+  ok(
+    "client cannot insert a block directly",
+    !!(await as(F, `insert into user_blocks (user_id, blocked_id) values ('${F}','${G}')`)).error,
+  );
+  ok("F blocks G", !(await as(F, `select block_user($1)`, [G])).error);
+  ok(
+    "the friendship is gone",
+    (await db.query(`select count(*)::int n from friendships where addressee_id=$1`, [G])).rows[0].n === 0,
+  );
+  ok("the blocked person loses the post", (await count(G, `select id from posts where id=$1`, [post])) === 0);
+  ok(
+    "no new request, in either direction",
+    !!(await as(G, `insert into friendships (requester_id, addressee_id) values ('${G}','${F}')`)).error &&
+      !!(await as(F, `insert into friendships (requester_id, addressee_id) values ('${F}','${G}')`)).error,
+  );
+  ok(
+    "the blocked person cannot unblock",
+    (await count(G, `delete from user_blocks returning blocked_id`)) === 0,
+  );
+  ok("cannot block myself", !!(await as(F, `select block_user($1)`, [F])).error);
+  ok("anon cannot block", !!(await as(null, `select block_user($1)`, [F])).error);
+  ok(
+    "F unblocks, then can ask again",
+    (await count(F, `delete from user_blocks where blocked_id='${G}' returning blocked_id`)) === 1 &&
+      !(await as(F, `insert into friendships (requester_id, addressee_id) values ('${F}','${G}')`)).error,
+  );
+
+  await db.query(`delete from auth.users where id in ($1, $2, $3, $4)`, [F, G, H, X]);
+  ok(
+    "deleting the accounts removes comments, reports and blocks",
+    (
+      await db.query(
+        `select (select count(*) from post_comments) + (select count(*) from comment_reports) + (select count(*) from user_blocks) as n`,
+      )
+    ).rows[0].n == 0,
+  );
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

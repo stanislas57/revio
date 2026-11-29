@@ -49,9 +49,35 @@ export type FeedPost = {
   durationMinutes: number;
   earnedXp: number;
   streakDays: number;
+  /** Bravos. */
   reactionsCount: number;
   hasReacted: boolean;
+  /** Absent on sample data. */
+  extras?: PostExtras;
 };
+
+export type ReactionKind = "bravo" | "bolt" | "heart";
+
+export type PostComment = {
+  id: Uuid;
+  author: PublicUser;
+  body: string;
+  createdAt: IsoDateTime;
+  isMine: boolean;
+  /** The author of the comment, or of the post. */
+  canDelete: boolean;
+  /** Hidden by reports: only its author still reads it. */
+  hidden: boolean;
+};
+
+export type PostExtras = {
+  bolt: ReactionState;
+  heart: ReactionState;
+  /** Oldest first. */
+  comments: PostComment[];
+};
+
+export type ReportReason = "insult" | "harassment" | "personal_info" | "other";
 
 export type FeedPage = { posts: FeedPost[]; nextCursor: string | null };
 
@@ -68,8 +94,8 @@ export type LiveFriend = {
   serverNow: IsoDateTime;
 };
 
-/** Internal notification (S-21). Never carries a grade, a subject or a duration. */
-export type NotificationKind = "friend_request" | "friend_accepted" | "post_reaction";
+/** Internal notification (S-21). Never carries a grade, a subject, a duration or the text of a comment. */
+export type NotificationKind = "friend_request" | "friend_accepted" | "post_reaction" | "post_comment";
 
 export type NotificationItem = {
   id: string;
@@ -83,4 +109,5 @@ export type NotificationPrefs = {
   friendRequests: boolean;
   friendAccepted: boolean;
   reactions: boolean;
+  comments: boolean;
 };

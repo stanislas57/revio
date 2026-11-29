@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { Check, UserMinus, UserPlus, X } from "lucide-react";
+import { Ban, Check, UserMinus, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import {
   respondFriendRequest,
   sendFriendRequest,
 } from "../server/actions";
+import { blockUser } from "../server/comment-actions";
 
 function useRun() {
   const [pending, startTransition] = useTransition();
@@ -98,6 +99,26 @@ export function RemoveFriendButton({ friendshipId, name }: { friendshipId: strin
       }}
     >
       <UserMinus aria-hidden />
+    </Button>
+  );
+}
+
+export function BlockUserButton({ userId, name }: { userId: string; name: string }) {
+  const { pending, run } = useRun();
+  return (
+    <Button
+      className="size-11"
+      size="icon-sm"
+      variant="ghost"
+      disabled={pending}
+      aria-label={`Bloquer ${name}`}
+      title="Bloquer"
+      onClick={() => {
+        if (window.confirm(`Bloquer ${name} ? Vous ne serez plus amis et ne verrez plus vos commentaires.`))
+          run(() => blockUser(userId), `${name} est bloqué·e.`);
+      }}
+    >
+      <Ban aria-hidden />
     </Button>
   );
 }

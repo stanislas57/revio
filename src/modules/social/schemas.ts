@@ -47,7 +47,24 @@ export const postRowSchema = z.object({
   created_at: z.string(),
 });
 
-export const reactionRowSchema = z.object({ post_id: z.string(), user_id: z.string() });
+export const reactionKindSchema = z.enum(["bravo", "bolt", "heart"]);
+
+export const reactionRowSchema = z.object({
+  post_id: z.string(),
+  user_id: z.string(),
+  kind: reactionKindSchema,
+});
+
+export const commentRowSchema = z.object({
+  id: z.string(),
+  post_id: z.string(),
+  user_id: z.string(),
+  body: z.string(),
+  hidden_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const reportReasonSchema = z.enum(["insult", "harassment", "personal_info", "other"]);
 
 /** Prefix of a username: 3 to 24 characters among a-z, 0-9 and _. */
 export const searchQuerySchema = z
@@ -74,7 +91,7 @@ export const leaderboardRowSchema = z.object({
 export type LeaderboardRow = z.infer<typeof leaderboardRowSchema>;
 export const notificationRowSchema = z.object({
   id: z.string(),
-  kind: z.enum(["friend_request", "friend_accepted", "post_reaction"]),
+  kind: z.enum(["friend_request", "friend_accepted", "post_reaction", "post_comment"]),
   actor_id: z.string(),
   read_at: z.string().nullable(),
   created_at: z.string(),
@@ -84,10 +101,12 @@ export const notificationPrefsRowSchema = z.object({
   notify_friend_requests: z.boolean(),
   notify_friend_accepted: z.boolean(),
   notify_reactions: z.boolean(),
+  notify_comments: z.boolean(),
 });
 
 export const notificationPrefsInputSchema = z.object({
   friendRequests: z.boolean(),
   friendAccepted: z.boolean(),
   reactions: z.boolean(),
+  comments: z.boolean(),
 });
