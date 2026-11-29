@@ -91,7 +91,14 @@ export const leaderboardRowSchema = z.object({
 export type LeaderboardRow = z.infer<typeof leaderboardRowSchema>;
 export const notificationRowSchema = z.object({
   id: z.string(),
-  kind: z.enum(["friend_request", "friend_accepted", "post_reaction", "post_comment", "session_joined"]),
+  kind: z.enum([
+    "friend_request",
+    "friend_accepted",
+    "post_reaction",
+    "post_comment",
+    "session_joined",
+    "group_invite",
+  ]),
   actor_id: z.string(),
   read_at: z.string().nullable(),
   created_at: z.string(),
@@ -109,4 +116,21 @@ export const notificationPrefsInputSchema = z.object({
   friendAccepted: z.boolean(),
   reactions: z.boolean(),
   comments: z.boolean(),
+});
+
+export const groupMemberRowSchema = z.object({
+  group_id: z.string(),
+  user_id: z.string(),
+  status: z.enum(["invited", "member"]),
+  invited_by: z.string().nullable(),
+});
+
+/** One row of `group_week_progress()`. */
+export const groupProgressRowSchema = z.object({
+  user_id: z.string(),
+  username: z.string().nullable(),
+  display_name: z.string(),
+  avatar_url: z.string().nullable(),
+  minutes: z.number().int(),
+  is_me: z.boolean(),
 });

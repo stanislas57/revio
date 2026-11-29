@@ -34,7 +34,7 @@ describe("export", () => {
     const tables = EXPORT_TABLES.map((t) => t.table);
     expect(new Set(tables).size).toBe(tables.length);
     expect(new Set(EXPORT_TABLES.map((t) => t.key)).size).toBe(tables.length);
-    for (const t of EXPORT_TABLES) expect(t.column).toMatch(/^(id|user_id)$/);
+    for (const t of EXPORT_TABLES) expect(t.column).toMatch(/^(id|user_id|owner_id)$/);
   });
 
   it("never exports a secret-looking table", () => {

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * The blocks of the Social design that have no table or server yet (shared sheets, duel, group, buddy, league). They are
+ * The blocks of the Social design that have no table or server yet (shared sheets, duel, buddy, league). They are
  * shown as in the design with SAMPLE content, each marked « Données d'exemple », and every control is off: nothing here
  * reads or writes anything. Stan wires them to real data (docs/SOCIAL-BACKEND.md); the markup is meant to stay.
  */
@@ -123,50 +123,6 @@ export function DuelMock() {
       <Button type="button" disabled className={cn("min-h-11 self-start bg-revio-deep px-5 text-white", off)}>
         Prendre ma revanche
       </Button>
-    </Frame>
-  );
-}
-
-const SEGMENTS = [
-  { w: 22, c: "bg-primary" },
-  { w: 14, c: "bg-[#a77bfa]" },
-  { w: 14, c: "bg-[#c9b0f8]" },
-  { w: 8, c: "bg-revio-social-text" },
-  { w: 42, c: "bg-brand-soft" },
-] as const;
-
-/** A study group with a shared weekly goal. */
-export function GroupMock() {
-  return (
-    <Frame
-      label="Groupe"
-      className="[border-radius:34px_26px_36px_28px/28px_34px_26px_36px] bg-brand-soft p-5"
-    >
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="font-heading text-lg font-bold">Prépa bac SES</h3>
-        <span className="text-[13px] text-revio-text-readable tabular-nums">6 h 20 / 10 h</span>
-      </div>
-      <div aria-hidden className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-background/60">
-        {SEGMENTS.map((s) => (
-          <span key={s.c} className={cn("h-full", s.c)} style={{ width: `${s.w}%` }} />
-        ))}
-      </div>
-      <div className="flex items-center gap-3">
-        <span aria-hidden className="flex -space-x-2">
-          {["NK", "SA", "LB", "IN"].map((i, k) => (
-            <span
-              key={i}
-              className={cn(
-                "grid size-8 place-items-center rounded-full border-2 border-brand-soft text-[10px] font-bold",
-                k === 3 ? "bg-primary text-primary-foreground" : "bg-background",
-              )}
-            >
-              {i}
-            </span>
-          ))}
-        </span>
-        <span className="text-[13px] text-revio-text-readable">Objectif commun de la semaine</span>
-      </div>
     </Frame>
   );
 }

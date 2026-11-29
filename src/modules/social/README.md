@@ -49,7 +49,7 @@ séance sur un panneau pointillé, « Bravo ») ; palier de série = carte Viole
 **Onglets Ma classe et Groupes** : ils s'ouvrent sur une carte « Pas encore disponible » (`NotImplemented`), rien n'est enregistré.
 
 **Affichés avec des exemples, sans fond** (aucune table ni serveur ; `components/mock-social.tsx`, chaque bloc marqué « Données
-d'exemple », boutons éteints) : fiches partagées et « Réviser la fiche », « +40 XP si révisée », duel express, groupe (« Prépa bac SES »), binôme, ligue (« Bronze », « Fin dans 2 j », ▲2).
+d'exemple », boutons éteints) : fiches partagées et « Réviser la fiche », « +40 XP si révisée », duel express, binôme, ligue (« Bronze », « Fin dans 2 j », ▲2).
 Le fond est à coder par Stan : `docs/SOCIAL-BACKEND.md`. Absent : « Ma classe » (onglet « Pas encore disponible »).
 
 ## Réactions, commentaires et modération (migration `20261129130000_social_reactions_comments.sql`)
@@ -84,3 +84,14 @@ accepte d'être rejoint (réglage « Accepter qu'on me rejoigne », activé par 
 minuteur, les minutes restantes (5 au moins) sont repris ; jamais la matière. Les deux séances sont ensuite indépendantes et
 l'XP reste calculée par `finish_study_session`. L'hôte reçoit une notification, une seule par séance et par personne.
 Pas de salon commun : rien n'affiche « vous révisez ensemble » après le départ.
+
+## Groupes (migration `20261129150000_social_groups.sql`)
+
+Onglet **Groupes** : créer un groupe (nom de 3 à 40 caractères sans lien, objectif commun de 1 à 100 h par semaine), y inviter
+un ami, accepter ou refuser, quitter ; la personne qui possède le groupe peut retirer quelqu'un ou le supprimer. Conventions
+Revio : 8 personnes par groupe (invitations comprises), 5 groupes par personne. Un groupe n'est lisible que par ses membres et
+ses invités ; on n'y entre qu'en acceptant, et les membres qui ne sont pas amis entre eux y voient leurs pseudos. La barre
+(`group_week_progress`) n'additionne que les minutes **déjà publiées dans le fil** cette semaine : supprimer une publication les
+retire. Si la personne qui possède le groupe part, il passe au plus ancien membre ; vide, il disparaît. Une invitation entre
+deux personnes qui se bloquent est retirée ; bloqué·es, elles ne se voient plus dans la barre (leurs minutes ne sont alors pas
+comptées pour l'une chez l'autre). Pas de renommage ni de changement d'objectif, pas d'invitation par lien.

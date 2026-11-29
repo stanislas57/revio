@@ -98,7 +98,7 @@ export type LiveFriend = {
 
 /** Internal notification (S-21). Never carries a grade, a subject, a duration or the text of a comment. */
 export type NotificationKind =
-  "friend_request" | "friend_accepted" | "post_reaction" | "post_comment" | "session_joined";
+  "friend_request" | "friend_accepted" | "post_reaction" | "post_comment" | "session_joined" | "group_invite";
 
 export type NotificationItem = {
   id: string;
@@ -113,4 +113,24 @@ export type NotificationPrefs = {
   friendAccepted: boolean;
   reactions: boolean;
   comments: boolean;
+};
+
+export type GroupMember = {
+  user: PublicUser;
+  /** Minutes published in the feed this week. */
+  minutes: number;
+  isMe: boolean;
+};
+
+export type StudyGroup = {
+  id: Uuid;
+  name: string;
+  goalMinutes: number;
+  status: "member" | "invited";
+  isOwner: boolean;
+  invitedBy: PublicUser | null;
+  /** Empty while only invited. Most minutes first. */
+  members: GroupMember[];
+  /** People invited who have not answered. */
+  invited: PublicUser[];
 };
