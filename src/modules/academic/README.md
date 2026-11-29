@@ -51,3 +51,9 @@ notes : l'utilisateur vérifie tout avant l'ajout. Règles : un en-tête de tabl
 coefficient deviné quand il y a plus de deux nombres) ; on prend la note de l'élève, pas la moyenne de la classe ; les codes de cours,
 CM/TD/TP et les UE sont écartés ; un nom inconnu mais structuré est proposé avec une note. Détails : `docs/SUBJECTS.md`, D-41.
 Module à Stan : revu et modifié par Charles à sa demande.
+
+## Simulateur et scénarios (D-42)
+
+Matières du simulateur en grille de tuiles (boutons radio natifs). Scénarios : cartes de **propositions** (`domain/proposals.ts`, `components/proposal-cards.tsx`) : la
+note à obtenir pour l'objectif et trois « et si » pour la matière prioritaire, puis les scénarios enregistrés en cartes, puis les exemples (rythmes, marqués).
+Rien n'est prévu sur ce que la révision rapportera. `?matiere=<id>&note=<n>` préremplit le simulateur.

@@ -15,7 +15,15 @@ import { deleteScenario, saveScenario } from "@/modules/academic/server/scenario
 
 export const metadata: Metadata = { title: "Simulateur et scénarios" };
 
-export default async function SimulatorPage() {
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+export default async function SimulatorPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const raw = await searchParams;
+  const note = Number(first(raw.note));
   const { snapshot, dashboard, scenarios } = await loadNotesOverview();
   const subjects = dashboard.activeSubjects;
   return (
@@ -45,7 +53,12 @@ export default async function SimulatorPage() {
         <>
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="space-y-4">
-              <Simulator subjects={subjects} onSave={saveScenario} />
+              <Simulator
+                subjects={subjects}
+                onSave={saveScenario}
+                initialSubjectId={first(raw.matiere)}
+                initialValue={Number.isFinite(note) && first(raw.note) !== undefined ? note : undefined}
+              />
               <details className="[border-radius:28px_22px_30px_24px/24px_30px_22px_28px] border bg-card px-5 py-3">
                 <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">
                   Quelle note me faut-il pour atteindre un objectif ?
@@ -60,6 +73,7 @@ export default async function SimulatorPage() {
               saved={scenarios}
               onSave={saveScenario}
               onDelete={deleteScenario}
+              overallTarget={snapshot.targetAverage}
             />
           </div>
         </>

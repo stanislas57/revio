@@ -43,7 +43,8 @@ test("planning: propose, accept, lock, replan keeps the locked session", async (
   await expect(session.getByText("Verrouillée")).toBeVisible();
 
   // Replanning replaces the proposals but never the locked session.
-  await page.goto("/agenda");
+  // The week of tomorrow, where the proposals are (on a Sunday evening tomorrow is next week).
+  await page.goto(`/agenda?vue=semaine&date=${tomorrow}`);
   await page.getByRole("button", { name: "Replanifier les propositions" }).click();
   await expect(page.getByRole("status")).toContainText(/proposée/);
   await page.goto(`/agenda?vue=jour&date=${tomorrow}`);

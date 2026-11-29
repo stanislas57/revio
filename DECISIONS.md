@@ -379,3 +379,14 @@ Revues lors de l'audit du 27/11/2026.
   n'est plus prise pour un coefficient (« Histoire 12 11,5 ») ; les codes (R1.01, SAÉ, UE), CM/TD/TP, « x3 », « C.3 », les confusions
   d'OCR (1O,5, LVI) et les CSV à virgule sont lus ; un nom et ses nombres sur des lignes séparées sont rejoints.
 - Répertoire élargi (4 521 à 4 544 matières, 2 476 à 2 535 abréviations de bulletins, mode `--curated-only`, additif). Aucune règle de calcul de moyenne ne change.
+
+### D-42 — Simulateur : matières en grille ; Scénarios : propositions en cartes (demandée par Charles le 29/11/2026, sans relecture de Stan)
+
+- **Simulateur** : le choix de la matière devient une grille de tuiles égales (nom, moyenne, coefficient), la même sur tous les écrans, à la
+  place de pastilles qui passaient à la ligne en désordre. Contrôle natif (boutons radio) : le clavier et les lecteurs d'écran le connaissent.
+- **Scénarios** : des **propositions** s'affichent directement en cartes, toutes calculées avec les notes et les objectifs de la personne
+  (`domain/proposals.ts`) : la note à obtenir au prochain contrôle pour atteindre l'objectif (`requiredGrade`) et les moyennes si le prochain
+  contrôle donne 3 notes proches de la moyenne de la matière à travailler en premier (`projectAverage`). Les scénarios enregistrés sont des
+  cartes (projection de leurs hypothèses). **Aucune prévision** : Revio ne sait pas combien de points une heure de travail fait gagner.
+  Les « 3 rythmes » restent des exemples marqués « Données d'exemple ».
+- Une carte « note à obtenir » ouvre le simulateur sur cette matière et cette note (`?matiere=…&note=…`). Aucune règle de calcul ne change.

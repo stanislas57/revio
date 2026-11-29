@@ -36,7 +36,7 @@ test("scenario simulator: several hypothetical grades, save, reload, load, delet
   await saved.getByRole("button", { name: "Charger" }).click();
   await expect(page.locator("#sc-value-1")).toHaveValue("18");
   await page.getByRole("button", { name: "Supprimer le scénario Plan A" }).click();
-  await expect(page.getByRole("heading", { name: /Mes scénarios/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Mes scénarios (0/20)" })).toBeVisible();
 
   // The real grade is untouched by the hypotheses.
   const same = await openSubject(page, "Maths");
