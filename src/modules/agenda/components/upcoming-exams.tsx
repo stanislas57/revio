@@ -1,6 +1,7 @@
 import { daysBetween, formatLongDate } from "../domain/dates";
 import { countdownLabel } from "../domain/timetable";
 import type { ExamItem } from "../domain/types";
+import { ExamHoursNote } from "./soon";
 import { blobRadius, cardRadius } from "./organic";
 
 const month = new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" });
@@ -50,6 +51,7 @@ export function UpcomingExams({ exams, today }: { exams: ExamItem[]; today: stri
           })}
         </ul>
       )}
+      {exams.length > 0 && <ExamHoursNote />}
     </section>
   );
 }

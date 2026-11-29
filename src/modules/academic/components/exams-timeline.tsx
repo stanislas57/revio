@@ -11,6 +11,7 @@ import type { UpcomingExam } from "../domain/dashboard";
 import type { Subject } from "../domain/types";
 import { addExam, deleteExam } from "../server/actions";
 import { Field, FormMessage } from "./fields";
+import { ReadinessMock } from "./soon";
 
 const weekday = new Intl.DateTimeFormat("fr-FR", {
   weekday: "short",
@@ -200,6 +201,7 @@ export function ExamsTimeline({ exams, subjects }: { exams: UpcomingExam[]; subj
                       {dateLabel(e.examOn)}
                       {e.subjectName ? ` · ${e.subjectName}` : ""}
                     </span>
+                    <ReadinessMock onDark={i === 0} className={look.sub} />
                   </div>
                 </li>
               );

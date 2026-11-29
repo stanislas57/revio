@@ -5,6 +5,7 @@ import type { Dashboard } from "../domain/dashboard";
 import { formatAverage1, formatCoefficient } from "../domain/format";
 import type { Subject } from "../domain/types";
 import { weightedAverage } from "../domain/weighted-average";
+import { QuizHintMock } from "./soon";
 
 /** The look of the n-th priority: the gradient for the first, a magenta ring for the second, then lilac and outlined. */
 const RANKS = [
@@ -124,6 +125,21 @@ export function Priorities({
                     </span>
                   )}
                 </Link>
+                {i === 0 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {mins > 0 && (
+                      <Link
+                        href="/focus"
+                        className="inline-flex min-h-11 items-center rounded-full bg-revio-deep px-4 text-sm font-semibold text-white outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                      >
+                        Réviser {mins} min ce soir
+                      </Link>
+                    )}
+                    <span className="text-revio-text-readable">
+                      <QuizHintMock />
+                    </span>
+                  </div>
+                )}
               </li>
             );
           })}

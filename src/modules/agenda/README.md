@@ -49,6 +49,7 @@ si les statistiques (30 jours) ne couvrent pas la semaine, il affiche la révisi
 sont calculés à partir de l'agenda (45 min, 8 h–21 h, jamais avant maintenant, 3 h de révision par jour au plus) : convention
 Revio, pas une règle d'établissement.
 
-**Volontairement absent** (aucune donnée ne le permet, rien n'est inventé) : synchronisation ENT (« cours synchronisés »),
-carte « binôme » (Sarah) et tout ce qui touche aux amis, « +30 XP » sur les créneaux, jokers de série, coches de validation
-des cours, heures d'examen, flèche de retour.
+**Affichés « Bientôt » ou avec des exemples, sans fond** (`components/soon.tsx`, boutons éteints) : synchronisation ENT, carte
+« binôme » (Sarah), « +30 XP » sur les créneaux, jokers de série, coches de validation des cours, heures d'examen, révision
+avec un binôme et suggestion de Revio dans la journée. Le fond est décrit dans `docs/SOON-BACKEND.md`. La flèche de retour des
+vues Jour et Mois est réelle (retour à la semaine).
