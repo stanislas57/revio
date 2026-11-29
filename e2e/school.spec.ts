@@ -65,6 +65,8 @@ test("typing a school sends one search, not one per letter", async ({ page }) =>
   page.on("request", (r) => {
     if (new URL(r.url()).pathname === "/profil/ecoles") searches.push(r.url());
   });
+  // Letters typed before the page is interactive would send nothing.
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Nom ou ville").pressSequentially("avignon universite", { delay: 20 });
   await expect(page.getByRole("button", { name: /^Avignon Université/ })).toBeVisible();
   expect(searches.length).toBeLessThanOrEqual(2);
