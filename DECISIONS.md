@@ -302,3 +302,11 @@ Revues lors de l'audit du 27/11/2026.
 - **Qualité limitée, dite à l'écran** : sur une vraie photo de relevé, l'essai du 29/11 a retrouvé environ une note
   sur deux. Les mots sont remis en lignes par leur position (un tableau est lu colonne par colonne), l'écran signale
   que le texte vient d'une image et le rend modifiable pour le corriger. Toujours une proposition à vérifier.
+
+### D-35 — L'import ne propose que les matières du répertoire (demandé par Stan le 29/11/2026, sans relecture de Charles)
+
+- Remplace la règle « il aide, il ne filtre pas » de D-33 : après un essai sur une photo, l'import proposait trop de
+  lignes qui ne sont pas des matières (texte mal lu, malus, pôles, compétences).
+- Un nom absent de `subject-catalog.json` est **ignoré** ; l'écran dit combien de lignes l'ont été. Revers : une
+  vraie matière absente du répertoire (cours propre à une école) doit être ajoutée à la main, ou ajoutée au
+  répertoire (`scripts/data/subjects-curated.json`).
