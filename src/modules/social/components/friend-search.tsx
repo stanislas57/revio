@@ -17,9 +17,18 @@ const RELATION_LABEL: Partial<Record<Relation, string>> = {
   incoming_pending: "T'a envoyé une demande",
 };
 
-export function FriendSearch() {
-  const [results, setResults] = useState<UserSearchResult[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+export function FriendSearch({
+  initialQuery = "",
+  initialResults = null,
+  initialError = null,
+}: {
+  /** What the header search sent (`?q=`), with its answer already read on the server. */
+  initialQuery?: string;
+  initialResults?: UserSearchResult[] | null;
+  initialError?: string | null;
+}) {
+  const [results, setResults] = useState<UserSearchResult[] | null>(initialResults);
+  const [error, setError] = useState<string | null>(initialError);
   const [pending, startTransition] = useTransition();
 
   return (
@@ -42,6 +51,7 @@ export function FriendSearch() {
             className="h-11"
             id="friend-q"
             name="q"
+            defaultValue={initialQuery}
             minLength={3}
             maxLength={24}
             placeholder="Ex. stani"

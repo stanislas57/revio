@@ -68,3 +68,30 @@ test("with no friend, the page opens on a phone, explains what to do and does no
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
 });
+
+test("the tabs: Amis is the page, Ma classe and Groupes say they are not available yet; the header search finds a friend", async ({
+  browser,
+}) => {
+  const a = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  const b = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await newAccount(a, "tbsa");
+  const bob = await newAccount(b, "tbsb");
+
+  await a.goto("/social");
+  const tabs = a.getByRole("navigation", { name: "Affichage" });
+  await expect(tabs.getByRole("link", { name: "Amis" })).toHaveAttribute("aria-current", "page");
+  await tabs.getByRole("link", { name: "Ma classe" }).click();
+  await expect(a).toHaveURL(/onglet=classe/);
+  await expect(tabs.getByRole("link", { name: "Ma classe" })).toHaveAttribute("aria-current", "page");
+  await expect(a.getByRole("note")).toContainText("Pas encore disponible");
+  await tabs.getByRole("link", { name: "Groupes" }).click();
+  await expect(a.getByRole("note")).toContainText("Groupes");
+
+  // The header search leads to « Ajouter un ami », with the answer already there.
+  await a.goto("/social");
+  await a.getByRole("search").getByLabel("Rechercher un ami").fill(bob.slice(0, 8));
+  await a.getByRole("button", { name: "Lancer la recherche" }).click();
+  await expect(a).toHaveURL(/q=/);
+  await expect(a.getByRole("button", { name: "Ajouter", exact: true })).toBeVisible();
+  await expect(a.getByText(`@${bob}`).first()).toBeVisible();
+});

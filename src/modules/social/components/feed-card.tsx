@@ -1,25 +1,35 @@
-import { Clock, Flame, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { blobRadius } from "@/components/revio/organic-radius";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import { STREAK_MILESTONES } from "@/modules/gamification/domain/levels";
 import type { FeedPost } from "../contracts";
-import { userLabel } from "../domain/names";
+import { initials, userLabel } from "../domain/names";
 import { ReactionButton } from "./reaction-button";
-import { UserAvatar } from "./user-avatar";
 
-const whenFmt = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/Paris",
-});
+const rtf = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
+
+/** « il y a 2 h », « hier »: the age of the post, read when the page is built. */
+function ago(iso: string, now = Date.now()): string {
+  const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return rtf.format(-minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return rtf.format(-hours, "hour");
+  return rtf.format(-Math.round(hours / 24), "day");
+}
+
+const CONFETTI = [
+  "right-[50px] top-[18px] size-[9px] rounded-full bg-revio-social",
+  "right-[90px] top-[46px] h-3 w-[7px] rotate-[30deg] rounded-[2px] bg-white",
+  "right-[24px] top-[60px] size-2.5 -rotate-[20deg] rounded-[3px] bg-primary",
+  "right-[64px] top-[82px] size-1.5 rounded-full bg-revio-lime",
+] as const;
 
 /**
- * One completed session in the feed. Never shows a grade. A streak milestone is a Deep Violet card (the design's
- * "série" card) that invites a bravo; the others are white cards with a lavender edge. The XP is a lime pill
- * (rewards only), the duration and the streak are always written.
+ * One completed session in the feed, as in the design. Never shows a grade. A streak milestone is the Deep Violet card with
+ * its confetti that invites a bravo; the others are white cards: the person's initials, what they finished and when, the
+ * XP as a lime pill (rewards only), the session on a dotted lilac panel, and the bravo. The design's shared sheets,
+ * « Réviser la fiche », comments and extra reactions do not exist yet: nothing here pretends they do.
  */
 export function FeedCard({
   post,
@@ -30,15 +40,62 @@ export function FeedCard({
 }) {
   const name = post.isMine ? "Toi" : userLabel(post.author);
   const milestone = STREAK_MILESTONES.includes(post.streakDays);
+  const when = ago(post.createdAt);
+
+  if (milestone) {
+    return (
+      <article className="relative flex flex-col gap-3 overflow-hidden [border-radius:30px_36px_28px_34px/34px_28px_36px_30px] bg-revio-deep p-5 text-left text-white">
+        {CONFETTI.map((c) => (
+          <span key={c} aria-hidden className={cn("absolute", c)} />
+        ))}
+        <header className="flex flex-col gap-0.5">
+          <p className="text-[15px] font-bold">
+            {name} · {post.streakDays} jours de série
+          </p>
+          <p className="text-[13px] text-revio-deep-text">
+            <span className="sr-only">
+              {post.isMine ? "as terminé" : "a terminé"} {formatMinutes(post.durationMinutes)} ·{" "}
+            </span>
+            Nouveau palier · <time dateTime={post.createdAt}>{when}</time>
+          </p>
+        </header>
+        <p className="font-heading text-[22px] leading-tight font-bold">
+          {post.isMine ? "Tes amis peuvent te féliciter." : "Envoie-lui un bravo pour fêter ça."}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {!post.isMine && (
+            <ReactionButton
+              postId={post.id}
+              count={post.reactionsCount}
+              reacted={post.hasReacted}
+              onToggle={onToggle}
+              onDark
+            />
+          )}
+          {post.isMine && post.reactionsCount > 0 && (
+            <p className="text-sm">
+              {post.reactionsCount} bravo{post.reactionsCount > 1 ? "s" : ""} reçu
+              {post.reactionsCount > 1 ? "s" : ""}
+            </p>
+          )}
+          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">+{post.earnedXp} XP</span>
+        </div>
+      </article>
+    );
+  }
 
   return (
-    <article
-      className={cn("space-y-3 rounded-3xl p-4", milestone ? "bg-revio-deep text-white" : "border bg-card")}
-    >
-      <header className="flex flex-col items-center gap-2 text-center">
-        <UserAvatar user={post.author} />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm leading-snug">
+    <article className="flex flex-col gap-3.5 [border-radius:34px_26px_32px_30px/28px_34px_26px_32px] border bg-card p-5 text-left">
+      <header className="flex items-center gap-3">
+        <span
+          aria-hidden
+          style={blobRadius(post.id.charCodeAt(0))}
+          className="grid size-11 shrink-0 place-items-center bg-primary text-sm font-bold text-primary-foreground"
+        >
+          {initials(post.author)}
+        </span>
+        <div className="min-w-0 grow">
+          <p className="text-[15px] leading-snug">
             <span className="font-bold">{name}</span> {post.isMine ? "as terminé" : "a terminé"}{" "}
             {formatMinutes(post.durationMinutes)}
             {post.subjectName && (
@@ -50,59 +107,43 @@ export function FeedCard({
             {post.streakDays > 1 && <> · série de {post.streakDays} jours</>}
             {" !"}
           </p>
-          <time
-            dateTime={post.createdAt}
-            className={cn(
-              "text-xs first-letter:uppercase",
-              milestone ? "text-white/85" : "text-muted-foreground",
-            )}
-          >
-            {whenFmt.format(new Date(post.createdAt))}
+          <time dateTime={post.createdAt} className="text-[13px] text-revio-text-readable">
+            {when}
           </time>
         </div>
+        <span className="shrink-0 rounded-full bg-revio-lime px-2.5 py-1 text-xs font-bold text-revio-midnight">
+          +{post.earnedXp} XP
+        </span>
       </header>
 
-      <div className="flex flex-wrap justify-center gap-2 text-xs font-bold">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1 rounded-pill px-3 py-1",
-            milestone ? "bg-white/15" : "bg-brand-soft text-brand-soft-foreground",
-          )}
-        >
-          <Clock className="size-3.5" aria-hidden /> {formatMinutes(post.durationMinutes)}
+      <div className="flex flex-col gap-1.5 [border-radius:28px_20px_26px_22px/22px_28px_20px_26px] bg-brand-soft [background-image:radial-gradient(circle,var(--revio-dots)_1.2px,transparent_1.6px)] [background-size:14px_14px] px-[22px] py-5">
+        <strong className="font-heading text-2xl leading-tight font-bold">
+          {formatMinutes(post.durationMinutes)} de révision
+        </strong>
+        <span className="text-sm text-revio-text-readable">
+          {post.subjectName ? `${post.subjectName} · ` : ""}
+          {post.streakDays > 0
+            ? `série de ${post.streakDays} jour${post.streakDays > 1 ? "s" : ""}`
+            : "séance terminée"}
         </span>
-        <span className="inline-flex items-center gap-1 rounded-pill bg-revio-lime px-3 py-1 text-revio-midnight">
-          <Sparkles className="size-3.5" aria-hidden /> +{post.earnedXp} XP
-        </span>
-        {post.streakDays > 0 && (
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-pill px-3 py-1",
-              milestone ? "bg-revio-streak text-revio-midnight" : "bg-brand-soft text-brand-soft-foreground",
-            )}
-          >
-            <Flame className="size-3.5" aria-hidden /> {post.streakDays} j{milestone ? " · palier !" : ""}
-          </span>
-        )}
       </div>
 
-      {!post.isMine && (
-        <footer className={cn("flex justify-center border-t pt-2", milestone && "border-white/20")}>
+      <footer className="flex items-center gap-2">
+        {!post.isMine && (
           <ReactionButton
             postId={post.id}
             count={post.reactionsCount}
             reacted={post.hasReacted}
             onToggle={onToggle}
-            onDark={milestone}
           />
-        </footer>
-      )}
-      {post.isMine && post.reactionsCount > 0 && (
-        <p className={cn("border-t pt-2 text-sm", milestone ? "border-white/20" : "text-muted-foreground")}>
-          {post.reactionsCount} bravo{post.reactionsCount > 1 ? "s" : ""} reçu
-          {post.reactionsCount > 1 ? "s" : ""}
-        </p>
-      )}
+        )}
+        {post.isMine && post.reactionsCount > 0 && (
+          <p className="text-sm text-revio-text-readable">
+            {post.reactionsCount} bravo{post.reactionsCount > 1 ? "s" : ""} reçu
+            {post.reactionsCount > 1 ? "s" : ""}
+          </p>
+        )}
+      </footer>
     </article>
   );
 }

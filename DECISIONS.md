@@ -350,3 +350,14 @@ Revues lors de l'audit du 27/11/2026.
 - **Donner l'accès** : dans le SQL Editor de Supabase,
   `insert into public.app_admins (user_id) select id from auth.users where email = '<e-mail>';`
   Personne ne peut s'ajouter depuis l'application (aucun droit d'écriture sur la table).
+
+### D-39 — Social exact du design (décidée par Charles le 29/11/2026, sans relecture de Stan)
+
+- **Apparence** : la page Social refaite à l'identique de l'archive (web et téléphone), couleurs de D-33. Aucune table, aucune
+  migration, aucune règle de calcul modifiée : tout vient de ce qui existe (amis, séances partagées, fil, classement de la semaine).
+- **Onglets** : Amis est la page ; Ma classe et Groupes affichent « Pas encore disponible » (`NotImplemented`) en attendant leurs
+  fonctions (une PR chacune, avec table, RLS et tests, XP toujours côté serveur).
+- **Éléments sans fond** : fiches partagées, réactions et commentaires, « Rejoindre », duel express, groupe, binôme, ligue sont
+  **affichés avec des exemples** (marqués, boutons éteints) ; Stan code le fond (`docs/SOCIAL-BACKEND.md`), une PR chacun.
+- **Recherche de l'en-tête** : les premières lettres d'un pseudo (3 à 24), comme « Ajouter un ami » ; pas de recherche de fiches
+  tant qu'il n'y en a pas.
