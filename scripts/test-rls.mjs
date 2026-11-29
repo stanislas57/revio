@@ -1504,6 +1504,202 @@ ok(
   );
 }
 
+// Social: shared sheets and their XP. T is the author, friends with U and V; W is a stranger.
+{
+  const T = "00000000-0000-0000-0000-00000000d0d1";
+  const U = "00000000-0000-0000-0000-00000000d0d2";
+  const V = "00000000-0000-0000-0000-00000000d0d3";
+  const W = "00000000-0000-0000-0000-00000000d0d4";
+  for (const [id, name] of [
+    [T, "ttt"],
+    [U, "uuu"],
+    [V, "vvv"],
+    [W, "www2"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${name}@x.fr`]);
+  }
+  for (const other of [U, V]) {
+    await db.query(
+      `insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`,
+      [T, other],
+    );
+  }
+  const cards = (n, back = "réponse") =>
+    JSON.stringify(Array.from({ length: n }, (_, i) => ({ front: `q${i}`, back })));
+  const create = (uid, n, title = "Les dérivées", back) =>
+    as(uid, `select create_study_sheet($1, 'Maths', $2::jsonb) id`, [title, cards(n, back)]);
+  const count = async (uid, sql, params) => (await as(uid, sql, params)).rows?.length;
+  const begin = (uid, id) => as(uid, `select start_sheet_review($1)`, [id]);
+  const finish = async (uid, id) => {
+    const r = await as(uid, `select complete_sheet_review($1) r`, [id]);
+    return r.error ? { error: r.error } : r.rows[0].r;
+  };
+  const wait = (uid, id) =>
+    db.query(
+      `update sheet_reviews set started_at = now() - interval '10 minutes' where sheet_id=$1 and user_id=$2`,
+      [id, uid],
+    );
+  const review = async (uid, id) => {
+    await begin(uid, id);
+    await wait(uid, id);
+    return finish(uid, id);
+  };
+  const xp = async (uid) =>
+    (await db.query(`select coalesce(sum(amount),0)::int n from xp_transactions where user_id=$1`, [uid]))
+      .rows[0].n;
+
+  const sheet = (await create(T, 6)).rows?.[0]?.id;
+  ok("T creates a sheet", !!sheet);
+  ok("anon cannot create a sheet", !!(await create(null, 6)).error);
+  ok("a sheet without card is rejected", !!(await create(T, 0)).error);
+  ok("51 cards are rejected", !!(await create(T, 51)).error);
+  ok("a link in a card is rejected", !!(await create(T, 2, "Titre", "voir www.x.test")).error);
+  ok("an empty side is rejected", !!(await create(T, 2, "Titre", "   ")).error);
+  ok(
+    "client cannot insert a sheet directly",
+    !!(await as(T, `insert into study_sheets (owner_id, title, card_count) values ('${T}', 'abc', 1)`)).error,
+  );
+  ok(
+    "a sheet cannot be edited",
+    !!(await as(T, `update study_sheets set title = 'autre'`)).error &&
+      !!(await as(T, `update sheet_cards set back = 'x'`)).error,
+  );
+  ok(
+    "a friend reads the sheet, its cards and its post",
+    (await count(U, `select id from study_sheets`)) === 1 &&
+      (await count(U, `select * from sheet_cards`)) === 6 &&
+      (await count(U, `select id from posts where sheet_id=$1`, [sheet])) === 1,
+  );
+  ok(
+    "a stranger reads nothing",
+    (await count(W, `select id from study_sheets`)) === 0 &&
+      (await count(W, `select * from sheet_cards`)) === 0,
+  );
+  ok("a friend cannot delete it", (await count(U, `delete from study_sheets returning id`)) === 0);
+
+  // XP: only the database writes it, with its limits
+  ok(
+    "client cannot write XP",
+    !!(
+      await as(
+        U,
+        `insert into xp_transactions (user_id, amount, reason, idempotency_key) values ('${U}', 40, 'sheet_review', 'x')`,
+      )
+    ).error,
+  );
+  ok(
+    "client cannot write a review",
+    !!(
+      await as(U, `insert into sheet_reviews (sheet_id, user_id, reviewed_at) values ($1, '${U}', now())`, [
+        sheet,
+      ])
+    ).error,
+  );
+  ok("a stranger cannot start a review", !!(await begin(W, sheet)).error);
+  ok("a review must be started", !!(await finish(U, sheet)).error);
+  await begin(U, sheet);
+  ok(
+    "finishing too fast is rejected and earns nothing",
+    !!(await finish(U, sheet)).error && (await xp(U)) === 0,
+  );
+  await wait(U, sheet);
+  const first = await finish(U, sheet);
+  ok(
+    "a friend who reviews earns 40 XP",
+    first.outcome === "rewarded" && first.xp === 40 && (await xp(U)) === 40,
+  );
+  ok(
+    "the key is deterministic",
+    (await db.query(`select 1 from xp_transactions where idempotency_key=$1`, [`sheet:${sheet}:${U}`])).rows
+      .length === 1,
+  );
+  ok(
+    "the public total follows",
+    (await db.query(`select total_xp from user_stats where user_id=$1`, [U])).rows[0]?.total_xp === 40,
+  );
+  ok(
+    "only once per sheet and person",
+    (await review(U, sheet)).outcome === "already" && (await xp(U)) === 40,
+  );
+  ok("the author earns nothing", (await review(T, sheet)).outcome === "own" && (await xp(T)) === 0);
+  const short = (await create(T, 4, "Courte")).rows[0].id;
+  ok(
+    "a sheet under 5 cards earns nothing",
+    (await review(U, short)).outcome === "short_sheet" && (await xp(U)) === 40,
+  );
+  const more = [];
+  for (let i = 0; i < 3; i++) more.push((await create(T, 5, `Fiche ${i}`)).rows[0].id);
+  await review(U, more[0]);
+  await review(U, more[1]);
+  ok(
+    "at most 3 rewarded sheets a day",
+    (await review(U, more[2])).outcome === "daily_cap" && (await xp(U)) === 120,
+  );
+  await db.query(`update xp_transactions set created_at = now() - interval '2 days' where user_id=$1`, [U]);
+  ok(
+    "the capped sheet can pay another day",
+    (await review(U, more[2])).outcome === "rewarded" && (await xp(U)) === 160,
+  );
+  ok(
+    "review counts leave the author out",
+    (await as(V, `select * from sheet_review_counts(array[$1]::uuid[])`, [sheet])).rows[0]?.reviews === 1,
+  );
+  ok(
+    "a stranger gets no count",
+    (await count(W, `select * from sheet_review_counts(array[$1]::uuid[])`, [sheet])) === 0,
+  );
+  ok(
+    "who reviewed stays private",
+    (await count(T, `select * from sheet_reviews where user_id=$1`, [U])) === 0,
+  );
+
+  // reports
+  const report = (uid) => as(uid, `insert into sheet_reports (sheet_id) values ($1)`, [sheet]);
+  ok("the author cannot report their sheet", !!(await report(T)).error);
+  ok("a stranger cannot report", !!(await report(W)).error);
+  ok(
+    "a friend reports: hidden for them only",
+    !(await report(U)).error &&
+      (await count(U, `select id from study_sheets where id=$1`, [sheet])) === 0 &&
+      (await count(V, `select id from study_sheets where id=$1`, [sheet])) === 1,
+  );
+  ok("a reporter can no longer review it", !!(await begin(U, sheet)).error);
+  await report(V);
+  ok(
+    "after two reporters only the author sees it",
+    (await count(V, `select id from study_sheets where id=$1`, [sheet])) === 0 &&
+      (await count(T, `select id from study_sheets where id=$1`, [sheet])) === 1,
+  );
+
+  ok(
+    "ten sheets a day at most",
+    await (async () => {
+      for (let i = 0; i < 5; i++) await create(T, 1, `Encore ${i}`);
+      return !!(await create(T, 1, "La onzième")).error;
+    })(),
+  );
+  ok(
+    "deleting a sheet removes its cards and post",
+    (await count(T, `delete from study_sheets where id=$1 returning id`, [short])) === 1 &&
+      (
+        await db.query(
+          `select (select count(*) from sheet_cards where sheet_id=$1) + (select count(*) from posts where sheet_id=$1) n`,
+          [short],
+        )
+      ).rows[0].n == 0,
+  );
+
+  await db.query(`delete from auth.users where id in ($1, $2, $3, $4)`, [T, U, V, W]);
+  ok(
+    "deleting the accounts leaves no sheet data",
+    (
+      await db.query(
+        `select (select count(*) from study_sheets) + (select count(*) from sheet_cards) + (select count(*) from sheet_reviews) + (select count(*) from sheet_reports) n`,
+      )
+    ).rows[0].n == 0,
+  );
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

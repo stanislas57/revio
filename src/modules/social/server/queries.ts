@@ -16,6 +16,7 @@ import {
   statsRowSchema,
 } from "../schemas";
 import { toFriend, toPublicUser } from "./mappers";
+import { sheetsById } from "./sheets";
 
 /** A shared session without heartbeat for 3 minutes is considered offline (decision D-19). */
 const ONLINE_WINDOW_MS = 3 * 60_000;
@@ -178,7 +179,7 @@ export async function getFeed(input: { cursor?: string; limit?: number } = {}): 
 
   let query = supabase
     .from("posts")
-    .select("id, user_id, type, subject_name, duration_minutes, earned_xp, streak_days, created_at")
+    .select("id, user_id, type, sheet_id, subject_name, duration_minutes, earned_xp, streak_days, created_at")
     .order("created_at", { ascending: false })
     .limit(limit + 1);
   if (cursor && !Number.isNaN(Date.parse(cursor))) query = query.lt("created_at", cursor);
@@ -215,9 +216,17 @@ export async function getFeed(input: { cursor?: string; limit?: number } = {}): 
     ...new Set([...commentsByPost.values()].flat().map((c) => c.user_id)),
   ]);
 
+  // A sheet the caller may not read (reported, hidden) takes its post out of their feed.
+  const sheets = await sheetsById(
+    supabase,
+    user.id,
+    page.flatMap((r) => r.sheet_id ?? []),
+  );
+
   const posts = page.flatMap((r): FeedPost[] => {
     const author = profiles.get(r.user_id);
-    if (!author) return [];
+    const sheet = r.sheet_id ? sheets.get(r.sheet_id) : undefined;
+    if (!author || (r.type === "sheet_shared" && !sheet)) return [];
     const reactions = reactionsByPost.get(r.id) ?? [];
     const state = (kind: "bravo" | "bolt" | "heart") => {
       const of = reactions.filter((x) => x.kind === kind);
@@ -251,6 +260,7 @@ export async function getFeed(input: { cursor?: string; limit?: number } = {}): 
         earnedXp: r.earned_xp,
         streakDays: r.streak_days,
         ...state("bravo"),
+        sheet,
         extras: { bolt: state("bolt"), heart: state("heart"), comments },
       },
     ];

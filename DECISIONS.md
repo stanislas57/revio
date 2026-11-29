@@ -434,3 +434,5 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   séances publiées dans le fil.
 - **Binôme** : un seul à la fois, accepté par les deux ; la série révèle les jours validés de l'autre (séances privées
   comprises), annoncé avant d'accepter ; rendez-vous sans rappel.
+- **Fiches partagées** : saisies à la main, non modifiables, partagées aux amis ; +40 XP à un ami (5 cartes au moins, 3 s par
+  carte, une fois par fiche, 3 par jour). La lecture réelle des cartes n'est pas vérifiable.
