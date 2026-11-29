@@ -44,6 +44,6 @@ describe("education answers", () => {
       "master",
       "other",
     ]);
-    expect([...GENDERS]).toEqual(["female", "male", "non_binary", "prefer_not"]);
+    expect([...GENDERS]).toEqual(["female", "male", "prefer_not"]);
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,7 +16,8 @@ import {
   type School,
   type SchoolKind,
 } from "../domain/schools";
-import { saveMySchool, searchSchools } from "../server/school-actions";
+import { saveMySchool } from "../server/school-actions";
+import { useSchoolSearch } from "./use-school-search";
 
 /**
  * Choose the school among the lycées and higher-education establishments of France (open data, not
@@ -47,31 +48,16 @@ export function SchoolPicker({
 }) {
   const [kind, setKind] = useState<SchoolKind | "">("");
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<School[] | null>(null);
+  const { results, searching, error: searchError, search } = useSchoolSearch();
   const [selected, setSelected] = useState<School | null>(current);
   const [customName, setCustomName] = useState(currentCustomName ?? "");
   const [typing, setTyping] = useState(currentCustomName !== null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [searching, startSearch] = useTransition();
   const [saving, startSave] = useTransition();
-  const lastSearch = useRef(0);
 
   function run(nextKind: SchoolKind | "", nextQuery: string) {
     setMessage(null);
-    if (nextQuery.trim().length < MIN_QUERY_LENGTH) {
-      setResults(null);
-      return;
-    }
-    const ticket = ++lastSearch.current;
-    startSearch(async () => {
-      const res = await searchSchools({ query: nextQuery, kind: nextKind === "" ? null : nextKind });
-      if (ticket !== lastSearch.current) return; // a newer search is already running
-      if (res.ok) setResults(res.data);
-      else {
-        setResults(null);
-        setMessage({ ok: false, text: res.error.message });
-      }
-    });
+    search(nextQuery, nextKind);
   }
 
   const custom = cleanSchoolName(customName);
@@ -160,6 +146,11 @@ export function SchoolPicker({
 
       <div aria-live="polite" className="space-y-2">
         {searching && <p className="text-sm text-muted-foreground">Recherche…</p>}
+        {searchError && (
+          <p role="alert" className="text-sm text-destructive">
+            {searchError}
+          </p>
+        )}
         {!searching && results !== null && results.length === 0 && (
           <p className="text-sm text-muted-foreground">
             Aucun établissement trouvé. Essaie avec moins de mots, le sigle ou la ville, ou change le type. Il

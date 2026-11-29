@@ -58,6 +58,18 @@ test("a school missing from the list can be typed, saved, then replaced by a lis
   await expect(card.getByText("Aucune école choisie.")).toBeVisible();
 });
 
+test("typing a school sends one search, not one per letter", async ({ page }) => {
+  await newAccount(page, "ecolevite");
+  await page.goto("/profil");
+  const searches: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname === "/profil/ecoles") searches.push(r.url());
+  });
+  await page.getByLabel("Nom ou ville").pressSequentially("avignon universite", { delay: 20 });
+  await expect(page.getByRole("button", { name: /^Avignon Université/ })).toBeVisible();
+  expect(searches.length).toBeLessThanOrEqual(2);
+});
+
 test("the home screen shows no personal information block", async ({ page }) => {
   await newAccount(page, "accueil");
   await page.goto("/accueil");
