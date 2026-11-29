@@ -14,10 +14,12 @@ import { FriendList } from "@/modules/social/components/friend-list";
 import { FriendRequests } from "@/modules/social/components/friend-requests";
 import { FriendSearch } from "@/modules/social/components/friend-search";
 import { FriendsStudying } from "@/modules/social/components/friends-studying";
-import { BuddyMock, DuelMock, LeagueMock, SharedSheetMock } from "@/modules/social/components/mock-social";
+import { DuelMock, LeagueMock, SharedSheetMock } from "@/modules/social/components/mock-social";
 import { GroupCard } from "@/modules/social/components/group-card";
 import { GroupsPanel } from "@/modules/social/components/groups-panel";
 import { listMyGroups } from "@/modules/social/server/groups";
+import { BuddyCard } from "@/modules/social/components/buddy-card";
+import { getBuddyState } from "@/modules/social/server/buddy";
 import { LeaderboardCard } from "@/modules/social/components/leaderboard/leaderboard-card";
 import { SectionLinks } from "@/modules/social/components/section-links";
 import { ShareInvite } from "@/modules/social/components/share-invite";
@@ -47,7 +49,7 @@ export default async function SocialPage({
     first(raw.onglet) === "classe" ? "classe" : first(raw.onglet) === "groupes" ? "groupes" : "amis";
   const q = (first(raw.q) ?? "").trim().slice(0, 24);
 
-  const [profile, feed, live, friends, requests, unread, board, blocked, groups] = await Promise.all([
+  const [profile, feed, live, friends, requests, unread, board, blocked, groups, buddy] = await Promise.all([
     getMyProfile(),
     getFeed(),
     getLiveFriends(),
@@ -58,6 +60,7 @@ export default async function SocialPage({
     getWeeklyLeaderboard().catch(() => null),
     listBlockedUsers(),
     listMyGroups(),
+    getBuddyState(),
   ]);
   const myGroups = groups.filter((g) => g.status === "member");
   const groupInvites = groups.length - myGroups.length;
@@ -208,7 +211,11 @@ export default async function SocialPage({
                     ? "Voir mes groupes"
                     : "Créer un groupe"}
               </Link>
-              <BuddyMock />
+              <BuddyCard
+                state={buddy}
+                friends={friends.map((f) => f.user)}
+                studyingIds={live.map((f) => f.user.id)}
+              />
               <SectionLinks
                 single
                 label="Notifications, classement et exemple de profil"

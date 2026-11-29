@@ -1393,6 +1393,117 @@ ok(
   );
 }
 
+// Social: study buddy. P is friends with Q and R; S is a stranger.
+{
+  const P = "00000000-0000-0000-0000-00000000c0c1";
+  const Q = "00000000-0000-0000-0000-00000000c0c2";
+  const R = "00000000-0000-0000-0000-00000000c0c3";
+  const S = "00000000-0000-0000-0000-00000000c0c4";
+  for (const [id, name] of [
+    [P, "ppp"],
+    [Q, "qqq"],
+    [R, "rrr"],
+    [S, "sss"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${name}@x.fr`]);
+  }
+  for (const [x, y] of [
+    [P, Q],
+    [P, R],
+    [Q, R],
+  ]) {
+    await db.query(
+      `insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`,
+      [x, y],
+    );
+  }
+  const propose = (uid, who) => as(uid, `select propose_buddy($1) id`, [who]);
+  const answer = (uid, id, yes) => as(uid, `select respond_buddy($1, $2)`, [id, yes]);
+  const streak = async (uid) => (await as(uid, `select buddy_streak() n`)).rows?.[0]?.n;
+
+  ok("cannot propose to a stranger", !!(await propose(P, S)).error);
+  ok("cannot propose to oneself", !!(await propose(P, P)).error);
+  ok("anon cannot propose", !!(await propose(null, P)).error);
+  const pq = (await propose(P, Q)).rows?.[0]?.id;
+  ok("P proposes to Q", !!pq);
+  ok("one outgoing proposal at a time", !!(await propose(P, R)).error);
+  ok("the same pair cannot be proposed twice, even reversed", !!(await propose(Q, P)).error);
+  ok("a third person sees nothing", (await as(R, `select * from buddies`)).rows.length === 0);
+  ok("client cannot write the table", !!(await as(P, `update buddies set status = 'accepted'`)).error);
+  ok("the proposer cannot accept their own proposal", !!(await answer(P, pq, true)).error);
+  ok("a third person cannot accept", !!(await answer(R, pq, true)).error);
+  const rp = (await propose(R, Q)).rows?.[0]?.id;
+  ok("Q accepts P", !(await answer(Q, pq, true)).error);
+  ok("Q cannot accept a second buddy", !!(await answer(Q, rp, true)).error);
+  ok("a person with a buddy cannot propose", !!(await propose(P, R)).error);
+
+  // streak: both must validate the same day, from the day the pair was formed
+  await db.query(`update buddies set accepted_at = now() - interval '5 days' where id = $1`, [pq]);
+  const study = (uid, daysAgo, minutes) =>
+    db.query(
+      `insert into study_sessions (user_id, mode, visibility, status, started_at, ended_at)
+       values ($1, 'free', 'private', 'completed',
+               date_trunc('day', now()) - make_interval(days => $2) + interval '12 hours' - make_interval(mins => $3),
+               date_trunc('day', now()) - make_interval(days => $2) + interval '12 hours')`,
+      [uid, daysAgo, minutes],
+    );
+  await study(P, 1, 20);
+  await study(Q, 1, 15);
+  await study(P, 2, 20);
+  await study(Q, 2, 5);
+  await study(Q, 2, 6); // 11 minutes in two sessions
+  await study(P, 3, 20);
+  await study(Q, 3, 9); // under 10 minutes: the streak stops here
+  await study(P, 4, 20);
+  await study(Q, 4, 20);
+  ok("two shared days, today still open", (await streak(P)) === 2 && (await streak(Q)) === 2);
+  await study(P, 7, 20);
+  await study(Q, 7, 20);
+  ok("a person without buddy has no streak", (await streak(R)) === null);
+  ok("anon has no streak", !!(await as(null, `select buddy_streak()`)).error);
+  ok(
+    "the streak function exposes nobody's sessions",
+    (await as(Q, `select * from study_sessions where user_id = $1`, [P])).rows.length === 0,
+  );
+  ok(
+    "the helper of validated days is not callable",
+    !!(await as(Q, `select * from _validated_days($1)`, [P])).error,
+  );
+
+  const meet = (uid, at, label) => as(uid, `select set_buddy_meeting($1, ${at}, $2)`, [pq, label]);
+  ok("a partner sets a meeting", !(await meet(Q, "now() + interval '2 hours'", "Chimie")).error);
+  ok("a third person cannot", !!(await meet(R, "now() + interval '2 hours'", "x")).error);
+  ok("a past meeting is rejected", !!(await meet(P, "now() - interval '1 hour'", "x")).error);
+  ok("a meeting too far is rejected", !!(await meet(P, "now() + interval '31 days'", "x")).error);
+  ok(
+    "a link in a meeting is rejected",
+    !!(await meet(P, "now() + interval '2 hours'", "discord.gg/x")).error,
+  );
+  ok("a third person cannot end the pair", !!(await as(R, `select end_buddy($1)`, [pq])).error);
+  await db.query(`delete from friendships where requester_id = $1 and addressee_id = $2`, [P, Q]);
+  ok(
+    "ending the friendship ends the pair",
+    (await db.query(`select 1 from buddies where id = $1`, [pq])).rows.length === 0,
+  );
+
+  const again = (await propose(P, R)).rows?.[0]?.id;
+  ok(
+    "a proposal notifies",
+    (await as(R, `select * from notifications where kind='buddy_request'`)).rows.length === 1,
+  );
+  await as(P, `select end_buddy($1)`, [again]);
+  ok(
+    "withdrawing it removes the notification",
+    (await as(R, `select * from notifications where kind='buddy_request'`)).rows.length === 0,
+  );
+
+  await db.query(`delete from auth.users where id in ($1, $2, $3, $4)`, [P, Q, R, S]);
+  ok(
+    "deleting the accounts leaves no buddy row",
+    (await db.query(`select count(*)::int n from buddies`)).rows[0].n === 0,
+  );
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

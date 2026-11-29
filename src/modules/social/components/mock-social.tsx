@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * The blocks of the Social design that have no table or server yet (shared sheets, duel, buddy, league). They are
+ * The blocks of the Social design that have no table or server yet (shared sheets, duel, league). They are
  * shown as in the design with SAMPLE content, each marked « Données d'exemple », and every control is off: nothing here
  * reads or writes anything. Stan wires them to real data (docs/SOCIAL-BACKEND.md); the markup is meant to stay.
  */
@@ -123,47 +123,6 @@ export function DuelMock() {
       <Button type="button" disabled className={cn("min-h-11 self-start bg-revio-deep px-5 text-white", off)}>
         Prendre ma revanche
       </Button>
-    </Frame>
-  );
-}
-
-/** Your study buddy: a streak for two. */
-export function BuddyMock() {
-  return (
-    <Frame
-      label="Binôme"
-      className="[border-radius:34px_26px_32px_30px/28px_34px_26px_32px] border bg-card p-5"
-    >
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="font-heading text-lg font-bold">Ton binôme</h3>
-        <span className="text-[13px] font-semibold text-revio-social-text">Série à deux · 9 j</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <span
-          aria-hidden
-          className="grid size-12 shrink-0 place-items-center [border-radius:55%_45%_52%_48%/48%_54%_46%_52%] border-[3px] border-primary bg-revio-lilac text-sm font-bold text-foreground"
-        >
-          IN
-        </span>
-        <svg aria-hidden viewBox="0 0 120 20" className="h-5 grow">
-          <path
-            d="M0 10 C 20 0, 30 20, 50 10 S 90 0, 120 10"
-            fill="none"
-            stroke="var(--revio-social)"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </svg>
-        <span
-          aria-hidden
-          className="grid size-12 shrink-0 place-items-center [border-radius:45%_55%_48%_52%/54%_46%_54%_46%] border-[3px] border-revio-social bg-revio-blush text-sm font-bold text-foreground"
-        >
-          SA
-        </span>
-      </div>
-      <p className="text-[13px] text-revio-text-readable">
-        Sarah révise en ce moment. Rendez-vous à 17:30 en Chimie.
-      </p>
     </Frame>
   );
 }

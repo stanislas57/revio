@@ -60,6 +60,8 @@ le minimum.
 
 ## 6. Binôme (« Série à deux »)
 
+> **Fait** (migration `20261129160000`).
+
 - Table `buddies` (user_a, user_b, since, status), un binôme à la fois, accepté par les deux.
 - « Série à deux · 9 j » = nombre de jours consécutifs où **les deux** ont une séance validée (même règle que la série personnelle,
   `user_stats`). Calcul serveur, jamais côté client.
