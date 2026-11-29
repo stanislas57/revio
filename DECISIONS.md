@@ -357,5 +357,7 @@ Revues lors de l'audit du 27/11/2026.
   migration, aucune règle de calcul modifiée : tout vient de ce qui existe (amis, séances partagées, fil, classement de la semaine).
 - **Onglets** : Amis est la page ; Ma classe et Groupes affichent « Pas encore disponible » (`NotImplemented`) en attendant leurs
   fonctions (une PR chacune, avec table, RLS et tests, XP toujours côté serveur).
+- **Éléments sans fond** : fiches partagées, réactions et commentaires, « Rejoindre », duel express, groupe, binôme, ligue sont
+  **affichés avec des exemples** (marqués, boutons éteints) ; Stan code le fond (`docs/SOCIAL-BACKEND.md`), une PR chacun.
 - **Recherche de l'en-tête** : les premières lettres d'un pseudo (3 à 24), comme « Ajouter un ami » ; pas de recherche de fiches
   tant qu'il n'y en a pas.

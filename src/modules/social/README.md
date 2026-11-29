@@ -48,6 +48,7 @@ séance sur un panneau pointillé, « Bravo ») ; palier de série = carte Viole
 
 **Onglets Ma classe et Groupes** : ils s'ouvrent sur une carte « Pas encore disponible » (`NotImplemented`), rien n'est enregistré.
 
-**Volontairement absents** (aucune table ni serveur ; une PR chacun, avec table, RLS et tests) : fiches partagées et « Réviser la
-fiche », « +40 XP si révisée », commentaires et réactions éclair / cœur, bouton « Rejoindre » d'un ami en séance, duel express,
-groupe (« Prépa bac SES »), binôme, ligue (« Bronze », « Fin dans 2 j », ▲2), « Ma classe ».
+**Affichés avec des exemples, sans fond** (aucune table ni serveur ; `components/mock-social.tsx`, chaque bloc marqué « Données
+d'exemple », boutons éteints) : fiches partagées et « Réviser la fiche », « +40 XP si révisée », réactions éclair / cœur et
+commentaires, bouton « Rejoindre », duel express, groupe (« Prépa bac SES »), binôme, ligue (« Bronze », « Fin dans 2 j », ▲2).
+Le fond est à coder par Stan : `docs/SOCIAL-BACKEND.md`. Absent : « Ma classe » (onglet « Pas encore disponible »).

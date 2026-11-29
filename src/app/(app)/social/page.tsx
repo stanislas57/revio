@@ -13,6 +13,13 @@ import { FriendList } from "@/modules/social/components/friend-list";
 import { FriendRequests } from "@/modules/social/components/friend-requests";
 import { FriendSearch } from "@/modules/social/components/friend-search";
 import { FriendsStudying } from "@/modules/social/components/friends-studying";
+import {
+  BuddyMock,
+  DuelMock,
+  GroupMock,
+  LeagueMock,
+  SharedSheetMock,
+} from "@/modules/social/components/mock-social";
 import { LeaderboardCard } from "@/modules/social/components/leaderboard/leaderboard-card";
 import { SectionLinks } from "@/modules/social/components/section-links";
 import { ShareInvite } from "@/modules/social/components/share-invite";
@@ -126,6 +133,20 @@ export default async function SocialPage({
                 )}
               </section>
 
+              <section className="space-y-3" aria-labelledby="soon-title">
+                <div>
+                  <h2 id="soon-title" className="font-heading text-xl font-bold">
+                    Bientôt dans ton fil
+                  </h2>
+                  <p className="text-sm text-revio-text-readable">
+                    Des exemples de ce qui arrive : fiches partagées et duels. Rien ici n&apos;est réel pour
+                    l&apos;instant.
+                  </p>
+                </div>
+                <SharedSheetMock />
+                <DuelMock />
+              </section>
+
               {incoming.length > 0 && (
                 <section className="space-y-3" aria-labelledby="received-title">
                   <h2 id="received-title" className="font-heading text-xl font-bold">
@@ -168,6 +189,9 @@ export default async function SocialPage({
 
             <div className="min-w-0 space-y-4 lg:sticky lg:top-6">
               {board && <LeaderboardCard entries={board.entries} participation={board.participation} />}
+              <LeagueMock />
+              <GroupMock />
+              <BuddyMock />
               <SectionLinks
                 single
                 label="Notifications, classement et exemple de profil"

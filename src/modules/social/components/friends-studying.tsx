@@ -7,6 +7,7 @@ import { blobRadius, cardRadius } from "@/components/revio/organic-radius";
 import { clockOffsetMs, elapsedSeconds } from "@/modules/focus/domain/elapsed";
 import { useNow } from "@/modules/focus/components/use-now";
 import type { LiveFriend } from "../contracts";
+import { JoinButtonMock } from "./mock-social";
 import { initials, userLabel } from "../domain/names";
 
 /**
@@ -66,6 +67,9 @@ export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
                   {subject ? `${subject} · ` : ""}
                   {minutes} min{f.status === "paused" ? " (pause)" : ""}
                 </span>
+              </span>
+              <span className="max-md:hidden md:ml-auto">
+                <JoinButtonMock name={name} />
               </span>
             </li>
           );
