@@ -48,7 +48,10 @@ test("simulator: the slider gives the new averages, and the hypothesis can be ke
   await expect(status).toContainText("aujourd'hui 10,0");
   await expect(status).toContainText("Mention Bien à 1,0 pt");
 
-  await page.getByRole("button", { name: "Enregistrer comme scénario" }).click();
+  await page
+    .getByRole("region", { name: "Simulateur" })
+    .getByRole("button", { name: "Enregistrer comme scénario" })
+    .click();
   const saved = page.getByRole("listitem").filter({ hasText: "Maths : 16/20" });
   await expect(saved).toBeVisible();
   await expect(saved).toContainText("13,0");

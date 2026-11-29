@@ -5,7 +5,6 @@ import { Award } from "lucide-react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { formatAverage1, formatCoefficient } from "../domain/format";
 import { nextMention } from "../domain/overview";
 import { projectAverage } from "../domain/simulator";
@@ -21,12 +20,21 @@ import type { ScenarioInput } from "../schemas";
 export function Simulator({
   subjects,
   onSave,
+  initialSubjectId,
+  initialValue,
 }: {
   subjects: Subject[];
   onSave: (input: ScenarioInput) => Promise<ActionResult<{ id: string }>>;
+  /** From a card of « Scénarios » (« Essayer dans le simulateur »): the subject and the grade to start from. */
+  initialSubjectId?: string;
+  initialValue?: number;
 }) {
-  const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
-  const [value, setValue] = useState(14);
+  const [subjectId, setSubjectId] = useState(
+    subjects.some((s) => s.id === initialSubjectId) ? (initialSubjectId as string) : (subjects[0]?.id ?? ""),
+  );
+  const [value, setValue] = useState(
+    initialValue !== undefined ? Math.min(20, Math.max(0, initialValue)) : 14,
+  );
   const [pending, start] = useTransition();
   const subject = subjects.find((s) => s.id === subjectId);
 
@@ -56,24 +64,34 @@ export function Simulator({
         <p className="text-sm text-revio-text-readable">Et si j&apos;avais… au prochain contrôle ?</p>
       </div>
 
-      <div role="group" aria-label="Matière du prochain contrôle" className="flex flex-wrap gap-2">
-        {subjects.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            aria-pressed={s.id === subjectId}
-            onClick={() => setSubjectId(s.id)}
-            className={cn(
-              "min-h-11 rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              s.id === subjectId
-                ? "bg-revio-deep text-white"
-                : "border-[1.5px] border-revio-lilac-line bg-card",
-            )}
-          >
-            {s.name}
-          </button>
-        ))}
-      </div>
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm font-semibold">Matière du prochain contrôle</legend>
+        {/* A tidy grid of equal tiles (name, average), the same on every screen, instead of chips that wrap raggedly. */}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {subjects.map((s) => {
+            const avg = weightedAverage(s.grades);
+            return (
+              <label key={s.id} className="relative block cursor-pointer">
+                <input
+                  type="radio"
+                  name="sim-subject"
+                  value={s.id}
+                  checked={s.id === subjectId}
+                  onChange={() => setSubjectId(s.id)}
+                  className="peer sr-only"
+                />
+                <span className="flex min-h-14 flex-col justify-center gap-0.5 rounded-2xl border-[1.5px] border-revio-lilac-line bg-card px-3 py-2 text-left transition-colors peer-checked:border-transparent peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
+                  <span className="line-clamp-2 font-heading text-sm leading-tight font-bold">{s.name}</span>
+                  <span className="text-xs tabular-nums opacity-80">
+                    {avg === null ? "pas de note" : `moy. ${formatAverage1(avg)}`} · coef.{" "}
+                    {formatCoefficient(s.coefficient)}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <div className="grid items-center gap-5 sm:grid-cols-[auto_1fr]">
         <div

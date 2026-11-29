@@ -13,6 +13,8 @@ import type { Subject } from "../domain/types";
 import { overallAverage } from "../domain/weighted-average";
 import type { ScenarioInput } from "../schemas";
 import type { SavedScenario } from "../server/scenarios";
+import { buildProposals } from "../domain/proposals";
+import { ProposalCards } from "./proposal-cards";
 import { ScenarioSimulator } from "./scenario-simulator";
 import { RhythmsMock } from "./soon";
 
@@ -44,9 +46,12 @@ export function ScenariosWorkspace({
   saved,
   onSave,
   onDelete,
+  overallTarget = null,
 }: {
   subjects: Subject[];
   saved: SavedScenario[];
+  /** The overall goal (Mes notes): the « reach » proposals aim at it. */
+  overallTarget?: number | null;
   onSave: (input: ScenarioInput) => Promise<ActionResult<{ id: string }>>;
   onDelete: (id: string) => Promise<ActionResult<{ id: string }>>;
 }) {
@@ -64,6 +69,7 @@ export function ScenariosWorkspace({
     [saved, inputs],
   );
   const names = new Map(subjects.map((s) => [s.id, s.name]));
+  const proposals = useMemo(() => buildProposals(subjects, overallTarget), [subjects, overallTarget]);
 
   return (
     <section aria-labelledby="sc-titre" id="scenarios" className="flex min-w-0 scroll-mt-20 flex-col gap-3">
@@ -73,7 +79,7 @@ export function ScenariosWorkspace({
             Scénarios
           </h2>
           <p className="text-[13px] text-revio-text-readable">
-            Ta moyenne générale selon chaque scénario enregistré
+            Des propositions calculées avec tes notes, et tes scénarios enregistrés
           </p>
         </div>
         <Button
@@ -160,15 +166,19 @@ export function ScenariosWorkspace({
         </div>
       </div>
 
-      {projected.length === 0 ? (
-        <p className="[border-radius:28px_22px_30px_24px/24px_30px_22px_28px] border border-dashed p-5 text-sm text-revio-text-readable">
-          Aucun scénario enregistré. Essaie le simulateur, puis « Enregistrer comme scénario », ou crée-en un
-          avec plusieurs notes.
-        </p>
-      ) : (
-        <>
-          <h3 className="sr-only">Mes scénarios ({saved.length}/20)</h3>
-          <ul className="flex flex-col gap-2.5">
+      <ProposalCards proposals={proposals} today={today} onSave={onSave} />
+
+      <section aria-labelledby="mes-scenarios" className="flex flex-col gap-2.5">
+        <h3 id="mes-scenarios" className="font-heading text-base font-bold">
+          Mes scénarios ({saved.length}/20)
+        </h3>
+        {projected.length === 0 ? (
+          <p className="[border-radius:28px_22px_30px_24px/24px_30px_22px_28px] border border-dashed p-4 text-sm text-revio-text-readable">
+            Aucun scénario enregistré. Essaie une proposition ci-dessus, ou le simulateur, puis « Enregistrer
+            comme scénario ».
+          </p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2">
             {projected.map(({ s, after }, i) => {
               const look = LOOKS[i % 3]!;
               const mention = mentionOf(after);
@@ -176,34 +186,38 @@ export function ScenariosWorkspace({
                 <li
                   key={s.id}
                   className={cn(
-                    "flex items-center gap-3 [border-radius:26px_22px_28px_24px/22px_28px_22px_26px] px-4 py-3 text-left",
+                    "flex flex-col gap-3 [border-radius:26px_22px_28px_24px/22px_28px_22px_26px] p-4 text-left",
                     look.card,
                   )}
                 >
-                  <span aria-hidden className={cn("size-3.5 shrink-0 rounded-full", look.dot)} />
-                  <div className="min-w-0 grow">
-                    <strong className="block font-heading text-base font-bold break-words">{s.name}</strong>
-                    <span className={cn("block text-xs", look.sub)}>
-                      {`${s.hypotheses.length} note${s.hypotheses.length > 1 ? "s" : ""} : ${s.hypotheses
-                        .slice(0, 3)
-                        .map(
-                          (h) =>
-                            `${names.get(h.subjectId) ?? "?"} ${String(h.value).replace(".", ",")}/${h.maxValue}`,
-                        )
-                        .join(", ")}${s.hypotheses.length > 3 ? "…" : ""}`}
-                    </span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <strong className="block font-heading text-base leading-tight font-bold break-words">
+                        <span aria-hidden className={cn("mr-2 inline-block size-3 rounded-full", look.dot)} />
+                        {s.name}
+                      </strong>
+                      <span className={cn("mt-1 block text-xs", look.sub)}>
+                        {`${s.hypotheses.length} note${s.hypotheses.length > 1 ? "s" : ""} : ${s.hypotheses
+                          .slice(0, 3)
+                          .map(
+                            (h) =>
+                              `${names.get(h.subjectId) ?? "?"} ${String(h.value).replace(".", ",")}/${h.maxValue}`,
+                          )
+                          .join(", ")}${s.hypotheses.length > 3 ? "…" : ""}`}
+                      </span>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <strong className="block font-heading text-[26px] leading-none font-bold tabular-nums">
+                        {after === null ? "—" : formatAverage1(after)}
+                      </strong>
+                      <span className={cn("text-xs", look.sub)}>{mention}</span>
+                    </div>
                   </div>
-                  <div className="shrink-0 text-right">
-                    <strong className="block font-heading text-[22px] leading-none font-bold tabular-nums">
-                      {after === null ? "—" : formatAverage1(after)}
-                    </strong>
-                    <span className={cn("text-xs", look.sub)}>{mention}</span>
-                  </div>
-                  <div className="flex shrink-0 gap-1">
+                  <div className="mt-auto flex gap-1.5">
                     <Button
                       type="button"
                       variant="secondary"
-                      className="min-h-11 shadow-none"
+                      className="min-h-11 grow shadow-none"
                       onClick={() => {
                         setOpen(true);
                         setSignal((p) => ({ scenario: s, n: (p?.n ?? 0) + 1 }));
@@ -232,8 +246,8 @@ export function ScenariosWorkspace({
               );
             })}
           </ul>
-        </>
-      )}
+        )}
+      </section>
 
       <RhythmsMock />
 

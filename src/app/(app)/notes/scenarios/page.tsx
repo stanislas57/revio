@@ -13,7 +13,7 @@ import { deleteScenario, saveScenario } from "@/modules/academic/server/scenario
 export const metadata: Metadata = { title: "Scénarios" };
 
 export default async function ScenariosPage() {
-  const { dashboard, scenarios } = await loadNotesOverview();
+  const { snapshot, dashboard, scenarios } = await loadNotesOverview();
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
@@ -36,6 +36,7 @@ export default async function ScenariosPage() {
           saved={scenarios}
           onSave={saveScenario}
           onDelete={deleteScenario}
+          overallTarget={snapshot.targetAverage}
         />
       )}
       <ConventionNote />

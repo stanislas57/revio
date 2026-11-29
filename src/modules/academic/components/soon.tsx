@@ -110,26 +110,22 @@ export function RhythmsMock() {
         <h3 className="font-heading text-base font-bold">Ta moyenne en fin d&apos;année selon 3 rythmes</h3>
         <MockBadge />
       </div>
-      <ul className="flex flex-col gap-2.5">
+      <ul className="grid gap-3 sm:grid-cols-3">
         {RHYTHMS.map((r, i) => (
           <li
             key={r.name}
             className={cn(
-              "flex items-center gap-3 [border-radius:26px_22px_28px_24px/22px_28px_22px_26px] px-4 py-3 text-left",
+              "flex flex-col gap-1.5 [border-radius:26px_22px_28px_24px/22px_28px_22px_26px] p-4 text-left",
               r.look,
             )}
           >
-            <span aria-hidden className={cn("size-3.5 shrink-0 rounded-full", r.dot)} />
-            <div className="min-w-0 grow">
-              <strong className="block font-heading text-base font-bold">{r.name}</strong>
-              <span className={cn("block text-xs", r.text || "text-revio-text-readable")}>{r.sub}</span>
-            </div>
-            <div className="shrink-0 text-right">
-              <strong className="block font-heading text-[22px] leading-none font-bold tabular-nums">
-                {r.v}
-              </strong>
-              <span className={cn("text-xs", r.text || "text-revio-text-readable")}>{r.m}</span>
-            </div>
+            <span className="flex items-center gap-2">
+              <span aria-hidden className={cn("size-3 rounded-full", r.dot)} />
+              <strong className="font-heading text-base font-bold">{r.name}</strong>
+            </span>
+            <strong className="font-heading text-[28px] leading-none font-bold tabular-nums">{r.v}</strong>
+            <span className={cn("text-xs", r.text || "text-revio-text-readable")}>{r.m}</span>
+            <span className={cn("text-xs", r.text || "text-revio-text-readable")}>{r.sub}</span>
             <span className="sr-only">Rythme {i + 1} sur 3, exemple</span>
           </li>
         ))}
