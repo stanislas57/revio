@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { addDays, eachDay, formatLongDate, formatMonth, formatWeekdayShort } from "../domain/dates";
+import { displayTitle } from "../domain/display";
 import { findConflicts } from "../domain/occurrences";
 import {
   formatDuration,
@@ -173,7 +174,8 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                     const current =
                       isToday && start <= nowMinutes && nowMinutes < end && item.kind !== "unavailable";
                     const subject = item.subjectId ? subjectName.get(item.subjectId) : undefined;
-                    const place = item.location ?? (roomy && subject !== item.title ? subject : undefined);
+                    const title = displayTitle(item, subjects);
+                    const place = item.location ?? (roomy && subject !== title ? subject : undefined);
                     const index = n++;
                     return (
                       <li
@@ -221,7 +223,7 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                                 !tall && "text-sm",
                               )}
                             >
-                              {item.title}
+                              {title}
                             </span>
                             {clash && <TriangleAlert className="mt-0.5 size-3 shrink-0" aria-hidden />}
                           </span>

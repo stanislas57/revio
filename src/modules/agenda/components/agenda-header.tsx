@@ -73,51 +73,55 @@ export function AgendaHeader({
       description={eyebrow}
       actions={
         <>
-          {view !== "semaine" && <BackToWeek date={date} />}
-          <div
-            role="group"
-            aria-label="Affichage"
-            className="flex [border-radius:26px_20px_24px_22px] bg-brand-soft p-1"
-          >
-            {VIEWS.map((v) => (
-              <Link
-                key={v}
-                href={href(v, date)}
-                aria-current={v === view ? "page" : undefined}
-                className={cn(
-                  "flex min-h-11 items-center px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                  v === view
-                    ? "[border-radius:22px_16px_20px_18px/18px_22px_16px_20px] bg-revio-deep text-white"
-                    : "rounded-full text-revio-text-readable hover:bg-card/60",
-                )}
-              >
-                {VIEW_LABEL[v]}
-              </Link>
-            ))}
+          {/* On a phone the order is: the Jour / Semaine / Mois choice, then « Planifier une révision » and
+              « Aujourd'hui », then the arrows (CSS order; the DOM keeps the desktop order). */}
+          <div className="flex items-center gap-2.5 max-sm:order-1 max-sm:w-full">
+            {view !== "semaine" && <BackToWeek date={date} />}
+            <div
+              role="group"
+              aria-label="Affichage"
+              className="flex [border-radius:26px_20px_24px_22px] bg-brand-soft p-1 max-sm:grow"
+            >
+              {VIEWS.map((v) => (
+                <Link
+                  key={v}
+                  href={href(v, date)}
+                  aria-current={v === view ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-11 items-center px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-sm:flex-1 max-sm:justify-center max-sm:px-2",
+                    v === view
+                      ? "[border-radius:22px_16px_20px_18px/18px_22px_16px_20px] bg-revio-deep text-white"
+                      : "rounded-full text-revio-text-readable hover:bg-card/60",
+                  )}
+                >
+                  {VIEW_LABEL[v]}
+                </Link>
+              ))}
+            </div>
           </div>
-          <nav aria-label="Navigation de l'agenda" className="flex items-center gap-2.5">
+          <nav aria-label="Navigation de l'agenda" className="contents">
             <Link
               href={href(view, shiftDate(view, date, -1))}
               aria-label="Période précédente"
-              className={circle}
+              className={cn(circle, "max-sm:order-4")}
             >
               <ChevronLeft className="size-[18px]" aria-hidden />
             </Link>
             <Link
               href={href(view, today)}
-              className="flex min-h-11 items-center rounded-full border bg-card px-4 text-sm font-semibold outline-none hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="flex min-h-11 items-center rounded-full border bg-card px-4 text-sm font-semibold outline-none hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50 max-sm:order-3"
             >
               Aujourd&apos;hui
             </Link>
             <Link
               href={href(view, shiftDate(view, date, 1))}
               aria-label="Période suivante"
-              className={circle}
+              className={cn(circle, "max-sm:order-5")}
             >
               <ChevronRight className="size-[18px]" aria-hidden />
             </Link>
           </nav>
-          <Button asChild>
+          <Button asChild className="max-sm:order-2 max-sm:flex-1">
             <Link href="#ajouter">
               <Plus strokeWidth={2.4} aria-hidden /> Planifier une révision
             </Link>

@@ -53,3 +53,8 @@ Revio, pas une règle d'établissement.
 « binôme » (Sarah), « +30 XP » sur les créneaux, jokers de série, coches de validation des cours, heures d'examen, révision
 avec un binôme et suggestion de Revio dans la journée. Le fond est décrit dans `docs/SOON-BACKEND.md`. La flèche de retour des
 vues Jour et Mois est réelle (retour à la semaine).
+
+## Téléphone et titres des cartes (D-43)
+
+Sur téléphone : choix Jour / Semaine / Mois, puis « Planifier une révision » et « Aujourd'hui », puis les flèches. Une carte de révision écrit « Maths »
+et non « Révision Maths » (`domain/display.ts`, affichage seulement : le titre enregistré ne change pas, le mot reste dans le nom accessible de la carte).
