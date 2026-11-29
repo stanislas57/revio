@@ -13,7 +13,7 @@ import {
   type FreeSlot,
 } from "../domain/timetable";
 import { KIND_LABELS, type AgendaItem } from "../domain/types";
-import { cardClass, subTextClass, tintOf } from "./kind-style";
+import { cardClass, colorOf, subTextClass, tintOf } from "./kind-style";
 import { blobRadius, cardRadius } from "./organic";
 import { PlanSlots } from "./slot-button";
 
@@ -26,7 +26,7 @@ type Props = {
   today: string;
   nowMinutes: number;
   byDay: Map<string, AgendaItem[]>;
-  subjects: { id: string; name: string }[];
+  subjects: { id: string; name: string; color?: string | null }[];
   /** The free slots to suggest (dashed cards that plan a revision when pressed). */
   slots: FreeSlot[];
 };
@@ -186,7 +186,11 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                             tall ? "py-2.5" : "py-1.5",
                             current
                               ? "bg-card text-foreground shadow-[0_0_0_2px_var(--revio-social),0_10px_22px_rgba(225,29,143,0.16)]"
-                              : cardClass(item.kind, tintOf(item.subjectId, subjects)),
+                              : cardClass(
+                                  item.kind,
+                                  tintOf(item.subjectId, subjects),
+                                  colorOf(item.subjectId, subjects),
+                                ),
                             clash && !current && "ring-2 ring-destructive",
                           )}
                         >

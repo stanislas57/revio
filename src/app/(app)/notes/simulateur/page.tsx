@@ -6,31 +6,32 @@ import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { BackToNotes } from "@/modules/academic/components/back-to-notes";
 import { ConventionNote } from "@/modules/academic/components/priorities";
-import { ScenarioSimulator } from "@/modules/academic/components/scenario-simulator";
+import { RequiredGrade } from "@/modules/academic/components/required-grade";
+import { ScenariosWorkspace } from "@/modules/academic/components/scenarios-workspace";
 import { Simulator } from "@/modules/academic/components/simulator";
-import { buildDashboard } from "@/modules/academic/domain/dashboard";
-import { getAcademicSnapshot } from "@/modules/academic/server/queries";
+import { formatAverage1 } from "@/modules/academic/domain/format";
+import { loadNotesOverview } from "@/modules/academic/server/overview";
 import { deleteScenario, saveScenario } from "@/modules/academic/server/scenario-actions";
-import { listScenarios } from "@/modules/academic/server/scenarios";
-import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Simulateur et scénarios" };
 
 export default async function SimulatorPage() {
-  await requireUser();
-  const [snapshot, scenarios] = await Promise.all([getAcademicSnapshot(), listScenarios()]);
-  const dashboard = buildDashboard(snapshot);
-
+  const { snapshot, dashboard, scenarios } = await loadNotesOverview();
+  const subjects = dashboard.activeSubjects;
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <BackToNotes />
         <PageHeader
-          title="Simulateur"
-          description="Et si j'avais… au prochain contrôle ? Rien n'est enregistré."
+          title="Simulateur & scénarios"
+          description={
+            dashboard.overall === null
+              ? "Mes notes"
+              : `Mes notes · moyenne actuelle ${formatAverage1(dashboard.overall)}`
+          }
         />
       </div>
-      {dashboard.activeSubjects.length === 0 ? (
+      {subjects.length === 0 ? (
         <EmptyState
           icon={SlidersHorizontal}
           title="Il faut au moins une matière"
@@ -42,15 +43,25 @@ export default async function SimulatorPage() {
         </EmptyState>
       ) : (
         <>
-          <Simulator subjects={dashboard.activeSubjects} defaultTarget={snapshot.targetAverage} />
-          <section id="scenarios" aria-label="Scénarios" className="scroll-mt-20">
-            <ScenarioSimulator
-              subjects={dashboard.activeSubjects}
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div className="space-y-4">
+              <Simulator subjects={subjects} onSave={saveScenario} />
+              <details className="[border-radius:28px_22px_30px_24px/24px_30px_22px_28px] border bg-card px-5 py-3">
+                <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">
+                  Quelle note me faut-il pour atteindre un objectif ?
+                </summary>
+                <div className="pt-3">
+                  <RequiredGrade subjects={subjects} defaultTarget={snapshot.targetAverage} />
+                </div>
+              </details>
+            </div>
+            <ScenariosWorkspace
+              subjects={subjects}
               saved={scenarios}
               onSave={saveScenario}
               onDelete={deleteScenario}
             />
-          </section>
+          </div>
         </>
       )}
       <ConventionNote />

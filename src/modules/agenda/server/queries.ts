@@ -32,7 +32,7 @@ const examRow = z.object({
   title: z.string(),
   exam_on: z.string(),
 });
-const subjectRow = z.object({ id: z.string(), name: z.string() });
+const subjectRow = z.object({ id: z.string(), name: z.string(), color: z.string().nullable() });
 
 const EVENT_COLUMNS =
   "id, subject_id, title, kind, starts_on, last_on, start_time, end_time, recurrence, location, plan_status, plan_reason";
@@ -57,7 +57,7 @@ function toEvent(r: z.infer<typeof eventRow>): CalendarEvent {
 export type AgendaData = {
   events: CalendarEvent[];
   exams: ExamItem[];
-  subjects: { id: string; name: string }[];
+  subjects: { id: string; name: string; color: string | null }[];
 };
 
 /** Events overlapping [from, to], exams in the same range and the active subjects (RLS: owner only). */
@@ -76,7 +76,11 @@ export async function getAgendaData(from: string, to: string): Promise<AgendaDat
       .gte("exam_on", from)
       .lte("exam_on", to)
       .order("exam_on", { ascending: true }),
-    supabase.from("subjects").select("id, name").is("archived_at", null).order("name", { ascending: true }),
+    supabase
+      .from("subjects")
+      .select("id, name, color")
+      .is("archived_at", null)
+      .order("name", { ascending: true }),
   ]);
   if (events.error || exams.error || subjects.error) {
     throw new Error("Impossible de charger ton agenda.");

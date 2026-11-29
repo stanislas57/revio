@@ -13,3 +13,31 @@ matières, priorités, examens), `/notes/simulateur` (simulateur et scénarios),
 `/notes/importer` (importer un relevé, ajouter une matière). Aucune règle de calcul ne change : seuls l'emplacement et
 l'habillage (violet profond, cartes teintées, frise des examens) sont nouveaux. L'Accueil garde une carte « Mes notes » qui
 mène à `/notes`. Toujours affiché : les moyennes suivent la **convention Revio**, pas la règle officielle d'un établissement.
+
+## Écrans exacts du design (D-37)
+
+Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Détail :
+
+- **Mes notes** : moyenne générale (une décimale, convention Revio), courbe et « +0,4 depuis le 1er novembre » calculés à partir
+  des **notes datées** (`domain/overview.ts`, `overallTrend` : moyenne après chaque date), « Mention Bien à 0,2 pt » (repères du
+  bac 12 / 14 / 16, indicatif), prochain examen, liens, tableau des matières (barre d'objectif = moyenne ÷ objectif de la
+  matière, à défaut l'objectif général), « à travailler » = la moyenne la plus basse sous l'objectif (`focus-subject.ts`).
+  Les priorités affichent des **minutes suggérées pour aujourd'hui** : l'objectif quotidien réparti selon les priorités
+  (`allocateStudyTime`). Sur téléphone : six tuiles, une par écran (`/notes/matieres`, `priorites`, `examens`, `simulateur`,
+  `scenarios`, `temps`).
+- **Matière** : colonne `subjects.kind` (spécialité, tronc commun, option ; migration `20261129110000_subject_kind.sql`,
+  informatif, aucun calcul), couleur `subjects.color` (une des quatre du design) utilisée par l'**agenda** pour peindre les cours.
+- **Simulateur** : glisser la note du prochain contrôle (coefficient 1, sur 20) ; moyennes de la matière et générale, mention
+  suivante ; « Enregistrer comme scénario ». L'ancien « quelle note me faut-il » reste, replié.
+- **Scénarios** : piste de 10 à 18 avec la moyenne d'aujourd'hui et celle de chaque scénario **enregistré** (hypothèses de
+  notes, `projectScenario`) ; pas de « rythmes de révision » prévisionnels : Revio ne sait pas combien de points une heure de
+  travail fait gagner.
+- **Répartir mon temps** : minutes par matière (départ = priorités, objectif = objectif quotidien × 7), − / + par quart d'heure,
+  aperçu de la semaine (`domain/week-plan.ts`, conventions : 8 h–21 h, 3 h par jour au plus, après le dernier cours, jamais sur
+  un cours ni dans le passé, dimanche = repos), « Placer dans mon emploi du temps » (`server/plan-actions.ts` : événements
+  « révision », sans doublon si on appuie deux fois).
+- **Importer · ajouter** : zone de dépôt, « Prendre une photo », tableau de vérification (Lu / À vérifier) ; la logique de lecture
+  (D-34, D-35) n'a pas changé. Le formulaire d'ajout crée aussi le prochain examen s'il est donné.
+
+**Volontairement absent** (aucune donnée ne le permet) : « Prêt à 70 % » et heures des examens, bascule Trimestre / Année,
+« Envoyer depuis mon téléphone », « Appliquer le scénario réaliste », 3 rythmes de révision, « dérivées à revoir ».

@@ -21,11 +21,26 @@ export type Grade = {
   kind: GradeKind;
 };
 
+export const SUBJECT_KINDS = ["specialty", "core", "option"] as const;
+export type SubjectKind = (typeof SUBJECT_KINDS)[number];
+export const SUBJECT_KIND_LABELS: Record<SubjectKind, string> = {
+  specialty: "Spécialité",
+  core: "Tronc commun",
+  option: "Option",
+};
+/** The short tag written next to the name in the list (the design writes « Spé »). */
+export const SUBJECT_KIND_TAGS: Record<SubjectKind, string> = {
+  specialty: "Spé",
+  core: "TC",
+  option: "Option",
+};
+
 export type Subject = {
   id: string;
   name: string;
   coefficient: number;
   color: string | null;
+  kind: SubjectKind | null;
   teachingUnit: string | null;
   semester: string | null;
   targetAverage: number | null;

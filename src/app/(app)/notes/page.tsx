@@ -1,95 +1,120 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GraduationCap, Upload } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { ChunkyButton } from "@/components/revio/chunky-button";
-import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
-import { ExamsCard } from "@/modules/academic/components/exams-card";
-import { NotesHero } from "@/modules/academic/components/notes-hero";
+import { ExamsTimeline } from "@/modules/academic/components/exams-timeline";
+import { NotesHub } from "@/modules/academic/components/notes-hub";
+import { AverageCard, NextExamCard, NotesLinks } from "@/modules/academic/components/notes-hero";
 import { ConventionNote, Priorities } from "@/modules/academic/components/priorities";
-import { SubjectCard } from "@/modules/academic/components/subject-card";
+import { SubjectsSection } from "@/modules/academic/components/subjects-section";
 import { TargetForm } from "@/modules/academic/components/target-form";
-import { TemplateImport } from "@/modules/academic/components/template-import";
-import { buildDashboard } from "@/modules/academic/domain/dashboard";
-import { getAcademicSnapshot } from "@/modules/academic/server/queries";
-import { listScenarios } from "@/modules/academic/server/scenarios";
+import { formatShortDate } from "@/modules/academic/domain/dates";
+import { loadNotesOverview } from "@/modules/academic/server/overview";
 import { STUDY_LEVEL_LABELS } from "@/modules/profile/domain/education";
-import { loadMyEducation } from "@/modules/profile/server/school";
-import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Mes notes" };
 
 export default async function NotesPage() {
-  const { supabase, user } = await requireUser();
-  const [snapshot, scenarios, education] = await Promise.all([
-    getAcademicSnapshot(),
-    listScenarios(),
-    loadMyEducation(supabase, user.id),
-  ]);
-  const dashboard = buildDashboard(snapshot);
-  const names = new Map(snapshot.subjects.map((s) => [s.id, s.name]));
-  const archived = snapshot.subjects.filter((s) => s.archived);
+  const data = await loadNotesOverview();
+  const { snapshot, dashboard, scenarios, education, settings, trend, minutes, weeklyGoalMinutes } = data;
+  const lastGrade = dashboard.activeSubjects
+    .flatMap((s) => s.grades.map((g) => g.gradedOn))
+    .filter((d): d is string => d !== null)
+    .sort()
+    .pop();
   // The study level only when the person gave one (Mes informations): never guessed.
-  const description = education.studyLevel
-    ? `${STUDY_LEVEL_LABELS[education.studyLevel].label} · tes matières, tes moyennes, tes priorités`
-    : "Tes matières, tes moyennes, tes priorités.";
+  const eyebrow = [
+    education.studyLevel ? STUDY_LEVEL_LABELS[education.studyLevel].label : null,
+    lastGrade
+      ? `dernière note le ${formatShortDate(lastGrade)}`
+      : "tes matières, tes moyennes, tes priorités",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <div className="space-y-8">
-      <div>
-        <PageHeader title="Mes notes" description={description} />
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button asChild variant="outline" size="lg" className="min-h-11 border-dashed">
-            <Link href="/notes/importer#importer">
-              <Upload aria-hidden /> Importer un relevé
-            </Link>
-          </Button>
-          <ChunkyButton asChild size="lg" className="min-h-11">
-            <Link href="/notes/importer#ajouter-matiere">Ajouter une matière</Link>
-          </ChunkyButton>
-        </div>
-      </div>
-
-      <NotesHero dashboard={dashboard} scenarioCount={scenarios.length} />
-      <TargetForm target={snapshot.targetAverage} />
-
-      <section aria-labelledby="matieres" className="space-y-4">
-        <h2 id="matieres" className="text-xl font-extrabold">
-          Matières et notes
-        </h2>
-        {dashboard.activeSubjects.length === 0 ? (
+    <div className="space-y-6">
+      <PageHeader
+        title="Mes notes"
+        description={eyebrow}
+        actions={
           <>
-            <EmptyState
-              icon={GraduationCap}
-              title="Aucune matière pour l'instant"
-              description="Ajoute ta première matière, ou pars d'un exemple. Tes notes restent privées."
+            <Button
+              asChild
+              variant="outline"
+              className="min-h-12 [border-radius:26px_18px_24px_20px] border-2 border-dashed border-primary px-[18px] text-brand-text"
             >
-              <Button asChild className="min-h-11">
-                <Link href="/notes/importer#ajouter-matiere">Ajouter ma première matière</Link>
-              </Button>
-            </EmptyState>
-            {snapshot.subjects.length === 0 && <TemplateImport />}
+              <Link href="/notes/importer#importer">
+                <Upload aria-hidden /> Importer un relevé
+              </Link>
+            </Button>
+            <ChunkyButton
+              asChild
+              size="lg"
+              className="min-h-12 [border-radius:18px_26px_20px_24px] px-5 lg:hidden"
+            >
+              <Link href="/notes/ajouter">
+                <Plus aria-hidden /> Ajouter une matière
+              </Link>
+            </ChunkyButton>
+            <ChunkyButton
+              asChild
+              size="lg"
+              className="min-h-12 [border-radius:18px_26px_20px_24px] px-5 max-lg:hidden"
+            >
+              <Link href="/notes/importer#ajouter-matiere">
+                <Plus aria-hidden /> Ajouter une matière
+              </Link>
+            </ChunkyButton>
           </>
-        ) : (
-          dashboard.activeSubjects.map((s, i) => <SubjectCard key={s.id} subject={s} tint={i} />)
-        )}
-        {archived.length > 0 && (
-          <details className="space-y-3">
-            <summary className="cursor-pointer text-sm font-medium">
-              Matières archivées ({archived.length})
-            </summary>
-            <div className="mt-3 space-y-3">
-              {archived.map((s) => (
-                <SubjectCard key={s.id} subject={s} />
-              ))}
-            </div>
-          </details>
-        )}
+        }
+      />
+
+      {/* The average first (everywhere); the next exam and the shortcuts join it from 1024 px. */}
+      <section aria-label="Résumé de tes notes" className="grid gap-4 lg:grid-cols-3">
+        <AverageCard dashboard={dashboard} trend={trend} />
+        <div className="hidden lg:contents">
+          <NextExamCard dashboard={dashboard} />
+          <NotesLinks
+            scenarioCount={scenarios.length}
+            weeklyGoalMinutes={weeklyGoalMinutes}
+            hasSubjects={dashboard.activeSubjects.length > 0}
+          />
+        </div>
       </section>
 
-      <Priorities dashboard={dashboard} subjectNames={names} />
-      <ExamsCard exams={dashboard.upcomingExams} subjects={dashboard.activeSubjects} />
+      {dashboard.activeSubjects.length === 0 ? (
+        <SubjectsSection data={data} />
+      ) : (
+        <>
+          {/* Phone: one tile per screen. */}
+          <div className="lg:hidden">
+            <NotesHub data={data} />
+          </div>
+
+          {/* Web: everything at once, as in the design. */}
+          <div className="hidden space-y-5 lg:block">
+            <div className="flex items-start gap-[22px]">
+              <div className="min-w-0 flex-[999_1_520px]">
+                <SubjectsSection data={data} />
+              </div>
+              <div className="min-w-0 flex-[1_1_300px]">
+                <Priorities
+                  dashboard={dashboard}
+                  subjects={snapshot.subjects}
+                  minutes={minutes}
+                  dailyGoalMinutes={settings.dailyGoalMinutes}
+                />
+              </div>
+            </div>
+            <ExamsTimeline exams={dashboard.upcomingExams} subjects={dashboard.activeSubjects} />
+          </div>
+        </>
+      )}
+
+      <TargetForm target={snapshot.targetAverage} />
       <ConventionNote />
     </div>
   );
