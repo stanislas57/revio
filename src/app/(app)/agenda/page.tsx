@@ -81,28 +81,38 @@ export default async function AgendaPage({
         />
 
         {params.vue === "semaine" && (
-          <>
-            <SummaryCards
-              nextExam={upcoming[0] ?? null}
-              today={today}
-              week={{
-                done: revised?.complete ? revised.minutes : null,
-                planned: weekSummary.studyMinutes,
-                goal: settings.dailyGoalMinutes * 7,
-              }}
-              slots={slots}
-            />
-            <Legend />
-            <WeekGrid
-              from={from}
-              today={today}
-              nowMinutes={now.minutes}
-              byDay={byDay}
-              subjects={data.subjects}
-              slots={slots}
-            />
-            <AgendaSoonRow />
-          </>
+          // On a phone the week comes first, right under the controls (an overview of the whole week on the screen);
+          // the summary cards, then what is still to come, follow. From 640 px the order of the design.
+          <div className="flex flex-col gap-6">
+            <div className="max-sm:order-3">
+              <SummaryCards
+                nextExam={upcoming[0] ?? null}
+                today={today}
+                week={{
+                  done: revised?.complete ? revised.minutes : null,
+                  planned: weekSummary.studyMinutes,
+                  goal: settings.dailyGoalMinutes * 7,
+                }}
+                slots={slots}
+              />
+            </div>
+            <div className="max-sm:order-2">
+              <Legend />
+            </div>
+            <div className="max-sm:order-1">
+              <WeekGrid
+                from={from}
+                today={today}
+                nowMinutes={now.minutes}
+                byDay={byDay}
+                subjects={data.subjects}
+                slots={slots}
+              />
+            </div>
+            <div className="max-sm:order-4">
+              <AgendaSoonRow />
+            </div>
+          </div>
         )}
 
         {params.vue === "mois" && (

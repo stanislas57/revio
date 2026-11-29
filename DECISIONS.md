@@ -410,3 +410,13 @@ Revues lors de l'audit du 27/11/2026.
 - Contrôle natif (boutons radio dans des étiquettes) : le formulaire envoie toujours `subjectId`, le clavier et les lecteurs d'écran le connaissent. Le nom est
   toujours écrit (jamais la couleur seule) et reste complet dans l'infobulle quand il est coupé. Les durées reprennent le même style.
 - Aucune règle de la séance ni de l'XP ne change.
+
+### D-45 — Agenda : sur téléphone, toute la semaine tient dans l'écran (demandée par Charles le 29/11/2026, sans relecture de Stan)
+
+- Modèle repris : le **point de vue** d'un emploi du temps d'application mobile (vue d'ensemble de la semaine, sans défiler sur le côté), pas son dessin. Le design Revio reste.
+- Sous 640 px, la grille de la semaine est **7 colonnes égales** (`minmax(0, 1fr)`) à côté d'une colonne des heures étroite (« 8h »). Plus de largeur minimale
+  ni de région qui défile : rien ne dépasse à 375 px. Les cartes y montrent **le titre seulement** (9 px, coupé par mots, pas de césure forcée au milieu d'un nom
+  hors besoin) ; l'heure et le lieu restent sur la vue Jour et dans la fenêtre de modification. Les créneaux libres n'y montrent qu'un « + ».
+- La grille passe **en tête de page** sur téléphone (CSS `order`, le HTML garde l'ordre de l'ordinateur) ; la légende, les cartes de résumé et « bientôt » suivent.
+- Compromis assumé : à 9 px et 7 colonnes, un chevauchement de trois cours dans un même jour donne des cartes très étroites (le titre se coupe) ; le détail reste un appui plus loin.
+  Au-dessus de 640 px, rien ne change.

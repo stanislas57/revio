@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TriangleAlert } from "lucide-react";
+import { Plus, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { addDays, eachDay, formatLongDate, formatMonth, formatWeekdayShort } from "../domain/dates";
 import { displayTitle } from "../domain/display";
@@ -20,7 +20,12 @@ import { PlanSlots } from "./slot-button";
 
 /** One minute is one pixel: an hour is 60 px, as in the design. */
 const MINUTE_PX = 1;
-const COLUMNS = "grid grid-cols-[52px_repeat(7,minmax(0,1fr))] gap-2.5";
+/**
+ * On a phone the whole week stays on the screen (no sideways scrolling): a slim hour column and seven equal columns, with
+ * small text; the details of a card (hours, place) come with its day, one tap away. From 640 px the roomy grid of the design.
+ */
+const COLUMNS =
+  "grid grid-cols-[26px_repeat(7,minmax(0,1fr))] gap-px sm:grid-cols-[52px_repeat(7,minmax(0,1fr))] sm:gap-2.5";
 
 type Props = {
   from: string;
@@ -38,7 +43,7 @@ const shortDay = new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "
  * The week as in the design: one column per day with its dotted hours (one pixel a minute), the cards placed by
  * time with their own corners, the lilac and blush courses, the Deep Violet revisions, the day in progress ringed
  * in magenta, the « maintenant » line, the free slots as dashed cards, and the all-day tests above. A card leads
- * to its day, where an event is edited. On a narrow screen the grid scrolls sideways in its own region.
+ * to its day, where an event is edited. On a phone the whole week fits the screen (see COLUMNS).
  */
 export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Props) {
   const days = eachDay(from, addDays(from, 6));
@@ -61,13 +66,8 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
 
   return (
     <section aria-label="Semaine" className="space-y-3">
-      <div
-        role="region"
-        aria-label="Grille de la semaine, à faire défiler sur le côté si besoin"
-        tabIndex={0}
-        className="relative overflow-x-auto [border-radius:44px_34px_48px_38px/38px_46px_34px_44px] border bg-card px-5 pt-[22px] pb-[18px] shadow-[0_18px_44px_rgba(123,47,247,0.07)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      >
-        <div className="flex min-w-[860px] flex-col gap-3 text-left">
+      <div className="relative rounded-[28px] border bg-card px-1.5 pt-4 pb-3 shadow-[0_18px_44px_rgba(123,47,247,0.07)] sm:[border-radius:44px_34px_48px_38px/38px_46px_34px_44px] sm:px-5 sm:pt-[22px] sm:pb-[18px]">
+        <div className="flex flex-col gap-2 text-left sm:gap-3">
           <div className={cn(COLUMNS, "items-end")}>
             <span />
             {days.map((d, i) => {
@@ -79,30 +79,40 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                   key={d}
                   href={dayHref(d)}
                   aria-current={isToday ? "date" : undefined}
-                  className="flex flex-col items-center gap-1.5 [border-radius:22px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex min-w-0 flex-col items-center gap-1 [border-radius:22px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:gap-1.5"
                 >
                   <span
                     className={cn(
-                      "text-xs tracking-[0.06em] uppercase",
+                      "text-[9px] uppercase sm:text-xs sm:tracking-[0.06em]",
                       isToday ? "font-bold text-revio-social-text" : "text-revio-text-secondary",
                     )}
                   >
-                    {isToday ? "Aujourd'hui" : label}
+                    {isToday ? (
+                      <>
+                        <span className="sm:hidden">auj.</span>
+                        <span className="max-sm:hidden">Aujourd&apos;hui</span>
+                      </>
+                    ) : (
+                      label
+                    )}
                   </span>
                   <span
                     style={blobRadius(i)}
                     className={cn(
                       "relative grid place-items-center font-heading font-bold",
                       isToday
-                        ? "size-[50px] bg-revio-deep text-xl text-white"
-                        : cn("size-11 text-lg", weekend ? "bg-revio-social-soft" : "bg-brand-soft"),
+                        ? "size-8 bg-revio-deep text-sm text-white sm:size-[50px] sm:text-xl"
+                        : cn(
+                            "size-7 text-xs sm:size-11 sm:text-lg",
+                            weekend ? "bg-revio-social-soft" : "bg-brand-soft",
+                          ),
                     )}
                   >
                     {Number(d.slice(8))}
                     {isToday && (
                       <span
                         aria-hidden
-                        className="absolute top-0.5 right-0.5 size-2.5 rounded-full border-2 border-background bg-revio-social"
+                        className="absolute top-0 right-0 size-2 rounded-full border border-background bg-revio-social sm:top-0.5 sm:right-0.5 sm:size-2.5 sm:border-2"
                       />
                     )}
                   </span>
@@ -114,9 +124,15 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
 
           {hasAllDay && (
             <div className={COLUMNS}>
-              <span className="pt-1 text-right text-[11px] text-revio-text-secondary">Journée</span>
+              <span className="pt-1 text-right text-[11px] text-revio-text-secondary max-sm:sr-only">
+                Journée
+              </span>
               {days.map((d) => (
-                <ul key={d} aria-label={`Toute la journée, ${formatLongDate(d)}`} className="space-y-1 px-1">
+                <ul
+                  key={d}
+                  aria-label={`Toute la journée, ${formatLongDate(d)}`}
+                  className="min-w-0 space-y-1 px-px sm:px-1"
+                >
                   {(byDay.get(d) ?? [])
                     .filter((i) => i.startTime === null)
                     .map((i) => (
@@ -125,7 +141,7 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                           href={dayHref(d)}
                           style={cardRadius(n++)}
                           className={cn(
-                            "block truncate px-3 py-1.5 text-xs font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                            "block truncate px-0.5 py-1 text-[8px] font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:px-3 sm:py-1.5 sm:text-xs",
                             cardClass(i.kind),
                           )}
                         >
@@ -144,10 +160,12 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
               {hours.map((h) => (
                 <span
                   key={h}
-                  className="absolute right-1.5 text-[11px] text-revio-text-secondary tabular-nums"
+                  className="absolute right-0.5 text-[9px] text-revio-text-secondary tabular-nums sm:right-1.5 sm:text-[11px]"
                   style={{ top: (h - first) * 60 * MINUTE_PX - 7 }}
                 >
-                  {h}:00
+                  {h}
+                  <span className="max-sm:hidden">:00</span>
+                  <span className="sm:hidden">h</span>
                 </span>
               ))}
             </div>
@@ -161,7 +179,7 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                   key={d}
                   aria-label={formatLongDate(d)}
                   className={cn(
-                    "relative [border-radius:26px] [background-image:radial-gradient(circle,var(--revio-dots)_1.2px,transparent_1.6px)] [background-size:10px_60px] [background-position:0_-30px]",
+                    "relative min-w-0 [border-radius:10px] [background-image:radial-gradient(circle,var(--revio-dots)_1.2px,transparent_1.6px)] [background-size:10px_60px] [background-position:0_-30px] [--card-gap:1px] sm:[border-radius:26px] sm:[--card-gap:4px]",
                     isToday && "bg-brand-soft/60",
                   )}
                   style={{ height }}
@@ -184,16 +202,16 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                         style={{
                           top: (start - first * 60) * MINUTE_PX,
                           height: blockHeight,
-                          left: `calc(${(lane / lanes) * 100}% + 4px)`,
-                          width: `calc(${100 / lanes}% - 8px)`,
+                          left: `calc(${(lane / lanes) * 100}% + var(--card-gap))`,
+                          width: `calc(${100 / lanes}% - 2 * var(--card-gap))`,
                         }}
                       >
                         <Link
                           href={dayHref(d)}
                           style={cardRadius(index)}
                           className={cn(
-                            "box-border flex h-full flex-col gap-0.5 overflow-hidden px-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                            tall ? "py-2.5" : "py-1.5",
+                            "box-border flex h-full flex-col gap-0.5 overflow-hidden px-[3px] text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:px-3",
+                            tall ? "py-1 sm:py-2.5" : "py-0.5 sm:py-1.5",
                             current
                               ? "bg-card text-foreground shadow-[0_0_0_2px_var(--revio-social),0_10px_22px_rgba(225,29,143,0.16)]"
                               : cardClass(
@@ -207,7 +225,7 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                           {tall && (
                             <span
                               className={cn(
-                                "truncate text-[11px] tabular-nums",
+                                "truncate text-[11px] tabular-nums max-sm:hidden",
                                 current ? "font-bold text-revio-social-text" : subTextClass(item.kind),
                               )}
                             >
@@ -218,19 +236,20 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                           <span className="flex items-start gap-1 font-heading font-bold">
                             <span
                               className={cn(
-                                "min-w-0 text-[15px] leading-tight",
-                                (!tall || blockHeight < 70 || lanes > 1) && "truncate",
-                                !tall && "text-sm",
+                                "min-w-0 text-[9px] leading-[1.15] [overflow-wrap:anywhere] hyphens-auto sm:text-sm lg:text-[15px] lg:leading-tight",
+                                (!tall || blockHeight < 70 || lanes > 1) && "sm:truncate",
                               )}
                             >
                               {title}
                             </span>
-                            {clash && <TriangleAlert className="mt-0.5 size-3 shrink-0" aria-hidden />}
+                            {clash && (
+                              <TriangleAlert className="mt-0.5 size-2 shrink-0 sm:size-3" aria-hidden />
+                            )}
                           </span>
                           {tall && place && (
                             <span
                               className={cn(
-                                "truncate text-xs",
+                                "truncate text-xs max-sm:hidden",
                                 current ? "text-revio-text-readable" : subTextClass(item.kind),
                               )}
                             >
@@ -251,17 +270,20 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                     return (
                       <li
                         key={slot.startTime}
-                        className="absolute inset-x-1"
+                        className="absolute inset-x-px sm:inset-x-1"
                         style={{ top: (start - first * 60) * MINUTE_PX, height: 42 }}
                       >
                         <PlanSlots
                           slots={[slot]}
-                          className="box-border flex h-full w-full flex-col justify-center gap-0.5 [border-radius:22px_18px_24px_16px/18px_24px_16px_22px] border-2 border-dashed border-primary bg-card px-2.5 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                          className="box-border flex h-full w-full flex-col items-center justify-center gap-0.5 [border-radius:10px] border-[1.5px] border-dashed border-primary bg-card px-0.5 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:items-stretch sm:[border-radius:22px_18px_24px_16px/18px_24px_16px_22px] sm:border-2 sm:px-2.5"
                         >
-                          <span className="text-[11px] font-semibold text-brand-text">
+                          <Plus className="size-3.5 text-brand-text sm:hidden" aria-hidden />
+                          <span className="text-[11px] font-semibold text-brand-text max-sm:hidden">
                             {slot.startTime} · suggéré
                           </span>
-                          <span className="font-heading text-[13px] font-bold">Révision libre</span>
+                          <span className="font-heading text-[13px] font-bold max-sm:hidden">
+                            Révision libre
+                          </span>
                           <span className="sr-only">
                             {`Planifier une révision le ${shortDay.format(new Date(`${slot.date}T00:00:00Z`))} à ${slot.startTime}`}
                           </span>
@@ -272,12 +294,12 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
                   {isToday && nowMinutes >= first * 60 && nowMinutes <= last * 60 && (
                     <li
                       aria-hidden
-                      className="pointer-events-none absolute z-[2] h-4"
-                      style={{ top: (nowMinutes - first * 60) * MINUTE_PX - 8, left: -8, right: -4 }}
+                      className="pointer-events-none absolute right-[-1px] left-[-3px] z-[2] h-4 sm:right-[-4px] sm:left-[-8px]"
+                      style={{ top: (nowMinutes - first * 60) * MINUTE_PX - 8 }}
                     >
                       <span className="absolute top-[3px] left-0 size-2.5 rounded-full bg-revio-social shadow-[0_0_0_4px_rgba(225,29,143,0.2)]" />
                       <span className="absolute inset-x-1 top-[7px] h-0.5 rounded-full bg-revio-social" />
-                      <span className="absolute -top-4 right-0.5 [border-radius:10px_8px_10px_6px] bg-revio-social-text px-[7px] py-0.5 text-[11px] font-bold text-background tabular-nums">
+                      <span className="absolute -top-4 right-0.5 [border-radius:10px_8px_10px_6px] bg-revio-social-text px-1 py-0.5 text-[9px] font-bold text-background tabular-nums sm:px-[7px] sm:text-[11px]">
                         {toTime(nowMinutes)}
                       </span>
                     </li>
@@ -287,7 +309,7 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: Pr
             })}
           </div>
         </div>
-        <div className="mt-3.5 flex flex-wrap justify-between gap-2.5 px-1.5 text-xs text-revio-text-secondary">
+        <div className="mt-3 flex flex-wrap justify-between gap-2 px-1.5 text-[11px] text-revio-text-secondary sm:mt-3.5 sm:gap-2.5 sm:text-xs">
           <span>Tout vient de ton agenda : ce que tu y as saisi.</span>
           <span>
             {formatDuration(summary.classMinutes)} de cours · {formatDuration(summary.studyMinutes)} de
