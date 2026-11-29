@@ -401,3 +401,12 @@ Revues lors de l'audit du 27/11/2026.
   (« Révision », « Réviser », avec « de », « d' », « du ») ne part que si ce qui suit est **exactement le nom de la matière liée** à l'événement ; jamais
   dans « Révision du chapitre 3 », ni pour un « Révision » seul. La carte est déjà violet profond et annoncée « Révision » aux lecteurs d'écran.
 - Si les fondateurs préfèrent changer le titre enregistré, c'est un changement à part (`plan-actions.ts`, `planning/domain/generate.ts`, les créneaux libres).
+
+### D-44 — Réviser : les matières en petits carrés (demandée par Charles le 29/11/2026, sans relecture de Stan)
+
+- Le choix de la matière d'une séance Focus n'est plus une liste déroulante mais une grille de **petits carrés de 80 px** (nom en Space Grotesk, comme les
+  cartes du site ; point de la couleur de la matière), alignés à gauche : toutes les matières se voient d'un coup d'œil. « Aucune matière » est le premier
+  carré, choisi par défaut ; la matière reste facultative.
+- Contrôle natif (boutons radio dans des étiquettes) : le formulaire envoie toujours `subjectId`, le clavier et les lecteurs d'écran le connaissent. Le nom est
+  toujours écrit (jamais la couleur seule) et reste complet dans l'infobulle quand il est coupé. Les durées reprennent le même style.
+- Aucune règle de la séance ni de l'XP ne change.
