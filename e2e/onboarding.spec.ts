@@ -23,7 +23,7 @@ test.describe("onboarding after sign-up", () => {
     await page
       .getByLabel("E-mail")
       .fill(`onb-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`);
-    await page.getByLabel("Mot de passe").fill("test-password-1");
+    await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
     await page.getByRole("button", { name: "Créer mon compte" }).click();
   }
 

@@ -950,6 +950,36 @@ ok(
   await db.exec(`delete from auth.users where id='${E}'`);
 }
 
+// account directory (admin only)
+{
+  const list = `select * from public.admin_list_accounts()`;
+  ok("non-admin cannot list accounts", !!(await as(B, list)).error);
+  ok("anon cannot list accounts", !!(await as(null, list)).error);
+  ok(
+    "non-admin is_app_admin() is false",
+    (await as(B, `select public.is_app_admin() v`)).rows?.[0]?.v === false,
+  );
+  ok(
+    "a user cannot make themselves admin",
+    !!(await as(B, `insert into public.app_admins (user_id) values ('${B}')`)).error,
+  );
+  await db.exec(`insert into public.app_admins (user_id) values ('${C}')`);
+  const rows = (await as(C, list)).rows ?? [];
+  ok("admin lists every account", rows.length === 3);
+  ok(
+    "directory never exposes password, gender or grades",
+    rows.length > 0 && !Object.keys(rows[0]).some((k) => /password|gender|grade|subject/.test(k)),
+  );
+  ok("admin flag is returned", rows.find((r) => r.id === C)?.is_admin === true);
+  ok("B sees no admin rows", (await as(B, `select * from public.app_admins`)).rows.length === 0);
+  ok(
+    "admin cannot remove admins through the API",
+    !!(await as(C, `delete from public.app_admins`)).error ||
+      (await db.query(`select count(*)::int n from public.app_admins`)).rows[0].n === 1,
+  );
+  await db.exec(`delete from public.app_admins`);
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

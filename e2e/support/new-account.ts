@@ -15,7 +15,7 @@ export async function newAccountBeforeOnboarding(page: Page, prefix = "e2e"): Pr
   await page
     .getByLabel("E-mail")
     .fill(`${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`);
-  await page.getByLabel("Mot de passe").fill("test-password-1");
+  await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.getByLabel("Pseudo").fill(username);
   await page.getByRole("button", { name: "Continuer" }).click();

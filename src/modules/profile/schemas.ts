@@ -1,12 +1,30 @@
 import { z } from "zod";
+import { passwordIssues } from "./domain/password-policy";
 
+const emailSchema = z.email({ error: "Adresse e-mail invalide." }).max(254);
+
+/** Sign-in: no strength rule, so accounts created before the policy keep working. */
 export const credentialsSchema = z.object({
-  email: z.email({ error: "Adresse e-mail invalide." }).max(254),
+  email: emailSchema,
   password: z
     .string()
-    .min(8, { error: "Le mot de passe doit contenir au moins 8 caractères." })
-    .max(72, { error: "Mot de passe trop long." }),
+    .min(1, { error: "Saisis ton mot de passe." })
+    .max(200, { error: "Mot de passe trop long." }),
 });
+
+/** Sign-up: the password must satisfy the Revio password policy (see domain/password-policy.ts). */
+export const signUpSchema = z
+  .object({ email: emailSchema, password: z.string() })
+  .superRefine(({ email, password }, ctx) => {
+    const issues = passwordIssues(password, email);
+    if (issues.length > 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["password"],
+        message: `Mot de passe trop faible : ${issues.join(", ").toLowerCase()}.`,
+      });
+    }
+  });
 
 export type Credentials = z.infer<typeof credentialsSchema>;
 

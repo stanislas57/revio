@@ -4,19 +4,16 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/routes";
-import { credentialsSchema } from "../schemas";
+import { credentialsSchema, signUpSchema } from "../schemas";
 
 export type AuthFormState = { error?: string; info?: string } | undefined;
 
-function parse(formData: FormData) {
-  return credentialsSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
-  });
+function fields(formData: FormData) {
+  return { email: formData.get("email"), password: formData.get("password") };
 }
 
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  const parsed = parse(formData);
+  const parsed = credentialsSchema.safeParse(fields(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
   const supabase = await createClient();
@@ -37,7 +34,7 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
 }
 
 export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  const parsed = parse(formData);
+  const parsed = signUpSchema.safeParse(fields(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
   const origin = (await headers()).get("origin") ?? "";
@@ -46,7 +43,13 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     ...parsed.data,
     options: { emailRedirectTo: `${origin}/auth/callback` },
   });
-  if (error) return { error: "Inscription impossible pour le moment. Réessaie plus tard." };
+  if (error) {
+    // Supabase's own password policy (dashboard setting) may be stricter than ours.
+    if (error.code === "weak_password") {
+      return { error: "Mot de passe trop faible. Choisis-en un plus long et plus varié." };
+    }
+    return { error: "Inscription impossible pour le moment. Réessaie plus tard." };
+  }
 
   // Email confirmation disabled (local dev): the user is signed in directly.
   if (data.session) redirect("/accueil");

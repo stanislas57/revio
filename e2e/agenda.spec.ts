@@ -10,7 +10,7 @@ test("agenda: add, repeat, conflict, edit, views, delete", async ({ page }) => {
   await page
     .getByLabel("E-mail")
     .fill(`agenda-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`);
-  await page.getByLabel("Mot de passe").fill("test-password-1");
+  await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.getByLabel("Pseudo").fill(`ag_${Math.random().toString(36).slice(2, 10)}`);
   await page.getByRole("button", { name: "Continuer" }).click();

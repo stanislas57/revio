@@ -1,21 +1,28 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff, X } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PASSWORD_RULES, passwordIssues } from "@/modules/profile/domain/password-policy";
 import { signIn, signUp } from "@/modules/profile/server/auth-actions";
 
 export function AuthForm({ next }: { next?: string }) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [signInState, signInAction, signInPending] = useActionState(signIn, undefined);
   const [signUpState, signUpAction, signUpPending] = useActionState(signUp, undefined);
   const isSignIn = mode === "signin";
   const state = isSignIn ? signInState : signUpState;
   const pending = isSignIn ? signInPending : signUpPending;
+  const ruleLabels = new Set(PASSWORD_RULES.map((r) => r.label));
+  // Extra issues (common password, e-mail inside…) only once the basic rules pass, to keep the list calm.
+  const extraIssues = passwordIssues(password, email).filter((issue) => !ruleLabels.has(issue));
+  const signUpBlocked = !isSignIn && passwordIssues(password, email).length > 0;
 
   return (
     <Card className="w-full max-w-sm">
@@ -28,7 +35,15 @@ export function AuthForm({ next }: { next?: string }) {
           <input type="hidden" name="suite" value={next ?? ""} />
           <div className="space-y-2">
             <Label htmlFor="email">E-mail</Label>
-            <Input id="email" name="email" type="email" autoComplete="email" required />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Mot de passe</Label>
@@ -38,8 +53,10 @@ export function AuthForm({ next }: { next?: string }) {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete={isSignIn ? "current-password" : "new-password"}
-                minLength={8}
                 required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                aria-describedby={isSignIn ? undefined : "password-rules"}
                 className="pr-10"
               />
               <button
@@ -57,6 +74,34 @@ export function AuthForm({ next }: { next?: string }) {
                 )}
               </button>
             </div>
+            {!isSignIn && (
+              <ul id="password-rules" className="space-y-1 text-xs">
+                {PASSWORD_RULES.map((rule) => {
+                  const met = rule.test(password);
+                  return (
+                    <li
+                      key={rule.id}
+                      className={`flex items-center gap-1.5 ${met ? "text-foreground" : "text-muted-foreground"}`}
+                    >
+                      {met ? (
+                        <Check className="size-3.5 text-green-600" aria-hidden />
+                      ) : (
+                        <X className="size-3.5" aria-hidden />
+                      )}
+                      {rule.label}
+                      <span className="sr-only">{met ? " : respecté" : " : manquant"}</span>
+                    </li>
+                  );
+                })}
+                {password.length > 0 &&
+                  extraIssues.map((issue) => (
+                    <li key={issue} className="flex items-center gap-1.5 text-destructive">
+                      <X className="size-3.5" aria-hidden />
+                      {issue}
+                    </li>
+                  ))}
+              </ul>
+            )}
           </div>
           {state?.error && (
             <p role="alert" className="text-sm text-destructive">
@@ -68,7 +113,7 @@ export function AuthForm({ next }: { next?: string }) {
               {state.info}
             </p>
           )}
-          <Button type="submit" className="w-full" disabled={pending}>
+          <Button type="submit" className="w-full" disabled={pending || signUpBlocked}>
             {pending ? "Patiente…" : isSignIn ? "Se connecter" : "Créer mon compte"}
           </Button>
         </form>

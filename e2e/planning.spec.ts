@@ -11,7 +11,7 @@ test("planning: propose, accept, lock, replan keeps the locked session", async (
   await page
     .getByLabel("E-mail")
     .fill(`plan-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`);
-  await page.getByLabel("Mot de passe").fill("test-password-1");
+  await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.getByLabel("Pseudo").fill(`pl_${Math.random().toString(36).slice(2, 10)}`);
   await page.getByRole("button", { name: "Continuer" }).click();

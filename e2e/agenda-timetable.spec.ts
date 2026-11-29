@@ -30,7 +30,7 @@ const isoPlus = (days: number) => new Date(Date.now() + days * 86_400_000).toISO
 /** A signed-in account with a fixed week of events (Mon 7 Dec 2026) and a test in a few days. */
 async function seededAccount(page: Page) {
   const email = `tt-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
-  const password = "test-password-1";
+  const password = "Test-Orbite-2026!";
   const up = await api("/auth/v1/signup", { method: "POST", body: { email, password } });
   const token = up.access_token as string;
   await api(`/rest/v1/profiles?id=eq.${up.user.id}`, {

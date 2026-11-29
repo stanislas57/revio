@@ -12,7 +12,7 @@ async function newAccount(page: Page) {
   await page
     .getByLabel("E-mail")
     .fill(`first-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`);
-  await page.getByLabel("Mot de passe").fill("test-password-1");
+  await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.getByLabel("Pseudo").fill(`first_${Math.random().toString(36).slice(2, 10)}`);
   await page.getByRole("button", { name: "Continuer" }).click();

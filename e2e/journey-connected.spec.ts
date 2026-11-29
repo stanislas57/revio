@@ -30,7 +30,7 @@ async function signUpWithUsername(page: Page, username: string) {
   await page.goto("/connexion");
   await page.getByRole("button", { name: /Inscris-toi/ }).click();
   await page.getByLabel("E-mail").fill(`journey-${Date.now()}-${rand()}@example.test`);
-  await page.getByLabel("Mot de passe").fill("test-password-1");
+  await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL(/\/accueil/);
   // The username is asked on /social (or on a screen before the app, once that exists).

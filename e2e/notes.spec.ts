@@ -31,7 +31,7 @@ const isoPlus = (days: number) => new Date(Date.now() + days * 86_400_000).toISO
 /** A signed-in account with four subjects (overall average 13,80 on 20) and two exams. */
 async function accountWithNotes(page: Page) {
   const email = `notes-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
-  const password = "test-password-1";
+  const password = "Test-Orbite-2026!";
   const up = await api("/auth/v1/signup", { method: "POST", body: { email, password } });
   const token = up.access_token as string;
   await api(`/rest/v1/profiles?id=eq.${up.user.id}`, {
