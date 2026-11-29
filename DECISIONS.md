@@ -428,3 +428,5 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Réactions et commentaires** : bravo, éclair, cœur ; commentaires ouverts **avec** signalement, blocage, suppression, liens
   refusés et limite de 20 par 10 minutes. Masqué pour tous après 2 signalements. Aucune alerte automatique : relecture à la
   main dans Supabase. La flamme de la maquette correspond au bravo déjà en place.
+- **Rejoindre** : séance personnelle liée, pas de salon ; réglage « Accepter qu'on me rejoigne » activé par défaut ; si l'ami
+  arrête, la séance rejointe continue ; aucune XP nouvelle.

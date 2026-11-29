@@ -139,6 +139,15 @@ export async function getLiveFriends(): Promise<LiveFriend[]> {
     supabase,
     rows.map((r) => r.user_id),
   );
+  // Whether each friend accepts to be joined (their setting is private: one yes/no per friend).
+  const joinable = new Map(
+    await Promise.all(
+      [...new Set(rows.map((r) => r.user_id))].map(async (id) => {
+        const answer = await supabase.rpc("accepts_join", { p_user: id });
+        return [id, answer.data === true] as const;
+      }),
+    ),
+  );
   const serverNow = new Date().toISOString();
   return rows.flatMap((r) => {
     const profile = profiles.get(r.user_id);
@@ -153,6 +162,7 @@ export async function getLiveFriends(): Promise<LiveFriend[]> {
         pausedSeconds: r.paused_seconds,
         // D-16: friends never see a subject (private table); only posts may carry it, with opt-in.
         subjectName: null,
+        canJoin: joinable.get(r.user_id) === true,
         serverNow,
       },
     ];

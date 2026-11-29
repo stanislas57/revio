@@ -24,6 +24,8 @@ export type SettingsMessages = {
   shareByDefaultHelp: string;
   liveStatusTitle: string;
   liveStatusHelp: string;
+  allowJoinTitle: string;
+  allowJoinHelp: string;
   save: string;
   saving: string;
   saved: string;
@@ -65,6 +67,9 @@ const fr: SettingsMessages = {
   liveStatusTitle: "Montrer « en révision » à mes amis",
   liveStatusHelp:
     "Désactivé : tes amis ne voient pas que tu révises en ce moment. Ils voient seulement les séances terminées que tu as partagées.",
+  allowJoinTitle: "Accepter qu'on me rejoigne",
+  allowJoinHelp:
+    "Un ami qui te voit « en révision » peut lancer sa propre séance en même temps que la tienne. Tu es prévenu·e. Il ne voit pas ta matière.",
   save: "Enregistrer les réglages",
   saving: "Enregistrement…",
   saved: "Réglages enregistrés.",
@@ -117,6 +122,9 @@ const en: SettingsMessages = {
   liveStatusTitle: 'Show "studying now" to my friends',
   liveStatusHelp:
     "Off: your friends cannot see that you are studying right now. They only see the finished sessions you shared.",
+  allowJoinTitle: "Let friends join me",
+  allowJoinHelp:
+    'A friend who sees you "studying now" can start their own session at the same time. You are told. They do not see your subject.',
   save: "Save settings",
   saving: "Saving…",
   saved: "Settings saved.",
@@ -169,6 +177,9 @@ const es: SettingsMessages = {
   liveStatusTitle: "Mostrar «estudiando ahora» a mis amigos",
   liveStatusHelp:
     "Desactivado: tus amigos no ven que estás estudiando ahora. Solo ven las sesiones terminadas que compartiste.",
+  allowJoinTitle: "Permitir que se unan a mí",
+  allowJoinHelp:
+    "Un amigo que te ve «estudiando» puede empezar su propia sesión al mismo tiempo. Recibes un aviso. No ve tu asignatura.",
   save: "Guardar ajustes",
   saving: "Guardando…",
   saved: "Ajustes guardados.",

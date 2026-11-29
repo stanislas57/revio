@@ -34,6 +34,8 @@ le minimum.
 
 ## 3. « Rejoindre » un ami en séance
 
+> **Fait** (migration `20261129140000`).
+
 - Un ami en séance partagée (`getLiveFriends`) peut être rejoint : créer une séance Focus **liée** (`study_sessions.joined_from`) ou un
   « salon » léger. Les deux démarrent ensemble ; l'XP de chacun reste calculée par `finish_study_session` (rien de nouveau côté XP).
 - Cas à trancher : l'ami arrête avant ; le consentement de l'ami (« accepter qu'on me rejoigne », réglable dans Réglages).

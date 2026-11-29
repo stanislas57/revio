@@ -76,6 +76,7 @@ export function SettingsForm({ settings, locale = DEFAULT_LOCALE, onSave = updat
             autoPost: form.get("autoPost") === "on",
             shareSubjectInFeed: form.get("shareSubjectInFeed") === "on",
             showLiveStatus: form.get("showLiveStatus") === "on",
+            allowJoin: form.get("allowJoin") === "on",
             shareSessionsByDefault: form.get("shareSessionsByDefault") === "on",
           });
           setMessage(res.ok ? { ok: true, text: m.saved } : { ok: false, text: res.error.message });
@@ -147,6 +148,13 @@ export function SettingsForm({ settings, locale = DEFAULT_LOCALE, onSave = updat
           defaultChecked={settings.showLiveStatus}
           title={m.liveStatusTitle}
           help={m.liveStatusHelp}
+        />
+        <Toggle
+          id="allowJoin"
+          name="allowJoin"
+          defaultChecked={settings.allowJoin}
+          title={m.allowJoinTitle}
+          help={m.allowJoinHelp}
         />
       </fieldset>
 

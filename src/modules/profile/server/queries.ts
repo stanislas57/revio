@@ -13,11 +13,12 @@ const settingsRowSchema = z.object({
   auto_post: z.boolean(),
   share_subject_in_feed: z.boolean(),
   show_live_status: z.boolean(),
+  allow_join: z.boolean(),
   default_visibility: z.enum(["private", "friends"]),
 });
 
 export const SETTINGS_COLUMNS =
-  "timezone, daily_goal_minutes, auto_post, share_subject_in_feed, show_live_status, default_visibility";
+  "timezone, daily_goal_minutes, auto_post, share_subject_in_feed, show_live_status, allow_join, default_visibility";
 
 export function toUserSettings(row: z.infer<typeof settingsRowSchema>): UserSettings {
   return {
@@ -26,6 +27,7 @@ export function toUserSettings(row: z.infer<typeof settingsRowSchema>): UserSett
     autoPost: row.auto_post,
     shareSubjectInFeed: row.share_subject_in_feed,
     showLiveStatus: row.show_live_status,
+    allowJoin: row.allow_join,
     shareSessionsByDefault: row.default_visibility === "friends",
   };
 }

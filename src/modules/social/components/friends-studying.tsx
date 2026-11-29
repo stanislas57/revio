@@ -7,13 +7,13 @@ import { blobRadius, cardRadius } from "@/components/revio/organic-radius";
 import { clockOffsetMs, elapsedSeconds } from "@/modules/focus/domain/elapsed";
 import { useNow } from "@/modules/focus/components/use-now";
 import type { LiveFriend } from "../contracts";
-import { JoinButtonMock } from "./mock-social";
 import { initials, userLabel } from "../domain/names";
+import { JoinButton } from "./join-button";
 
 /**
  * « En révision maintenant » as in the design: a card per friend in a shared Focus session (a ring of one hour of study
  * around the initials, the name, the subject when the friend shares it, the minutes, the pink dot), a column of avatars
- * on a phone. The subject is never shown when it is not shared; nothing here joins the session.
+ * on a phone. The subject is never shown when it is not shared; the arrow starts your own session next to your friend's, when they accept it.
  */
 export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
   const now = useNow();
@@ -68,9 +68,11 @@ export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
                   {minutes} min{f.status === "paused" ? " (pause)" : ""}
                 </span>
               </span>
-              <span className="max-md:hidden md:ml-auto">
-                <JoinButtonMock name={name} />
-              </span>
+              {f.canJoin && (
+                <span className="md:ml-auto">
+                  <JoinButton sessionId={f.sessionId} name={name} />
+                </span>
+              )}
             </li>
           );
         })}
