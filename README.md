@@ -42,6 +42,10 @@ pages protégées restent inaccessibles.
 5. Limite à connaître : l'envoi d'e-mails par défaut de Supabase est très limité (quelques e-mails
    par heure). Pour la démo, on peut désactiver la confirmation d'e-mail (_Authentication > Providers >
    Email > Confirm email_), à décider entre fondateurs.
+6. Mots de passe : dans _Authentication > Providers > Email_, mettre la longueur minimale à 12 et exiger
+   minuscules, majuscules, chiffres et symboles (mêmes règles que le formulaire, D-35).
+7. Répertoire des comptes (`/admin/comptes`) : donner l'accès depuis le _SQL Editor_ avec
+   `insert into public.app_admins (user_id) select id from auth.users where email = '<e-mail>';`
 
 ### Option B — Supabase en local
 

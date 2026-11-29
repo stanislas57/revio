@@ -302,3 +302,22 @@ Revues lors de l'audit du 27/11/2026.
 - **Qualité limitée, dite à l'écran** : sur une vraie photo de relevé, l'essai du 29/11 a retrouvé environ une note
   sur deux. Les mots sont remis en lignes par leur position (un tableau est lu colonne par colonne), l'écran signale
   que le texte vient d'une image et le rend modifiable pour le corriger. Toujours une proposition à vérifier.
+
+### D-35 — Mots de passe renforcés et répertoire des comptes (demandé par Stan le 29/11/2026, sans relecture de Charles)
+
+- **Inscription** : 12 caractères minimum, une minuscule, une majuscule, un chiffre, un caractère spécial ; refus des
+  mots de passe courants (password, azerty, 123456…), de l'adresse e-mail, des espaces en bordure et d'un même
+  caractère répété 4 fois. Règles dans `src/modules/profile/domain/password-policy.ts`, vérifiées côté serveur (Zod)
+  et affichées en direct dans le formulaire. **La connexion ne les applique pas** : les comptes existants (dont
+  `demo-alice` / `demo-bob`) continuent de fonctionner.
+- **À faire aussi dans Supabase** (sinon l'API Auth accepte encore 6 caractères en direct) : Authentication > Sign In
+  / Providers > Email > Minimum password length = 12 et « Password requirements » = lettres minuscules, majuscules,
+  chiffres et symboles. Gratuit. La protection contre les mots de passe divulgués (HaveIBeenPwned) est réservée à
+  l'offre Pro : non activée.
+- **Répertoire des comptes** `/admin/comptes`, réservé aux lignes de `public.app_admins` (404 pour les autres). Il
+  passe par la fonction `admin_list_accounts()` (security definer) : **aucune clé secrète** n'est nécessaire. Il
+  affiche e-mail, pseudo, nom, établissement, niveau, dates d'inscription et de dernière connexion, e-mail confirmé ;
+  jamais les mots de passe (Supabase ne garde qu'une empreinte bcrypt), les notes, les matières ni le genre.
+- **Donner l'accès** : dans le SQL Editor de Supabase,
+  `insert into public.app_admins (user_id) select id from auth.users where email = '<e-mail>';`
+  Personne ne peut s'ajouter depuis l'application (aucun droit d'écriture sur la table).

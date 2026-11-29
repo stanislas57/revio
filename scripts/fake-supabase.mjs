@@ -23,6 +23,7 @@
 //   that user only, the `user_education` table behaves as on a database where the study_level / gender migration
 //   was never applied ("missing-columns": reads of those columns and writes carrying them fail with the real
 //   PostgREST errors) or as if it were down ("all": every request fails).
+//   And POST /__test/make-admin {"username": "…"}: adds that user to public.app_admins (account directory).
 //   Off by default; it exists only in this fake server (the app has no test hook at all).
 // Then in .env.local: NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:<port>
 //                     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=local-fake-key
@@ -149,7 +150,8 @@ async function handleAuth(method, path, url, body, bearer) {
       return authError(422, "user_already_exists", "User already registered");
     const id = randomUUID();
     await db.query(
-      `insert into auth.users (id, email, encrypted_password, raw_user_meta_data) values ($1, $2, $3, $4)`,
+      `insert into auth.users (id, email, encrypted_password, raw_user_meta_data, email_confirmed_at, last_sign_in_at)
+        values ($1, $2, $3, $4, now(), now())`,
       [id, email, hashPassword(password), JSON.stringify(body.data ?? {})],
     );
     return [200, session(await findUser("id", id))];
@@ -165,6 +167,7 @@ async function handleAuth(method, path, url, body, bearer) {
       );
       if (!row || !checkPassword(String(body.password ?? ""), row.encrypted_password))
         return authError(400, "invalid_credentials", "Invalid login credentials");
+      await db.query(`update auth.users set last_sign_in_at = now() where id = $1`, [row.id]);
       return [200, session(row)];
     }
     if (grant === "refresh_token") {
@@ -473,6 +476,15 @@ const server = createServer(async (req, res) => {
       if (mode === "none") BROKEN_EDUCATION.delete(id);
       else BROKEN_EDUCATION.set(id, mode);
       return send(res, 200, { id, mode });
+    }
+    if (TEST_CLOCK && url.pathname === "/__test/make-admin" && method === "POST") {
+      // Same as the founders' manual SQL insert into public.app_admins (the API never allows it).
+      if (typeof body?.username !== "string") throw new RestError(400, "FAKE001", "username is required");
+      const found = await db.query(`select id from public.profiles where username = $1`, [body.username]);
+      const id = found.rows[0]?.id;
+      if (!id) throw new RestError(404, "FAKE002", "unknown username");
+      await db.query(`insert into public.app_admins (user_id) values ($1) on conflict do nothing`, [id]);
+      return send(res, 200, { id });
     }
     if (url.pathname === "/health") return send(res, 200, { ok: true });
     return send(res, 404, { message: `Fake Supabase: ${method} ${url.pathname} not supported` });

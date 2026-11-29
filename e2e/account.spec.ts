@@ -11,7 +11,7 @@ async function signUp(page: import("@playwright/test").Page, tag: string) {
   await page.goto("/connexion");
   await page.getByRole("button", { name: /Inscris-toi/ }).click();
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Mot de passe").fill("test-password-1");
+  await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.getByLabel("Pseudo").fill(`${tag}_${Math.random().toString(36).slice(2, 10)}`);
   await page.getByRole("button", { name: "Continuer" }).click();
@@ -75,7 +75,7 @@ test("export contains only my data, then deleting the account removes it", async
   await page.goto("/profil");
   await expect(page).toHaveURL(/\/connexion/);
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Mot de passe").fill("test-password-1");
+  await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/connexion/);
   // Not getByRole("alert"): Next's route announcer has the same role once a client-side navigation happened.
