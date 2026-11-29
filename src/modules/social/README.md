@@ -116,3 +116,12 @@ fin, une fois par fiche et par personne (`sheet:<fiche>:<personne>`), 3 fiches r
 savoir si les cartes ont été lues** : ces limites bornent l'abus (au pire 120 XP par jour) sans l'empêcher. « Révisée par N
 amis » est un nombre seul. Signalement : comme pour les commentaires (masquée pour qui signale, puis pour tous après 2 ;
 relecture à la main : tables `sheet_reports` et `study_sheets`). Aucune importation depuis les matières, notes ou documents.
+
+## Duel express (migration `20261129180000_social_duels.sql`)
+
+`/social/duels` : défier un ami sur une fiche que **les deux** peuvent lire (5 cartes et 4 réponses différentes au moins). La
+base tire 5 questions ; chacune a la réponse de sa carte et 3 réponses d'autres cartes. Chacun joue quand il veut pendant 48 h ;
+la bonne réponse ne sort de la base qu'après le choix, les points sont comptés par la base, et le score de l'autre n'apparaît
+qu'une fois ses 5 réponses données. « Prendre ma revanche » = nouveau duel. Un duel ouvert par paire, 10 lancés par jour.
+**Pas d'XP** : les deux peuvent lire la fiche, c'est un jeu, pas un examen. Pas de chronomètre par question. Retirer l'ami ou
+supprimer la fiche supprime les duels. Conventions Revio.

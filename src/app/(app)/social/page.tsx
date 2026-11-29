@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, BookOpen, Medal, UserRound, Users } from "lucide-react";
+import { Bell, BookOpen, Medal, Swords, UserRound, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { NotImplemented } from "@/components/states/not-implemented";
@@ -14,12 +14,16 @@ import { FriendList } from "@/modules/social/components/friend-list";
 import { FriendRequests } from "@/modules/social/components/friend-requests";
 import { FriendSearch } from "@/modules/social/components/friend-search";
 import { FriendsStudying } from "@/modules/social/components/friends-studying";
-import { DuelMock, LeagueMock } from "@/modules/social/components/mock-social";
+import { LeagueMock } from "@/modules/social/components/mock-social";
 import { GroupCard } from "@/modules/social/components/group-card";
 import { GroupsPanel } from "@/modules/social/components/groups-panel";
 import { listMyGroups } from "@/modules/social/server/groups";
 import { BuddyCard } from "@/modules/social/components/buddy-card";
 import { getBuddyState } from "@/modules/social/server/buddy";
+import { DuelCard } from "@/modules/social/components/duel-card";
+import { RematchButton } from "@/modules/social/components/duel-controls";
+import { duelPhase, featuredDuel } from "@/modules/social/domain/duels";
+import { listDuels } from "@/modules/social/server/duels";
 import { LeaderboardCard } from "@/modules/social/components/leaderboard/leaderboard-card";
 import { SectionLinks } from "@/modules/social/components/section-links";
 import { ShareInvite } from "@/modules/social/components/share-invite";
@@ -49,19 +53,22 @@ export default async function SocialPage({
     first(raw.onglet) === "classe" ? "classe" : first(raw.onglet) === "groupes" ? "groupes" : "amis";
   const q = (first(raw.q) ?? "").trim().slice(0, 24);
 
-  const [profile, feed, live, friends, requests, unread, board, blocked, groups, buddy] = await Promise.all([
-    getMyProfile(),
-    getFeed(),
-    getLiveFriends(),
-    listFriends(),
-    listFriendRequests(),
-    countUnreadNotifications(),
-    // The ranking card is a bonus: if it cannot be read, the rest of the page still opens.
-    getWeeklyLeaderboard().catch(() => null),
-    listBlockedUsers(),
-    listMyGroups(),
-    getBuddyState(),
-  ]);
+  const [profile, feed, live, friends, requests, unread, board, blocked, groups, buddy, duels] =
+    await Promise.all([
+      getMyProfile(),
+      getFeed(),
+      getLiveFriends(),
+      listFriends(),
+      listFriendRequests(),
+      countUnreadNotifications(),
+      // The ranking card is a bonus: if it cannot be read, the rest of the page still opens.
+      getWeeklyLeaderboard().catch(() => null),
+      listBlockedUsers(),
+      listMyGroups(),
+      getBuddyState(),
+      listDuels(),
+    ]);
+  const duel = featuredDuel(duels);
   const myGroups = groups.filter((g) => g.status === "member");
   const groupInvites = groups.length - myGroups.length;
   const search = q.length >= 3 ? await searchUsers(q) : null;
@@ -142,18 +149,17 @@ export default async function SocialPage({
                 )}
               </section>
 
-              <section className="space-y-3" aria-labelledby="soon-title">
-                <div>
-                  <h2 id="soon-title" className="font-heading text-xl font-bold">
-                    Bientôt dans ton fil
-                  </h2>
-                  <p className="text-sm text-revio-text-readable">
-                    Un exemple de ce qui arrive : le duel express. Rien ici n&apos;est réel pour
-                    l&apos;instant.
-                  </p>
-                </div>
-                <DuelMock />
-              </section>
+              {duel && (
+                <DuelCard duel={duel} me={profile}>
+                  {duelPhase(duel) === "to_play" ? (
+                    <Button asChild className="min-h-11 self-start bg-revio-deep px-5 text-white">
+                      <Link href={`/social/duels/${duel.id}`}>Jouer</Link>
+                    </Button>
+                  ) : (
+                    <RematchButton opponentId={duel.other.id} sheetId={duel.sheetId} />
+                  )}
+                </DuelCard>
+              )}
 
               {incoming.length > 0 && (
                 <section className="space-y-3" aria-labelledby="received-title">
@@ -233,6 +239,12 @@ export default async function SocialPage({
                     title: "Fiches",
                     description: "Écrire une fiche et réviser celles de tes amis.",
                     icon: BookOpen,
+                  },
+                  {
+                    href: "/social/duels",
+                    title: "Duels",
+                    description: "5 questions d'une fiche, contre un ami.",
+                    icon: Swords,
                   },
                   {
                     href: "/social/classement",

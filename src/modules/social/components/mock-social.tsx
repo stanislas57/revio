@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { MockBadge } from "@/components/states/not-implemented";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * The blocks of the Social design that have no table or server yet (duel, league). They are
+ * The blocks of the Social design that have no table or server yet (the league). It is
  * shown as in the design with SAMPLE content, each marked « Données d'exemple », and every control is off: nothing here
  * reads or writes anything. Stan wires them to real data (docs/SOCIAL-BACKEND.md); the markup is meant to stay.
  */
@@ -23,48 +22,6 @@ function Frame({ label, className, children }: { label: string; className: strin
       </div>
       {children}
     </div>
-  );
-}
-
-const off = "pointer-events-none";
-
-/** A friend who beat you at a quick duel. */
-export function DuelMock() {
-  return (
-    <Frame
-      label="Duel express"
-      className="[border-radius:36px_28px_34px_30px/30px_36px_28px_34px] bg-revio-blush p-5"
-    >
-      <div>
-        <p className="text-[15px] font-bold text-foreground">Duel express · Histoire</p>
-        <p className="text-[13px] text-revio-text-readable">Nour t&apos;a battu·e il y a 1 h</p>
-      </div>
-      <div className="flex items-center justify-center gap-[18px] text-foreground">
-        {[
-          { i: "NK", s: "5/5" },
-          { i: "IN", s: "4/5" },
-        ].map((p, k) => (
-          <span key={p.i} className="flex items-center gap-[18px]">
-            {k === 1 && <span className="text-[13px] text-revio-text-readable">contre</span>}
-            <span className="flex flex-col items-center gap-1">
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-12 place-items-center [border-radius:55%_45%_52%_48%/48%_54%_46%_52%] text-sm font-bold",
-                  k ? "bg-revio-lilac" : "bg-background",
-                )}
-              >
-                {p.i}
-              </span>
-              <strong className="font-heading text-[22px]">{p.s}</strong>
-            </span>
-          </span>
-        ))}
-      </div>
-      <Button type="button" disabled className={cn("min-h-11 self-start bg-revio-deep px-5 text-white", off)}>
-        Prendre ma revanche
-      </Button>
-    </Frame>
   );
 }
 

@@ -1700,6 +1700,134 @@ ok(
   );
 }
 
+// Social: express duel. I1 and I2 are friends; I3 owns a sheet and is friends with I1 only; I4 is a stranger.
+{
+  const [I1, I2, I3, I4] = [1, 2, 3, 4].map((n) => `00000000-0000-0000-0000-00000000e0e${n}`);
+  for (const [i, id] of [I1, I2, I3, I4].entries()) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `duel${i}@x.fr`]);
+  }
+  for (const [x, y] of [
+    [I1, I2],
+    [I1, I3],
+  ]) {
+    await db.query(
+      `insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`,
+      [x, y],
+    );
+  }
+  const sheetOf = async (uid, cards) =>
+    (await as(uid, `select create_study_sheet('Histoire', '', $1::jsonb) id`, [JSON.stringify(cards)]))
+      .rows[0].id;
+  const six = Array.from({ length: 6 }, (_, i) => ({ front: `q${i}`, back: `a${i}` }));
+  const sheet = await sheetOf(I1, six);
+  const same = await sheetOf(
+    I1,
+    Array.from({ length: 6 }, (_, i) => ({ front: `q${i}`, back: `a${i % 3}` })),
+  );
+  const small = await sheetOf(I1, six.slice(0, 4));
+  const third = await sheetOf(I3, six);
+  const duel = (uid, opponent, s) => as(uid, `select create_duel($1, $2) id`, [opponent, s]);
+  const question = async (uid, id) => as(uid, `select * from duel_question($1)`, [id]);
+  const answer = (uid, id, position, choice) =>
+    as(uid, `select answer_duel($1, $2, $3) r`, [id, position, choice]);
+  const mine = async (uid, id) => (await as(uid, `select * from my_duels()`)).rows.find((r) => r.id === id);
+  const rightChoice = async (id, position) =>
+    (await db.query(`select correct from duel_rounds where duel_id=$1 and position=$2`, [id, position]))
+      .rows[0].correct;
+
+  ok("cannot challenge a stranger", !!(await duel(I1, I4, sheet)).error);
+  ok("anon cannot create a duel", !!(await duel(null, I2, sheet)).error);
+  ok("a sheet under 5 cards is refused", !!(await duel(I1, I2, small)).error);
+  ok("a sheet with fewer than 4 different answers is refused", !!(await duel(I1, I2, same)).error);
+  ok("a sheet the opponent cannot read is refused", !!(await duel(I1, I2, third)).error);
+  ok("a sheet the challenger cannot read is refused", !!(await duel(I2, I1, third)).error);
+  const d = (await duel(I2, I1, sheet)).rows?.[0]?.id;
+  ok("a duel on the opponent's sheet starts", !!d);
+  ok("one open duel per pair, either way", !!(await duel(I1, I2, sheet)).error);
+  ok(
+    "the opponent is notified",
+    (await as(I1, `select * from notifications where kind='duel_request'`)).rows.length === 1,
+  );
+  ok("the right answers cannot be read", !!(await as(I2, `select * from duel_rounds`)).error);
+  const rounds = (await db.query(`select * from duel_rounds where duel_id=$1 order by position`, [d])).rows;
+  ok(
+    "5 questions, 4 different choices, the right one at its place",
+    rounds.length === 5 &&
+      rounds.every(
+        (r) => new Set(r.choices).size === 4 && r.choices[r.correct] === r.question.replace("q", "a"),
+      ) &&
+      new Set(rounds.map((r) => r.question)).size === 5,
+  );
+  ok(
+    "a third person sees nothing and cannot play",
+    (await as(I3, `select * from duels`)).rows.length === 0 &&
+      !!(await question(I3, d)).error &&
+      !!(await answer(I3, d, 1, 0)).error,
+  );
+  const q1 = (await question(I2, d)).rows?.[0];
+  ok("the question carries no right answer", q1?.position === 1 && !("correct" in q1));
+  ok("cannot skip a question", !!(await answer(I2, d, 2, 0)).error);
+  ok("an invalid choice is rejected", !!(await answer(I2, d, 1, 4)).error);
+  ok(
+    "client cannot write an answer or a score",
+    !!(
+      await as(
+        I2,
+        `insert into duel_answers (duel_id, user_id, position, choice, is_correct) values ($1, '${I2}', 1, 0, true)`,
+        [d],
+      )
+    ).error,
+  );
+  ok(
+    "the database says whether it is right",
+    (await answer(I2, d, 1, await rightChoice(d, 1))).rows?.[0]?.r === true,
+  );
+  ok("a question cannot be answered twice", !!(await answer(I2, d, 1, 0)).error);
+  for (let p = 2; p <= 5; p++) await answer(I2, d, p, await rightChoice(d, p));
+  const waiting = await mine(I1, d);
+  ok(
+    "the other score stays hidden until I finish",
+    waiting.other_answered === 5 && waiting.other_score === null,
+  );
+  ok("a player reads only their own answers", (await as(I1, `select * from duel_answers`)).rows.length === 0);
+  for (let p = 1; p <= 5; p++) await answer(I1, d, p, ((await rightChoice(d, p)) + (p === 1 ? 1 : 0)) % 4);
+  const done = await mine(I1, d);
+  ok(
+    "scores are counted by the database",
+    done.my_score === 4 && done.other_score === 5 && done.finished_at !== null,
+  );
+  ok(
+    "no XP for a duel",
+    (await db.query(`select count(*)::int n from xp_transactions where user_id in ($1, $2)`, [I1, I2]))
+      .rows[0].n === 0,
+  );
+  ok(
+    "the first player is told it is finished",
+    (await as(I2, `select * from notifications where kind='duel_finished'`)).rows.length === 1,
+  );
+
+  const rematch = (await duel(I1, I2, sheet)).rows?.[0]?.id;
+  ok("a rematch is a new duel", !!rematch && rematch !== d);
+  await db.query(`update duels set expires_at = now() - interval '1 minute' where id=$1`, [rematch]);
+  ok("an expired duel cannot be played", !!(await answer(I1, rematch, 1, 0)).error);
+  ok("a third person cannot delete a duel", !!(await as(I3, `select delete_duel($1)`, [rematch])).error);
+  ok("a player deletes it", !(await as(I2, `select delete_duel($1)`, [rematch])).error);
+  await db.query(`delete from friendships where requester_id=$1 and addressee_id=$2`, [I1, I2]);
+  ok(
+    "ending the friendship removes the duels",
+    (await db.query(`select count(*)::int n from duels`)).rows[0].n === 0,
+  );
+  await db.query(`delete from auth.users where id in ($1, $2, $3, $4)`, [I1, I2, I3, I4]);
+  ok(
+    "deleting the accounts leaves no duel data",
+    (
+      await db.query(
+        `select (select count(*) from duels) + (select count(*) from duel_rounds) + (select count(*) from duel_answers) n`,
+      )
+    ).rows[0].n == 0,
+  );
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

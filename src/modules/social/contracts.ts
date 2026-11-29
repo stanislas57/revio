@@ -107,7 +107,9 @@ export type NotificationKind =
   | "session_joined"
   | "group_invite"
   | "buddy_request"
-  | "buddy_accepted";
+  | "buddy_accepted"
+  | "duel_request"
+  | "duel_finished";
 
 export type NotificationItem = {
   id: string;
@@ -173,3 +175,23 @@ export type SheetSummary = {
 };
 
 export type SheetDetail = SheetSummary & { cards: { position: number; front: string; back: string }[] };
+
+export type Duel = {
+  id: Uuid;
+  sheetId: Uuid;
+  /** The sheet's subject, or its title. */
+  title: string;
+  other: PublicUser;
+  iChallenged: boolean;
+  myAnswered: number;
+  myScore: number;
+  otherAnswered: number;
+  /** null until the caller has answered every question. */
+  otherScore: number | null;
+  createdAt: IsoDateTime;
+  expiresAt: IsoDateTime;
+  finishedAt: IsoDateTime | null;
+};
+
+/** Never carries the right choice. */
+export type DuelQuestion = { position: number; question: string; choices: string[] };
