@@ -217,7 +217,7 @@ export default async function SocialPage({
               />
               <SectionLinks
                 single
-                label="Notifications, fiches, classement et exemple de profil"
+                label="Notifications, classement et exemple de profil"
                 links={[
                   {
                     href: "/social/notifications",
