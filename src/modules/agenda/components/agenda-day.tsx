@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatLongDate } from "../domain/dates";
+import { displayTitle } from "../domain/display";
 import { durationMinutes, formatDuration, itemState, lunchBreak, progress } from "../domain/timetable";
 import { KIND_LABELS, PLAN_STATUS_LABELS, type AgendaItem, type CalendarEvent } from "../domain/types";
 import { deleteEvent } from "../server/actions";
@@ -145,7 +146,7 @@ export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, s
                         </span>
                       </p>
                       <p className="font-heading text-[15px] leading-snug font-bold break-words">
-                        {item.title}
+                        {displayTitle(item, subjects)}
                       </p>
                     </div>
                     {now && (

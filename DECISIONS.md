@@ -390,3 +390,14 @@ Revues lors de l'audit du 27/11/2026.
   cartes (projection de leurs hypothèses). **Aucune prévision** : Revio ne sait pas combien de points une heure de travail fait gagner.
   Les « 3 rythmes » restent des exemples marqués « Données d'exemple ».
 - Une carte « note à obtenir » ouvre le simulateur sur cette matière et cette note (`?matiere=…&note=…`). Aucune règle de calcul ne change.
+
+### D-43 — Agenda sur téléphone, et titre des cartes de révision en affichage seulement (demandée par Charles le 29/11/2026, sans relecture de Stan)
+
+- **Téléphone** : au-dessus du calendrier, l'ordre est le choix Jour / Semaine / Mois, puis « Planifier une révision » et « Aujourd'hui » côte à
+  côte, puis les flèches (ordre obtenu par le CSS ; le HTML garde l'ordre de l'ordinateur). Vérifié à 375 px, rien ne déborde.
+- **Titre « Révision {matière} »** : le mot est retiré **à l'affichage seulement** (`domain/display.ts`), pas dans le titre enregistré. Raisons :
+  aucun événement existant n'est réécrit ni migré ; un titre tapé à la main est respecté ; le planning et « Placer dans mon emploi du temps »
+  continuent d'enregistrer « Réviser Maths » / « Révision Maths » ; modifier ou supprimer un événement montre toujours son vrai titre. Le préfixe
+  (« Révision », « Réviser », avec « de », « d' », « du ») ne part que si ce qui suit est **exactement le nom de la matière liée** à l'événement ; jamais
+  dans « Révision du chapitre 3 », ni pour un « Révision » seul. La carte est déjà violet profond et annoncée « Révision » aux lecteurs d'écran.
+- Si les fondateurs préfèrent changer le titre enregistré, c'est un changement à part (`plan-actions.ts`, `planning/domain/generate.ts`, les créneaux libres).

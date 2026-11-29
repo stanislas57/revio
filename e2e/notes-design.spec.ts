@@ -78,5 +78,6 @@ test("time split: the week is laid out, then placed in the agenda", async ({ pag
   await expect(page.getByRole("button", { name: "Placer dans mon emploi du temps" })).toBeDisabled();
   await page.getByRole("link", { name: "Voir ma semaine" }).click();
   await expect(page).toHaveURL(/\/agenda\?vue=semaine/);
-  await expect(page.getByRole("link", { name: /Révision Maths/ }).first()).toBeVisible();
+  // The card writes « Maths » (a revision is a Deep Violet card, labelled « Révision » for screen readers).
+  await expect(page.getByRole("link", { name: /Maths.*Révision/ }).first()).toBeVisible();
 });

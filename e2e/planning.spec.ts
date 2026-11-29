@@ -30,7 +30,8 @@ test("planning: propose, accept, lock, replan keeps the locked session", async (
     timeZone: "Europe/Paris",
   });
   await page.goto(`/agenda?vue=jour&date=${tomorrow}`);
-  const session = page.getByRole("listitem").filter({ hasText: "Réviser Maths" });
+  // The card writes « Maths » (the stored title « Réviser Maths » stays in the buttons' names).
+  const session = page.getByRole("listitem").filter({ hasText: "Maths" });
   await expect(session).toHaveCount(1);
   await expect(session.getByText("Recommandée")).toBeVisible();
   await expect(session.getByText(/08:00 – 08:45/)).toBeVisible();
