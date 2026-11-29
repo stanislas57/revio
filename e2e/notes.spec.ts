@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { parisDatePlus } from "./support/dates";
 import { newAccount } from "./support/new-account";
 
 // The Notes category: « Mes notes » and its sub-pages. Connected scenario: see docs/E2E.md.
@@ -25,8 +26,6 @@ async function api(
   if (!res.ok) throw new Error(`${path} → ${res.status} ${text.slice(0, 200)}`);
   return text ? JSON.parse(text) : null;
 }
-
-const isoPlus = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 /** A signed-in account with four subjects (overall average 13,80 on 20) and two exams. */
 async function accountWithNotes(page: Page) {
@@ -84,8 +83,8 @@ async function accountWithNotes(page: Page) {
     method: "POST",
     token,
     body: [
-      { title: "DS de Maths", exam_on: isoPlus(2), subject_id: id.Maths },
-      { title: "Contrôle de SVT", exam_on: isoPlus(12), subject_id: id.SVT },
+      { title: "DS de Maths", exam_on: parisDatePlus(2), subject_id: id.Maths },
+      { title: "Contrôle de SVT", exam_on: parisDatePlus(12), subject_id: id.SVT },
     ],
   });
   await page.goto("/connexion");

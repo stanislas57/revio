@@ -10,6 +10,10 @@ import { join } from "node:path";
 import { SUPABASE_SHIM_SQL } from "./pglite-supabase-shim.mjs";
 
 const db = new PGlite();
+
+// Midnight of today in Paris (the default time zone of the streak functions), as a timestamptz. NEVER `date_trunc('day', now())`:
+// that is midnight UTC, one day behind Paris from 23:00 to 24:00 UTC, which made the day-counting tests fail in that hour.
+const PARIS_MIDNIGHT = "(date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris')";
 await db.exec(SUPABASE_SHIM_SQL);
 const dir = process.argv[2] ?? "supabase/migrations";
 for (const file of readdirSync(dir)
@@ -1443,8 +1447,8 @@ ok(
     db.query(
       `insert into study_sessions (user_id, mode, visibility, status, started_at, ended_at)
        values ($1, 'free', 'private', 'completed',
-               date_trunc('day', now()) - make_interval(days => $2) + interval '12 hours' - make_interval(mins => $3),
-               date_trunc('day', now()) - make_interval(days => $2) + interval '12 hours')`,
+               ${PARIS_MIDNIGHT} - make_interval(days => $2) + interval '12 hours' - make_interval(mins => $3),
+               ${PARIS_MIDNIGHT} - make_interval(days => $2) + interval '12 hours')`,
       [uid, daysAgo, minutes],
     );
   await study(P, 1, 20);

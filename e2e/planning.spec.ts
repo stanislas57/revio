@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { parisDatePlus } from "./support/dates";
 import { addSubject } from "./support/notes";
 import { skipOnboarding } from "./support/new-account";
 
@@ -26,9 +27,7 @@ test("planning: propose, accept, lock, replan keeps the locked session", async (
   await expect(page.getByRole("status")).toContainText(/proposée/);
 
   // Tomorrow is entirely free: exactly one proposed session for the only subject.
-  const tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString("en-CA", {
-    timeZone: "Europe/Paris",
-  });
+  const tomorrow = parisDatePlus(1);
   await page.goto(`/agenda?vue=jour&date=${tomorrow}`);
   // The card writes « Maths » (the stored title « Réviser Maths » stays in the buttons' names).
   const session = page.getByRole("listitem").filter({ hasText: "Maths" });
