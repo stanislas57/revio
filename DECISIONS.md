@@ -159,6 +159,14 @@ est retirée). Thème sombre : celui de la charte (`#14141E`, `#20202C`, `#30304
 - `CLAUDE.md` demande l'accord des deux fondateurs pour une refonte : cette mise à jour est faite sur décision
   de Charles, **sans attendre la confirmation de Stan**. Stan peut la contester dans la PR.
 
+### D-25 — Tout gratuit pour l'instant, publicité plus tard (décidée par Stan le 27/11/2026, sans relecture de Charles)
+
+- **Pas d'offre payante** : aucun Premium ni Stripe pour le moment. Tout Revio est en accès complet et gratuit.
+- **Publicité** : des pages ou emplacements de pub pourront être intégrés plus tard. Rien n'est branché aujourd'hui.
+- **À trancher avant d'intégrer de la pub** : régie choisie, consentement cookies (RGPD), et public potentiellement
+  mineur (pas de pub ciblée ni de traçage de mineurs). L'offre Vercel Hobby (usage non commercial) est à revoir
+  dès qu'une pub rapporte de l'argent.
+
 ### D-26 — École choisie et import de documents (décidée par Stan le 26/11/2026, sans relecture de Charles)
 
 Numérotée D-24 par erreur jusqu'au 27/11/2026 (doublon avec la charte bêta), renumérotée lors de l'audit.
@@ -180,14 +188,6 @@ Numérotée D-24 par erreur jusqu'au 27/11/2026 (doublon avec la charte bêta), 
   dépassait la limite d'une requête et échouait avant notre code. Le réglage `bodySizeLimit` est retiré. Les scans
   et photos ne sont toujours pas lus.
 - **Pas de nouvelle porte d'entrée** : la carte « Personnalise Revio » de l'Accueil est facultative et ne bloque rien.
-
-### D-25 — Tout gratuit pour l'instant, publicité plus tard (décidée par Stan le 27/11/2026, sans relecture de Charles)
-
-- **Pas d'offre payante** : aucun Premium ni Stripe pour le moment. Tout Revio est en accès complet et gratuit.
-- **Publicité** : des pages ou emplacements de pub pourront être intégrés plus tard. Rien n'est branché aujourd'hui.
-- **À trancher avant d'intégrer de la pub** : régie choisie, consentement cookies (RGPD), et public potentiellement
-  mineur (pas de pub ciblée ni de traçage de mineurs). L'offre Vercel Hobby (usage non commercial) est à revoir
-  dès qu'une pub rapporte de l'argent.
 
 ### D-27 — Violet profond à la place du noir, ADN « organique » commun (décidée par Charles le 27/11/2026, sans relecture de Stan)
 
@@ -544,6 +544,17 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Plus rapide et plus fluide** : 44 px par seconde (22 avant). La position est suivie **en décimales** (le navigateur n'en donne qu'un arrondi) et écrite à chaque image : l'écran affiche les fractions de pixel, au lieu de sauts d'un pixel.
 - **L'élan du doigt est écrit ici** : doigt, stylet et souris prennent la bande de la même façon (`touch-action: pan-y` laisse le défilement vertical de la page au navigateur ; un simple appui ouvre toujours la carte, un glisser ne l'ouvre pas) et la lâchent avec le même **élan qui glisse puis ralentit** (la vitesse diminue de moitié toutes les 0,32 s, plafonnée à 3 000 px/s, arrêt sous 12 px/s) avant que la dérive reprenne. Le défilement natif du téléphone ne convenait pas : la boucle remet la position dans le deuxième ensemble de carrés, ce qui coupe l'élan natif du navigateur.
 - Inchangé : défilement continu sans bouton pause ni attente, molette et pavé tactile en horizontal, clavier, mouvement réduit (la bande ne bouge jamais seule).
+
+### D-58 — Focus : le design en cinq écrans (lancement et bilan réels, trois aperçus) (demandé par Charles le 30/11/2026)
+
+- **Lancement d'une séance** (`StartSessionForm`, réel) : « Qu'est-ce que tu révises ? » avec le trait ondulé, une carte lilas pour la matière (la matière du prochain contrôle est **suggérée**, avec « Choisir » ; sinon les petits carrés de D-44, inchangés, 80 px), la durée en grosses pastilles (25 min, 45 min, 1 h, 1 h 30, **chrono libre**), « Avec qui ? »
+  (**Seul·e** est réel ; « Avec un ami » et « En salle » sont éteints avec **Bientôt** et un lien « Voir à quoi ça ressemblera »), la case « Partager avec mes amis » (inchangée), puis le gros bouton en dégradé « Lancer 45 min » / « Lancer le chrono libre ».
+  Les éléments **sans fond** (objectifs de la session, « Ne pas déranger », son d'ambiance) sont écrits éteints avec **Bientôt**, jamais en faux boutons. La durée par défaut reste « chrono libre » (le design montre 45 min : changer ce défaut modifie le comportement, à décider).
+- **Bilan** (`SessionSummary`, réel) : un blob en dégradé « Bien joué ! » avec la durée, la matière et « +N XP » en lime, des tuiles colorées (durée, série, objectif du jour, niveau et barre de progression). Tous les chiffres viennent du résultat officiel de la base (`finishSession`) : **rien n'est calculé ni accordé ici** (l'XP n'est jamais écrite par le client).
+  « Cartes revues, objectifs atteints et courbe de concentration » sont **Bientôt** (Revio ne les mesure pas) ; « Pause 5 min » / « Encore 25 min » ne sont pas repris (aucune fonction).
+- **Trois aperçus** (maquettes, `MockBadge`, derrière la connexion, boutons éteints) : `/apercu/focus` (**focus à deux**), `/apercu/focus-salle` (**salle de groupe**), `/apercu/focus-ambiance` (**ambiance sonore**) ; ajoutés à l'index `/apercu`. Personnes, minuteurs, « +30 XP » et sons sont **inventés** (« exemple »).
+- **Le backend de ce qui est en aperçu reste à faire** (salles, séance à deux, sons, objectifs, mesures du bilan) : à confier à Stan comme les autres éléments « bientôt » (voir `docs/SOON-BACKEND.md`).
+- Aucune règle d'XP, aucune migration. Formes organiques, couleurs de la charte, contrastes vérifiés clair et sombre.
 
 ### D-59 — Heures d'examen (issue #102, décidée par Stan le 30/11/2026)
 

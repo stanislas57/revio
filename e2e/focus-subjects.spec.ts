@@ -32,7 +32,7 @@ test("the subjects are small squares: none by default, one chosen, the session c
   // One subject at a time, chosen as before (the form still sends `subjectId`).
   await group.getByRole("radio", { name: /^Maths/ }).check({ force: true });
   await expect(group.getByRole("radio", { name: "Aucune matière" })).not.toBeChecked();
-  await page.getByRole("button", { name: "Démarrer" }).click();
+  await page.getByRole("button", { name: /^Lancer/ }).click();
   // The session opens full screen; ending it shows the summary, which names the subject that was chosen.
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog).toBeVisible();

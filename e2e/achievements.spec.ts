@@ -23,7 +23,7 @@ test.describe("achievements (connected)", () => {
     await expect(page.getByText("Indestructible")).toBeVisible();
 
     await page.goto("/focus");
-    await page.getByRole("button", { name: "Démarrer" }).click();
+    await page.getByRole("button", { name: /^Lancer/ }).click();
     await expect(page.getByRole("timer")).toBeVisible();
     const shift = await fetch(`${FAKE_URL}/__test/advance-clock`, {
       method: "POST",

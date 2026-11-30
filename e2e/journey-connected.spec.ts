@@ -65,7 +65,7 @@ test("two accounts: friends, shared session with XP, feed, bravo, profile", asyn
 
   await test.step("Alice starts a shared session, Bob sees her live", async () => {
     await a.goto("/focus");
-    await a.getByRole("button", { name: "Démarrer" }).click();
+    await a.getByRole("button", { name: /^Lancer/ }).click();
     await expect(a.getByRole("timer")).toBeVisible();
     await b.goto("/social");
     await expect(b.getByText("1 ami révise en ce moment")).toBeVisible();

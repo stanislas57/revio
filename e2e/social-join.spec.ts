@@ -18,7 +18,7 @@ test("a friend joins a running session; the host is told, and can refuse to be j
   await befriend(a, b, bob);
 
   await a.goto("/focus");
-  await a.getByRole("button", { name: "Démarrer" }).click();
+  await a.getByRole("button", { name: /^Lancer/ }).click();
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
 
   await b.goto("/social");

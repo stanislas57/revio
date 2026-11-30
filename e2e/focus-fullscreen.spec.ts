@@ -20,7 +20,7 @@ async function advanceClock(minutes: number, username: string) {
 async function startAndAdvance(page: Page) {
   const username = await newAccount(page, "imm");
   await page.goto("/focus");
-  await page.getByRole("button", { name: "Démarrer" }).click();
+  await page.getByRole("button", { name: /^Lancer/ }).click();
   await expect(page.getByRole("timer")).toBeVisible();
   await advanceClock(MINUTES, username);
   await page.reload();
@@ -147,7 +147,7 @@ test.describe("full-screen Focus", () => {
   test("before the 5th minute the counter says when XP starts", async ({ page }) => {
     const username = await newAccount(page, "immzero");
     await page.goto("/focus");
-    await page.getByRole("button", { name: "Démarrer" }).click();
+    await page.getByRole("button", { name: /^Lancer/ }).click();
     const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText("L'XP commence à la 5e minute.")).toBeVisible();
