@@ -439,3 +439,16 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Duel express** : QCM de 5 questions tirées d'une fiche lisible par les deux, 48 h, score calculé par la base, sans XP.
 - **Ligue** : classement de la semaine entre amis ; palier d'après les XP de la semaine précédente (Argent 300, Or 1 000) ;
   la carte remplace « Classement de la semaine » à côté du fil.
+
+### D-47 — Agenda sur téléphone : la semaine se zoome (variante C du prototype) (demandée par Charles le 29/11/2026, sans relecture de Stan)
+
+- Choix de Charles après le prototype (PR « Prototype: agenda week on a phone », `docs/AGENDA-WEEK-PROTOTYPE.md`) : **variante C**. Elle remplace en partie **D-45** : la vue d'ensemble reste (zoom minimal = toute la semaine
+  dans l'écran), mais les 7 colonnes égales ne sont plus la seule vue.
+- **Moins de 640 px** : `WeekGridPhone` (client). Zoom de 0 à 100 % : largeur des colonnes (de « tout dans l'écran » à ~200 px), hauteur de l'heure (52 → 84 px), texte (10,5 → 14 px). Deux doigts, ctrl + molette,
+  boutons − / +, curseur « Niveau de zoom », touches + et − (le geste n'est jamais la seule façon). Glisser = défilement natif de la région (focusable).
+- **Jours** : « Lun–Ven » / « Semaine entière » (défaut), retenu dans le `localStorage` de l'appareil (repli à 7 jours si refusé). Le week-end est une bande plus étroite et teintée, à part ; « Lun–Ven » le masque et dit combien
+  d'éléments sont masqués. Le zoom lui-même n'est pas retenu (retour à la vue d'ensemble à chaque visite).
+- **Cartes** aux coins presque droits (3 px) : le début et la fin se lisent sur la hauteur. Plus de lettre coupée : retour à la ligne par mots, la carte grandit plutôt que de couper, une colonne s'élargit avec le zoom pour le jour
+  qui a des chevauchements, et des cours qui se chevauchent et ne tiennent pas (voie < 40 px) forment un bloc « N cours » (lien vers le jour) jusqu'à ce que le zoom les sépare. Césure automatique seulement en dernier recours.
+- **Dès 640 px** : la grille du design, inchangée (`WeekGridDesktop`). Les deux grilles ne sont jamais dans la page en même temps (choix par `matchMedia`, un cadre vide côté serveur).
+- Mêmes données, mêmes liens, mêmes créneaux libres (« + » ; texte quand la colonne est assez large), trait « maintenant », journée (contrôles), conflits. Aucune règle de calcul ne change.

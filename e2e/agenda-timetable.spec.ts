@@ -193,6 +193,99 @@ test("mobile: the whole week fits the screen, with every day column inside it an
   expect(small).toBe(0);
 });
 
+test("mobile: zoom with the buttons and the slider, the grid then slides sideways, and names are whole", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await seededAccount(page);
+  await page.goto("/agenda?vue=semaine&date=2026-12-07");
+  const week = page.getByRole("region", { name: "Semaine", exact: true });
+  const grid = week.getByTestId("week-grid");
+  const value = week.getByTestId("zoom-value");
+  await expect(value).toHaveText("0 %");
+  expect(await grid.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+
+  await week.getByRole("button", { name: "Zoomer", exact: true }).click();
+  await expect(value).toHaveText("25 %");
+  await week.getByRole("button", { name: "Dézoomer", exact: true }).click();
+  await expect(value).toHaveText("0 %");
+  await expect(week.getByRole("button", { name: "Dézoomer", exact: true })).toBeDisabled();
+
+  await week.getByRole("slider", { name: "Niveau de zoom" }).fill("100");
+  await expect(value).toHaveText("100 %");
+  expect(await grid.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+  // Every word of every card is written on one line (no word cut), and the page itself does not scroll sideways.
+  const cut = await grid.evaluate((root) => {
+    const bad: string[] = [];
+    for (const span of root.querySelectorAll("ol li a span.font-heading, ol li a > span:not(.sr-only)")) {
+      for (const node of span.childNodes) {
+        if (node.nodeType !== 3) continue;
+        const text = node.textContent ?? "";
+        for (const m of text.matchAll(/[^\s-]+/g)) {
+          const r = document.createRange();
+          r.setStart(node, m.index ?? 0);
+          r.setEnd(node, (m.index ?? 0) + m[0].length);
+          if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) bad.push(m[0]);
+        }
+      }
+    }
+    return bad;
+  });
+  expect(cut).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBe(0);
+});
+
+test("mobile: two fingers zoom the week (Chromium touch events)", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "the touch events are sent through the Chrome protocol");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seededAccount(page);
+  await page.goto("/agenda?vue=semaine&date=2026-12-07");
+  const week = page.getByRole("region", { name: "Semaine", exact: true });
+  const grid = week.getByTestId("week-grid");
+  await grid.scrollIntoViewIfNeeded();
+  const box = (await grid.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = Math.min(box.y + 150, 700);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", points: { x: number; id: number }[]) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: points.map((p) => ({ x: p.x, y, id: p.id })),
+    });
+  await touch("touchStart", [
+    { x: x - 30, id: 1 },
+    { x: x + 30, id: 2 },
+  ]);
+  for (let i = 1; i <= 6; i++) {
+    await touch("touchMove", [
+      { x: x - 30 - i * 10, id: 1 },
+      { x: x + 30 + i * 10, id: 2 },
+    ]);
+  }
+  await touch("touchEnd", []);
+  await expect(week.getByTestId("zoom-value")).not.toHaveText("0 %");
+});
+
+test("mobile: « Lun–Ven » hides the week-end, says so, and the choice is kept on the device", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seededAccount(page);
+  await page.goto("/agenda?vue=semaine&date=2026-12-07");
+  const week = page.getByRole("region", { name: "Semaine", exact: true });
+  await expect(week.getByRole("list", { name: /^samedi \d/ })).toHaveCount(1);
+  await week.getByText("Lun–Ven", { exact: true }).click();
+  await expect(week.getByRole("list", { name: /^samedi \d/ })).toHaveCount(0);
+  await expect(week.getByRole("list", { name: /^vendredi \d/ })).toHaveCount(1);
+  await page.reload();
+  await expect(week.getByRole("list", { name: /^samedi \d/ })).toHaveCount(0);
+  await expect(week.getByRole("radio", { name: "Lun–Ven" })).toBeChecked();
+  await week.getByText("Semaine entière", { exact: true }).click();
+  await expect(week.getByRole("list", { name: /^dimanche \d/ })).toHaveCount(1);
+});
+
 test("« Planning de révision » sits under « Ajouter à l'agenda »", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await seededAccount(page);
