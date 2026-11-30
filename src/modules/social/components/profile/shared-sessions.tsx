@@ -1,5 +1,7 @@
 import { Clock, Flame, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { cardRadius } from "@/components/revio/organic-radius";
+import { cn } from "@/lib/utils";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import type { SharedSession } from "../../domain/profile-view";
 
@@ -28,11 +30,15 @@ export function SharedSessions({
     );
   }
   return (
-    <ul className="divide-y rounded-xl border">
-      {sessions.map((s) => (
+    <ul className="space-y-3">
+      {sessions.map((s, i) => (
         <li
           key={s.id}
-          className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+          style={cardRadius(i)}
+          className={cn(
+            "flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
+            i % 2 ? "border-[1.5px] border-revio-lilac-line bg-card" : "bg-revio-lilac",
+          )}
         >
           <time
             dateTime={s.createdAt}

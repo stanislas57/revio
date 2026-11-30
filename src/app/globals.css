@@ -423,3 +423,80 @@ input:where([type="file"]) {
     animation: xp-float-up 1.8s ease-out forwards;
   }
 }
+
+/*
+ * DUEL « battle » (D-53): the two fighters slide in and meet, the « VS » pops, sparks flash, the winner bobs. Everything is
+ * inside « no-preference » and « not data-motion=reduce »: with `prefers-reduced-motion` or the « Réduire les animations »
+ * setting the screen is simply static (the elements are all there, nothing moves).
+ */
+@keyframes duel-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-3rem) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes duel-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(3rem) rotate(8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes duel-vs {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.35) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes duel-spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+@keyframes duel-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .duel-left {
+    animation: duel-in-left 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  html:not([data-motion="reduce"]) .duel-right {
+    animation: duel-in-right 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  html:not([data-motion="reduce"]) .duel-vs {
+    animation: duel-vs 0.8s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  html:not([data-motion="reduce"]) .duel-spark {
+    animation: duel-spark 1.8s 1.2s ease-in-out infinite;
+  }
+  html:not([data-motion="reduce"]) .duel-winner {
+    animation: duel-bob 1.6s 1.4s ease-in-out infinite;
+  }
+}

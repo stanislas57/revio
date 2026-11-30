@@ -11,24 +11,47 @@ import { SharedSessions } from "./shared-sessions";
 
 const nf = new Intl.NumberFormat("fr-FR");
 
+const TONES = {
+  lilac: "bg-revio-lilac text-foreground",
+  lime: "bg-revio-lime text-revio-midnight",
+  blush: "bg-revio-blush text-foreground",
+  deep: "bg-revio-deep text-white",
+  outline: "border-[1.5px] border-revio-lilac-line bg-card text-foreground",
+} as const;
+
+const TILE_RADII = [
+  "26px 34px 28px 32px / 32px 26px 34px 28px",
+  "34px 26px 32px 28px / 28px 34px 26px 32px",
+  "30px 30px 36px 24px / 26px 32px 30px 34px",
+  "28px 34px 26px 32px / 34px 28px 32px 26px",
+  "32px 28px 30px 34px / 28px 32px 34px 26px",
+];
+
 function Stat({
   icon,
   label,
   value,
   hint,
+  tone,
+  n,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   hint?: string;
+  tone: keyof typeof TONES;
+  n: number;
 }) {
   return (
-    <div className="rounded-xl border p-4">
-      <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
+    <div
+      style={{ borderRadius: TILE_RADII[n % TILE_RADII.length] }}
+      className={`flex flex-col gap-1 p-5 ${TONES[tone]}`}
+    >
+      <dt className="flex items-center gap-1.5 text-sm font-semibold">
         {icon} {label}
       </dt>
-      <dd className="mt-1 text-xl font-bold tabular-nums">{value}</dd>
-      {hint && <dd className="text-sm text-muted-foreground">{hint}</dd>}
+      <dd className="font-heading text-3xl leading-tight font-extrabold tabular-nums">{value}</dd>
+      {hint && <dd className="text-sm opacity-85">{hint}</dd>}
     </div>
   );
 }
@@ -54,16 +77,22 @@ export function SocialProfileView({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center gap-4">
-        <UserAvatar user={profile} className="size-16 text-lg" />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold tracking-tight break-words">{name}</h1>
-          {profile.username && <p className="text-sm text-muted-foreground">@{profile.username}</p>}
-          <p className="mt-1 inline-flex rounded-full border px-3 py-0.5 text-sm font-medium">
+      <header className="relative flex flex-wrap items-center gap-5 overflow-hidden [border-radius:44px_34px_48px_38px/38px_46px_34px_44px] bg-[image:var(--revio-exam-gradient)] p-6 text-white sm:p-8">
+        <span aria-hidden className="absolute -top-10 -right-10 size-40 rounded-full bg-white/15" />
+        <UserAvatar
+          user={profile}
+          className="size-24 text-3xl [&>span]:bg-background [&>span]:text-foreground [&>span]:ring-4 [&>span]:ring-revio-lime"
+        />
+        <div className="relative min-w-0 flex-1">
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight break-words sm:text-4xl">
+            {name}
+          </h1>
+          {profile.username && <p className="text-sm text-white/90">@{profile.username}</p>}
+          <p className="mt-2 inline-flex rounded-full bg-white px-3 py-1 text-sm font-bold text-revio-midnight">
             {relationLabel(profile.relation)}
           </p>
         </div>
-        {action}
+        <div className="relative">{action}</div>
       </header>
 
       {visibility === "self" && (
@@ -100,17 +129,21 @@ export function SocialProfileView({
       ) : (
         <>
           <section aria-labelledby="stats-title" className="space-y-3">
-            <h2 id="stats-title" className="text-lg font-semibold">
+            <h2 id="stats-title" className="font-heading text-2xl font-extrabold">
               Progression
             </h2>
-            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+            <dl className="grid grid-cols-2 gap-4 lg:grid-cols-5">
               <Stat
-                icon={<Sparkles className="size-4 text-brand-text" aria-hidden />}
+                n={0}
+                tone="lilac"
+                icon={<Sparkles className="size-4" aria-hidden />}
                 label="Niveau"
                 value={`${profile.level.number} · ${profile.level.name}`}
               />
               <Stat
-                icon={<Sparkles className="size-4 text-brand-text" aria-hidden />}
+                n={1}
+                tone="lime"
+                icon={<Sparkles className="size-4" aria-hidden />}
                 label="XP"
                 value={`${nf.format(profile.totalXp)} XP`}
                 hint={
@@ -120,26 +153,47 @@ export function SocialProfileView({
                 }
               />
               <Stat
-                icon={<Flame className="size-4 text-orange-500" aria-hidden />}
+                n={2}
+                tone="blush"
+                icon={<Flame className="size-4" aria-hidden />}
                 label="Série"
                 value={`${profile.streak.currentDays} jour${profile.streak.currentDays > 1 ? "s" : ""}`}
                 hint={`Record : ${profile.streak.recordDays} jour${profile.streak.recordDays > 1 ? "s" : ""}`}
               />
               <Stat
+                n={3}
+                tone="deep"
                 icon={<Timer className="size-4" aria-hidden />}
                 label="Temps révisé"
                 value={formatMinutes(profile.totalStudyMinutes)}
               />
               <Stat
+                n={4}
+                tone="outline"
                 icon={<Users className="size-4" aria-hidden />}
                 label="Amis"
                 value={String(profile.friendsCount)}
               />
             </dl>
+            {level.next && (
+              <div
+                role="progressbar"
+                aria-label={`Progression vers ${level.next.name}`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.floor(level.progress * 100)}
+                className="h-4 overflow-hidden rounded-full bg-revio-lilac"
+              >
+                <div
+                  className="h-full rounded-full bg-revio-deep"
+                  style={{ width: `${Math.floor(level.progress * 100)}%` }}
+                />
+              </div>
+            )}
           </section>
 
           <section aria-labelledby="sessions-title" className="space-y-3">
-            <h2 id="sessions-title" className="text-lg font-semibold">
+            <h2 id="sessions-title" className="font-heading text-2xl font-extrabold">
               Dernières séances partagées
             </h2>
             <SharedSessions
