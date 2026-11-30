@@ -519,3 +519,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Classement** : podium aux marches colorées (dégradé, Violet profond, lilas), grands avatars, couronne ; suite du classement en cartes organiques avec une barre d'XP relative au premier ; carte « Ta position » en Violet profond avec l'écart à combler sur fond lime.
 - **Profil d'ami** : bandeau en dégradé avec un grand avatar, tuiles colorées pour niveau, XP, série, temps révisé et amis, barre de progression vers le niveau suivant, séances partagées en cartes. Rien de nouveau n'est montré : jamais de note, de moyenne ni de matière. Aujourd'hui seul le profil d'exemple est atteignable (les vrais amis n'ont pas encore de lien vers leur profil : voir `getSocialProfile`, hors de cette PR).
 - Aucune donnée, aucune règle d'XP, aucune migration. Formes organiques, couleurs lilas / rose / Violet profond / lime, contrastes vérifiés clair et sombre.
+
+### D-55 — Social : la page en petites sections (thème G, demandé par Charles le 30/11/2026, mobile et ordinateur)
+
+- La colonne unique et serrée devient quelques **petites sections**, chacune sa carte organique colorée avec une icône en blob, un titre et de l'air autour (espacement de 32 px entre blocs, `SocialSection`) : **Fil d'activité** (contour), **Demandes reçues** (rose), **Mes amis** (lilas), **Ajouter un ami** (lavande). Mêmes titres, mêmes identifiants (`feed-title`, `received-title`, `friends-title`, `add-title`, `#ajouter-ami`) : les régions gardent leur nom.
+- **Le fil montre trois séances**, les autres sont derrière « Voir N autres séances » (un seul geste, 44 px) : moins d'informations d'un coup. Rien n'est supprimé.
+- Même traitement sur téléphone et sur ordinateur (la colonne de droite, ligue / groupe / binôme / liens, garde ses cartes).
+- Aucune donnée, aucune règle, aucune migration. Formes organiques, contrastes vérifiés clair et sombre.
+- Non fait : une barre de raccourcis (« Fil · Amis · Ajouter ») pour sauter d'une section à l'autre sur téléphone : le texte des puces entrait en conflit avec des tests existants et la page est maintenant courte ; à reprendre si elle devient trop longue.

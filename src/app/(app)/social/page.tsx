@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, BookOpen, Medal, Swords, UserRound, Users } from "lucide-react";
+import { Activity, Bell, BookOpen, Medal, Swords, UserPlus, UserRound, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { NotImplemented } from "@/components/states/not-implemented";
@@ -26,6 +26,7 @@ import { listDuels } from "@/modules/social/server/duels";
 import { LeagueCard } from "@/modules/social/components/league-card";
 import { getLeague } from "@/modules/social/server/league";
 import { SectionLinks } from "@/modules/social/components/section-links";
+import { SocialSection } from "@/modules/social/components/social-section";
 import { ShareInvite } from "@/modules/social/components/share-invite";
 import { SocialSearch, SocialTabs, type SocialTab } from "@/modules/social/components/social-header";
 import { searchUsers } from "@/modules/social/server/actions";
@@ -39,6 +40,9 @@ import {
 } from "@/modules/social/server/queries";
 
 export const metadata: Metadata = { title: "Social" };
+
+/** The feed shows this many sessions, the others are one tap away (less to take in at once). */
+const FEED_VISIBLE = 3;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
@@ -110,20 +114,31 @@ export default async function SocialPage({
           </p>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-8">
           <FriendsStudying friends={live} />
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div className="min-w-0 space-y-6">
-              <section className="space-y-3" aria-labelledby="feed-title">
-                <h2 id="feed-title" className="font-heading text-xl font-bold">
-                  Fil d&apos;activité
-                </h2>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+            <div className="min-w-0 space-y-8">
+              <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="outline" n={0}>
                 {feed.posts.length > 0 ? (
                   <div className="space-y-4">
-                    {feed.posts.map((post) => (
+                    {feed.posts.slice(0, FEED_VISIBLE).map((post) => (
                       <FeedCard key={post.id} post={post} />
                     ))}
+                    {feed.posts.length > FEED_VISIBLE && (
+                      <details className="space-y-4">
+                        <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-primary px-4 text-sm font-semibold text-brand-text">
+                          {feed.posts.length - FEED_VISIBLE === 1
+                            ? "Voir 1 autre séance"
+                            : `Voir les ${feed.posts.length - FEED_VISIBLE} autres séances`}
+                        </summary>
+                        <div className="space-y-4 pt-4">
+                          {feed.posts.slice(FEED_VISIBLE).map((post) => (
+                            <FeedCard key={post.id} post={post} />
+                          ))}
+                        </div>
+                      </details>
+                    )}
                   </div>
                 ) : (
                   <EmptyState
@@ -146,7 +161,7 @@ export default async function SocialPage({
                     )}
                   </EmptyState>
                 )}
-              </section>
+              </SocialSection>
 
               {duel && (
                 <DuelCard duel={duel} me={profile}>
@@ -161,30 +176,40 @@ export default async function SocialPage({
               )}
 
               {incoming.length > 0 && (
-                <section className="space-y-3" aria-labelledby="received-title">
-                  <h2 id="received-title" className="font-heading text-xl font-bold">
-                    Demandes reçues ({incoming.length})
-                  </h2>
+                <SocialSection
+                  titleId="received-title"
+                  title={`Demandes reçues (${incoming.length})`}
+                  icon={Bell}
+                  tone="blush"
+                  n={1}
+                >
                   <FriendRequests requests={incoming} />
-                </section>
+                </SocialSection>
               )}
 
-              <section className="space-y-3" aria-labelledby="friends-title">
-                <h2 id="friends-title" className="font-heading text-xl font-bold">
-                  Mes amis ({friends.length})
-                </h2>
+              <SocialSection
+                titleId="friends-title"
+                title={`Mes amis (${friends.length})`}
+                icon={Users}
+                tone="lilac"
+                n={2}
+              >
                 {friends.length > 0 ? (
                   <FriendList friends={friends} />
                 ) : (
                   <p className="text-sm text-revio-text-readable">Aucun ami pour l&apos;instant.</p>
                 )}
                 <BlockedList people={blocked} />
-              </section>
+              </SocialSection>
 
-              <section id="ajouter-ami" className="scroll-mt-20 space-y-3" aria-labelledby="add-title">
-                <h2 id="add-title" className="font-heading text-xl font-bold">
-                  Ajouter un ami
-                </h2>
+              <SocialSection
+                id="ajouter-ami"
+                titleId="add-title"
+                title="Ajouter un ami"
+                icon={UserPlus}
+                tone="soft"
+                n={3}
+              >
                 <FriendSearch
                   key={q}
                   initialQuery={q}
@@ -198,10 +223,10 @@ export default async function SocialPage({
                     <FriendRequests requests={outgoing} />
                   </div>
                 )}
-              </section>
+              </SocialSection>
             </div>
 
-            <div className="min-w-0 space-y-4 lg:sticky lg:top-6">
+            <div className="min-w-0 space-y-5 lg:sticky lg:top-6">
               {league && <LeagueCard league={league} />}
               {myGroups[0] && <GroupCard group={myGroups[0]} />}
               <Link
