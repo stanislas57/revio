@@ -1,6 +1,5 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -16,8 +15,6 @@ import { copiesFor, drift, flickSpeed, inertia, wrapScroll } from "./auto-strip-
 
 /** Slow drift, in pixels a second. */
 const SPEED = 22;
-/** After a touch, a wheel or a key, the drift waits this long (ms) before it starts again. */
-const IDLE_MS = 2500;
 
 function subscribeMotion(onChange: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -34,11 +31,11 @@ const reducedNow = () =>
   document.documentElement.dataset.motion === "reduce";
 
 /**
- * A row of tiles that slides slowly by itself and loops (D-56). You can take hold of it: a finger scrolls it with the
- * phone's own momentum, a mouse drags it and lets go with a flick that slows down, a trackpad or a wheel scrolls it sideways,
- * and the arrow keys move it when it has the focus. The drift waits while the pointer is over it, while something in it has the
- * focus, and for a moment after any touch; a « Pause » button stops it (WCAG 2.2.2), and with « reduced motion » (system or
- * the setting « Réduire les animations ») it never moves by itself.
+ * A row of tiles that slides slowly by itself, without ever stopping, and loops (D-56). You can take hold of it: a finger
+ * scrolls it with the phone's own momentum, a mouse drags it and lets go with a flick that slows down, a trackpad or a wheel
+ * scrolls it sideways, and the arrow keys move it when it has the focus. The drift carries on all the time: it only gives way
+ * to the hand while the hand is on it, and takes over again as soon as it lets go. With « reduced motion » (the system's or the
+ * setting « Réduire les animations ») it never moves by itself: that is the way out for whoever does not want movement.
  *
  * The first set of tiles is the real one (screen readers and the tab key only see it); the others are look-alikes that
  * make the loop, hidden from assistive technology and out of the tab order, yet clickable.
@@ -47,24 +44,14 @@ export function AutoStrip({ label, items }: { label: string; items: { key: strin
   const viewport = useRef<HTMLDivElement>(null);
   const firstSet = useRef<HTMLUListElement>(null);
   const [copies, setCopies] = useState(3);
-  const [paused, setPaused] = useState(false);
   const reduced = useSyncExternalStore(subscribeMotion, reducedNow, () => true);
-  const state = useRef({
-    paused: false,
-    reduced: true,
-    hovering: false,
-    focused: false,
-    dragging: false,
-    until: 0,
-    visible: true,
-  });
+  const state = useRef({ reduced: true, dragging: false, touching: false, visible: true });
   const pressed = useRef(false);
   const drag = useRef({ startX: 0, startScroll: 0, moved: 0, samples: [] as [number, number][], speed: 0 });
 
   useEffect(() => {
-    state.current.paused = paused;
     state.current.reduced = reduced;
-  }, [paused, reduced]);
+  }, [reduced]);
 
   const setWidth = useCallback(() => firstSet.current?.offsetWidth ?? 0, []);
 
@@ -102,11 +89,16 @@ export function AutoStrip({ label, items }: { label: string; items: { key: strin
       state.current.visible = e?.isIntersecting ?? true;
     });
     io.observe(el);
-    const touch = () => {
-      state.current.until = performance.now() + IDLE_MS;
+    // The drift gives way only while a finger is on the strip (it would fight the finger).
+    const down = () => {
+      state.current.touching = true;
     };
-    const events = ["wheel", "touchstart", "touchmove", "touchend", "keydown"] as const;
-    events.forEach((n) => el.addEventListener(n, touch, { passive: true }));
+    const up = () => {
+      state.current.touching = false;
+    };
+    el.addEventListener("touchstart", down, { passive: true });
+    el.addEventListener("touchend", up, { passive: true });
+    el.addEventListener("touchcancel", up, { passive: true });
     const tick = (now: number) => {
       const dt = Math.min(64, now - last);
       last = now;
@@ -117,15 +109,7 @@ export function AutoStrip({ label, items }: { label: string; items: { key: strin
       } else if (drag.current.speed !== 0) {
         el.scrollLeft += (drag.current.speed * dt) / 1000;
         drag.current.speed = inertia(drag.current.speed, dt);
-      } else if (
-        !s.paused &&
-        !s.reduced &&
-        !s.hovering &&
-        !s.focused &&
-        s.visible &&
-        !document.hidden &&
-        now > s.until
-      ) {
+      } else if (!s.reduced && !s.touching && s.visible && !document.hidden) {
         const { step, rest: r } = drift(rest, SPEED, dt);
         rest = r;
         if (step) el.scrollLeft += step;
@@ -140,7 +124,9 @@ export function AutoStrip({ label, items }: { label: string; items: { key: strin
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
-      events.forEach((n) => el.removeEventListener(n, touch));
+      el.removeEventListener("touchstart", down);
+      el.removeEventListener("touchend", up);
+      el.removeEventListener("touchcancel", up);
     };
   }, [setWidth]);
 
@@ -178,81 +164,51 @@ export function AutoStrip({ label, items }: { label: string; items: { key: strin
     pressed.current = false;
     if (!state.current.dragging) return;
     state.current.dragging = false;
-    state.current.until = performance.now() + IDLE_MS;
     if (viewport.current?.hasPointerCapture(e.pointerId)) viewport.current.releasePointerCapture(e.pointerId);
     drag.current.speed = flickSpeed(drag.current.samples);
   }
 
   const sets = Array.from({ length: copies }, (_, i) => i);
   return (
-    <div className="space-y-1">
-      <div className="relative">
-        <div
-          ref={viewport}
-          role="region"
-          aria-label={label}
-          tabIndex={0}
-          onPointerEnter={(e) => {
-            if (e.pointerType === "mouse") state.current.hovering = true;
-          }}
-          onPointerLeave={() => {
-            state.current.hovering = false;
-          }}
-          onFocus={() => {
-            state.current.focused = true;
-          }}
-          onBlur={() => {
-            state.current.focused = false;
-          }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          // A click that ends a drag must not open the tile under the pointer.
-          onClickCapture={(e) => {
-            if (drag.current.moved > 4) {
-              e.preventDefault();
-              e.stopPropagation();
-              drag.current.moved = 0;
-            }
-          }}
-          onDragStart={(e) => e.preventDefault()}
-          className={cn(
-            "flex cursor-grab [scrollbar-width:none] overflow-x-auto overscroll-x-contain py-3 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden",
-            "[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-          )}
-          data-testid="auto-strip"
-        >
-          {sets.map((i) => (
-            <ul
-              key={i}
-              ref={i === 0 ? firstSet : undefined}
-              data-copy={i === 0 ? undefined : "true"}
-              aria-hidden={i === 0 ? undefined : true}
-              className="flex shrink-0 gap-4 pr-4"
-            >
-              {items.map((it) => (
-                <li key={it.key} className="shrink-0">
-                  {it.node}
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
-      {!reduced && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            aria-pressed={paused}
-            onClick={() => setPaused((p) => !p)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-revio-text-readable outline-none hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
-            {paused ? "Reprendre le défilement" : "Mettre en pause le défilement"}
-          </button>
-        </div>
+    <div
+      ref={viewport}
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      // A click that ends a drag must not open the tile under the pointer.
+      onClickCapture={(e) => {
+        if (drag.current.moved > 4) {
+          e.preventDefault();
+          e.stopPropagation();
+          drag.current.moved = 0;
+        }
+      }}
+      onDragStart={(e) => e.preventDefault()}
+      className={cn(
+        "flex cursor-grab [scrollbar-width:none] overflow-x-auto overscroll-x-contain py-3 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden",
+        "[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
       )}
+      data-testid="auto-strip"
+    >
+      {sets.map((i) => (
+        <ul
+          key={i}
+          ref={i === 0 ? firstSet : undefined}
+          data-copy={i === 0 ? undefined : "true"}
+          aria-hidden={i === 0 ? undefined : true}
+          className="flex shrink-0 gap-4 pr-4"
+        >
+          {items.map((it) => (
+            <li key={it.key} className="shrink-0">
+              {it.node}
+            </li>
+          ))}
+        </ul>
+      ))}
     </div>
   );
 }

@@ -59,7 +59,7 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
   const setWidth = (page: import("@playwright/test").Page) =>
     strip(page).evaluate((el) => (el.querySelector("ul") as HTMLElement).offsetWidth);
 
-  test("four small squares, real links, slide by themselves, and the pause button stops them", async ({
+  test("four small squares, real links, and they slide by themselves for good (no pause button)", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -88,17 +88,14 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
     expect(b).toBeGreaterThanOrEqual(w - 1);
     expect(b).toBeLessThan(2 * w + 1);
 
-    // « Pause » stops it, and it starts again with « Reprendre ».
-    await page.getByRole("button", { name: "Mettre en pause le défilement" }).click();
+    // No pause button: it never stops by itself (it keeps going even with a finger or a pointer resting nearby).
+    await expect(page.getByRole("button", { name: /pause|défilement/i })).toHaveCount(0);
     const c = await left(page);
-    await page.waitForTimeout(1200);
-    expect(await left(page)).toBe(c);
-    await page.getByRole("button", { name: "Reprendre le défilement" }).click();
     await page.waitForTimeout(1500);
     expect(await left(page)).not.toBe(c);
   });
 
-  test("the mouse takes hold of the strip: drag, flick and keep sliding after the let-go, and the pointer pauses it", async ({
+  test("the mouse takes hold of the strip: drag, flick, keep sliding after the let-go, and take over the drift again", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -108,10 +105,10 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
     const y = box.y + box.height / 2;
     const x = box.x + box.width / 2;
     await page.mouse.move(x, y);
-    // The pointer is over it: it does not drift.
-    const still = await left(page);
-    await page.waitForTimeout(1200);
-    expect(await left(page)).toBe(still);
+    // The pointer resting over it does not stop it: it carries on sliding.
+    const before = await left(page);
+    await page.waitForTimeout(1500);
+    expect(await left(page)).not.toBe(before);
 
     // Drag to the left: the strip follows by the same distance (to the nearest set jump).
     const w = await setWidth(page);
@@ -134,6 +131,12 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
     expect(after).toBeGreaterThanOrEqual(w - 1);
     expect(after).toBeLessThan(2 * w + 1);
 
+    // After the let-go it drifts by itself again (the flick has slowed down to nothing).
+    await page.waitForTimeout(2500);
+    const resumedFrom = await left(page);
+    await page.waitForTimeout(1500);
+    expect(await left(page)).not.toBe(resumedFrom);
+
     // A drag to the right (backwards) works too, and never opens the tile under the pointer.
     await page.mouse.move(x, y);
     await page.mouse.down();
@@ -142,15 +145,12 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
     await expect(page).toHaveURL(/\/accueil$/);
   });
 
-  test("with reduced motion it never moves by itself and has no pause button, but it can still be scrolled", async ({
-    page,
-  }) => {
+  test("with reduced motion it never moves by itself, but it can still be scrolled", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 390, height: 844 });
     await newAccount(page, "strip3");
     await page.goto("/accueil");
     await expect(strip(page)).toBeVisible();
-    await expect(page.getByRole("button", { name: /défilement/ })).toHaveCount(0);
     const a = await left(page);
     await page.waitForTimeout(1500);
     expect(await left(page)).toBe(a);
