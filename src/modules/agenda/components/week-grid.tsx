@@ -73,7 +73,7 @@ function readDays(): 5 | 7 {
 }
 
 /**
- * The week of the agenda, on a phone and on a computer alike (D-47, D-49): the whole week on the screen at the minimal
+ * The week of the agenda, on a phone and on a computer alike (D-47, D-48): the whole week on the screen at the minimal
  * zoom, then a zoom (two fingers, ctrl + wheel, − / +, slider, keys) and sideways sliding to read each card whole. Monday to
  * Friday are wider than the week-end, a narrower band set apart; « Lun–Ven » hides it. Cards have almost square corners so
  * the start and end of a course read on its height; a name is never cut by a letter (a card grows, a column widens,

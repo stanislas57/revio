@@ -1,5 +1,5 @@
 /**
- * Pure helpers of the week grid (D-47, D-49): the columns, their widths at a given zoom, and how overlapping
+ * Pure helpers of the week grid (D-47, D-48): the columns, their widths at a given zoom, and how overlapping
  * courses are laid out so that a name is never cut by a letter. Widths of words are ESTIMATES (an average letter of
  * the heading font), good enough to size a column; the browser does the real wrapping.
  */
