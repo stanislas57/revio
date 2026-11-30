@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoStrip } from "@/components/revio/auto-strip";
 import { ChunkyButton } from "@/components/revio/chunky-button";
 import { HomeNotesCard } from "@/modules/academic/components/home-notes-card";
 import { buildDashboard } from "@/modules/academic/domain/dashboard";
@@ -74,19 +75,22 @@ export default async function AccueilPage() {
         </ChunkyButton>
       </section>
 
-      <section aria-label="Ton tableau de bord" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="sm:col-span-2 lg:col-span-3">
-          <HomeNotesCard dashboard={dashboard} subjectNames={names} />
-        </div>
-        <div className="sm:col-span-2">
-          <HomeLevelCard level={stats.level} />
-        </div>
-        <HomeStreakCard streak={stats.streak} />
-        <HomeSessionsCard sessions={stats.sessionsCount} totalMinutes={stats.totalMinutes} />
-        <HomeFriendsCard friends={friends.length} studyingNow={live.length} />
-        <div className="sm:col-span-2 lg:col-span-1">
-          <HomeUpcomingCard items={upcoming} today={today} />
-        </div>
+      <section aria-label="Ton tableau de bord" className="space-y-6">
+        <HomeNotesCard dashboard={dashboard} subjectNames={names} />
+        {/* Level, streak, sessions and friends: small squares that slide slowly by themselves and can be taken by hand (D-56). */}
+        <AutoStrip
+          label="Tes chiffres : niveau, série, séances et amis"
+          items={[
+            { key: "level", node: <HomeLevelCard level={stats.level} /> },
+            { key: "streak", node: <HomeStreakCard streak={stats.streak} /> },
+            {
+              key: "sessions",
+              node: <HomeSessionsCard sessions={stats.sessionsCount} totalMinutes={stats.totalMinutes} />,
+            },
+            { key: "friends", node: <HomeFriendsCard friends={friends.length} studyingNow={live.length} /> },
+          ]}
+        />
+        <HomeUpcomingCard items={upcoming} today={today} />
       </section>
     </div>
   );

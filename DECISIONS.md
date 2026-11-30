@@ -527,3 +527,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Même traitement sur téléphone et sur ordinateur (la colonne de droite, ligue / groupe / binôme / liens, garde ses cartes).
 - Aucune donnée, aucune règle, aucune migration. Formes organiques, contrastes vérifiés clair et sombre.
 - Non fait : une barre de raccourcis (« Fil · Amis · Ajouter ») pour sauter d'une section à l'autre sur téléphone : le texte des puces entrait en conflit avec des tests existants et la page est maintenant courte ; à reprendre si elle devient trop longue.
+
+### D-56 — Accueil : niveau, série, séances et amis en petits carrés qui défilent (demandée par Charles le 30/11/2026)
+
+- Charles garde l'interface actuelle de l'Accueil ; seules les quatre cartes **niveau/XP, série, séances, amis** deviennent de **petits carrés** (160 px, 176 px dès 640 px) dans une bande horizontale, au format « Focus d'abord » du prototype. C'est un changement de
+  forme : mêmes chiffres, mêmes liens (`/profil#niveaux`, `/profil`, `/profil/statistiques`, `/social`), mêmes textes, mêmes couleurs de la charte (lime, rose, lilas, Violet profond), formes organiques.
+- La bande **défile toute seule, lentement** (22 px par seconde), **sans jamais s'arrêter**, **et boucle** (`AutoStrip` : l'ensemble de carrés est répété, le premier est le vrai ; les autres sont des copies cachées des technologies d'assistance et hors de l'ordre de tabulation, mais cliquables).
+  On peut la prendre à la main : **doigt** (défilement natif du téléphone, avec son élan), **souris** (glisser, puis lâcher avec un élan qui ralentit, vitesse plafonnée à 3 000 px/s ; un simple clic ouvre toujours la carte, un glisser ne l'ouvre pas), **molette ou pavé tactile** (sens horizontal),
+  **clavier** (flèches quand la bande a le focus). Le défilement ne cède la place qu'à la main **tant que la main est dessus** (doigt posé, glisser, élan) et reprend aussitôt : **pas de pause au survol, au focus ni après un geste, pas de bouton « pause »** (choix de Charles).
+- **Mouvement réduit** : avec `prefers-reduced-motion` ou le réglage « Réduire les animations », la bande **ne bouge jamais seule** (elle reste défilable à la main). C'est la seule porte de sortie : sans bouton pause, l'exigence WCAG 2.2.2 (pouvoir arrêter un mouvement de plus de 5 s) n'est couverte que par ce réglage. Région focusable nommée « Tes chiffres : niveau, série, séances et amis ».
+- Les calculs (nombre de copies, retour dans le deuxième ensemble, dérive, élan) sont purs et testés (`auto-strip-math.ts`). `LinkCard` : le lien recouvrant prend maintenant le rayon de son parent (`rounded-[inherit]`), sans effet sur les autres usages.
+- Le prototype d'Accueil (PR « Prototype: new home ») est remplacé par ce choix.

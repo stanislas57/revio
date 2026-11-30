@@ -27,9 +27,10 @@ test("home: the landing's title, then organic cards that lead to their pages", a
   }
 
   await page.goto("/accueil");
-  await expect(page.getByText("Niveau 1 · Novice")).toBeVisible();
-  await expect(page.getByText("Lance ta première séance Focus.")).toBeVisible();
-  await expect(page.getByText("Ajoute ton premier ami.")).toBeVisible();
+  // The strip repeats its tiles to loop: the real one is the first.
+  await expect(page.getByText("Niveau 1 · Novice").first()).toBeVisible();
+  await expect(page.getByText("Lance ta première séance Focus.").first()).toBeVisible();
+  await expect(page.getByText("Ajoute ton premier ami.").first()).toBeVisible();
   await expect(page.getByText("Rien de prévu dans les deux semaines.")).toBeVisible();
 });
 
@@ -49,4 +50,114 @@ test("home: the next agenda item appears in « Prochains événements »", async
   const upcoming = page.getByRole("heading", { name: "Prochains événements" }).locator("..");
   await expect(upcoming).toContainText("Révision de chimie");
   await expect(upcoming).toContainText("Demain · 18 h 00 · Révision");
+});
+
+test.describe("home: the squares slide slowly by themselves and can be taken by hand (D-56)", () => {
+  const strip = (page: import("@playwright/test").Page) => page.getByTestId("auto-strip");
+  const left = (page: import("@playwright/test").Page) => strip(page).evaluate((el) => el.scrollLeft);
+  /** The width of one set of tiles: the position always stays in [one set, two sets). */
+  const setWidth = (page: import("@playwright/test").Page) =>
+    strip(page).evaluate((el) => (el.querySelector("ul") as HTMLElement).offsetWidth);
+
+  test("four small squares, real links, and they slide by themselves for good (no pause button)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await newAccount(page, "strip");
+    await page.goto("/accueil");
+    const region = page.getByRole("region", { name: "Tes chiffres : niveau, série, séances et amis" });
+    await expect(region).toBeVisible();
+    // The real tiles are four links (the look-alikes are hidden from assistive technology and out of the tab order).
+    for (const name of ["Voir tous les niveaux", "Voir ma série", "Voir mes statistiques", "Voir mes amis"]) {
+      await expect(page.getByRole("link", { name, exact: true })).toHaveCount(1);
+    }
+    expect(await strip(page).locator("[data-copy=true] a[tabindex='-1']").count()).toBeGreaterThanOrEqual(8);
+    // The tiles are small squares.
+    const box = (await page.getByRole("link", { name: "Voir ma série", exact: true }).boundingBox())!;
+    expect(Math.abs(box.width - box.height)).toBeLessThan(2);
+    expect(box.width).toBeLessThan(190);
+
+    // It slides by itself, slowly (about 22 px a second), and stays in the second set when it loops.
+    await page.mouse.move(0, 0);
+    const a = await left(page);
+    await page.waitForTimeout(2500);
+    const b = await left(page);
+    expect(b).toBeGreaterThan(a);
+    expect(b - a).toBeLessThan(120);
+    const w = await setWidth(page);
+    expect(b).toBeGreaterThanOrEqual(w - 1);
+    expect(b).toBeLessThan(2 * w + 1);
+
+    // No pause button: it never stops by itself (it keeps going even with a finger or a pointer resting nearby).
+    await expect(page.getByRole("button", { name: /pause|défilement/i })).toHaveCount(0);
+    const c = await left(page);
+    await page.waitForTimeout(1500);
+    expect(await left(page)).not.toBe(c);
+  });
+
+  test("the mouse takes hold of the strip: drag, flick, keep sliding after the let-go, and take over the drift again", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await newAccount(page, "strip2");
+    await page.goto("/accueil");
+    const box = (await strip(page).boundingBox())!;
+    const y = box.y + box.height / 2;
+    const x = box.x + box.width / 2;
+    await page.mouse.move(x, y);
+    // The pointer resting over it does not stop it: it carries on sliding.
+    const before = await left(page);
+    await page.waitForTimeout(1500);
+    expect(await left(page)).not.toBe(before);
+
+    // Drag to the left: the strip follows by the same distance (to the nearest set jump).
+    const w = await setWidth(page);
+    const start = await left(page);
+    await page.mouse.down();
+    await page.mouse.move(x - 40, y, { steps: 4 });
+    await page.mouse.move(x - 120, y, { steps: 4 });
+    const during = await left(page);
+    expect(during - start).toBeGreaterThan(100);
+    expect(during - start).toBeLessThan(140);
+    // A fast flick, then let go: it keeps going a little by momentum.
+    await page.mouse.move(x - 260, y, { steps: 3 });
+    const beforeUp = await left(page);
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    const after = await left(page);
+    // (the position may have jumped back by one set width on the way: compare modulo a set)
+    const gone = (((after - beforeUp) % w) + w) % w;
+    expect(gone).toBeGreaterThan(15);
+    expect(after).toBeGreaterThanOrEqual(w - 1);
+    expect(after).toBeLessThan(2 * w + 1);
+
+    // After the let-go it drifts by itself again (the flick has slowed down to nothing).
+    await page.waitForTimeout(2500);
+    const resumedFrom = await left(page);
+    await page.waitForTimeout(1500);
+    expect(await left(page)).not.toBe(resumedFrom);
+
+    // A drag to the right (backwards) works too, and never opens the tile under the pointer.
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 150, y, { steps: 6 });
+    await page.mouse.up();
+    await expect(page).toHaveURL(/\/accueil$/);
+  });
+
+  test("with reduced motion it never moves by itself, but it can still be scrolled", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await newAccount(page, "strip3");
+    await page.goto("/accueil");
+    await expect(strip(page)).toBeVisible();
+    const a = await left(page);
+    await page.waitForTimeout(1500);
+    expect(await left(page)).toBe(a);
+    // By hand (wheel sideways), it moves.
+    const box = (await strip(page).boundingBox())!;
+    await page.mouse.move(box.x + 60, box.y + 60);
+    await page.mouse.wheel(80, 0);
+    await expect.poll(() => left(page)).not.toBe(a);
+  });
 });

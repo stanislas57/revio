@@ -23,7 +23,7 @@ export function LinkCard({
       <Link
         href={href}
         aria-label={label}
-        className="absolute inset-0 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+        className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
       />
     </div>
   );
