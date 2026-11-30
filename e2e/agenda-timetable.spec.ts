@@ -106,7 +106,7 @@ test("week: cards sit at their time, the cards and the footer add up, a card lea
   const chimie = await top(/Révision Chimie/);
   expect(maths).toBeLessThan(philo);
   expect(philo).toBeLessThan(chimie);
-  // The card of a 2 h class is about 2 hours tall (56 px an hour).
+  // The card of a 2 h class is about 2 hours tall (60 px an hour).
   const box = (await monday.getByRole("link", { name: /Maths/ }).boundingBox())!;
   expect(box.height).toBeGreaterThan(100);
   expect(box.height).toBeLessThan(120);
@@ -232,6 +232,24 @@ test("mobile: zoom with the buttons and the slider, the grid then slides sideway
     return bad;
   });
   expect(cut).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBe(0);
+});
+
+test("computer: the same week grid zooms and offers « Lun–Ven » at 1440 px", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seededAccount(page);
+  await page.goto("/agenda?vue=semaine&date=2026-12-07");
+  const week = page.getByRole("region", { name: "Semaine", exact: true });
+  const grid = week.getByTestId("week-grid");
+  await expect(week.getByTestId("zoom-value")).toHaveText("0 %");
+  expect(await grid.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  for (let i = 0; i < 4; i++) await week.getByRole("button", { name: "Zoomer", exact: true }).click();
+  await expect(week.getByTestId("zoom-value")).toHaveText("100 %");
+  expect(await grid.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+  await week.getByText("Lun–Ven", { exact: true }).click();
+  await expect(week.getByRole("list", { name: /^samedi \d/ })).toHaveCount(0);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
