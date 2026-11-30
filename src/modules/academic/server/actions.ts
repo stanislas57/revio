@@ -138,7 +138,13 @@ export async function addExam(input: ExamInput): Promise<Done> {
   const { supabase } = await requireUser();
   const { data, error } = await supabase
     .from("exams")
-    .insert({ subject_id: v.data.subjectId, title: v.data.title, exam_on: v.data.examOn })
+    .insert({
+      subject_id: v.data.subjectId,
+      title: v.data.title,
+      exam_on: v.data.examOn,
+      start_time: v.data.startTime,
+      end_time: v.data.endTime,
+    })
     .select("id")
     .single();
   if (error) return fail(toActionError(error));

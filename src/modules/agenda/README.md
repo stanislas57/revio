@@ -50,7 +50,7 @@ sont calculés à partir de l'agenda (45 min, 8 h–21 h, jamais avant maintenan
 Revio, pas une règle d'établissement.
 
 **Affichés « Bientôt » ou avec des exemples, sans fond** (`components/soon.tsx`, boutons éteints) : synchronisation ENT, carte
-« binôme » (Sarah), « +30 XP » sur les créneaux, jokers de série, coches de validation des cours, heures d'examen, révision
+« binôme » (Sarah), « +30 XP » sur les créneaux, jokers de série, coches de validation des cours, révision
 avec un binôme et suggestion de Revio dans la journée. Le fond est décrit dans `docs/SOON-BACKEND.md`. La flèche de retour des
 vues Jour et Mois est réelle (retour à la semaine).
 

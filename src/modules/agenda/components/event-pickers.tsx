@@ -159,12 +159,15 @@ export function TimeSlider({
   onChange,
   allDay,
   onAllDay,
+  allDayLabel = "Toute la journée",
 }: {
   idp: string;
   range: TimeRange;
   onChange: (r: TimeRange) => void;
   allDay: boolean;
   onAllDay: (v: boolean) => void;
+  /** What the checkbox that hides the sliders says (an exam: its hours are not known yet). */
+  allDayLabel?: string;
 }) {
   return (
     <div className="space-y-4">
@@ -179,7 +182,7 @@ export function TimeSlider({
           style={chipRadius(3)}
           className="flex min-h-11 cursor-pointer items-center bg-background px-4 text-sm font-semibold peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
         >
-          Toute la journée
+          {allDayLabel}
         </span>
       </label>
       {!allDay && (
