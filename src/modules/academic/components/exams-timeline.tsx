@@ -3,14 +3,13 @@
 import { useState, useTransition } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 import { blobRadius, cardRadius } from "@/components/revio/organic-radius";
 import type { UpcomingExam } from "../domain/dashboard";
 import type { Subject } from "../domain/types";
-import { addExam, deleteExam } from "../server/actions";
-import { Field, FormMessage } from "./fields";
+import { deleteExam } from "../server/actions";
+import { ExamAdder } from "./exam-adder";
+import { FormMessage } from "./fields";
 import { ReadinessMock } from "./soon";
 
 const weekday = new Intl.DateTimeFormat("fr-FR", {
@@ -54,9 +53,17 @@ const LOOKS = [
  * examen » opens the form (title, date, subject); each exam can be deleted. The design's « Prêt à 70 % » and the hours
  * are not here: Revio does not measure how ready someone is, and an exam has no hour yet.
  */
-export function ExamsTimeline({ exams, subjects }: { exams: UpcomingExam[]; subjects: Subject[] }) {
+export function ExamsTimeline({
+  exams,
+  subjects,
+  today,
+}: {
+  exams: UpcomingExam[];
+  subjects: Subject[];
+  /** Today (ISO) in the person's time zone: the first day the calendar can pick. */
+  today: string;
+}) {
   const [open, setOpen] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -82,53 +89,7 @@ export function ExamsTimeline({ exams, subjects }: { exams: UpcomingExam[]; subj
         </Button>
       </div>
 
-      {open && (
-        <form
-          id="exam-form"
-          className="grid gap-3 [border-radius:28px_22px_30px_24px/24px_30px_22px_28px] bg-brand-soft p-4 sm:grid-cols-3"
-          onSubmit={(ev) => {
-            ev.preventDefault();
-            const form = ev.currentTarget;
-            const f = new FormData(form);
-            const subjectId = String(f.get("subjectId") ?? "");
-            start(async () => {
-              const res = await addExam({
-                title: String(f.get("title") ?? ""),
-                examOn: String(f.get("examOn") ?? ""),
-                subjectId: subjectId === "" ? null : subjectId,
-              });
-              if (res.ok) {
-                setErrors({});
-                setMessage(null);
-                form.reset();
-                setOpen(false);
-              } else {
-                setErrors(res.error.fields ?? {});
-                setMessage(res.error.fields ? null : res.error.message);
-              }
-            });
-          }}
-        >
-          <Field id="title" label="Examen" maxLength={120} required error={errors.title} />
-          <Field id="examOn" label="Date" type="date" required error={errors.examOn} />
-          <div className="space-y-1.5">
-            <Label htmlFor="subjectId">Matière (facultatif)</Label>
-            <NativeSelect id="subjectId" name="subjectId" className="w-full" defaultValue="">
-              <option value="">—</option>
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="sm:col-span-3">
-            <Button type="submit" disabled={pending} className="min-h-11">
-              Ajouter l&apos;examen
-            </Button>
-          </div>
-        </form>
-      )}
+      {open && <ExamAdder subjects={subjects} today={today} onDone={() => setOpen(false)} />}
       <FormMessage text={message} />
 
       {exams.length === 0 ? (
