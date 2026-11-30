@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Licences et mentions obligatoires</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B5BFF}a:hover{color:#2A44D6}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1080px; box-sizing: border-box; padding: 56px 64px; background: #F4F5FB; font-family: Inter, system-ui, sans-serif; color: #12131A; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; letter-spacing: -0.02em">Licences &amp; mentions obligatoires</h2>
+<p style="margin: 0; font-size: 15px; color: #5B5F70">Vérifié le 25/11/2026. Que des composants gratuits, utilisables dans une application commerciale.</p>
+</div>
+<div style="background: #12131A; color: #F4F5FB; border-radius: 14px; padding: 14px 18px; font-size: 13px; max-width: 440px; line-height: 1.5">À la racine du dépôt, créer un fichier <code style="color: #C6F432">THIRD_PARTY_NOTICES.md</code> avec le texte de chaque licence. En tête de chaque composant copié, ajouter un commentaire <code style="color: #C6F432">// Source : &lt;lib&gt; · &lt;licence&gt; · adapté pour Revio</code>.</div>
+</header>
+
+<div style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; overflow: hidden; font-size: 13px">
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; background: #12131A; color: #F4F5FB; font-weight: 600">
+<span style="padding: 12px 16px">Source</span><span style="padding: 12px 16px">Licence</span><span style="padding: 12px 16px">Ce qu'il faut savoir</span><span style="padding: 12px 16px">Mention à conserver</span>
+</div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0"><strong style="padding: 11px 16px">shadcn/ui</strong><span style="padding: 11px 16px">MIT</span><span style="padding: 11px 16px">C'est la base de Revio. Aucune restriction.</span><span style="padding: 11px 16px">Copyright shadcn + texte MIT</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0; background: #FAFBFE"><strong style="padding: 11px 16px">Magic UI</strong><span style="padding: 11px 16px">MIT</span><span style="padding: 11px 16px">Tous les composants libres sont utilisables. Les blocs et templates <strong>Magic UI Pro</strong> sont payants : à exclure.</span><span style="padding: 11px 16px">Copyright Magic UI + texte MIT</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0"><strong style="padding: 11px 16px">Animate UI</strong><span style="padding: 11px 16px">MIT</span><span style="padding: 11px 16px">Projet encore en bêta, donc les API peuvent changer. Figer la version copiée.</span><span style="padding: 11px 16px">Texte MIT</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0; background: #FAFBFE"><strong style="padding: 11px 16px">Motion Primitives</strong><span style="padding: 11px 16px">MIT</span><span style="padding: 11px 16px">Dépend de Motion (MIT). Les API <strong>Motion+</strong> sont payantes : à exclure.</span><span style="padding: 11px 16px">Texte MIT (Motion Primitives + Motion)</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0"><strong style="padding: 11px 16px">React Bits</strong><span style="padding: 11px 16px">MIT + Commons Clause</span><span style="padding: 11px 16px">Utilisable dans l'app Revio, même payante. Interdit en revanche de <strong>vendre les composants eux-mêmes</strong> (kit UI, template). React Bits Pro : à exclure.</span><span style="padding: 11px 16px">Texte MIT <strong>et</strong> clause Commons Clause</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0; background: #FAFBFE"><strong style="padding: 11px 16px">Aceternity UI (gratuit)</strong><span style="padding: 11px 16px">Licence Aceternity</span><span style="padding: 11px 16px">Produits finis illimités autorisés, y compris vendus. Interdit de redistribuer le code source ou d'en faire des templates. <strong>Si le dépôt Revio devient public</strong>, remplacer ces 2 composants (idées 12 et 15) par leurs équivalents MIT. Pro : à exclure.</span><span style="padding: 11px 16px">Référence à la licence Aceternity (ui.aceternity.com/licence)</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0"><strong style="padding: 11px 16px">Origin UI</strong><span style="padding: 11px 16px">MIT (legacy)</span><span style="padding: 11px 16px">Origin UI est devenu coss.com. Prendre <strong>uniquement les composants Origin UI legacy sous MIT</strong>. Le reste du dépôt coss est sous AGPLv3 par défaut : à éviter.</span><span style="padding: 11px 16px">Texte MIT Origin UI</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0; background: #FAFBFE"><strong style="padding: 11px 16px">uiverse.io</strong><span style="padding: 11px 16px">MIT</span><span style="padding: 11px 16px">Chaque élément a son propre auteur. Les éléments sont en HTML/CSS : on les réécrit en composant React avec les tokens Revio.</span><span style="padding: 11px 16px">Texte MIT + crédit à l'auteur et à Uiverse (recommandé)</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0"><strong style="padding: 11px 16px">Lucide</strong><span style="padding: 11px 16px">ISC</span><span style="padding: 11px 16px">C'est la seule famille d'icônes de Revio. Une partie des icônes vient de Feather (MIT).</span><span style="padding: 11px 16px">Texte ISC Lucide + MIT Feather</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0; background: #FAFBFE"><strong style="padding: 11px 16px">Inter, Space Grotesk</strong><span style="padding: 11px 16px">SIL OFL 1.1</span><span style="padding: 11px 16px">Gratuites et utilisables dans une app commerciale. Seule interdiction : vendre les fichiers de police seuls. À auto-héberger (pas d'API payante).</span><span style="padding: 11px 16px">Texte OFL dans les notices</span></div>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 2.2fr 2fr; border-top: 1px solid #DDE1F0"><strong style="padding: 11px 16px">canvas-confetti</strong><span style="padding: 11px 16px">ISC</span><span style="padding: 11px 16px">C'est la dépendance du composant Confetti de Magic UI.</span><span style="padding: 11px 16px">Texte ISC</span></div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<div style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Interdit dans Revio</strong><span style="font-size: 13px; line-height: 1.5; color: #5B5F70">Magic UI Pro, Aceternity Pro, React Bits Pro, Motion+, les templates payants, les polices sous licence et les API d'images ou d'icônes avec abonnement.</span></div>
+<div style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Harmonisation</strong><span style="font-size: 13px; line-height: 1.5; color: #5B5F70">Chaque composant importé remplace ses couleurs codées en dur par <code>--primary</code>, <code>--xp</code>, <code>--streak</code>, <code>--radius</code>, et ses icônes par Lucide.</span></div>
+<div style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Contrôle avant mise en prod</strong><span style="font-size: 13px; line-height: 1.5; color: #5B5F70">Relire le fichier LICENSE de chaque dépôt au moment de la copie : une licence peut changer, comme celle d'Origin UI.</span></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

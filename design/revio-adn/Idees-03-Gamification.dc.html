@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Idées 7 à 9, gamification</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B5BFF}a:hover{color:#2A44D6}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 48px 56px; background: #F4F5FB; font-family: Inter, system-ui, sans-serif; color: #12131A; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 36px; letter-spacing: -0.02em">Gamification</h2>
+<span style="font-size: 15px; color: #5B5F70">Idées 07 – 09 · XP, séries et badges</span>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; flex-grow: 1">
+
+<article style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; background: #12131A; color: #C6F432; border-radius: 999px; padding: 4px 10px">07</span><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">La barre d'XP vivante</h3></div>
+<div style="height: 280px; border-radius: 14px; background: #F4F5FB; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 52px; height: 52px; border-radius: 14px; background: #3B5BFF; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 10px; letter-spacing: 0.06em">NIV.</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">12</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">Révisionnaire confirmé·e</strong><span style="font-size: 12px; color: #5B5F70">Plus que 260 XP avant le niveau 13</span></div>
+</div>
+<div style="position: relative">
+<div style="height: 16px; border-radius: 999px; background: #DDE1F0; overflow: hidden; display: flex"><div style="width: 78%; height: 16px; background: #3B5BFF"></div><div style="width: 5%; height: 16px; background: #C6F432"></div></div>
+<span style="position: absolute; left: 70%; top: -38px; font-size: 12px; font-weight: 700; background: #C6F432; border-radius: 999px; padding: 4px 9px">+40 XP</span>
+</div>
+<div style="display: flex; justify-content: space-between; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-variant-numeric: tabular-nums"><span style="font-size: 22px">1 240</span><span style="font-size: 14px; color: #5B5F70; align-self: flex-end">/ 1 500 XP</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 11px; color: #5B5F70">
+<span style="background: #FFFFFF; border-radius: 8px; padding: 6px 8px">Carte juste <strong style="color: #12131A">+5</strong></span>
+<span style="background: #FFFFFF; border-radius: 8px; padding: 6px 8px">25 min focus <strong style="color: #12131A">+30</strong></span>
+<span style="background: #FFFFFF; border-radius: 8px; padding: 6px 8px">Fiche partagée <strong style="color: #12131A">+20</strong></span>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Chaque gain fait glisser les chiffres et ajoute un segment lime qui devient bleu au bout de 1,5 s. Au passage de niveau, un faisceau fait une fois le tour du badge.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Motion Primitives · Sliding Number · MIT</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">shadcn/ui · Progress · MIT</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Magic UI · Border Beam · MIT</span>
+</div>
+</article>
+
+<article style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; background: #12131A; color: #C6F432; border-radius: 999px; padding: 4px 10px">08</span><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">La série (streak) qui protège</h3></div>
+<div style="height: 280px; border-radius: 14px; background: #12131A; color: #F4F5FB; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 18px">
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="width: 64px; height: 64px; border-radius: 18px; background: #FF7A1A; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#12131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg></div>
+<div style="display: flex; flex-direction: column"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums">17 jours</span><span style="font-size: 13px; color: #B9BDCC">Record perso : 23 jours</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 11px; color: #B9BDCC">
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 999px; background: #FF7A1A"></span>L</div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 999px; background: #FF7A1A"></span>M</div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 999px; background: #3B5BFF; box-sizing: border-box; border: 2px solid #9DB0FF"></span>M</div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 999px; background: #FF7A1A"></span>J</div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 999px; box-sizing: border-box; border: 2px dashed #FF7A1A"></span><strong style="color: #F4F5FB">V</strong></div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 999px; background: #2A2C36"></span>S</div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 999px; background: #2A2C36"></span>D</div>
+</div>
+<span style="font-size: 12px; color: #B9BDCC">Mercredi en bleu : un « joker » a sauvé la série · 1 joker restant</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Le compteur défile chaque matin. Pour éviter la culpabilité, des jokers (gagnés avec l'XP) protègent la série pendant les jours de repos. On peut aussi mettre la série en pause pendant les vacances.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Magic UI · Number Ticker · MIT</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Lucide · Flame · ISC</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">shadcn/ui · Tooltip · MIT</span>
+</div>
+</article>
+
+<article style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; background: #12131A; color: #C6F432; border-radius: 999px; padding: 4px 10px">09</span><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Les badges à rareté</h3></div>
+<div style="height: 280px; border-radius: 14px; background: #F4F5FB; padding: 20px; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: center">
+<div style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 14px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<div style="width: 56px; height: 56px; border-radius: 999px; background: #EEF1FF; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3B5BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div>
+<strong style="font-size: 13px">Première fiche</strong><span style="font-size: 11px; color: #5B5F70">Commun</span>
+</div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; box-shadow: 0 0 0 2px #3B5BFF, 0 0 0 6px rgba(59,91,255,0.15)">
+<div style="width: 56px; height: 56px; border-radius: 999px; background: #3B5BFF; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg></div>
+<strong style="font-size: 13px">10 h de focus</strong><span style="font-size: 11px; color: #2A44D6; font-weight: 600">Rare · bordure brillante</span>
+</div>
+<div style="border-radius: 14px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; background: linear-gradient(135deg, #12131A 0%, #12131A 55%, #2E3A12 100%); color: #F4F5FB; transform: rotate(-3deg); box-shadow: 0 10px 24px rgba(18,19,26,0.25)">
+<div style="width: 56px; height: 56px; border-radius: 999px; background: #C6F432; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#12131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg></div>
+<strong style="font-size: 13px">Mentor·e</strong><span style="font-size: 11px; color: #C6F432; font-weight: 600">Épique · reflet 3D</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Il y a trois niveaux de rareté, et chacun a son propre effet visuel : aucun, une bordure brillante, puis une carte inclinable avec reflet. Les badges épiques récompensent l'entraide, par exemple 50 fiches d'un élève révisées par d'autres.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Magic UI · Shine Border · MIT</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">React Bits · Tilted Card, Glare Hover · MIT + CC</span>
+</div>
+</article>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Idées 13 à 15, interaction et navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B5BFF}a:hover{color:#2A44D6}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 48px 56px; background: #F4F5FB; font-family: Inter, system-ui, sans-serif; color: #12131A; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 36px; letter-spacing: -0.02em">Interaction &amp; navigation</h2>
+<span style="font-size: 15px; color: #5B5F70">Idées 13 – 15 · ce que l'élève touche le plus souvent</span>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; flex-grow: 1">
+
+<article style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; background: #12131A; color: #C6F432; border-radius: 999px; padding: 4px 10px">13</span><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Le dock « Réviser » au centre</h3></div>
+<div style="height: 280px; border-radius: 14px; background: #F4F5FB; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px">
+<span style="font-size: 12px; color: #5B5F70; text-align: center">Mobile : barre flottante · Desktop : dock vertical à gauche</span>
+<nav aria-label="Navigation principale" style="background: #12131A; border-radius: 24px; padding: 10px; display: flex; align-items: center; justify-content: space-between">
+<a href="#" aria-label="Fil" style="height: 48px; padding: 0 14px; border-radius: 16px; background: #2A2C36; display: flex; align-items: center; gap: 8px; color: #FFFFFF; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg>Fil</a>
+<a href="#" aria-label="Groupes" style="width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B9BDCC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+<a href="#" aria-label="Réviser" style="width: 60px; height: 60px; border-radius: 20px; background: #C6F432; display: flex; align-items: center; justify-content: center; margin-top: -26px; box-shadow: 0 8px 20px rgba(198,244,50,0.45)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#12131A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path></svg></a>
+<a href="#" aria-label="Classement" style="width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B9BDCC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg></a>
+<a href="#" aria-label="Profil" style="width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B9BDCC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg><span style="position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 999px; background: #FF7A1A"></span></a>
+</nav>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Quatre onglets avec une pastille active qui glisse en ressort, et au centre un bouton lime qui lance la révision du jour. C'est l'action principale de l'app, accessible depuis tous les écrans.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Animate UI · Tabs / Motion Highlight · MIT</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Magic UI · Dock (desktop) · MIT</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Lucide · House, Users, Zap, Award · ISC</span>
+</div>
+</article>
+
+<article style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; background: #12131A; color: #C6F432; border-radius: 999px; padding: 4px 10px">14</span><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Le mode Focus plein écran</h3></div>
+<div style="height: 280px; border-radius: 14px; background: #12131A; color: #F4F5FB; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+<div style="position: relative; width: 150px; height: 150px">
+<svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="64" fill="none" stroke="#2A2C36" stroke-width="10"></circle><circle cx="75" cy="75" r="64" fill="none" stroke="#C6F432" stroke-width="10" stroke-linecap="round" stroke-dasharray="270 402" transform="rotate(-90 75 75)"></circle></svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 38px; font-variant-numeric: tabular-nums">08:12</span><span style="font-size: 12px; color: #B9BDCC">Focus · SVT</span></div>
+</div>
+<div style="display: flex; gap: 10px">
+<button type="button" style="height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: #F4F5FB; color: #12131A; font-family: Inter, sans-serif; font-weight: 600; font-size: 14px; cursor: pointer">Pause</button>
+<button type="button" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #3A3D4A; background: transparent; color: #F4F5FB; font-family: Inter, sans-serif; font-weight: 600; font-size: 14px; cursor: pointer">Terminer</button>
+</div>
+<span style="font-size: 12px; color: #B9BDCC">3 amis sont en focus avec toi</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Une session Pomodoro de 25/5 min dans un mode sombre sans distraction : notifications coupées, anneau lime, et le libellé « Focus » qui se transforme en « Pause ». À la fin de la session, l'XP est créditée avec le Sliding Number de l'idée 07.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Motion Primitives · Text Morph · MIT</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Magic UI · Animated Circular Progress Bar · MIT</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">uiverse.io · Toggle son d'ambiance · MIT</span>
+</div>
+</article>
+
+<article style="background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; background: #12131A; color: #C6F432; border-radius: 999px; padding: 4px 10px">15</span><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Les flashcards en pile à balayer</h3></div>
+<div style="height: 280px; border-radius: 14px; background: #F4F5FB; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+<div style="position: relative; width: 230px; height: 170px">
+<div style="position: absolute; inset: 0; background: #DDE1F0; border-radius: 18px; transform: translateY(14px) scale(0.92)"></div>
+<div style="position: absolute; inset: 0; background: #EEF1FF; border: 1px solid #DDE1F0; border-radius: 18px; transform: translateY(7px) scale(0.96)"></div>
+<div style="position: absolute; inset: 0; background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 18px; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; transform: rotate(6deg) translateX(22px); box-shadow: 0 12px 28px rgba(18,19,26,0.12)">
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #5B5F70"><span>Histoire · 4/18</span><span style="font-weight: 700; color: #2F6B00; background: #C6F432; border-radius: 999px; padding: 2px 8px">Je sais →</span></div>
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.25">En quelle année le mur de Berlin est-il tombé ?</strong>
+<span style="font-size: 12px; color: #5B5F70">Toucher pour retourner</span>
+</div>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 10px">
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #DDE1F0; background: #FFFFFF; color: #C2410C; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer">← À revoir</button>
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 999px; border: none; background: #12131A; color: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer">Je sais →</button>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Une pile de cartes qu'on retourne en 3D d'un tap. On balaie à droite (« je sais ») ou à gauche (« à revoir »), et les deux boutons restent disponibles pour l'accessibilité. La répétition espacée replace ensuite chaque carte dans la pile.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">React Bits · Stack · MIT + Commons Clause</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Aceternity · Card Stack · licence Aceternity</span>
+<span style="font-size: 12px; border: 1px solid #DDE1F0; border-radius: 999px; padding: 4px 10px">Motion · drag · MIT</span>
+</div>
+</article>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

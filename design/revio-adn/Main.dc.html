@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Fondations du design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B5BFF}a:hover{color:#2A44D6}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1080px; box-sizing: border-box; padding: 56px 64px; background-color: #F4F5FB; background-image: linear-gradient(#DDE1F0 1px, transparent 1px), linear-gradient(90deg, #DDE1F0 1px, transparent 1px); background-size: 24px 24px; font-family: Inter, system-ui, sans-serif; color: #12131A; display: flex; flex-direction: column; gap: 32px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+<div style="display: flex; align-items: center; gap: 20px">
+<svg width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="Logo Revio : anneau de progression">
+<circle cx="36" cy="36" r="30" fill="none" stroke="#DDE1F0" stroke-width="8"></circle>
+<circle cx="36" cy="36" r="30" fill="none" stroke="#3B5BFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="141 189" transform="rotate(-90 36 36)"></circle>
+<circle cx="36" cy="36" r="30" fill="none" stroke="#C6F432" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 188" stroke-dashoffset="-141" transform="rotate(-90 36 36)"></circle>
+<text x="36" y="45" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="28" fill="#12131A">R</text>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 64px; line-height: 1; letter-spacing: -0.03em">Revio</h1>
+<p style="margin: 0; font-size: 18px; color: #5B5F70">Réviser ensemble, voir sa progression.</p>
+</div>
+</div>
+<div style="background: #12131A; color: #F4F5FB; border-radius: 14px; padding: 16px 20px; max-width: 460px">
+<p style="margin: 0 0 4px 0; font-family: 'Space Grotesk', sans-serif; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #C6F432">Direction : « Carnet électrique »</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.5">La grille du cahier à petits carreaux, un bleu net et un vert XP. L'interface reste calme et le mouvement sert à montrer qu'on progresse.</p>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; flex-grow: 1">
+
+<section style="grid-column: span 7; background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Couleurs</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 14px; background: #3B5BFF"></div><strong style="font-size: 14px">Bleu Revio</strong><span style="font-size: 13px; color: #5B5F70">#3B5BFF · actions, liens, focus</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 14px; background: #C6F432"></div><strong style="font-size: 14px">Lime XP</strong><span style="font-size: 13px; color: #5B5F70">#C6F432 · progression, gains</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 14px; background: #FF7A1A"></div><strong style="font-size: 14px">Orange série</strong><span style="font-size: 13px; color: #5B5F70">#FF7A1A · streaks (texte : #C2410C)</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 14px; background: #12131A"></div><strong style="font-size: 14px">Encre</strong><span style="font-size: 13px; color: #5B5F70">#12131A · texte, mode sombre</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 56px; border-radius: 14px; background: #F4F5FB; border: 1px solid #DDE1F0"></div><strong style="font-size: 14px">Papier</strong><span style="font-size: 13px; color: #5B5F70">#F4F5FB · fond</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 56px; border-radius: 14px; background: #DDE1F0"></div><strong style="font-size: 14px">Carreau</strong><span style="font-size: 13px; color: #5B5F70">#DDE1F0 · grille, bordures</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 56px; border-radius: 14px; background: #5B5F70"></div><strong style="font-size: 14px">Ardoise</strong><span style="font-size: 13px; color: #5B5F70">#5B5F70 · texte secondaire</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 56px; border-radius: 14px; background: #E5484D"></div><strong style="font-size: 14px">Alerte</strong><span style="font-size: 13px; color: #5B5F70">#E5484D · erreurs uniquement</span></div>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B5F70; line-height: 1.5">Règle : le lime et l'orange s'utilisent en <strong style="color: #12131A">fond avec du texte Encre</strong>, jamais en texte sur blanc (contraste insuffisant). Le bleu passe en texte sur blanc et en fond sous du texte blanc (5,1:1).</p>
+</section>
+
+<section style="grid-column: span 5; background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Typographie</h2>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #5B5F70; text-transform: uppercase; letter-spacing: 0.08em">Titres · Space Grotesk 600–700 (OFL)</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; letter-spacing: -0.02em; line-height: 1.1">Niveau 12 atteint</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #5B5F70; text-transform: uppercase; letter-spacing: 0.08em">Texte · Inter 400–600 (OFL)</span>
+<span style="font-size: 16px; line-height: 1.55">Camille a partagé sa fiche « Les fonctions dérivées ». Révise-la avant le contrôle de jeudi.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #5B5F70; text-transform: uppercase; letter-spacing: 0.08em">Chiffres · Inter, chiffres tabulaires</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px; font-variant-numeric: tabular-nums">1 240 XP · 17 jours · #3</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: auto; font-size: 12px; color: #5B5F70">
+<span>Display 40/44</span><span>H2 22/28</span><span>Corps 16/24</span><span>Légende 13/18</span>
+</div>
+</section>
+
+<section style="grid-column: span 5; background: #FFFFFF; border: 1px solid #DDE1F0; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Formes, espaces &amp; mouvement</h2>
+<div style="display: flex; gap: 12px; align-items: flex-end">
+<div style="width: 56px; height: 56px; background: #DDE1F0; border-radius: 8px"></div>
+<div style="width: 56px; height: 56px; background: #DDE1F0; border-radius: 14px"></div>
+<div style="width: 56px; height: 56px; background: #DDE1F0; border-radius: 24px"></div>
+<div style="width: 96px; height: 40px; background: #DDE1F0; border-radius: 999px"></div>
+</div>
+<span style="font-size: 13px; color: #5B5F70">Rayons : 8 (champs) · 14 (cartes) · 24 (panneaux) · pilule (badges, boutons secondaires)</span>
+<ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7">
+<li>Espacement sur une grille de 4 px (4, 8, 12, 16, 24, 32, 48)</li>
+<li>Micro-interactions : 150 ms ; transitions : 300 ms ; ressort (stiffness 300, damping 24)</li>
+<li>Célébrations (confettis, montée de niveau) : 1 fois par événement, jamais en boucle</li>
+<li>Respect de <code>prefers-reduced-motion</code> : animations remplacées par un fondu</li>
+</ul>
+</section>
+
+<section style="grid-column: span 7; background: #12131A; color: #F4F5FB; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">5 principes</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; font-size: 14px; line-height: 1.5">
+<div><strong style="color: #C6F432">1. La progression se voit partout.</strong> Un anneau, une barre ou un chiffre montre où en est l'élève sur chaque écran.</div>
+<div><strong style="color: #C6F432">2. On récompense l'effort.</strong> Le temps révisé et la régularité rapportent de l'XP, pas seulement les bonnes réponses.</div>
+<div><strong style="color: #C6F432">3. Un social bienveillant.</strong> On envoie des kudos et on partage des fiches. Pas de compteur de « j'aime » public.</div>
+<div><strong style="color: #C6F432">4. Le mouvement informe.</strong> Chaque animation confirme une action ou un gain. Aucune n'est là pour décorer.</div>
+<div style="grid-column: span 2"><strong style="color: #C6F432">5. Une seule base : shadcn/ui + tokens Revio.</strong> Les composants Magic UI, Animate UI, Motion Primitives, React Bits, Aceternity, Origin UI et uiverse sont réécrits avec les variables CSS Revio (<code>--primary</code>, <code>--xp</code>, <code>--streak</code>, <code>--radius</code>). Icônes : Lucide uniquement.</div>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

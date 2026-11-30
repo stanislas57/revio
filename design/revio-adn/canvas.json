@@ -1,0 +1,236 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Idees-01-Identite.dc.html": {
+   "h": 820,
+   "title": "Idées 1–3 · Identité visuelle",
+   "w": 1440,
+   "x": 0,
+   "y": 1440
+  },
+  "Idees-02-Social.dc.html": {
+   "h": 820,
+   "title": "Idées 4–6 · Réseau social",
+   "w": 1440,
+   "x": 1520,
+   "y": 1440
+  },
+  "Idees-03-Gamification.dc.html": {
+   "h": 820,
+   "title": "Idées 7–9 · Gamification",
+   "w": 1440,
+   "x": 0,
+   "y": 2380
+  },
+  "Idees-04-Defis.dc.html": {
+   "h": 820,
+   "title": "Idées 10–12 · Défis & groupes",
+   "w": 1440,
+   "x": 1520,
+   "y": 2380
+  },
+  "Idees-05-Interaction.dc.html": {
+   "h": 820,
+   "title": "Idées 13–15 · Interaction & navigation",
+   "w": 1440,
+   "x": 0,
+   "y": 3320
+  },
+  "Licences.dc.html": {
+   "h": 1080,
+   "title": "Licences & mentions obligatoires",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "Live-00-Palette.dc.html": {
+   "h": 820,
+   "title": "Palette Violet & Magenta · social en direct",
+   "w": 1440,
+   "x": 0,
+   "y": 4560
+  },
+  "Live-01-Reactions.dc.html": {
+   "h": 820,
+   "title": "Idées 16–18 · Réagir en direct",
+   "w": 1440,
+   "x": 1520,
+   "y": 4560
+  },
+  "Live-02-Ensemble.dc.html": {
+   "h": 820,
+   "title": "Idées 19–21 · Célébrer ensemble",
+   "w": 1440,
+   "x": 0,
+   "y": 5500
+  },
+  "Live-03-Binome.dc.html": {
+   "h": 820,
+   "title": "Idée 22 · Le binôme de révision",
+   "w": 1440,
+   "x": 1520,
+   "y": 5500
+  },
+  "Main.dc.html": {
+   "h": 1080,
+   "title": "Fondations — Design System Revio",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "Fusion-00-Systeme.dc.html": {
+   "h": 900,
+   "title": "Fusion · Design system unifié",
+   "w": 1440,
+   "x": 0,
+   "y": 0,
+   "page": "fusion"
+  },
+  "Fusion-01-Accueil.dc.html": {
+   "h": 844,
+   "title": "Écran · Accueil",
+   "w": 390,
+   "x": 0,
+   "y": 1340,
+   "page": "fusion",
+   "is_interactive": true
+  },
+  "Fusion-02-Fil.dc.html": {
+   "h": 844,
+   "title": "Écran · Fil social",
+   "w": 390,
+   "x": 470,
+   "y": 1340,
+   "page": "fusion",
+   "is_interactive": true
+  },
+  "Fusion-03-Focus.dc.html": {
+   "h": 844,
+   "title": "Écran · Focus à deux",
+   "w": 390,
+   "x": 940,
+   "y": 1340,
+   "page": "fusion",
+   "is_interactive": true
+  },
+  "Fusion-04-Progression.dc.html": {
+   "h": 844,
+   "title": "Écran · Progression",
+   "w": 390,
+   "x": 1410,
+   "y": 1340,
+   "page": "fusion",
+   "is_interactive": true
+  },
+  "Web-01-Accueil.dc.html": {
+   "x": 0,
+   "y": 2600,
+   "w": 1440,
+   "h": 1240,
+   "title": "Web · Accueil (desktop)",
+   "page": "fusion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Fusion-05-Fiches.dc.html": {
+   "h": 844,
+   "title": "Écran · Fiches",
+   "w": 390,
+   "x": 1880,
+   "y": 1340,
+   "page": "fusion",
+   "is_interactive": true
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-11-25T14:59:20Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas",
+  "page": "fusion"
+ },
+ "notes": {
+  "titreADN": {
+   "kind": "title1",
+   "maxW": 2960,
+   "text": "Revio — ADN d'interface",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "titreIdees": {
+   "kind": "title1",
+   "maxW": 2960,
+   "text": "15 idées applicables",
+   "w": 240,
+   "x": 0,
+   "y": 1160
+  },
+  "titreLive": {
+   "kind": "title1",
+   "maxW": 2960,
+   "text": "Social en direct · 7 nouvelles idées (violet & magenta)",
+   "w": 240,
+   "x": 0,
+   "y": 4280
+  },
+  "titreFusion": {
+   "kind": "title1",
+   "maxW": 1800,
+   "text": "Fusion · Carnet électrique × Violet & Magenta",
+   "x": 0,
+   "y": -300,
+   "page": "fusion"
+  },
+  "titreEcrans": {
+   "kind": "title1",
+   "maxW": 1800,
+   "text": "5 écrans mobiles",
+   "x": 0,
+   "y": 1060,
+   "page": "fusion"
+  },
+  "titreWeb": {
+   "kind": "title1",
+   "maxW": 1800,
+   "text": "Interface web",
+   "x": 0,
+   "y": 2320,
+   "page": "fusion"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Licences.dc.html",
+  "Idees-01-Identite.dc.html",
+  "Idees-02-Social.dc.html",
+  "Idees-03-Gamification.dc.html",
+  "Idees-04-Defis.dc.html",
+  "Idees-05-Interaction.dc.html",
+  "Live-00-Palette.dc.html",
+  "Live-01-Reactions.dc.html",
+  "Live-02-Ensemble.dc.html",
+  "Live-03-Binome.dc.html",
+  "Fusion-00-Systeme.dc.html",
+  "Fusion-01-Accueil.dc.html",
+  "Fusion-02-Fil.dc.html",
+  "Fusion-03-Focus.dc.html",
+  "Fusion-04-Progression.dc.html",
+  "Fusion-05-Fiches.dc.html",
+  "Web-01-Accueil.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "explorations",
+   "name": "Explorations"
+  },
+  {
+   "id": "fusion",
+   "name": "Fusion"
+  }
+ ],
+ "title": "Revio — ADN d'interface"
+}
