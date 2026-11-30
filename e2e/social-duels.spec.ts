@@ -53,6 +53,13 @@ test("challenge a friend, both play, the winner is shown, then a rematch", async
   await b.goto("/social");
   const card = b.getByRole("region", { name: `Duel avec @${alice} · Histoire` });
   await expect(card).toContainText(`@${alice} te défie`);
+  // The duel is an arena: the fighters slide in, unless the person asked for reduced motion (then nothing moves).
+  await expect(card.getByTestId("duel-arena")).toBeVisible();
+  const animation = () => card.locator(".duel-left").evaluate((el) => getComputedStyle(el).animationName);
+  expect(await animation()).toBe("duel-in-left");
+  await b.emulateMedia({ reducedMotion: "reduce" });
+  expect(await animation()).toBe("none");
+  await b.emulateMedia({ reducedMotion: "no-preference" });
   await card.getByRole("link", { name: "Jouer" }).click();
   await play(b, 1);
   await expect(b.getByText(`@${alice} t'a battu·e`)).toBeVisible();

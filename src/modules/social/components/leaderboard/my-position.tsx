@@ -19,18 +19,22 @@ export function MyPosition({
   return (
     <section
       aria-labelledby="my-position-title"
-      className="rounded-xl border border-brand/50 bg-brand-soft p-4 text-brand-soft-foreground"
+      className="space-y-1 [border-radius:34px_28px_36px_30px/28px_36px_30px_34px] bg-revio-deep p-5 text-white"
     >
-      <h2 id="my-position-title" className="flex items-center gap-2 text-sm font-semibold">
+      <h2
+        id="my-position-title"
+        className="flex items-center gap-2 text-sm font-semibold text-revio-deep-text"
+      >
         <Trophy className="size-4" aria-hidden /> Ta position
       </h2>
-      <p className="mt-1 text-2xl font-bold">
-        {rankLabel(me.rank)} <span className="text-base font-medium">sur {entries.length}</span>
+      <p className="mt-1 font-heading text-5xl font-extrabold">
+        {rankLabel(me.rank)}{" "}
+        <span className="text-base font-medium text-revio-deep-text">sur {entries.length}</span>
       </p>
       <p className="text-sm">
         {nf.format(me.weeklyXp)} XP · {periodLabel.toLowerCase()}
       </p>
-      <p className="mt-2 text-sm font-medium">
+      <p className="mt-2 inline-block rounded-full bg-revio-lime px-3 py-1 text-sm font-bold text-revio-midnight">
         {gap
           ? `Encore ${nf.format(gap.xp)} XP pour dépasser ${userLabel(gap.entry.user)}.`
           : "Tu es en tête du classement. Bravo !"}

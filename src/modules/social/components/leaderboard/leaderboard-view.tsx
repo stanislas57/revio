@@ -69,7 +69,7 @@ export function LeaderboardView({
         <>
           <Podium entries={topThree(entries)} />
           <MyPosition entries={entries} periodLabel={periodLabel} />
-          <RankingList entries={afterPodium(entries)} />
+          <RankingList entries={afterPodium(entries)} leaderXp={entries[0]?.weeklyXp} />
         </>
       ) : (
         <EmptyState
