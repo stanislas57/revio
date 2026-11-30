@@ -107,7 +107,11 @@ export default async function NotesPage() {
               dailyGoalMinutes={settings.dailyGoalMinutes}
               spread
             />
-            <ExamsTimeline exams={dashboard.upcomingExams} subjects={dashboard.activeSubjects} />
+            <ExamsTimeline
+              exams={dashboard.upcomingExams}
+              subjects={dashboard.activeSubjects}
+              today={snapshot.today}
+            />
           </div>
         </>
       )}

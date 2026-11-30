@@ -70,13 +70,16 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
 
   // Exam.
   await page.getByRole("button", { name: "Ajouter un examen" }).click();
-  await page.getByLabel("Examen", { exact: true }).fill("Partiel de maths");
-  await page.getByLabel("Date", { exact: true }).fill("2099-01-15");
+  // Nothing is typed: a kind, a subject and a day are picked (D-50).
+  const picker = page.locator("#exam-form");
+  await picker.getByText("Partiel", { exact: true }).click();
+  await picker.getByText("Maths", { exact: true }).click();
+  await picker.getByText("Dans 1 semaine", { exact: true }).click();
   await page.getByRole("button", { name: "Ajouter l'examen" }).click();
   // The exam is in the list, and it is the next one in the summary card.
-  await expect(page.getByRole("listitem").filter({ hasText: "Partiel de maths" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Partiel de Maths" })).toBeVisible();
   await page.goto("/notes");
-  await expect(page.getByRole("group", { name: "Prochain examen" })).toContainText("Partiel de maths");
+  await expect(page.getByRole("group", { name: "Prochain examen" })).toContainText("Partiel de Maths");
 
   // Simulator (its own page): one more grade at coefficient 1 to reach 14 overall → (12*3 + x)/4 >= 14 → x >= 20.
   await page.goto("/notes/simulateur");

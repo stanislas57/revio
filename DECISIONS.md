@@ -483,3 +483,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Aucune règle de calcul ne change ; aucune donnée, aucune migration.
 - **Formes** : les cartes gardent l'ADN organique du site (rayons irréguliers de `organic-radius.ts`). Précision de Charles (30/11/2026) pour **toute la suite de la série** : pas de coins presque droits comme dans la grille de l'Agenda (D-47, qui reste telle quelle) ;
   formes irrégulières, arrondies, ou carrés aux angles ronds.
+
+### D-50 — « Ajouter un examen » sans rien taper (demandée par Charles le 30/11/2026, module de Stan, sans sa relecture)
+
+- Le formulaire (titre à taper, champ date) est remplacé par `ExamAdder` : **pastilles de type** (DS, Contrôle, Oral, Partiel, Bac blanc, Examen), **pastilles de matière** (ou « Aucune », facultatif, avec la couleur de la matière) et un
+  **petit calendrier** (semaines du lundi au dimanche, à partir de la semaine en cours, « Voir plus tard » ajoute quatre semaines, jusqu'à un an) avec des jours tout prêts (demain, dans 3 jours, dans 1 semaine, dans 2 semaines).
+  Une carte en dégradé montre ce qui sera enregistré (« Oral d'Anglais · lundi 7 décembre · dans 7 jours ») ; « Ajouter l'examen » reste éteint tant que le type et le jour manquent.
+- **Titre** : construit, jamais tapé (`examTitle`, avec l'élision : « DS de Maths », « Oral d'Anglais »). Un titre libre (« Partiel de maths 2 ») n'est donc plus possible depuis cette page : à reprendre si les fondateurs y tiennent. Les examens existants ne changent pas.
+- Même action serveur `addExam` (validation Zod, propriétaire seulement) : aucune règle ni migration ne change. Boutons radio natifs : flèches, Espace, lecteurs d'écran ; cibles de 44 px ; jours passés grisés et non choisissables (la date saisie à la main n'existe plus).
+- Formes organiques (rayons de `organic-radius.ts`), couleurs lilas / rose / Violet profond. Le champ « Examens » de l'Agenda (« Ajouter à l'agenda », déjà sans saisie) n'est pas touché.
