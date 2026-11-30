@@ -26,6 +26,18 @@ const median = (values: number[]) => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 
+/**
+ * The other way round: a digit read in the middle of a word ("Phi1osophie", "ANG1AIS", "Hist0ire"). Only a digit
+ * between two letters is changed, so "LV1", "S3" and "R1.01" stay as they are.
+ */
+export function fixLetters(word: string): string {
+  return word.replace(/(?<=\p{L})[01](?=\p{L})/gu, (d, i: number) => {
+    const upper = word[i - 1] === word[i - 1]?.toUpperCase() && word[i + 1] === word[i + 1]?.toUpperCase();
+    const letter = d === "1" ? "l" : "o";
+    return upper ? letter.toUpperCase() : letter;
+  });
+}
+
 export function wordsToLines(words: OcrWord[]): string {
   const kept = words
     .map((w) => ({ ...w, text: w.text.trim() }))
@@ -49,7 +61,7 @@ export function wordsToLines(words: OcrWord[]): string {
     .map((l) =>
       l.words
         .sort((a, b) => a.x0 - b.x0)
-        .map((w) => fixDigits(w.text))
+        .map((w) => fixLetters(fixDigits(w.text)))
         .join(" "),
     )
     .join("\n");

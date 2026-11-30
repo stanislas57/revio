@@ -452,3 +452,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   qui a des chevauchements, et des cours qui se chevauchent et ne tiennent pas (voie < 40 px) forment un bloc « N cours » (lien vers le jour) jusqu'à ce que le zoom les sépare. Césure automatique seulement en dernier recours.
 - **Dès 640 px** : la grille du design, inchangée (`WeekGridDesktop`). Les deux grilles ne sont jamais dans la page en même temps (choix par `matchMedia`, un cadre vide côté serveur).
 - Mêmes données, mêmes liens, mêmes créneaux libres (« + » ; texte quand la colonne est assez large), trait « maintenant », journée (contrôles), conflits. Aucune règle de calcul ne change.
+
+### D-48 — L'import ne propose que les matières du répertoire, même mal lues (décidée par Stan le 30/11/2026, remplace D-41)
+
+- Après un essai sur une vraie photo de relevé, D-41 proposait 40 lignes dont presque aucune n'était une matière : une
+  ligne d'en-tête lue par l'OCR rendait « structurée » chaque ligne de bruit. Stan revient à D-35 : **un nom absent du
+  répertoire n'est jamais proposé**, avec ou sans coefficient ; l'écran dit combien de lignes ont été ignorées.
+- Pour ne pas perdre les vraies matières mal lues, un nom à une ou deux lettres près d'une matière du répertoire est
+  reconnu (seuils et exemples : `docs/SUBJECTS.md`), et un chiffre au milieu d'un mot (« Phi1osophie ») est corrigé.
+- Pas d'IA payante pour lire les images (choix de Stan le 30/11/2026) : la lecture reste tesseract.js dans le navigateur
+  (D-34), donc des notes peuvent encore manquer ou être fausses sur une photo difficile.

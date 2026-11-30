@@ -1,7 +1,7 @@
 /**
  * Repertoire of subjects (collège, lycée, voie professionnelle, BTS, BUT, licences, prépas, santé…) used to recognise
- * subject names in an imported document. Generated data: subject-catalog.json (docs/SUBJECTS.md). It helps the
- * reading; it never decides alone: a name missing from it is still proposed, with a note.
+ * subject names in an imported document. Generated data: subject-catalog.json (docs/SUBJECTS.md). Only names found
+ * in it are proposed (D-48); a name misread by a letter or two (a photo read by the OCR) is still recognised.
  */
 import catalog from "./subject-catalog.json";
 
@@ -94,7 +94,88 @@ export function findSubject(raw: string): SubjectMatch | null {
   return findWithoutPrefix(text);
 }
 
+/**
+ * Edit distance between two keys, or Infinity as soon as it exceeds `max` (only a band around the diagonal is computed:
+ * fast enough to compare a line with the whole repertoire).
+ */
+export function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return Infinity;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      const v = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+      row.push(v);
+      if (v < best) best = v;
+    }
+    if (best > max) return Infinity;
+    prev = row;
+  }
+  return prev[b.length]! <= max ? prev[b.length]! : Infinity;
+}
+
+/** Errors allowed for a misread name: none under 6 letters ("Arts" must not become "Arabe"), then about one in seven. */
+const allowedErrors = (key: string) => {
+  const n = key.replace(/ /g, "").length;
+  return n < 6 ? 0 : n < 10 ? 1 : n < 16 ? 2 : 3;
+};
+
+let keysByLength: Map<number, string[]> | null = null;
+
+/** The repertoire's name closest to a misread key, if it is the only one that close. */
+function closest(key: string): string | undefined {
+  const max = allowedErrors(key);
+  if (max === 0) return undefined;
+  const { byName, byAlias, preferred } = index();
+  if (!keysByLength) {
+    keysByLength = new Map();
+    for (const k of new Set([...byName.keys(), ...byAlias.keys()])) {
+      const list = keysByLength.get(k.length) ?? [];
+      list.push(k);
+      keysByLength.set(k.length, list);
+    }
+  }
+  let best = Infinity;
+  let names = new Set<string>();
+  for (let len = key.length - max; len <= key.length + max; len++) {
+    for (const k of keysByLength.get(len) ?? []) {
+      const d = distance(key, k, Math.min(max, best));
+      if (d === Infinity || d > best) continue;
+      const found = byName.get(k);
+      const aliases = [...(byAlias.get(k) ?? [])];
+      const mine = aliases.filter((a) => preferred.has(a));
+      const name = found ?? (aliases.length === 1 ? aliases[0] : mine.length === 1 ? mine[0] : undefined);
+      if (d < best) {
+        best = d;
+        names = new Set();
+      }
+      // An abbreviation shared by several subjects makes the reading ambiguous.
+      names.add(name ?? "");
+    }
+  }
+  return names.size === 1 && !names.has("") ? [...names][0] : undefined;
+}
+
 function findWithoutPrefix(raw: string): SubjectMatch | null {
+  return findExact(raw) ?? findClose(raw);
+}
+
+/** A misread name: "Mathématiqves" → "Mathématiques", "ANGLAIS LV1" read "ANG1AIS LV1" → "Anglais LV1". */
+function findClose(raw: string): SubjectMatch | null {
+  const words = raw.split(" ");
+  for (let cut = 0; cut <= Math.min(2, words.length - 1); cut++) {
+    const suffix = words.slice(words.length - cut).join(" ");
+    if (cut > 0 && !SUFFIX.test(subjectKey(suffix))) break;
+    const key = subjectKey(words.slice(0, words.length - cut).join(" "));
+    if (!key || /\d/.test(key)) continue;
+    const found = closest(key);
+    if (found) return { name: cut > 0 ? `${found} ${suffix}` : found, renamed: true };
+  }
+  return null;
+}
+
+function findExact(raw: string): SubjectMatch | null {
   const { byName, byAlias, preferred } = index();
   const words = raw.split(" ");
   // The whole name first, then without a trailing level ("ANGLAIS LV1" -> "ANGLAIS" + " LV1").

@@ -263,20 +263,17 @@ describe("what an OCR makes of a photographed report card", () => {
 });
 
 describe("a name the repertoire does not know", () => {
-  it("is proposed, with a note, when the line gives a coefficient (the repertoire helps, it does not filter)", () => {
-    const [s] = parseAcademicText("Cartographie numérique appliquée  coef 3  13,5").subjects;
-    expect([s?.name, s?.coefficient, s?.grades[0]?.value]).toEqual([
-      "Cartographie numérique appliquée",
-      3,
-      13.5,
-    ]);
-    expect(s?.notes.join(" ")).toMatch(/absent du répertoire/);
+  // D-48: only names of the repertoire are proposed, even with a coefficient or in a table.
+  it("is left out even when the line gives a coefficient", () => {
+    const doc = parseAcademicText("Cartographie numérique appliquée  coef 3  13,5");
+    expect(doc.subjects).toEqual([]);
+    expect(doc.warnings.join(" ")).toMatch(/1 ligne ignorée/);
   });
 
-  it("is proposed from a table row whose header gives a coefficient", () => {
-    expect(read("Matière;Coef;Note\nCartographie numérique;3;13,5").map((s) => s.name)).toEqual([
-      "Cartographie numérique",
-    ]);
+  it("is left out of a table row whose header gives a coefficient", () => {
+    expect(
+      read("Matière;Coef;Note\nCartographie numérique;3;13,5\nPhilosophie;3;12").map((s) => s.name),
+    ).toEqual(["Philosophie"]);
   });
 
   it("is left out when nothing says it is a subject, or when it is a malus, a skill or a comment", () => {

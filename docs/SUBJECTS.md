@@ -8,11 +8,13 @@ matières dans un document importé (`document-parser.ts`). Il est **généré**
 
 - Un nom connu reçoit son orthographe complète : `MATHEMATIQUES` → « Mathématiques », `HIST-GEO` →
   « Histoire-géographie » (avec une note « lu « HIST-GEO » »), `ANGLAIS LV1` → « Anglais LV1 ».
-- Un nom absent du répertoire **est proposé quand la ligne est structurée** (D-41) : un coefficient écrit (« coef 3 »,
-  « x3 », « C.3 »), ou une ligne d'un tableau dont l'en-tête donne les colonnes (CSV, PDF, photo). Il reçoit alors une note
-  « Nom absent du répertoire de Revio : vérifie qu'il est exact. ». Sans cela (un nom inconnu et un seul nombre), la ligne est
-  ignorée : l'écran dit combien de lignes l'ont été. Un nom contenant « malus », « compétences », « appréciation »,
-  « moyenne », « pôle »… n'est jamais proposé. L'utilisateur vérifie toujours chaque ligne proposée.
+- Un nom absent du répertoire **n'est jamais proposé** (D-48, qui remplace D-41), même avec un coefficient ou dans un
+  tableau : l'écran dit combien de lignes ont été ignorées, et une vraie matière manquante s'ajoute à la main ou au
+  répertoire. Un nom contenant « malus », « compétences », « appréciation », « moyenne », « pôle »… n'est jamais proposé.
+- Un nom **mal lu** (photo, OCR) est reconnu s'il ne diffère d'une matière du répertoire que d'une lettre ou deux :
+  aucune erreur admise sous 6 lettres, puis 1 erreur jusqu'à 9 lettres, 2 jusqu'à 15, 3 au-delà ; si deux matières sont
+  aussi proches, rien n'est proposé. Le nom du répertoire est repris, avec la note « lu « … » ». Un chiffre lu au milieu
+  d'un mot (« Phi1osophie ») est corrigé avant la recherche. L'utilisateur vérifie toujours chaque ligne proposée.
 - Les mots du document ne sont jamais remplacés par d'autres mots (« des » / « d' »), seulement complétés
   (accents, abréviations).
 

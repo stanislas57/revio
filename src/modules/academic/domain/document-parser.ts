@@ -345,18 +345,6 @@ function parseLine(line: string, kinds: Kind[] | null): Read | null {
 }
 
 /** An unknown name is proposed only when it looks like a name and the line is a table row or gives a coefficient. */
-function plausibleUnknown(name: string): boolean {
-  const letters = name.replace(/[^A-Za-zÀ-ÿ]/g, "").length;
-  const words = name.split(/\s+/).length;
-  return (
-    letters >= 4 &&
-    name.length <= 60 &&
-    words <= 7 &&
-    letters / name.replace(/\s/g, "").length >= 0.8 &&
-    !NOISE_WORDS.test(fold(name))
-  );
-}
-
 /**
  * The PDF of a table, read by an OCR or an extractor, may put the name on one line and its numbers on the next ones:
  * « Mathématiques / 4 / 14,5 ». A line with a name of the repertoire and nothing else takes the lines of numbers
@@ -390,23 +378,20 @@ export function parseAcademicText(text: string): ParsedDocument {
   let ignored = 0;
   let units = 0;
 
-  // A name of Revio's repertoire is proposed whatever the line is. An unknown name is proposed (with a note) only if
-  // the line is structured (a coefficient written out, a column of a table): a document, above all a photo read by the
-  // OCR, holds many lines with numbers that are not subjects.
+  // Only names of Revio's repertoire are proposed (D-48): a document, above all a photo read by the OCR, holds many
+  // lines with numbers that are not subjects. A name misread by a letter or two is still recognised (findSubject).
   const add = (read: Read) => {
-    const match = findSubject(read.name);
-    if (!match && !(read.structured && plausibleUnknown(read.name))) {
+    const match = NOISE_WORDS.test(fold(read.name)) ? null : findSubject(read.name);
+    if (!match) {
       ignored++;
       return;
     }
     const s = {
       ...read,
-      name: match ? match.name : read.name,
-      notes: match
-        ? match.renamed
-          ? [...read.notes, `Nom complété d'après le répertoire (lu « ${read.name} »).`]
-          : read.notes
-        : [...read.notes, "Nom absent du répertoire de Revio : vérifie qu'il est exact."],
+      name: match.name,
+      notes: match.renamed
+        ? [...read.notes, `Nom complété d'après le répertoire (lu « ${read.name} »).`]
+        : read.notes,
     };
     const key = subjectKey(s.name);
     const existing = byName.get(key);
@@ -501,7 +486,7 @@ export function parseAcademicText(text: string): ParsedDocument {
   }
   if (ignored > 0) {
     warnings.push(
-      `${ignored} ligne${ignored > 1 ? "s" : ""} ignorée${ignored > 1 ? "s" : ""} : nom absent du répertoire des matières de Revio et sans coefficient. Si c'est une matière, ajoute-la à la main.`,
+      `${ignored} ligne${ignored > 1 ? "s" : ""} ignorée${ignored > 1 ? "s" : ""} : nom absent du répertoire des matières de Revio. Si c'est une matière, ajoute-la à la main.`,
     );
   }
   return { subjects, warnings };
