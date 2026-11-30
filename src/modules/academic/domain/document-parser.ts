@@ -378,7 +378,7 @@ export function parseAcademicText(text: string): ParsedDocument {
   let ignored = 0;
   let units = 0;
 
-  // Only names of Revio's repertoire are proposed (D-48): a document, above all a photo read by the OCR, holds many
+  // Only names of Revio's repertoire are proposed (D-49): a document, above all a photo read by the OCR, holds many
   // lines with numbers that are not subjects. A name misread by a letter or two is still recognised (findSubject).
   const add = (read: Read) => {
     const match = NOISE_WORDS.test(fold(read.name)) ? null : findSubject(read.name);

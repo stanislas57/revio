@@ -8,7 +8,7 @@ matières dans un document importé (`document-parser.ts`). Il est **généré**
 
 - Un nom connu reçoit son orthographe complète : `MATHEMATIQUES` → « Mathématiques », `HIST-GEO` →
   « Histoire-géographie » (avec une note « lu « HIST-GEO » »), `ANGLAIS LV1` → « Anglais LV1 ».
-- Un nom absent du répertoire **n'est jamais proposé** (D-48, qui remplace D-41), même avec un coefficient ou dans un
+- Un nom absent du répertoire **n'est jamais proposé** (D-49, qui remplace D-41), même avec un coefficient ou dans un
   tableau : l'écran dit combien de lignes ont été ignorées, et une vraie matière manquante s'ajoute à la main ou au
   répertoire. Un nom contenant « malus », « compétences », « appréciation », « moyenne », « pôle »… n'est jamais proposé.
 - Un nom **mal lu** (photo, OCR) est reconnu s'il ne diffère d'une matière du répertoire que d'une lettre ou deux :

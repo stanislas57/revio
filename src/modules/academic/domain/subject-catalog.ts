@@ -1,7 +1,7 @@
 /**
  * Repertoire of subjects (collège, lycée, voie professionnelle, BTS, BUT, licences, prépas, santé…) used to recognise
  * subject names in an imported document. Generated data: subject-catalog.json (docs/SUBJECTS.md). Only names found
- * in it are proposed (D-48); a name misread by a letter or two (a photo read by the OCR) is still recognised.
+ * in it are proposed (D-49); a name misread by a letter or two (a photo read by the OCR) is still recognised.
  */
 import catalog from "./subject-catalog.json";
 

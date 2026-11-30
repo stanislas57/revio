@@ -1,5 +1,5 @@
 /**
- * Pure helpers of the week grid on a phone (D-46): the columns, their widths at a given zoom, and how overlapping
+ * Pure helpers of the week grid (D-47, D-49): the columns, their widths at a given zoom, and how overlapping
  * courses are laid out so that a name is never cut by a letter. Widths of words are ESTIMATES (an average letter of
  * the heading font), good enough to size a column; the browser does the real wrapping.
  */
@@ -121,7 +121,7 @@ export function columnLayout(opts: {
   const ratio = aside ? lerp(0.9, 0.7, z) : 1;
   const units = 5 + (days - 5) * ratio;
   const fit = Math.max(30, (avail - HOUR_COL - gaps) / units);
-  const maxCol = Math.max(200, fit * 1.2);
+  const maxCol = Math.max(200, fit * 1.8);
   const col = zoomable ? lerp(fit, maxCol, zoom) : fit;
   const widen = zoomable ? clamp(zoom * 3) : 0;
   const widths = Array.from({ length: days }, (_, i) => {

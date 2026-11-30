@@ -453,7 +453,18 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Dès 640 px** : la grille du design, inchangée (`WeekGridDesktop`). Les deux grilles ne sont jamais dans la page en même temps (choix par `matchMedia`, un cadre vide côté serveur).
 - Mêmes données, mêmes liens, mêmes créneaux libres (« + » ; texte quand la colonne est assez large), trait « maintenant », journée (contrôles), conflits. Aucune règle de calcul ne change.
 
-### D-48 — L'import ne propose que les matières du répertoire, même mal lues (décidée par Stan le 30/11/2026, remplace D-41)
+### D-48 — Agenda : la même grille de la semaine sur ordinateur (demandée par Charles le 30/11/2026, sans relecture de Stan)
+
+- Charles : « applique la même chose que sur application » : la grille zoomable de **D-47** n'est plus réservée au téléphone, elle sert **à toutes les largeurs**. L'ancienne grille du design (`WeekGridDesktop`, coins organiques, une
+  colonne par jour de même largeur) et l'aiguillage `matchMedia` de D-47 sont **supprimés** : il n'y a plus qu'une grille (`week-grid.tsx`).
+- **Écart assumé avec le design D-33** sur cet écran seulement : les cartes de la semaine ont maintenant les coins presque droits partout (début et fin lisibles sur la hauteur), comme sur téléphone. Les autres vues (Jour, Mois) et le reste
+  du site gardent les formes organiques. Si les fondateurs préfèrent l'ancien dessin sur ordinateur, c'est un retour à part (l'ancien fichier est dans l'historique git, PR « Add zoom and a Mon-Fri choice to the agenda week on a phone »).
+- À partir de 640 px de largeur de grille : texte de 12,5 → 16 px, heure de 60 → 96 px (1 px par minute au zoom minimal, comme avant), colonnes jusqu'à 1,8 fois leur largeur d'ajustement. Au zoom minimal la semaine tient dans la largeur ; « Lun–Ven »
+  donne cinq colonnes plus larges.
+- Le serveur ne connaît pas la largeur : la grille reste **invisible jusqu'à sa mesure** (au lieu de l'ancien cadre vide), donc aucune mise en page erronée n'est vue.
+- Mêmes données, liens, créneaux libres, trait « maintenant », rangée « journée », conflits. Aucune règle de calcul ne change.
+
+### D-49 — L'import ne propose que les matières du répertoire, même mal lues (décidée par Stan le 30/11/2026, remplace D-41)
 
 - Après un essai sur une vraie photo de relevé, D-41 proposait 40 lignes dont presque aucune n'était une matière : une
   ligne d'en-tête lue par l'OCR rendait « structurée » chaque ligne de bruit. Stan revient à D-35 : **un nom absent du

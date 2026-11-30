@@ -263,7 +263,7 @@ describe("what an OCR makes of a photographed report card", () => {
 });
 
 describe("a name the repertoire does not know", () => {
-  // D-48: only names of the repertoire are proposed, even with a coefficient or in a table.
+  // D-49: only names of the repertoire are proposed, even with a coefficient or in a table.
   it("is left out even when the line gives a coefficient", () => {
     const doc = parseAcademicText("Cartographie numérique appliquée  coef 3  13,5");
     expect(doc.subjects).toEqual([]);
