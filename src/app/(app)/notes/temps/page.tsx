@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BackToNotes } from "@/modules/academic/components/back-to-notes";
 import { ConventionNote } from "@/modules/academic/components/priorities";
 import { TimeSplit } from "@/modules/academic/components/time-split";
+import { allocationInputs } from "@/modules/academic/domain/dashboard";
 import { formatAverage1, formatCoefficient } from "@/modules/academic/domain/format";
 import { allocateStudyTime } from "@/modules/academic/domain/time-allocation";
 import { weightedAverage } from "@/modules/academic/domain/weighted-average";
@@ -28,26 +29,11 @@ export default async function TimePage() {
   const agenda = await getAgendaData(from, to);
   const byDay = Object.fromEntries(expandRange(agenda.events, agenda.exams, from, to));
 
-  const byId = new Map(dashboard.priorities.map((p) => [p.id, p]));
   const subjects = dashboard.activeSubjects.filter((s) => s.coefficient > 0);
   const nextExam = new Map<string, number>();
   for (const e of dashboard.upcomingExams)
     if (e.subjectId && !nextExam.has(e.subjectId)) nextExam.set(e.subjectId, e.inDays);
-  const allocInputs = subjects.flatMap((s) => {
-    const p = byId.get(s.id);
-    return p
-      ? [
-          {
-            id: s.id,
-            name: s.name,
-            coefficient: s.coefficient,
-            score: p.score,
-            pointValue: p.pointValue,
-            needsAttention: p.needsAttention,
-          },
-        ]
-      : [];
-  });
+  const allocInputs = allocationInputs(dashboard);
   const initial = Object.fromEntries(
     allocateStudyTime(allocInputs, weeklyGoalMinutes, "priorities").map((a) => [a.id, a.minutes]),
   );

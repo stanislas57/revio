@@ -3,10 +3,11 @@ import { requireUser } from "@/lib/auth";
 import { loadSettings } from "@/modules/profile/server/queries";
 import { loadMyEducation } from "@/modules/profile/server/school";
 import { allocateStudyTime } from "../domain/time-allocation";
-import { buildDashboard } from "../domain/dashboard";
+import { allocationInputs, buildDashboard } from "../domain/dashboard";
 import { subjectToWork } from "../domain/focus-subject";
 import { overallTrend } from "../domain/overview";
 import { getAcademicSnapshot } from "./queries";
+import { loadExamReadiness } from "./readiness";
 import { listScenarios } from "./scenarios";
 
 /** Everything the « Mes notes » screens (the page and its mobile sub-pages) share: one parallel load. */
@@ -36,7 +37,18 @@ export async function loadNotesOverview() {
     settings.dailyGoalMinutes,
     "priorities",
   );
+  const weeklyGoalMinutes = settings.dailyGoalMinutes * 7;
+  // « Prêt à X % »: the advised week is the « Selon mes priorités » split of « Répartir mon temps ».
+  const weekly = allocateStudyTime(allocationInputs(dashboard), weeklyGoalMinutes, "priorities");
+  const readiness = await loadExamReadiness(
+    supabase,
+    user.id,
+    dashboard.upcomingExams,
+    new Map(weekly.map((a) => [a.id, a.minutes])),
+    settings.timezone,
+  );
   return {
+    readiness,
     snapshot,
     dashboard,
     scenarios,
@@ -45,7 +57,7 @@ export async function loadNotesOverview() {
     trend,
     toWork,
     minutes: new Map(shares.map((a) => [a.id, a.minutes])),
-    weeklyGoalMinutes: settings.dailyGoalMinutes * 7,
+    weeklyGoalMinutes,
   };
 }
 export type NotesOverview = Awaited<ReturnType<typeof loadNotesOverview>>;

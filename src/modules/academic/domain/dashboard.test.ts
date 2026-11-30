@@ -39,7 +39,15 @@ describe("buildDashboard", () => {
       subject("s2", { semester: "S2", grades: [grade("s2", 14)] }),
     ],
     exams: [
-      { id: "e1", subjectId: "anglais", title: "Oral", examOn: "2026-12-01", startTime: null, endTime: null },
+      {
+        id: "e1",
+        subjectId: "anglais",
+        title: "Oral",
+        examOn: "2026-12-01",
+        startTime: null,
+        endTime: null,
+        createdAt: "2026-11-01T00:00:00Z",
+      },
       {
         id: "e0",
         subjectId: "compta",
@@ -47,6 +55,7 @@ describe("buildDashboard", () => {
         examOn: "2026-11-27",
         startTime: null,
         endTime: null,
+        createdAt: "2026-11-01T00:00:00Z",
       },
       {
         id: "past",
@@ -55,6 +64,7 @@ describe("buildDashboard", () => {
         examOn: "2026-11-01",
         startTime: null,
         endTime: null,
+        createdAt: "2026-11-01T00:00:00Z",
       },
       {
         id: "free",
@@ -63,6 +73,7 @@ describe("buildDashboard", () => {
         examOn: "2026-11-27",
         startTime: null,
         endTime: null,
+        createdAt: "2026-11-01T00:00:00Z",
       },
     ],
   };

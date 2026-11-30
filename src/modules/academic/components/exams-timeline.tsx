@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { blobRadius, cardRadius } from "@/components/revio/organic-radius";
 import type { UpcomingExam } from "../domain/dashboard";
+import type { ExamReadiness } from "../domain/exam-readiness";
 import { formatHours } from "../domain/format";
 import type { Subject } from "../domain/types";
 import { deleteExam } from "../server/actions";
 import { ExamAdder } from "./exam-adder";
 import { FormMessage } from "./fields";
-import { ReadinessMock } from "./soon";
+import { Readiness } from "./readiness";
 
 const weekday = new Intl.DateTimeFormat("fr-FR", {
   weekday: "short",
@@ -51,18 +52,21 @@ const LOOKS = [
 
 /**
  * « Examens à venir » as in the design: a wavy line with a blob « J-n » per exam and a card under each. « Ajouter un
- * examen » opens the form (kind, subject, day, optional hours); each exam can be deleted. The design's « Prêt à 70 % »
- * is not here: Revio does not measure how ready someone is.
+ * examen » opens the form (kind, subject, day, optional hours); each exam can be deleted. « Prêt à X % » (D-60) is
+ * revision time done over time advised, a Revio convention written under the list.
  */
 export function ExamsTimeline({
   exams,
   subjects,
   today,
+  readiness,
 }: {
   exams: UpcomingExam[];
   subjects: Subject[];
   /** Today (ISO) in the person's time zone: the first day the calendar can pick. */
   today: string;
+  /** « Prêt à X % » per exam id; an exam without an entry has none. */
+  readiness: ReadonlyMap<string, ExamReadiness>;
 }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -164,12 +168,17 @@ export function ExamsTimeline({
                       {e.startTime ? ` · ${formatHours(e.startTime, e.endTime)}` : ""}
                       {e.subjectName ? ` · ${e.subjectName}` : ""}
                     </span>
-                    <ReadinessMock onDark={i === 0} className={look.sub} />
+                    <Readiness value={readiness.get(e.id)} onDark={i === 0} className={look.sub} />
                   </div>
                 </li>
               );
             })}
           </ol>
+          <p className="mt-3 text-xs text-revio-text-readable">
+            « Prêt à » est une convention Revio : le temps révisé dans la matière (séances Focus) depuis
+            l&apos;ajout de l&apos;examen, sur le temps conseillé jusqu&apos;au jour J. Il ne mesure pas ton
+            niveau et le temps conseillé évolue avec tes notes et tes priorités.
+          </p>
         </div>
       )}
     </section>

@@ -40,17 +40,6 @@ export function PeriodToggleMock() {
   );
 }
 
-/** « Prêt à 70 % » under an exam: Revio does not measure how ready someone is yet. */
-export function ReadinessMock({ onDark = false, className }: { onDark?: boolean; className?: string }) {
-  return (
-    <span className={cn("flex items-center gap-2 text-xs", className)}>
-      <span aria-hidden className={cn("h-1.5 grow rounded-full", onDark ? "bg-white/25" : "bg-revio-band")} />
-      <span>Prêt à —</span>
-      <SoonBadge />
-    </span>
-  );
-}
-
 /** « Envoyer depuis mon téléphone » next to the file choice. */
 export function PhoneUploadMock() {
   return (

@@ -7,7 +7,7 @@ import { loadNotesOverview } from "@/modules/academic/server/overview";
 export const metadata: Metadata = { title: "Examens à venir" };
 
 export default async function ExamsPage() {
-  const { dashboard, snapshot } = await loadNotesOverview();
+  const { dashboard, snapshot, readiness } = await loadNotesOverview();
   const n = dashboard.upcomingExams.length;
   return (
     <div className="space-y-6 [&_section_h2]:sr-only">
@@ -22,6 +22,7 @@ export default async function ExamsPage() {
         exams={dashboard.upcomingExams}
         subjects={dashboard.activeSubjects}
         today={snapshot.today}
+        readiness={readiness}
       />
     </div>
   );

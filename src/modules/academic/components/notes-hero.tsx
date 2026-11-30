@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Clock, GitBranch, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Dashboard } from "../domain/dashboard";
+import type { ExamReadiness } from "../domain/exam-readiness";
 import { formatShortDate } from "../domain/dates";
 import { formatAverage, formatAverage1, formatDelta1, formatHours, formatMinutes } from "../domain/format";
 import { nextMention, type Trend } from "../domain/overview";
-import { ReadinessMock } from "./soon";
+import { Readiness } from "./readiness";
 import { Sparkline } from "./sparkline";
 
 const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "UTC" });
@@ -77,7 +78,13 @@ export function AverageCard({ dashboard, trend }: { dashboard: Dashboard; trend:
 }
 
 /** The next exam: the violet-to-magenta gradient, the countdown, the title and the date. */
-export function NextExamCard({ dashboard }: { dashboard: Dashboard }) {
+export function NextExamCard({
+  dashboard,
+  readiness,
+}: {
+  dashboard: Dashboard;
+  readiness: ReadonlyMap<string, ExamReadiness>;
+}) {
   const next = dashboard.upcomingExams[0];
   if (!next) {
     return (
@@ -106,7 +113,7 @@ export function NextExamCard({ dashboard }: { dashboard: Dashboard }) {
         {next.startTime ? ` · ${formatHours(next.startTime, next.endTime)}` : ""}
         {next.subjectName ? ` · ${next.subjectName}` : ""}
       </span>
-      <ReadinessMock onDark className="mt-1" />
+      <Readiness value={readiness.get(next.id)} onDark className="mt-1" />
     </Link>
   );
 }
