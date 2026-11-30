@@ -492,3 +492,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Titre** : construit, jamais tapé (`examTitle`, avec l'élision : « DS de Maths », « Oral d'Anglais »). Un titre libre (« Partiel de maths 2 ») n'est donc plus possible depuis cette page : à reprendre si les fondateurs y tiennent. Les examens existants ne changent pas.
 - Même action serveur `addExam` (validation Zod, propriétaire seulement) : aucune règle ni migration ne change. Boutons radio natifs : flèches, Espace, lecteurs d'écran ; cibles de 44 px ; jours passés grisés et non choisissables (la date saisie à la main n'existe plus).
 - Formes organiques (rayons de `organic-radius.ts`), couleurs lilas / rose / Violet profond. Le champ « Examens » de l'Agenda (« Ajouter à l'agenda », déjà sans saisie) n'est pas touché.
+
+### D-52 — « Inviter un ami » : un seul bouton (demandée par Charles le 30/11/2026, module Social, sans relecture de Stan)
+
+- La section d'invitation (titre, paragraphe, QR code, lien écrit, sept boutons) est remplacée par **un seul bouton « Inviter un ami »**. Il appelle `navigator.share` quand le navigateur le permet (la feuille du système liste Snapchat,
+  Instagram, Messages… ce qui est installé). Sinon, **et seulement après le clic**, une fenêtre (`Dialog`, Échap pour fermer) montre le QR code, le lien et les choix : WhatsApp, SMS, Snapchat (liens publics), Instagram et Messenger (pas de lien web :
+  le lien est copié avec une note), « Copier le lien ». Si le système refuse la feuille de partage (autre erreur qu'une annulation), la fenêtre prend le relais ; si la personne annule, rien ne s'ouvre.
+- **Aucune dépense, aucune clé, aucun service tiers** : mêmes liens publics qu'avant. Aucun faux partage : un bouton ne fait que ce qu'il dit (partager, ouvrir un lien public, ou copier). Le lien ne contient toujours que le pseudo ; la page `/invite/<pseudo>` et l'envoi automatique de la demande d'ami ne changent pas.
+- Limite : sans `navigator.share` (la plupart des ordinateurs), il faut un clic de plus pour voir les choix, voulu.
