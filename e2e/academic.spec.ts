@@ -70,7 +70,7 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
 
   // Exam.
   await page.getByRole("button", { name: "Ajouter un examen" }).click();
-  // Nothing is typed: a kind, a subject and a day are picked (D-50).
+  // Nothing is typed: a kind, a subject and a day are picked (D-51).
   const picker = page.locator("#exam-form");
   await picker.getByText("Partiel", { exact: true }).click();
   await picker.getByText("Maths", { exact: true }).click();

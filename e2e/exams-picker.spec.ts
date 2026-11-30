@@ -3,7 +3,7 @@ import { addSubject } from "./support/notes";
 import { newAccount } from "./support/new-account";
 import { parisDatePlus, parisToday } from "./support/dates";
 
-// Connected scenario (fake Supabase server): « Ajouter un examen » without typing (D-50).
+// Connected scenario (fake Supabase server): « Ajouter un examen » without typing (D-51).
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 test("exams: pick a kind, a subject and a day on the calendar, nothing is typed", async ({ page }) => {

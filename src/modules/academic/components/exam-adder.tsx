@@ -32,7 +32,7 @@ const dayName = (iso: string) => longDay.format(new Date(`${iso}T00:00:00Z`));
 const PILL = ["bg-revio-lilac", "bg-revio-blush", "border-[1.5px] border-revio-lilac-line bg-card"] as const;
 
 /**
- * « Ajouter un examen » without typing (D-50): pills for the kind (DS, Contrôle, Oral…), pills for the subject (or none),
+ * « Ajouter un examen » without typing (D-51): pills for the kind (DS, Contrôle, Oral…), pills for the subject (or none),
  * and a small calendar where a day is picked, with ready-made days above it. A live card shows what will be saved. The
  * same `addExam` action as before saves it, so validation and owner-only rules are the server's. Native radio inputs:
  * arrows, Space and screen readers work as for any radio group, and every target is at least 44 px.

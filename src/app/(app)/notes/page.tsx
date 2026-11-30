@@ -97,7 +97,7 @@ export default async function NotesPage() {
             <NotesHub data={data} />
           </div>
 
-          {/* Web (D-50): big subject cards side by side, « À réviser en priorité » right under them, then the exams. */}
+          {/* Web (D-51): big subject cards side by side, « À réviser en priorité » right under them, then the exams. */}
           <div className="hidden space-y-10 lg:block">
             <SubjectsGridSection data={data} />
             <Priorities

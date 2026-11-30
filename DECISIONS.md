@@ -484,7 +484,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Formes** : les cartes gardent l'ADN organique du site (rayons irréguliers de `organic-radius.ts`). Précision de Charles (30/11/2026) pour **toute la suite de la série** : pas de coins presque droits comme dans la grille de l'Agenda (D-47, qui reste telle quelle) ;
   formes irrégulières, arrondies, ou carrés aux angles ronds.
 
-### D-50 — « Ajouter un examen » sans rien taper (demandée par Charles le 30/11/2026, module de Stan, sans sa relecture)
+### D-51 — « Ajouter un examen » sans rien taper (demandée par Charles le 30/11/2026, module de Stan, sans sa relecture)
 
 - Le formulaire (titre à taper, champ date) est remplacé par `ExamAdder` : **pastilles de type** (DS, Contrôle, Oral, Partiel, Bac blanc, Examen), **pastilles de matière** (ou « Aucune », facultatif, avec la couleur de la matière) et un
   **petit calendrier** (semaines du lundi au dimanche, à partir de la semaine en cours, « Voir plus tard » ajoute quatre semaines, jusqu'à un an) avec des jours tout prêts (demain, dans 3 jours, dans 1 semaine, dans 2 semaines).

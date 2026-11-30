@@ -1,5 +1,5 @@
 /**
- * Pure helpers of the « Ajouter un examen » picker (D-50): no typing, the person picks a kind, a subject and a day.
+ * Pure helpers of the « Ajouter un examen » picker (D-51): no typing, the person picks a kind, a subject and a day.
  * Dates are ISO days (YYYY-MM-DD), computed in UTC so they never depend on the machine's time zone.
  */
 
