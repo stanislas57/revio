@@ -12,7 +12,7 @@ async function openInvite(page: Page, code: string) {
     .toBe(true);
 }
 
-test.describe("invite a friend: one button, then the sharing choices (D-51)", () => {
+test.describe("invite a friend: one button, then the sharing choices (D-52)", () => {
   test("the page has one button only; the choices, the link and the QR code appear after the click", async ({
     page,
   }) => {

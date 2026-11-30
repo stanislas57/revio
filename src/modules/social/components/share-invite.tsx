@@ -14,7 +14,7 @@ type Status = { kind: "idle" } | { kind: "copied"; text: string } | { kind: "man
 const SHARE_TEXT = "Salut ! Je révise avec Revio, une appli de révision avec des amis. Rejoins-moi :";
 
 /**
- * « Inviter un ami » (D-51): ONE button on the page. It opens the phone's share sheet when the browser has one
+ * « Inviter un ami » (D-52): ONE button on the page. It opens the phone's share sheet when the browser has one
  * (`navigator.share`: Snapchat, Instagram, Messages… whatever is installed); otherwise, and only after the click, a short
  * window lists WhatsApp, SMS, Snapchat, Instagram, Messenger and « Copier le lien », with the QR code. No API key, no
  * paid service, no fake share: Instagram and Messenger have no web link, so they copy the link with a note to paste it.

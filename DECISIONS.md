@@ -493,7 +493,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Même action serveur `addExam` (validation Zod, propriétaire seulement) : aucune règle ni migration ne change. Boutons radio natifs : flèches, Espace, lecteurs d'écran ; cibles de 44 px ; jours passés grisés et non choisissables (la date saisie à la main n'existe plus).
 - Formes organiques (rayons de `organic-radius.ts`), couleurs lilas / rose / Violet profond. Le champ « Examens » de l'Agenda (« Ajouter à l'agenda », déjà sans saisie) n'est pas touché.
 
-### D-51 — « Inviter un ami » : un seul bouton (demandée par Charles le 30/11/2026, module Social, sans relecture de Stan)
+### D-52 — « Inviter un ami » : un seul bouton (demandée par Charles le 30/11/2026, module Social, sans relecture de Stan)
 
 - La section d'invitation (titre, paragraphe, QR code, lien écrit, sept boutons) est remplacée par **un seul bouton « Inviter un ami »**. Il appelle `navigator.share` quand le navigateur le permet (la feuille du système liste Snapchat,
   Instagram, Messages… ce qui est installé). Sinon, **et seulement après le clic**, une fenêtre (`Dialog`, Échap pour fermer) montre le QR code, le lien et les choix : WhatsApp, SMS, Snapchat (liens publics), Instagram et Messenger (pas de lien web :
