@@ -562,3 +562,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Formulaire « Ajouter un examen » (D-51) : une étape facultative « À quelle heure ? », avec les curseurs de l'agenda (D-53) et « Heure pas encore connue » coché par défaut. L'ajout rapide de l'Agenda ne demande toujours pas d'heure.
 - Les heures s'affichent sur les cartes d'examen (Notes et Agenda). Un examen avec des heures se place à son horaire dans l'agenda : les créneaux libres et le planning l'évitent, et il compte dans les conflits comme un autre événement.
 - Un examen existant ne se modifie pas (comme avant) : pour ajouter ses heures, le supprimer et le recréer.
+
+### D-60 — « Prêt à X % » : du temps, pas un niveau (issue #102, décidée par Stan le 30/11/2026)
+
+- **Convention Revio** : minutes créditées des séances Focus terminées par la personne dans la matière de l'examen **depuis l'ajout de l'examen**, sur les minutes conseillées pour la même période ; arrondi à l'entier inférieur, 100 % au plus.
+- **Conseillé** = part hebdomadaire de la matière (répartition « Selon mes priorités » de « Répartir mon temps », sur objectif quotidien × 7) × nombre de jours du jour d'ajout au jour de l'examen (les deux comptés) / 7.
+- Pas de pourcentage sans matière ou sans temps conseillé (coefficient nul, part arrondie à zéro) : « Prêt à — (pas de temps conseillé) ».
+- L'écran montre les deux durées et dit que ce n'est pas une mesure du niveau. Le temps conseillé suit les notes et les priorités du moment : le pourcentage peut bouger sans nouvelle séance.
+- Limites : deux examens d'une même matière comptent les mêmes séances ; une séance sans matière ne compte pas ; si la lecture des séances échoue, aucun pourcentage n'est affiché.
+- Calcul côté serveur (`examReadiness`), sur les seules séances de la personne (filtre `user_id` : la RLS laisse aussi lire les séances partagées par les amis). Aucune migration, rien n'est enregistré.

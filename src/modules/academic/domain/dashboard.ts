@@ -2,6 +2,7 @@
 
 import { daysBetween } from "./dates";
 import { computePriorities, type Priority } from "./priority";
+import type { AllocationInput } from "./time-allocation";
 import type { AcademicSnapshot, Exam, Subject } from "./types";
 import { groupAverages, overallAverage, weightedAverage, type GroupAverage } from "./weighted-average";
 
@@ -18,6 +19,28 @@ export type Dashboard = {
   priorities: Priority[];
   upcomingExams: UpcomingExam[];
 };
+
+/** What `allocateStudyTime` needs for every active subject with a weight, from the priorities of the dashboard. */
+export function allocationInputs(dashboard: Dashboard): AllocationInput[] {
+  const byId = new Map(dashboard.priorities.map((p) => [p.id, p]));
+  return dashboard.activeSubjects
+    .filter((s) => s.coefficient > 0)
+    .flatMap((s) => {
+      const p = byId.get(s.id);
+      return p
+        ? [
+            {
+              id: s.id,
+              name: s.name,
+              coefficient: s.coefficient,
+              score: p.score,
+              pointValue: p.pointValue,
+              needsAttention: p.needsAttention,
+            },
+          ]
+        : [];
+    });
+}
 
 export function subjectAverage(subject: Subject): number | null {
   return weightedAverage(subject.grades);

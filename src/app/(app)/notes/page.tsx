@@ -20,7 +20,17 @@ export const metadata: Metadata = { title: "Mes notes" };
 
 export default async function NotesPage() {
   const data = await loadNotesOverview();
-  const { snapshot, dashboard, scenarios, education, settings, trend, minutes, weeklyGoalMinutes } = data;
+  const {
+    snapshot,
+    dashboard,
+    scenarios,
+    education,
+    settings,
+    trend,
+    minutes,
+    weeklyGoalMinutes,
+    readiness,
+  } = data;
   const lastGrade = dashboard.activeSubjects
     .flatMap((s) => s.grades.map((g) => g.gradedOn))
     .filter((d): d is string => d !== null)
@@ -79,7 +89,7 @@ export default async function NotesPage() {
       <section aria-label="Résumé de tes notes" className="grid gap-4 lg:grid-cols-3">
         <AverageCard dashboard={dashboard} trend={trend} />
         <div className="hidden lg:contents">
-          <NextExamCard dashboard={dashboard} />
+          <NextExamCard dashboard={dashboard} readiness={readiness} />
           <NotesLinks
             scenarioCount={scenarios.length}
             weeklyGoalMinutes={weeklyGoalMinutes}
@@ -111,6 +121,7 @@ export default async function NotesPage() {
               exams={dashboard.upcomingExams}
               subjects={dashboard.activeSubjects}
               today={snapshot.today}
+              readiness={readiness}
             />
           </div>
         </>

@@ -57,6 +57,8 @@ export type Exam = {
   /** "HH:MM", both null when the hours are not known. */
   startTime: string | null;
   endTime: string | null;
+  /** When it was added (ISO instant); « Prêt à X % » counts the revision from then. */
+  createdAt: string;
 };
 
 export type AcademicSnapshot = {

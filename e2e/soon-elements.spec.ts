@@ -42,12 +42,6 @@ test("notes: the unbuilt elements are marked and off, « Réviser N min ce soir 
   await page.goto("/notes");
   const period = page.getByRole("group", { name: "Période (bientôt)" });
   await expect(period.getByRole("button", { name: "Trimestre 1" })).toBeDisabled();
-  // « Prêt à — » sits under an exam, so one is needed.
-  await page.getByRole("button", { name: "Ajouter un examen" }).click();
-  await page.locator("#exam-form").getByText("DS", { exact: true }).click();
-  await page.locator("#exam-form").getByText("Dans 1 semaine", { exact: true }).click();
-  await page.getByRole("button", { name: "Ajouter l'examen" }).click();
-  await expect(page.getByText("Prêt à —").first()).toBeVisible();
   const revise = page.getByRole("link", { name: /^Réviser \d+ min ce soir$/ });
   await expect(revise).toHaveAttribute("href", "/focus");
   await revise.click();
