@@ -164,7 +164,7 @@ export default async function AgendaPage({
                 <p className="text-sm text-muted-foreground">
                   Heures de ton fuseau ({settings.timezone}). Un événement ne peut pas passer minuit.
                 </p>
-                <EventForm subjects={data.subjects} defaultDate={date} />
+                <EventForm subjects={data.subjects} defaultDate={date} today={today} />
               </div>
             </details>
           </CardContent>

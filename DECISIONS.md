@@ -500,3 +500,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   le lien est copié avec une note), « Copier le lien ». Si le système refuse la feuille de partage (autre erreur qu'une annulation), la fenêtre prend le relais ; si la personne annule, rien ne s'ouvre.
 - **Aucune dépense, aucune clé, aucun service tiers** : mêmes liens publics qu'avant. Aucun faux partage : un bouton ne fait que ce qu'il dit (partager, ouvrir un lien public, ou copier). Le lien ne contient toujours que le pseudo ; la page `/invite/<pseudo>` et l'envoi automatique de la demande d'ami ne changent pas.
 - Limite : sans `navigator.share` (la plupart des ordinateurs), il faut un clic de plus pour voir les choix, voulu.
+
+### D-52 — Agenda : « Saisie détaillée » et « Modifier » sans rien taper (thèmes D et E, demandés par Charles le 30/11/2026, module de Stan, sans sa relecture)
+
+- « Saisie détaillée » (créer) et « Modifier » (une séance de la vue Jour) sont **le même composant** (`EventForm`) : les thèmes D et E tiennent donc dans **une seule PR**, pour ne pas écrire deux fois le même fichier dans deux PR indépendantes.
+- **Heures** : deux **curseurs** (début, fin) par quarts d'heure, comme le curseur de l'estimation de note : lecture géante (« 18 h → 19 h · 1 h »), ruban de la journée avec la plage choisie, « Toute la journée ». Champs `range` natifs : flèches (+/- 15 min), Page précédente/suivante, valeur annoncée (« 14 h 30 »),
+  44 px de haut. La **fin reste toujours après le début** (la déplacer avant le début tire le début avec elle) : plus d'erreur « la fin doit être après le début » possible depuis ce formulaire. Jamais après minuit (la fin « 24 h » s'enregistre « 23:59 »).
+- **Jour** : jours tout prêts (aujourd'hui, demain, après-demain, ce week-end) et **petit calendrier** (semaines du lundi au dimanche, « Voir plus tard » ajoute quatre semaines) qui s'ouvre sur la semaine de la date de l'événement (un événement passé reste modifiable). **Fin d'une série** : 4 semaines, 3 mois, 6 mois, 1 an (366 jours au plus, comme le serveur)
+  ou « Choisir un autre jour ».
+- **Type** en grosses cartes (Révision Violet profond, Cours lilas, Indisponible hachuré, Autre contour), **matière** et **répétition** en pastilles ; carte récapitulative en dégradé avec « Ajouter à l'agenda » / « Enregistrer ».
+- Reste à taper, **facultatif** : le nom (Revio propose « Révision Maths », un événement existant garde le sien) et le lieu. Mêmes actions serveur `addEvent` / `updateEvent` (validation Zod, propriétaire seulement) : aucune règle, aucune donnée, aucune migration ne change.
+- Formes organiques (rayons de `organic-radius.ts`), couleurs lilas / rose / Violet profond (consigne de Charles du 30/11 : pas de coins presque droits hors de la grille de la semaine).

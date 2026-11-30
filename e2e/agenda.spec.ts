@@ -22,30 +22,32 @@ test("agenda: add, repeat, conflict, edit, views, delete", async ({ page }) => {
 
   // The detailed form is folded under the quick path: open it.
   await page.getByText("Saisie détaillée").click();
-  // Server-side validation: end before start is refused.
-  await page.getByLabel("Titre").fill("Révision maths");
-  await page.getByLabel("Date").fill("2026-12-07");
-  await page.getByLabel("Début").fill("18:00");
-  await page.getByLabel("Fin").fill("17:00");
-  await page.getByRole("button", { name: "Ajouter à l'agenda" }).click();
-  await expect(page.getByText("La fin doit être après le début.")).toBeVisible();
+  // The hours are sliders: the end can never be put before the start (it pulls the start with it), so no wrong time is possible.
+  await page.getByLabel("Nom", { exact: false }).first().fill("Révision maths");
+  const readout = page.getByRole("status").filter({ hasText: "lundi 7 décembre" });
+  await page.getByLabel("Fin", { exact: true }).fill("1020"); // 17 h
+  await expect(page.locator("output").first()).toContainText("16 h 45");
+  await expect(page.locator("output").first()).toContainText("17 h");
+  await page.getByLabel("Début", { exact: true }).fill("1080"); // 18 h: the end follows
+  await expect(page.locator("output").first()).toContainText("18 h");
+  await expect(page.locator("output").first()).toContainText("18 h 15");
 
-  // A valid, weekly slot: appears on Monday 7 and Monday 14 (next week).
-  await page.getByLabel("Fin").fill("19:00");
-  await page.getByLabel("Répétition").selectOption("weekly");
-  await page.getByLabel("Jusqu'au").fill("2026-12-21");
+  // A valid, weekly slot: appears on Monday 7 and Monday 14 (next week). The date is the one of the page: Monday 7.
+  await page.getByLabel("Fin", { exact: true }).fill("1140"); // 19 h
+  await expect(readout).toContainText("lundi 7 décembre");
+  await page.getByRole("radio", { name: "Toutes les semaines" }).check({ force: true });
+  await page.getByRole("radio", { name: "4 semaines" }).check({ force: true });
   await page.getByRole("button", { name: "Ajouter à l'agenda" }).click();
   // The week grid has one list per day; each card is a link to the day.
   const monday = page.getByRole("list", { name: "lundi 7 décembre 2026", exact: true });
   await expect(monday.getByRole("link", { name: /Révision maths/ })).toBeVisible();
 
   // A class overlapping the slot is flagged as a conflict on both.
-  await page.getByLabel("Titre").fill("Cours de droit");
-  await page.getByLabel("Type").selectOption("class");
-  await page.getByLabel("Date").fill("2026-12-07");
-  await page.getByLabel("Début").fill("18:30");
-  await page.getByLabel("Fin").fill("20:00");
-  await page.getByLabel("Répétition").selectOption("none");
+  await page.getByLabel("Nom", { exact: false }).first().fill("Cours de droit");
+  await page.getByRole("radio", { name: "Cours", exact: true }).check({ force: true });
+  await page.getByLabel("Fin", { exact: true }).fill("1200"); // 20 h
+  await page.getByLabel("Début", { exact: true }).fill("1110"); // 18 h 30
+  await page.getByRole("radio", { name: "Une seule fois" }).check({ force: true });
   await page.getByRole("button", { name: "Ajouter à l'agenda" }).click();
   await expect(monday.getByText("chevauche un autre créneau")).toHaveCount(2);
 
@@ -66,7 +68,7 @@ test("agenda: add, repeat, conflict, edit, views, delete", async ({ page }) => {
 
   // Edit the series, then delete it (the confirmation dialog is accepted).
   await page.getByRole("button", { name: "Modifier Révision maths" }).click();
-  await page.getByLabel("Titre").first().fill("Révision algèbre");
+  await page.getByLabel("Nom", { exact: false }).first().fill("Révision algèbre");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Révision algèbre")).toBeVisible();
   page.once("dialog", (d) => void d.accept());

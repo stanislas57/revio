@@ -38,10 +38,10 @@ test("home: the next agenda item appears in « Prochains événements »", async
   // Open the week of that date: on a Sunday, tomorrow is not in the current week.
   await page.goto(`/agenda?date=${parisDatePlus(1)}`);
   await page.getByText("Saisie détaillée").click();
-  await page.getByLabel("Titre").fill("Révision de chimie");
-  await page.getByLabel("Date").fill(parisDatePlus(1));
-  await page.getByLabel("Début").fill("18:00");
-  await page.getByLabel("Fin").fill("19:00");
+  // The page is opened on tomorrow, so the day is already chosen; 18 h to 19 h is the starting range.
+  await page.getByLabel("Nom", { exact: false }).first().fill("Révision de chimie");
+  await expect(page.locator("output").first()).toContainText("18 h");
+  await expect(page.locator("output").first()).toContainText("19 h");
   await page.getByRole("button", { name: "Ajouter à l'agenda" }).click();
   await expect(page.getByText("Révision de chimie").first()).toBeVisible();
 

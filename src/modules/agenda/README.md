@@ -20,7 +20,7 @@ matières, ou « Autre » avec des libellés prêts), jour (Aujourd'hui, Demain,
 heure et durée (une seule fois, sans passer minuit), récapitulatif, « Ajouter ». Aucune règle nouvelle côté serveur :
 `addEvent` (ou `addExam` pour un examen, qui dure toute la journée) valide tout. Correspondance avec la base : Révision →
 `study`, Cours → `class`, Pause → `unavailable`, Devoir et Projet → `other` (le type est dans le titre). L'ancien formulaire
-reste, replié sous « Saisie détaillée », pour l'heure précise, la répétition et la date libre.
+reste, replié sous « Saisie détaillée », pour l'heure précise, la répétition et la date libre. **Saisie détaillée et modification (`event-form.tsx`, `event-pickers.tsx`, D-52)** : rien à taper pour l'heure ni la date (curseurs par quarts d'heure, petit calendrier, cartes de type, pastilles de matière et de répétition) ; le nom et le lieu restent facultatifs. Calculs purs : `domain/event-picker.ts`.
 
 ## Emploi du temps : les trois vues (`agenda-header.tsx`, `week-grid.tsx`, `agenda-day.tsx`, `month-grid.tsx`)
 

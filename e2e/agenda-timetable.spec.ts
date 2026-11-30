@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { addSubject } from "./support/notes";
 import { parisDatePlus } from "./support/dates";
 
 // The timetable views (week grid, day timeline, month). Connected scenario: see docs/E2E.md.
@@ -301,6 +302,47 @@ test("mobile: « Lun–Ven » hides the week-end, says so, and the choice is kep
   await expect(week.getByRole("radio", { name: "Lun–Ven" })).toBeChecked();
   await week.getByText("Semaine entière", { exact: true }).click();
   await expect(week.getByRole("list", { name: /^dimanche \d/ })).toHaveCount(1);
+});
+
+test("edit an event with nothing to type: hours by slider (keyboard too), day by calendar, subject by pills (D-52)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await seededAccount(page);
+  await addSubject(page, "Anglais", "3");
+  await page.goto("/agenda?vue=jour&date=2026-12-07");
+  await page.getByRole("button", { name: "Modifier Maths" }).click();
+
+  // The sliders show the current hours, are 44 px high, announce their value and move by a quarter of an hour.
+  // The form of the event being edited (the « Ajouter » form of the page is folded and has no « Enregistrer »).
+  const edit = page.locator("form", { has: page.getByRole("button", { name: "Enregistrer" }) });
+  const readout = edit.locator("output").first();
+  await expect(readout).toContainText("8 h");
+  await expect(readout).toContainText("10 h");
+  const start = edit.getByLabel("Début", { exact: true });
+  expect((await start.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(start).toHaveAttribute("aria-valuetext", "8 h");
+  await start.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(start).toHaveAttribute("aria-valuetext", "8 h 15");
+  await expect(readout).toContainText("8 h 15");
+  // The end cannot go before the start: pulled to 8 h 30, the start follows.
+  await edit.getByLabel("Fin", { exact: true }).fill("510");
+  await expect(start).toHaveAttribute("aria-valuetext", "8 h 15");
+  await expect(edit.getByLabel("Fin", { exact: true })).toHaveAttribute("aria-valuetext", "8 h 30");
+  await edit.getByLabel("Fin", { exact: true }).fill("600");
+
+  // Subject by pills, day by the calendar: no field to type in but the optional name and place.
+  await edit.getByRole("radio", { name: "Anglais" }).check({ force: true });
+  await edit.getByRole("radio", { name: /^mardi 8 décembre/ }).check({ force: true });
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+
+  // The event moved to Tuesday, a quarter of an hour later; the title is untouched.
+  await page.goto("/agenda?vue=jour&date=2026-12-08");
+  await expect(page.getByText("Maths").first()).toBeVisible();
+  await expect(page.getByText("08:15").first()).toBeVisible();
+  await page.goto("/agenda?vue=jour&date=2026-12-07");
+  await expect(page.getByText("Rien de prévu.")).not.toBeVisible();
 });
 
 test("« Planning de révision » sits under « Ajouter à l'agenda »", async ({ page }) => {
