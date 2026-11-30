@@ -6,6 +6,8 @@ import { blobRadius, cardRadius, chipRadius } from "@/components/revio/organic-r
 import { celebrate } from "@/components/revio/confetti";
 import { ChunkyButton } from "@/components/revio/chunky-button";
 import { cn } from "@/lib/utils";
+import { TimeSlider } from "@/modules/agenda/components/event-pickers";
+import { asTime, hourLabel, type TimeRange } from "@/modules/agenda/domain/event-picker";
 import {
   calendarWeeks,
   EXAM_KINDS,
@@ -25,6 +27,9 @@ const longDay = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "UTC",
 });
 const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "UTC" });
+/** Where the sliders start when hours are added: a morning test. */
+const EXAM_RANGE: TimeRange = { start: 8 * 60, end: 10 * 60 };
+
 const cap = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 const dayName = (iso: string) => longDay.format(new Date(`${iso}T00:00:00Z`));
 
@@ -50,6 +55,8 @@ export function ExamAdder({
   const [subjectId, setSubjectId] = useState<string>("");
   const [day, setDay] = useState<string | null>(null);
   const [weeks, setWeeks] = useState(5);
+  const [noHours, setNoHours] = useState(true);
+  const [range, setRange] = useState<TimeRange>(EXAM_RANGE);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -63,7 +70,13 @@ export function ExamAdder({
     if (!title || !day) return;
     setMessage(null);
     start(async () => {
-      const res = await addExam({ title, examOn: day, subjectId: subjectId === "" ? null : subjectId });
+      const res = await addExam({
+        title,
+        examOn: day,
+        subjectId: subjectId === "" ? null : subjectId,
+        startTime: noHours ? "" : asTime(range.start),
+        endTime: noHours ? "" : asTime(range.end),
+      });
       if (res.ok) {
         void celebrate({ particleCount: 30 });
         onDone();
@@ -211,6 +224,21 @@ export function ExamAdder({
         </div>
       </fieldset>
 
+      <fieldset className="space-y-3">
+        <legend className="font-heading text-lg font-bold">
+          4. À quelle heure ?{" "}
+          <span className="text-sm font-normal text-revio-text-readable">(facultatif)</span>
+        </legend>
+        <TimeSlider
+          idp="exam-"
+          range={range}
+          onChange={setRange}
+          allDay={noHours}
+          onAllDay={setNoHours}
+          allDayLabel="Heure pas encore connue"
+        />
+      </fieldset>
+
       <div
         style={cardRadius(0)}
         className="flex flex-wrap items-center justify-between gap-4 bg-[image:var(--revio-exam-gradient)] p-5 text-white"
@@ -223,7 +251,9 @@ export function ExamAdder({
           </strong>
           <span className="text-sm text-white/90">
             {day && inDays !== null
-              ? `${cap(dayName(day))} · ${inDaysLabel(inDays)}`
+              ? `${cap(dayName(day))} · ${inDaysLabel(inDays)}${
+                  noHours ? "" : ` · ${hourLabel(range.start)} → ${hourLabel(range.end)}`
+                }`
               : "Et un jour dans le calendrier"}
           </span>
         </span>

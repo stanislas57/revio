@@ -54,6 +54,9 @@ export type Exam = {
   subjectId: string | null;
   title: string;
   examOn: string;
+  /** "HH:MM", both null when the hours are not known. */
+  startTime: string | null;
+  endTime: string | null;
 };
 
 export type AcademicSnapshot = {

@@ -1,7 +1,7 @@
 import { daysBetween, formatLongDate } from "../domain/dates";
+import { formatHours } from "@/modules/academic/domain/format";
 import { countdownLabel } from "../domain/timetable";
 import type { ExamItem } from "../domain/types";
-import { ExamHoursNote } from "./soon";
 import { blobRadius, cardRadius } from "./organic";
 
 const month = new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" });
@@ -19,6 +19,7 @@ export function UpcomingExams({ exams, today }: { exams: ExamItem[]; today: stri
         <ul className="space-y-2.5">
           {exams.map((e, i) => {
             const gap = daysBetween(today, e.examOn);
+            const hours = formatHours(e.startTime, e.endTime);
             return (
               <li
                 key={e.id}
@@ -41,6 +42,7 @@ export function UpcomingExams({ exams, today }: { exams: ExamItem[]; today: stri
                   <span className="block truncate font-heading text-sm font-bold">{e.title}</span>
                   <span className="block text-xs text-revio-text-readable first-letter:uppercase">
                     {formatLongDate(e.examOn)}
+                    {hours ? ` · ${hours}` : ""}
                   </span>
                 </span>
                 <span className="shrink-0 rounded-pill bg-brand-soft px-3 py-1 text-xs font-bold text-brand-soft-foreground">
@@ -51,7 +53,6 @@ export function UpcomingExams({ exams, today }: { exams: ExamItem[]; today: stri
           })}
         </ul>
       )}
-      {exams.length > 0 && <ExamHoursNote />}
     </section>
   );
 }

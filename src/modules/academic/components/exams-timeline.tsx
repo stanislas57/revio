@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { blobRadius, cardRadius } from "@/components/revio/organic-radius";
 import type { UpcomingExam } from "../domain/dashboard";
+import { formatHours } from "../domain/format";
 import type { Subject } from "../domain/types";
 import { deleteExam } from "../server/actions";
 import { ExamAdder } from "./exam-adder";
@@ -50,8 +51,8 @@ const LOOKS = [
 
 /**
  * « Examens à venir » as in the design: a wavy line with a blob « J-n » per exam and a card under each. « Ajouter un
- * examen » opens the form (title, date, subject); each exam can be deleted. The design's « Prêt à 70 % » and the hours
- * are not here: Revio does not measure how ready someone is, and an exam has no hour yet.
+ * examen » opens the form (kind, subject, day, optional hours); each exam can be deleted. The design's « Prêt à 70 % »
+ * is not here: Revio does not measure how ready someone is.
  */
 export function ExamsTimeline({
   exams,
@@ -160,6 +161,7 @@ export function ExamsTimeline({
                     </div>
                     <span className={cn("text-xs", look.sub)}>
                       {dateLabel(e.examOn)}
+                      {e.startTime ? ` · ${formatHours(e.startTime, e.endTime)}` : ""}
                       {e.subjectName ? ` · ${e.subjectName}` : ""}
                     </span>
                     <ReadinessMock onDark={i === 0} className={look.sub} />

@@ -3,7 +3,6 @@ import { ArrowLeft, CalendarSync, CheckCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { MockBadge, SoonBadge } from "@/components/states/not-implemented";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 /**
  * Elements of the timetable design that have no data or server yet: shown as in the design, each marked « Bientôt » or
@@ -129,15 +128,6 @@ export function DayCardsMock(): ReactNode {
         </Button>
       </div>
     </section>
-  );
-}
-
-/** « Heures d'examen »: the design writes « sam. 8:00 – 10:00 »; an exam has only a day for now. */
-export function ExamHoursNote({ className }: { className?: string }) {
-  return (
-    <p className={cn("flex flex-wrap items-center gap-2 text-xs text-revio-text-readable", className)}>
-      <SoonBadge /> L&apos;heure de chaque contrôle (par exemple 8:00 – 10:00) sera ajoutée ici.
-    </p>
   );
 }
 

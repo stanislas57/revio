@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { daysBetween, formatDayMonth, formatLongDate } from "../domain/dates";
 import { countdownLabel, formatDuration, percentOf, type FreeSlot } from "../domain/timetable";
+import { formatHours } from "@/modules/academic/domain/format";
 import type { ExamItem } from "../domain/types";
 import { PlanSlots } from "./slot-button";
 import { BuddyCardMock, SlotXpChipMock } from "./soon";
@@ -82,6 +83,7 @@ export function SummaryCards({
             </strong>
             <span className="relative text-sm">
               {nextExam.title} · {formatDayMonth(nextExam.examOn)}
+              {nextExam.startTime ? ` · ${formatHours(nextExam.startTime, nextExam.endTime)}` : ""}
             </span>
             <span className="sr-only">{formatLongDate(nextExam.examOn)}</span>
           </>

@@ -31,7 +31,20 @@ const examRow = z.object({
   subject_id: z.string().nullable(),
   title: z.string(),
   exam_on: z.string(),
+  start_time: z.string().nullable(),
+  end_time: z.string().nullable(),
 });
+
+const toExam = (r: z.infer<typeof examRow>): ExamItem => ({
+  id: r.id,
+  subjectId: r.subject_id,
+  title: r.title,
+  examOn: r.exam_on,
+  startTime: r.start_time?.slice(0, 5) ?? null,
+  endTime: r.end_time?.slice(0, 5) ?? null,
+});
+
+const EXAM_COLUMNS = "id, subject_id, title, exam_on, start_time, end_time";
 const subjectRow = z.object({ id: z.string(), name: z.string(), color: z.string().nullable() });
 
 const EVENT_COLUMNS =
@@ -72,7 +85,7 @@ export async function getAgendaData(from: string, to: string): Promise<AgendaDat
       .order("starts_on", { ascending: true }),
     supabase
       .from("exams")
-      .select("id, subject_id, title, exam_on")
+      .select(EXAM_COLUMNS)
       .gte("exam_on", from)
       .lte("exam_on", to)
       .order("exam_on", { ascending: true }),
@@ -93,7 +106,7 @@ export async function getAgendaData(from: string, to: string): Promise<AgendaDat
     exams: z
       .array(examRow)
       .parse(exams.data ?? [])
-      .map((r): ExamItem => ({ id: r.id, subjectId: r.subject_id, title: r.title, examOn: r.exam_on })),
+      .map(toExam),
     subjects: z.array(subjectRow).parse(subjects.data ?? []),
   };
 }
@@ -103,7 +116,7 @@ export async function getUpcomingExams(today: string, limit = 3): Promise<ExamIt
   const { supabase } = await requireUser();
   const { data, error } = await supabase
     .from("exams")
-    .select("id, subject_id, title, exam_on")
+    .select(EXAM_COLUMNS)
     .gte("exam_on", today)
     .order("exam_on", { ascending: true })
     .limit(limit);
@@ -111,7 +124,7 @@ export async function getUpcomingExams(today: string, limit = 3): Promise<ExamIt
   return z
     .array(examRow)
     .parse(data ?? [])
-    .map((r): ExamItem => ({ id: r.id, subjectId: r.subject_id, title: r.title, examOn: r.exam_on }));
+    .map(toExam);
 }
 
 /**

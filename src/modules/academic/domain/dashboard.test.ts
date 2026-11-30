@@ -39,10 +39,31 @@ describe("buildDashboard", () => {
       subject("s2", { semester: "S2", grades: [grade("s2", 14)] }),
     ],
     exams: [
-      { id: "e1", subjectId: "anglais", title: "Oral", examOn: "2026-12-01" },
-      { id: "e0", subjectId: "compta", title: "Partiel", examOn: "2026-11-27" },
-      { id: "past", subjectId: "compta", title: "Ancien", examOn: "2026-11-01" },
-      { id: "free", subjectId: null, title: "Concours blanc", examOn: "2026-11-27" },
+      { id: "e1", subjectId: "anglais", title: "Oral", examOn: "2026-12-01", startTime: null, endTime: null },
+      {
+        id: "e0",
+        subjectId: "compta",
+        title: "Partiel",
+        examOn: "2026-11-27",
+        startTime: null,
+        endTime: null,
+      },
+      {
+        id: "past",
+        subjectId: "compta",
+        title: "Ancien",
+        examOn: "2026-11-01",
+        startTime: null,
+        endTime: null,
+      },
+      {
+        id: "free",
+        subjectId: null,
+        title: "Concours blanc",
+        examOn: "2026-11-27",
+        startTime: null,
+        endTime: null,
+      },
     ],
   };
 

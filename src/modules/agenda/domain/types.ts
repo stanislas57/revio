@@ -37,7 +37,15 @@ export type CalendarEvent = {
   planReason: string | null;
 };
 
-export type ExamItem = { id: string; subjectId: string | null; title: string; examOn: string };
+export type ExamItem = {
+  id: string;
+  subjectId: string | null;
+  title: string;
+  examOn: string;
+  /** "HH:MM", both null when the hours are not known. */
+  startTime: string | null;
+  endTime: string | null;
+};
 
 /** One displayable entry of a given day (an event occurrence or an exam). */
 export type AgendaItem = {

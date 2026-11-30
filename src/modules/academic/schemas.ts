@@ -51,7 +51,12 @@ export const gradeSchema = z
   .refine((g) => g.value <= g.maxValue, { error: "La note dépasse le barème.", path: ["value"] });
 export type GradeFormInput = z.input<typeof gradeSchema>;
 
-export const examSchema = z.object({
+const optionalTime = z
+  .union([z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: "Heure invalide (HH:MM)." }), z.literal("")])
+  .nullish()
+  .transform((v) => (v ? v : null));
+
+const examFields = z.object({
   subjectId: z
     .uuid()
     .nullish()
@@ -62,6 +67,20 @@ export const examSchema = z.object({
     .min(1, { error: "Titre obligatoire." })
     .max(120, { error: "120 caractères maximum." }),
   examOn: isoDate,
+  /** Optional hours: both or none. */
+  startTime: optionalTime,
+  endTime: optionalTime,
+});
+export const examSchema = examFields.superRefine((e, ctx) => {
+  if ((e.startTime === null) !== (e.endTime === null)) {
+    ctx.addIssue({
+      code: "custom",
+      path: [e.startTime === null ? "startTime" : "endTime"],
+      message: "Renseigne l'heure de début et de fin, ou aucune.",
+    });
+  } else if (e.startTime !== null && e.endTime !== null && e.endTime <= e.startTime) {
+    ctx.addIssue({ code: "custom", path: ["endTime"], message: "La fin doit être après le début." });
+  }
 });
 export type ExamInput = z.input<typeof examSchema>;
 

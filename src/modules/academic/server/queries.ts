@@ -33,6 +33,8 @@ const examRow = z.object({
   subject_id: z.string().nullable(),
   title: z.string(),
   exam_on: z.string(),
+  start_time: z.string().nullable(),
+  end_time: z.string().nullable(),
 });
 const settingsRow = z.object({ target_average: z.coerce.number().nullable() });
 
@@ -50,7 +52,10 @@ export async function getAcademicSnapshot(): Promise<AcademicSnapshot> {
       .from("grades")
       .select("id, subject_id, label, value, max_value, coefficient, graded_on, kind")
       .order("graded_on", { ascending: true, nullsFirst: true }),
-    supabase.from("exams").select("id, subject_id, title, exam_on").order("exam_on", { ascending: true }),
+    supabase
+      .from("exams")
+      .select("id, subject_id, title, exam_on, start_time, end_time")
+      .order("exam_on", { ascending: true }),
     supabase.from("academic_settings").select("target_average").eq("user_id", user.id).maybeSingle(),
     // timezone only; the helper falls back to Europe/Paris
     loadSettings(supabase, user.id),
@@ -101,6 +106,8 @@ export async function getAcademicSnapshot(): Promise<AcademicSnapshot> {
         subjectId: row.subject_id,
         title: row.title,
         examOn: row.exam_on,
+        startTime: row.start_time?.slice(0, 5) ?? null,
+        endTime: row.end_time?.slice(0, 5) ?? null,
       })),
     targetAverage: parsedSettings.success ? parsedSettings.data.target_average : null,
     today: todayIso(profileSettings.timezone),

@@ -392,6 +392,35 @@ ok(
   !!(await as(B, `insert into exams (subject_id, title, exam_on) values ($1, 'x', '2026-12-10')`, [subj]))
     .error,
 );
+ok(
+  "A creates an exam with its hours",
+  !(
+    await as(
+      A,
+      `insert into exams (title, exam_on, start_time, end_time) values ('DS', '2026-12-11', '08:00', '10:00')`,
+    )
+  ).error,
+);
+ok(
+  "an exam cannot have only one of its two hours",
+  !!(await as(A, `insert into exams (title, exam_on, start_time) values ('x', '2026-12-11', '08:00')`))
+    .error &&
+    !!(await as(A, `insert into exams (title, exam_on, end_time) values ('x', '2026-12-11', '10:00')`)).error,
+);
+ok(
+  "an exam cannot end before it starts",
+  !!(
+    await as(
+      A,
+      `insert into exams (title, exam_on, start_time, end_time) values ('x', '2026-12-11', '10:00', '08:00')`,
+    )
+  ).error,
+);
+ok(
+  "B cannot change the hours of A exams",
+  (await as(B, `update exams set start_time = '09:00', end_time = '11:00' returning id`)).rows?.length === 0,
+);
+await as(A, `delete from exams where title = 'DS'`);
 ok("B cannot see A exams", (await as(B, `select * from exams`)).rows.length === 0);
 ok("anon cannot see exams", ((await as(null, `select * from exams`)).rows?.length ?? 0) === 0);
 await as(A, `delete from subjects where id=$1`, [subj]);

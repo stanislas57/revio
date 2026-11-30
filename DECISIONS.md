@@ -544,3 +544,10 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Plus rapide et plus fluide** : 44 px par seconde (22 avant). La position est suivie **en décimales** (le navigateur n'en donne qu'un arrondi) et écrite à chaque image : l'écran affiche les fractions de pixel, au lieu de sauts d'un pixel.
 - **L'élan du doigt est écrit ici** : doigt, stylet et souris prennent la bande de la même façon (`touch-action: pan-y` laisse le défilement vertical de la page au navigateur ; un simple appui ouvre toujours la carte, un glisser ne l'ouvre pas) et la lâchent avec le même **élan qui glisse puis ralentit** (la vitesse diminue de moitié toutes les 0,32 s, plafonnée à 3 000 px/s, arrêt sous 12 px/s) avant que la dérive reprenne. Le défilement natif du téléphone ne convenait pas : la boucle remet la position dans le deuxième ensemble de carrés, ce qui coupe l'élan natif du navigateur.
 - Inchangé : défilement continu sans bouton pause ni attente, molette et pavé tactile en horizontal, clavier, mouvement réduit (la bande ne bouge jamais seule).
+
+### D-59 — Heures d'examen (issue #102, décidée par Stan le 30/11/2026)
+
+- `exams.start_time` et `exams.end_time`, facultatives, avec la règle de l'agenda : les deux ou aucune, la fin après le début (contraintes en base et Zod). Aucune nouvelle policy : celle de `exams` (propriétaire seulement) couvre les colonnes.
+- Formulaire « Ajouter un examen » (D-51) : une étape facultative « À quelle heure ? », avec les curseurs de l'agenda (D-53) et « Heure pas encore connue » coché par défaut. L'ajout rapide de l'Agenda ne demande toujours pas d'heure.
+- Les heures s'affichent sur les cartes d'examen (Notes et Agenda). Un examen avec des heures se place à son horaire dans l'agenda : les créneaux libres et le planning l'évitent, et il compte dans les conflits comme un autre événement.
+- Un examen existant ne se modifie pas (comme avant) : pour ajouter ses heures, le supprimer et le recréer.

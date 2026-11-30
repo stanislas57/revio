@@ -16,7 +16,9 @@ test("exams: pick a kind, a subject and a day on the calendar, nothing is typed"
   const add = page.getByRole("button", { name: "Ajouter l'examen" });
   await expect(add).toBeDisabled();
   // No text field in the form: everything is a choice.
-  await expect(page.locator("#exam-form input:not([type=radio])")).toHaveCount(0);
+  await expect(
+    page.locator("#exam-form").locator("textarea, input[type=text], input[type=date]"),
+  ).toHaveCount(0);
 
   await page.getByText("Oral", { exact: true }).click();
   await expect(add).toBeDisabled(); // a day is still missing
@@ -39,8 +41,19 @@ test("exams: pick a kind, a subject and a day on the calendar, nothing is typed"
   await page.getByRole("radio", { name: new RegExp(`^${long(in5)}, dans 5 jours`) }).check({ force: true });
   await expect(page.getByRole("status").filter({ hasText: "Oral d'Anglais" })).toContainText("dans 5 jours");
 
+  // The hours are optional: unknown by default, two sliders once the box is unchecked (8 h → 10 h to start with).
+  await expect(page.locator("#exam-form input[type=range]")).toHaveCount(0);
+  await page.getByText("Heure pas encore connue").click();
+  await expect(page.getByRole("slider", { name: "Début" })).toHaveAttribute("aria-valuetext", "8 h");
+  await page.getByRole("slider", { name: "Fin" }).press("ArrowRight");
+
   await add.click();
   const exam = page.getByRole("listitem").filter({ hasText: "Oral d'Anglais" });
   await expect(exam).toBeVisible();
   await expect(exam).toContainText("J-");
+  await expect(exam).toContainText("8:00 – 10:15");
+
+  // The agenda reads the same hours.
+  await page.goto("/agenda?vue=mois");
+  await expect(page.getByRole("region", { name: "À venir" })).toContainText("8:00 – 10:15");
 });

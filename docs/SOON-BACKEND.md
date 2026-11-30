@@ -12,7 +12,6 @@ n'est jamais écrite par le client (fonction `security definer`, `idempotency_ke
 
 | Élément (où)                                                                                                    | Fond à coder                                                                                                                                                                                                                                                                                     |
 | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Heures d'examen** (« À venir », mention sous la liste ; « sam. 8:00 – 10:00 » dans le design)                 | Migration : `exams.start_time` et `exams.end_time` (facultatifs, même contrainte que `calendar_events`), champs dans `examSchema`, le formulaire d'examen (Notes) et `getUpcomingExams` ; afficher « 8:00 – 10:00 » dans les cartes d'examen de l'agenda et de Notes.                            |
 | **Synchroniser mon ENT** (rangée sous la semaine ; « Cours synchronisés avec ton ENT · mis à jour il y a 2 h ») | Intégration externe avec les établissements : **hors périmètre décidé** par les fondateurs tant que ce n'est pas rediscuté. Si oui : un import de calendrier (fichier `.ics` ou lien d'agenda de l'ENT), une table `calendar_sources` (url chiffrée, dernière synchro) et un job de mise à jour. |
 | **Valider mes cours** (rangée ; coches sur les cartes)                                                          | Table `event_checks` (event_id, occurrence_on, user_id, checked_at, unique par occurrence). Une coche n'est jamais déduite : c'est la personne qui valide, ou une séance Focus liée à la révision. Sur les cartes passées : coche lime.                                                          |
 | **+30 XP chacun** (créneaux suggérés, journée)                                                                  | Définir la règle (convention Revio) : XP d'une révision planifiée puis réalisée. Fonction `security definer`, `idempotency_key = slot:<date>:<start>`, plafond par jour. Ne jamais l'écrire côté client ; l'afficher seulement quand la règle existe.                                            |
@@ -37,6 +36,5 @@ quotidien.
 
 ## Ordre conseillé
 
-1. Heures d'examen (petit, migration simple, utile tout de suite) → 2. Prêt à X % (une fois défini) → 3. Coches de validation →
-2. Trimestre / Année → 5. Jokers → 6. Envoyer depuis mon téléphone → 7. le reste avec Social. Une PR par élément, avec sa
-   migration, ses cas `scripts/test-rls.mjs` et un test e2e connecté.
+Les heures d'examen sont faites (D-59). Ensuite : 2. Prêt à X % (une fois défini) → 3. Coches de validation → 2. Trimestre / Année → 5. Jokers → 6. Envoyer depuis mon téléphone → 7. le reste avec Social. Une PR par élément, avec sa
+migration, ses cas `scripts/test-rls.mjs` et un test e2e connecté.

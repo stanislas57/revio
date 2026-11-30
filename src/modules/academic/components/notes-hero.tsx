@@ -3,7 +3,7 @@ import { Clock, GitBranch, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Dashboard } from "../domain/dashboard";
 import { formatShortDate } from "../domain/dates";
-import { formatAverage, formatAverage1, formatDelta1, formatMinutes } from "../domain/format";
+import { formatAverage, formatAverage1, formatDelta1, formatHours, formatMinutes } from "../domain/format";
 import { nextMention, type Trend } from "../domain/overview";
 import { ReadinessMock } from "./soon";
 import { Sparkline } from "./sparkline";
@@ -103,6 +103,7 @@ export function NextExamCard({ dashboard }: { dashboard: Dashboard }) {
       <strong className="font-heading text-[30px] leading-none font-bold">{countdown(next.inDays)}</strong>
       <span className="text-sm">
         {next.title} · {formatShortDate(next.examOn)}
+        {next.startTime ? ` · ${formatHours(next.startTime, next.endTime)}` : ""}
         {next.subjectName ? ` · ${next.subjectName}` : ""}
       </span>
       <ReadinessMock onDark className="mt-1" />

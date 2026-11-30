@@ -41,6 +41,13 @@ export function formatDelta1(value: number): string {
   const s = oneDecimal.format(Math.abs(value));
   return value > 0.049 ? `+${s}` : value < -0.049 ? `−${s}` : s;
 }
+/** ("08:00:00", "10:00:00") → "8:00 – 10:00"; null when the hours are not known. */
+export function formatHours(startTime: string | null, endTime: string | null): string | null {
+  if (startTime === null || endTime === null) return null;
+  const short = (t: string) => t.slice(0, 5).replace(/^0/, "");
+  return `${short(startTime)} – ${short(endTime)}`;
+}
+
 /** 90 → "1 h 30", 420 → "7 h", 45 → "45 min". */
 export function formatMinutes(minutes: number): string {
   const h = Math.floor(minutes / 60);

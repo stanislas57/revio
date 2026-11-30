@@ -80,16 +80,26 @@ describe("expandRange", () => {
     const early = { ...base, id: "e3", title: "Cours", startTime: "08:00:00", endTime: "09:00:00" };
     const days = expandRange(
       [base, allDay, early],
-      [{ id: "x1", subjectId: null, title: "Partiel", examOn: "2026-12-01" }],
+      [{ id: "x1", subjectId: null, title: "Partiel", examOn: "2026-12-01", startTime: null, endTime: null }],
       "2026-12-01",
       "2026-12-01",
     );
     expect(days.get("2026-12-01")?.map((i) => i.title)).toEqual(["Partiel", "Férié", "Cours", "Maths"]);
   });
+  it("places an exam with hours at its time, with HH:MM kept", () => {
+    const exam = { id: "x2", subjectId: null, title: "DS", examOn: "2026-12-01" };
+    const days = expandRange(
+      [],
+      [{ ...exam, startTime: "08:00", endTime: "10:00" }],
+      "2026-12-01",
+      "2026-12-01",
+    );
+    expect(days.get("2026-12-01")?.[0]).toMatchObject({ kind: "exam", startTime: "08:00", endTime: "10:00" });
+  });
   it("ignores events and exams outside the range", () => {
     const days = expandRange(
       [base],
-      [{ id: "x1", subjectId: null, title: "Partiel", examOn: "2027-01-10" }],
+      [{ id: "x1", subjectId: null, title: "Partiel", examOn: "2027-01-10", startTime: null, endTime: null }],
       "2026-12-07",
       "2026-12-13",
     );
