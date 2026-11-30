@@ -27,7 +27,7 @@ export async function advanceClock(username: string, minutes: number): Promise<v
 /** A finished 30-minute shared session: it appears in the feed of the user's friends. */
 export async function publishSession(page: Page, username: string): Promise<void> {
   await page.goto("/focus");
-  await page.getByRole("button", { name: "Démarrer" }).click();
+  await page.getByRole("button", { name: /^Lancer/ }).click();
   await expect(page.getByLabel("Séance en cours")).toBeVisible();
   await advanceClock(username, 30);
   await page.getByRole("button", { name: "Terminer" }).first().click();

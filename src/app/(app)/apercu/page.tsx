@@ -18,7 +18,21 @@ const SCREENS = [
   { href: "/apercu/fil", title: "Fil", text: "Onglets Amis, Ma classe et Groupes, fiches partagées, kudos." },
   { href: "/apercu/fiches", title: "Mes fiches", text: "Recherche, matières, pile de cartes à réviser." },
   { href: "/apercu/progression", title: "Progression", text: "Niveau, semaine, série, badges, ligue." },
-  { href: "/apercu/focus", title: "Focus à deux", text: "Minuteur sur fond sombre et binôme." },
+  {
+    href: "/apercu/focus",
+    title: "Focus à deux",
+    text: "Deux personnes sur la même fiche, minuteur commun et série à deux.",
+  },
+  {
+    href: "/apercu/focus-salle",
+    title: "Salle de focus",
+    text: "Réviser en groupe, encourager sans parler, objectif du groupe.",
+  },
+  {
+    href: "/apercu/focus-ambiance",
+    title: "Ambiance sonore",
+    text: "Pluie, bibliothèque, café… pendant une séance.",
+  },
 ];
 
 /** Index of the mock-up screens of the new design (features that do not exist in the product yet). */

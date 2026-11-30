@@ -8,6 +8,8 @@ const PAGES = [
   "/apercu/fiches",
   "/apercu/progression",
   "/apercu/focus",
+  "/apercu/focus-salle",
+  "/apercu/focus-ambiance",
 ];
 
 test.describe("anonymous visitor", () => {
@@ -24,12 +26,12 @@ test.describe("anonymous visitor", () => {
 test.describe("preview screens (connected)", () => {
   test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
-  test("the index lists the five screens and says they are not real", async ({ page }) => {
+  test("the index lists the seven screens and says they are not real", async ({ page }) => {
     await newAccount(page, "prev");
     await page.goto("/apercu");
     await expect(page.getByRole("note")).toContainText("Pas encore disponible");
     await expect(page.getByText("Données d'exemple").first()).toBeVisible();
-    await expect(page.getByRole("main").getByRole("link")).toHaveCount(5);
+    await expect(page.getByRole("main").getByRole("link")).toHaveCount(7);
   });
 
   for (const path of PAGES.slice(1)) {
@@ -43,7 +45,17 @@ test.describe("preview screens (connected)", () => {
       );
       expect(overflow).toBe(0);
       // The buttons that would need the missing feature are disabled.
-      for (const name of ["Reprendre", "Défier Sarah", "Rejoindre", "Commencer"]) {
+      for (const name of [
+        "Reprendre",
+        "Défier Sarah",
+        "Rejoindre",
+        "Commencer",
+        "Pause",
+        "Pause commune",
+        "Encourager Sarah",
+        "Courage",
+        "Merci",
+      ]) {
         const button = page.getByRole("button", { name, exact: true });
         if ((await button.count()) > 0) await expect(button.first()).toBeDisabled();
       }
