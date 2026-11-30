@@ -131,6 +131,33 @@ test("Mes notes: the average, the next exam and the way to the other pages", asy
   await expect(page.getByRole("heading", { name: "Importer ou ajouter des matières" })).toBeVisible();
 });
 
+test("Mes notes on a computer: big subject cards side by side, « À réviser en priorité » right under them", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await accountWithNotes(page);
+  await page.goto("/notes");
+
+  const subjects = page.getByRole("region", { name: "Matières et notes" });
+  const maths = await subjects.getByRole("link", { name: /Maths/ }).boundingBox();
+  const philo = await subjects.getByRole("link", { name: /Philosophie/ }).boundingBox();
+  const svt = await subjects.getByRole("link", { name: /SVT/ }).boundingBox();
+  // Two subjects on the same line, the next two on the line below; each card is big.
+  expect(Math.abs(maths!.y - philo!.y)).toBeLessThan(2);
+  expect(philo!.x).toBeGreaterThan(maths!.x + maths!.width - 1);
+  expect(svt!.y).toBeGreaterThan(maths!.y + maths!.height);
+  expect(maths!.height).toBeGreaterThan(180);
+  expect(maths!.width).toBeGreaterThan(400);
+
+  // « À réviser en priorité » comes right under the subjects, then the exams.
+  const subjectsBox = (await subjects.boundingBox())!;
+  const priorities = page.getByRole("region", { name: "À réviser en priorité" });
+  const prioBox = (await priorities.boundingBox())!;
+  expect(prioBox.y).toBeGreaterThanOrEqual(subjectsBox.y + subjectsBox.height - 1);
+  const exams = (await page.getByRole("region", { name: /Examens à venir/ }).boundingBox())!;
+  expect(exams.y).toBeGreaterThanOrEqual(prioBox.y + prioBox.height - 1);
+});
+
 test("Accueil: the notes card shows the average and leads to Notes", async ({ page }) => {
   await accountWithNotes(page);
   await page.goto("/accueil");
