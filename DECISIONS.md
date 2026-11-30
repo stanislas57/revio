@@ -473,3 +473,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   reconnu (seuils et exemples : `docs/SUBJECTS.md`), et un chiffre au milieu d'un mot (« Phi1osophie ») est corrigé.
 - Pas d'IA payante pour lire les images (choix de Stan le 30/11/2026) : la lecture reste tesseract.js dans le navigateur
   (D-34), donc des notes peuvent encore manquer ou être fausses sur une photo difficile.
+
+### D-50 — Notes sur ordinateur : on étale la page (demandée par Charles le 30/11/2026, module de Stan, sans sa relecture)
+
+- Sur ordinateur (1024 px et plus) la page « Mes notes » n'est plus en longueur et compacte : « Matières et notes » devient une grille de **grosses cartes côte à côte** (deux par ligne, trois à partir de 1536 px) au lieu d'un tableau de lignes fines ;
+  « **À réviser en priorité** » passe **juste en dessous**, pleine largeur, en cartes (jusqu'à quatre par ligne), puis les examens. Mêmes chiffres qu'avant (dernières notes, coefficient, barre vers l'objectif, moyenne, « à travailler » cerclé magenta),
+  les cartes mènent toujours à la matière ; la barre dit en plus « il manque X » quand la moyenne est sous l'objectif.
+- **Mobile inchangé** (un onglet par écran, `NotesHub`) ; le tableau (`SubjectsTable`) reste pour le mobile et pour les matières archivées. La page `/notes/priorites` garde sa colonne (le mode `spread` de `Priorities` n'est demandé que par `/notes`).
+- Aucune règle de calcul ne change ; aucune donnée, aucune migration.
+- **Formes** : les cartes gardent l'ADN organique du site (rayons irréguliers de `organic-radius.ts`). Précision de Charles (30/11/2026) pour **toute la suite de la série** : pas de coins presque droits comme dans la grille de l'Agenda (D-47, qui reste telle quelle) ;
+  formes irrégulières, arrondies, ou carrés aux angles ronds.

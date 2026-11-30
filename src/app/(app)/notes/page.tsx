@@ -9,6 +9,7 @@ import { ExamsTimeline } from "@/modules/academic/components/exams-timeline";
 import { NotesHub } from "@/modules/academic/components/notes-hub";
 import { AverageCard, NextExamCard, NotesLinks } from "@/modules/academic/components/notes-hero";
 import { ConventionNote, Priorities } from "@/modules/academic/components/priorities";
+import { SubjectsGridSection } from "@/modules/academic/components/subjects-grid";
 import { SubjectsSection } from "@/modules/academic/components/subjects-section";
 import { TargetForm } from "@/modules/academic/components/target-form";
 import { formatShortDate } from "@/modules/academic/domain/dates";
@@ -96,21 +97,16 @@ export default async function NotesPage() {
             <NotesHub data={data} />
           </div>
 
-          {/* Web: everything at once, as in the design. */}
-          <div className="hidden space-y-5 lg:block">
-            <div className="flex items-start gap-[22px]">
-              <div className="min-w-0 flex-[999_1_520px]">
-                <SubjectsSection data={data} />
-              </div>
-              <div className="min-w-0 flex-[1_1_300px]">
-                <Priorities
-                  dashboard={dashboard}
-                  subjects={snapshot.subjects}
-                  minutes={minutes}
-                  dailyGoalMinutes={settings.dailyGoalMinutes}
-                />
-              </div>
-            </div>
+          {/* Web (D-50): big subject cards side by side, « À réviser en priorité » right under them, then the exams. */}
+          <div className="hidden space-y-10 lg:block">
+            <SubjectsGridSection data={data} />
+            <Priorities
+              dashboard={dashboard}
+              subjects={snapshot.subjects}
+              minutes={minutes}
+              dailyGoalMinutes={settings.dailyGoalMinutes}
+              spread
+            />
             <ExamsTimeline exams={dashboard.upcomingExams} subjects={dashboard.activeSubjects} />
           </div>
         </>

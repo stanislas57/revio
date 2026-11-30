@@ -48,12 +48,15 @@ export function Priorities({
   subjects,
   minutes,
   dailyGoalMinutes,
+  spread = false,
 }: {
   dashboard: Dashboard;
   subjects: Subject[];
   /** Suggested minutes for today by subject id (the daily goal shared by priority). */
   minutes: Map<string, number>;
   dailyGoalMinutes: number;
+  /** On a computer (D-50): big cards side by side under the subjects, instead of a narrow column. */
+  spread?: boolean;
 }) {
   const byId = new Map(subjects.map((s) => [s.id, s]));
   const nextExam = new Map<string, number>();
@@ -61,9 +64,18 @@ export function Priorities({
     if (e.subjectId && !nextExam.has(e.subjectId)) nextExam.set(e.subjectId, e.inDays);
   const top = dashboard.priorities.filter((p) => p.needsAttention).slice(0, 4);
   return (
-    <section aria-labelledby="priorites" className="flex min-w-0 flex-col gap-2.5">
+    <section
+      aria-labelledby="priorites"
+      className={cn("flex min-w-0 flex-col", spread ? "gap-5" : "gap-2.5")}
+    >
       <div className="flex flex-col gap-0.5">
-        <h2 id="priorites" className="font-heading text-[22px] font-bold">
+        <h2
+          id="priorites"
+          className={cn(
+            "font-heading font-bold",
+            spread ? "text-3xl font-extrabold tracking-[-0.02em]" : "text-[22px]",
+          )}
+        >
           À réviser en priorité
         </h2>
         <p className="text-[13px] text-revio-text-readable">
@@ -78,7 +90,7 @@ export function Priorities({
             : "Aucune matière sous l'objectif : bravo."}
         </p>
       ) : (
-        <ol className="flex flex-col gap-2.5">
+        <ol className={cn(spread ? "grid gap-5 lg:grid-cols-2 xl:grid-cols-4" : "flex flex-col gap-2.5")}>
           {top.map((p, i) => {
             const s = byId.get(p.id);
             const r = RANKS[i]!;
@@ -98,7 +110,10 @@ export function Priorities({
                   href={`/notes/matieres/${p.id}`}
                   style={cardRadius(i + 1)}
                   className={cn(
-                    "flex items-center gap-3 px-4 py-3.5 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    "text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    spread
+                      ? "flex min-h-[190px] flex-col items-start justify-between gap-5 p-6"
+                      : "flex items-center gap-3 px-4 py-3.5",
                     r.card,
                   )}
                 >
@@ -106,21 +121,33 @@ export function Priorities({
                     aria-hidden
                     style={blobRadius(i)}
                     className={cn(
-                      "grid size-[42px] shrink-0 place-items-center font-heading text-[19px] font-bold",
+                      "grid shrink-0 place-items-center font-heading font-bold",
+                      spread ? "size-14 text-2xl" : "size-[42px] text-[19px]",
                       r.dot,
                     )}
                   >
                     {i + 1}
                   </span>
                   <span className="flex min-w-0 grow flex-col">
-                    <strong className={cn("font-heading font-bold", i === 0 ? "text-[17px]" : "text-base")}>
+                    <strong
+                      className={cn(
+                        "font-heading font-bold",
+                        spread ? "text-2xl leading-tight" : i === 0 ? "text-[17px]" : "text-base",
+                      )}
+                    >
                       <span className="sr-only">Priorité {i + 1} : </span>
                       {p.name}
                     </strong>
-                    <span className={cn("text-xs", r.sub)}>{sub}</span>
+                    <span className={cn(spread ? "mt-1 text-sm" : "text-xs", r.sub)}>{sub}</span>
                   </span>
                   {mins > 0 && (
-                    <span className={cn("shrink-0 rounded-full px-[9px] py-1 text-xs font-bold", r.pill)}>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full font-bold",
+                        spread ? "px-3.5 py-1.5 text-sm" : "px-[9px] py-1 text-xs",
+                        r.pill,
+                      )}
+                    >
                       {mins} min
                     </span>
                   )}
