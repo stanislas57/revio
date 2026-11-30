@@ -304,7 +304,7 @@ test("mobile: « Lun–Ven » hides the week-end, says so, and the choice is kep
   await expect(week.getByRole("list", { name: /^dimanche \d/ })).toHaveCount(1);
 });
 
-test("edit an event with nothing to type: hours by slider (keyboard too), day by calendar, subject by pills (D-52)", async ({
+test("edit an event with nothing to type: hours by slider (keyboard too), day by calendar, subject by pills (D-53)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });

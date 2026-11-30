@@ -71,7 +71,7 @@ function Section({
 }
 
 /**
- * « Saisie détaillée » and « Modifier » of the agenda, playful (D-52): big cards for the kind, pills for the subject, a little
+ * « Saisie détaillée » and « Modifier » of the agenda, playful (D-53): big cards for the kind, pills for the subject, a little
  * calendar for the day, sliders for the hours, pills for the repetition. Nothing to type but an optional name (Revio proposes
  * one) and an optional place. The same `addEvent` / `updateEvent` actions as before save it, so every rule is the server's.
  * Editing an event changes its whole series.

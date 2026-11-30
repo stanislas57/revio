@@ -501,7 +501,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Aucune dépense, aucune clé, aucun service tiers** : mêmes liens publics qu'avant. Aucun faux partage : un bouton ne fait que ce qu'il dit (partager, ouvrir un lien public, ou copier). Le lien ne contient toujours que le pseudo ; la page `/invite/<pseudo>` et l'envoi automatique de la demande d'ami ne changent pas.
 - Limite : sans `navigator.share` (la plupart des ordinateurs), il faut un clic de plus pour voir les choix, voulu.
 
-### D-52 — Agenda : « Saisie détaillée » et « Modifier » sans rien taper (thèmes D et E, demandés par Charles le 30/11/2026, module de Stan, sans sa relecture)
+### D-53 — Agenda : « Saisie détaillée » et « Modifier » sans rien taper (thèmes D et E, demandés par Charles le 30/11/2026, module de Stan, sans sa relecture)
 
 - « Saisie détaillée » (créer) et « Modifier » (une séance de la vue Jour) sont **le même composant** (`EventForm`) : les thèmes D et E tiennent donc dans **une seule PR**, pour ne pas écrire deux fois le même fichier dans deux PR indépendantes.
 - **Heures** : deux **curseurs** (début, fin) par quarts d'heure, comme le curseur de l'estimation de note : lecture géante (« 18 h → 19 h · 1 h »), ruban de la journée avec la plage choisie, « Toute la journée ». Champs `range` natifs : flèches (+/- 15 min), Page précédente/suivante, valeur annoncée (« 14 h 30 »),

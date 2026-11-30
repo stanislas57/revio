@@ -1,5 +1,5 @@
 /**
- * Pure helpers of the playful event form (D-52): the time slider, the little calendar and the ready-made titles.
+ * Pure helpers of the playful event form (D-53): the time slider, the little calendar and the ready-made titles.
  * Times are minutes since midnight in the person's wall clock ("HH:MM" outside); an event cannot pass midnight.
  */
 
