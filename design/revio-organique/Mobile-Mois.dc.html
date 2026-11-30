@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Vue du mois</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7B2FF7}a:hover{color:#5B1BC4}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; padding: 20px; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1A1030; display: flex; flex-direction: column; gap: 12px">
+
+<svg width="300" height="300" viewBox="-100 -100 200 200" aria-hidden="true" style="position: absolute; left: -150px; top: 120px"><path fill="#F6F1FF" d="M38.5,-52.1C49.2,-44.2,56.6,-32,62.3,-18.1C68,-4.2,72,11.4,67.4,24.3C62.8,37.2,49.6,47.4,35.5,55.6C21.4,63.8,6.4,70,-9.6,70.6C-25.6,71.2,-42.6,66.2,-53.2,55C-63.8,43.8,-68,26.4,-69.8,9.4C-71.6,-7.6,-71,-24.2,-63.2,-36.5C-55.4,-48.8,-40.4,-56.8,-26.2,-62.6C-12,-68.4,1.4,-72,14.4,-68.6C27.4,-65.2,27.8,-60,38.5,-52.1Z"></path></svg>
+<svg width="260" height="260" viewBox="-100 -100 200 200" aria-hidden="true" style="position: absolute; right: -120px; bottom: -90px"><path fill="#FDEAF5" d="M44.7,-58.6C57.3,-48.4,66.7,-34.5,71.1,-18.9C75.5,-3.3,74.9,14,67.6,27.7C60.3,41.4,46.3,51.5,31.2,58.8C16.1,66.1,0,70.6,-17.3,69.3C-34.6,68,-53.1,60.9,-63.8,47.6C-74.5,34.3,-77.4,14.8,-74.3,-3.1C-71.2,-21,-62.1,-37.3,-49,-47.7C-35.9,-58.1,-18.9,-62.6,-1.4,-60.8C16.1,-59,32.1,-68.8,44.7,-58.6Z"></path></svg>
+
+<header style="position: relative; display: flex; align-items: center; justify-content: space-between">
+<a href="#" aria-label="Retour à l'accueil" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7DDFB; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+<div role="group" aria-label="Vue" style="background: #F6F1FF; border-radius: 24px 18px 22px 20px; padding: 4px; display: flex">
+<a href="Mobile-Jour.dc.html" style="height: 36px; padding: 0 14px; border-radius: 999px; color: #574E6B; display: flex; align-items: center; font-weight: 600; font-size: 13px; text-decoration: none">Jour</a>
+<button type="button" aria-pressed="false" style="height: 36px; padding: 0 12px; border-radius: 999px; border: none; background: transparent; color: #574E6B; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer">Semaine</button>
+<button type="button" aria-pressed="true" style="height: 36px; padding: 0 14px; border-radius: 20px 14px 18px 16px / 16px 20px 14px 18px; border: none; background: #1A1030; color: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer">Mois</button>
+</div>
+</header>
+
+<div style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1; letter-spacing: -0.03em">Novembre <span style="color: #6B6280; font-weight: 500">2026</span></h1>
+<svg width="120" height="12" viewBox="0 0 130 12" aria-hidden="true"><path d="M2 7 C 16 1, 30 13, 46 7 S 76 1, 92 7 S 116 13, 128 6" fill="none" stroke="#E11D8F" stroke-width="3" stroke-linecap="round"></path></svg>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Mois précédent" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7DDFB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+<button type="button" aria-label="Mois suivant" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7DDFB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+</div>
+</div>
+
+<div style="position: relative; display: flex; align-items: center; gap: 10px; font-size: 14px">
+<span style="width: 32px; height: 32px; border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%; background: #E11D8F; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg></span>
+<strong>17 jours de série</strong><span style="color: #6B6280">· record 23</span>
+</div>
+
+<section aria-label="Calendrier de novembre" style="position: relative; align-self: center; display: flex; flex-direction: column; gap: 6px">
+<div style="display: grid; grid-template-columns: repeat(7, 44px); gap: 6px; text-align: center; font-size: 12px; color: #6B6280; font-weight: 600"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+
+<div style="display: grid; grid-template-columns: repeat(7, 44px); gap: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 15px">
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">26</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">27</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">28</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">29</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">30</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">31</span>
+<a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">1</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(7, 44px); gap: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 15px">
+<a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">2</a>
+<a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">3</a>
+<a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">4</a>
+<a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">5</a>
+<a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">6</a>
+<a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">7</a>
+<a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">8</a>
+</div>
+
+<div style="position: relative; display: grid; grid-template-columns: repeat(7, 44px); gap: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 15px">
+<span aria-hidden="true" style="position: absolute; left: 100px; top: 2px; width: 244px; height: 40px; background: #EBDDFF; border-radius: 22px 16px 24px 18px / 18px 24px 16px 22px"></span>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">9</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">10</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">11</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">12</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">13</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">14</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">15</a>
+</div>
+
+<div style="position: relative; display: grid; grid-template-columns: repeat(7, 44px); gap: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 15px">
+<span aria-hidden="true" style="position: absolute; left: 0; top: 2px; width: 344px; height: 40px; background: #EBDDFF; border-radius: 18px 24px 16px 22px / 22px 16px 24px 18px"></span>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">16</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">17</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">18</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">19</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">20</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">21</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">22</a>
+</div>
+
+<div style="position: relative; display: grid; grid-template-columns: repeat(7, 44px); gap: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 15px">
+<span aria-hidden="true" style="position: absolute; left: 0; top: 2px; width: 244px; height: 40px; background: #EBDDFF; border-radius: 22px 18px 24px 16px / 16px 24px 18px 22px"></span>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">23</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">24</a>
+<a href="#" aria-label="25 novembre, joker utilisé" style="position: relative; height: 44px; box-sizing: border-box; border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%; border: 2px dashed #7B2FF7; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #5B1BC4; font-weight: 700; text-decoration: none">25</a>
+<a href="#" style="position: relative; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A1030; font-weight: 600; text-decoration: none">26</a>
+<a href="Mobile-Jour.dc.html" aria-label="Aujourd'hui, 27 novembre" aria-current="date" style="position: relative; height: 44px; border-radius: 58% 42% 50% 50% / 46% 56% 44% 54%; background: #1A1030; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; text-decoration: none; box-shadow: 0 8px 16px rgba(26,16,48,0.25)">27<span style="position: absolute; right: 1px; top: 1px; width: 10px; height: 10px; border-radius: 999px; background: #E11D8F; border: 2px solid #FFFFFF"></span></a>
+<a href="#" aria-label="28 novembre, DS de Maths" style="position: relative; height: 44px; border-radius: 44% 56% 48% 52% / 54% 44% 56% 46%; background: linear-gradient(135deg, #7B2FF7 0%, #A322D0 55%, #C0157A 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; text-decoration: none">28</a>
+<a href="#" aria-label="29 novembre, révision prévue" style="position: relative; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #1A1030; font-weight: 600; text-decoration: none">29<span style="width: 5px; height: 5px; border-radius: 999px; background: #7B2FF7"></span></a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(7, 44px); gap: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 15px">
+<a href="#" aria-label="30 novembre, révision prévue" style="height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #1A1030; font-weight: 600; text-decoration: none">30<span style="width: 5px; height: 5px; border-radius: 999px; background: #7B2FF7"></span></a>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">1</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">2</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">3</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">4</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">5</span>
+<span style="height: 44px; display: flex; align-items: center; justify-content: center; color: #7A7190; font-weight: 500">6</span>
+</div>
+</section>
+
+<div aria-label="Légende" style="position: relative; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; color: #574E6B">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 22px; height: 12px; border-radius: 8px 6px 8px 6px; background: #EBDDFF"></span>Série</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; box-sizing: border-box; border-radius: 999px; border: 2px dashed #7B2FF7"></span>Joker utilisé</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 55% 45% 52% 48%; background: linear-gradient(135deg, #7B2FF7, #C0157A)"></span>Contrôle</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #7B2FF7"></span>Révision prévue</span>
+</div>
+
+<section aria-label="À venir" style="position: relative; display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">À venir</h2>
+
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 26px 20px 24px 22px / 22px 26px 20px 24px; background: #FFFFFF; border: 1px solid #E7DDFB; color: #1A1030; text-decoration: none">
+<span style="width: 44px; height: 44px; border-radius: 58% 42% 50% 50% / 46% 56% 44% 54%; background: linear-gradient(135deg, #7B2FF7 0%, #A322D0 55%, #C0157A 100%); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">28</strong><span style="font-size: 9px">nov.</span></span>
+<span style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0"><strong style="font-size: 14px">DS de Maths</strong><span style="font-size: 12px; color: #6B6280">Samedi · 8:00 – 10:00</span></span>
+<span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #C0157A; border-radius: 999px; padding: 3px 9px; flex-shrink: 0">Demain</span>
+</a>
+
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 20px 26px 22px 24px / 26px 20px 24px 22px; background: #FFFFFF; border: 1px solid #E7DDFB; color: #1A1030; text-decoration: none">
+<span style="width: 44px; height: 44px; border-radius: 44% 56% 48% 52% / 54% 44% 56% 46%; background: #FDEAF5; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">7</strong><span style="font-size: 9px; color: #574E6B">déc.</span></span>
+<span style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0"><strong style="font-size: 14px">Contrôle de SVT</strong><span style="font-size: 12px; color: #6B6280">Lundi · 10:00 – 12:00</span></span>
+<span style="font-size: 11px; font-weight: 700; color: #5B1BC4; background: #EBDDFF; border-radius: 999px; padding: 3px 9px; flex-shrink: 0">J-10</span>
+</a>
+
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 24px 22px 26px 20px / 20px 24px 22px 26px; background: #FFFFFF; border: 1px solid #E7DDFB; color: #1A1030; text-decoration: none">
+<span style="width: 44px; height: 44px; border-radius: 52% 48% 42% 58% / 48% 52% 50% 50%; background: #F6F1FF; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">10</strong><span style="font-size: 9px; color: #574E6B">déc.</span></span>
+<span style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0"><strong style="font-size: 14px">Oral d'anglais</strong><span style="font-size: 12px; color: #6B6280">Jeudi · 14:00 – 14:30</span></span>
+<span style="font-size: 11px; font-weight: 700; color: #574E6B; background: #F6F1FF; border-radius: 999px; padding: 3px 9px; flex-shrink: 0">J-13</span>
+</a>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

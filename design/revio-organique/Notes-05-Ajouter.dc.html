@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Ajouter une matière</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7B2FF7}a:hover{color:#5B1BC4}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; padding: 20px 20px 96px; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1A1030; display: flex; flex-direction: column; gap: 16px">
+
+<svg width="260" height="260" viewBox="-100 -100 200 200" aria-hidden="true" style="position: absolute; right: -130px; top: -110px"><path fill="#F6F1FF" d="M44.7,-58.6C57.3,-48.4,66.7,-34.5,71.1,-18.9C75.5,-3.3,74.9,14,67.6,27.7C60.3,41.4,46.3,51.5,31.2,58.8C16.1,66.1,0,70.6,-17.3,69.3C-34.6,68,-53.1,60.9,-63.8,47.6C-74.5,34.3,-77.4,14.8,-74.3,-3.1C-71.2,-21,-62.1,-37.3,-49,-47.7C-35.9,-58.1,-18.9,-62.6,-1.4,-60.8C16.1,-59,32.1,-68.8,44.7,-58.6Z"></path></svg>
+
+<header style="position: relative; display: flex; align-items: center; gap: 12px">
+<a href="Notes-02-Matieres.dc.html" aria-label="Retour aux matières" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7DDFB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></a>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; letter-spacing: -0.02em">Ajouter une matière</h1>
+</header>
+
+<div style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<label for="nomMatiere" style="font-size: 13px; font-weight: 600">Nom de la matière</label>
+<input id="nomMatiere" type="text" value="Espagnol" style="height: 50px; box-sizing: border-box; border-radius: 22px 16px 20px 18px / 18px 22px 16px 20px; border: 2px solid #7B2FF7; padding: 0 16px; font-family: Inter, sans-serif; font-size: 15px; color: #1A1030">
+</div>
+
+<fieldset style="position: relative; margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 6px">
+<legend style="font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 6px">Type</legend>
+<div style="background: #F6F1FF; border-radius: 24px 18px 22px 20px; padding: 4px; display: flex">
+<button type="button" aria-pressed="false" style="flex: 1; height: 40px; border-radius: 999px; border: none; background: transparent; color: #574E6B; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer">Spécialité</button>
+<button type="button" aria-pressed="true" style="flex: 1.3; height: 40px; border-radius: 20px 14px 18px 16px / 16px 20px 14px 18px; border: none; background: #1A1030; color: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer">Tronc commun</button>
+<button type="button" aria-pressed="false" style="flex: 1; height: 40px; border-radius: 999px; border: none; background: transparent; color: #574E6B; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer">Option</button>
+</div>
+</fieldset>
+
+<div style="position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span id="coefLabel" style="display: flex; flex-direction: column"><strong style="font-size: 13px">Coefficient</strong><span style="font-size: 12px; color: #6B6280">Au bac, en contrôle continu</span></span>
+<div role="group" aria-labelledby="coefLabel" style="display: flex; align-items: center; gap: 6px">
+<button type="button" aria-label="Diminuer le coefficient" style="width: 44px; height: 44px; border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%; border: 1px solid #E7DDFB; background: #FFFFFF; font-size: 20px; color: #1A1030; cursor: pointer">−</button>
+<span style="width: 44px; text-align: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">6</span>
+<button type="button" aria-label="Augmenter le coefficient" style="width: 44px; height: 44px; border-radius: 45% 55% 48% 52% / 54% 46% 54% 46%; border: none; background: #7B2FF7; color: #FFFFFF; font-size: 20px; cursor: pointer">+</button>
+</div>
+</div>
+
+<fieldset style="position: relative; margin: 0; padding: 0; border: none">
+<legend style="font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 8px">Couleur dans l'emploi du temps</legend>
+<div style="display: flex; gap: 12px">
+<label style="position: relative; width: 48px; height: 48px; cursor: pointer"><input type="radio" name="couleur" aria-label="Lavande" style="position: absolute; opacity: 0"><span style="display: block; width: 48px; height: 48px; border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%; background: #E4D4FF"></span></label>
+<label style="position: relative; width: 48px; height: 48px; cursor: pointer"><input type="radio" name="couleur" checked="" aria-label="Rose" style="position: absolute; opacity: 0"><span style="display: block; width: 48px; height: 48px; box-sizing: border-box; border-radius: 45% 55% 48% 52% / 54% 46% 54% 46%; background: #FDE4F2; border: 3px solid #1A1030"></span></label>
+<label style="position: relative; width: 48px; height: 48px; cursor: pointer"><input type="radio" name="couleur" aria-label="Blanc bordé" style="position: absolute; opacity: 0"><span style="display: block; width: 48px; height: 48px; box-sizing: border-box; border-radius: 52% 48% 42% 58% / 48% 52% 50% 50%; background: #FFFFFF; border: 2px solid #D9C8FA"></span></label>
+<label style="position: relative; width: 48px; height: 48px; cursor: pointer"><input type="radio" name="couleur" aria-label="Lilas" style="position: absolute; opacity: 0"><span style="display: block; width: 48px; height: 48px; border-radius: 48% 52% 56% 44% / 56% 46% 54% 44%; background: #C9B2FA"></span></label>
+</div>
+</fieldset>
+
+<div style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><label for="objectif" style="font-size: 13px; font-weight: 600">Objectif de moyenne</label><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; color: #5B1BC4">14 /20</strong></div>
+<input id="objectif" type="range" min="8" max="20" step="0.5" value="14" style="width: 100%; accent-color: #7B2FF7">
+</div>
+
+<div style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<label for="examen" style="font-size: 13px; font-weight: 600">Prochain examen <span style="font-weight: 400; color: #6B6280">(facultatif)</span></label>
+<input id="examen" type="date" style="height: 50px; box-sizing: border-box; border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px; border: 1px solid #E7DDFB; padding: 0 16px; font-family: Inter, sans-serif; font-size: 15px; color: #1A1030">
+</div>
+
+<button type="button" style="position: absolute; left: 20px; right: 20px; bottom: 24px; height: 56px; border-radius: 30px 22px 28px 24px / 24px 30px 22px 28px; border: none; background: #7B2FF7; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px; cursor: pointer">Enregistrer la matière</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

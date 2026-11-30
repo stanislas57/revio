@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Importer un relevé ou une fiche de matières</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7B2FF7}a:hover{color:#5B1BC4}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; padding: 20px 20px 96px; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1A1030; display: flex; flex-direction: column; gap: 14px">
+
+<header style="position: relative; display: flex; align-items: center; gap: 12px">
+<a href="Notes-01-MesNotes.dc.html" aria-label="Retour à Mes notes" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7DDFB; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; line-height: 1.15; letter-spacing: -0.02em">Importer un relevé ou une fiche de matières</h1>
+</header>
+
+<section aria-label="Déposer un fichier" style="position: relative; height: 220px; display: flex; align-items: center; justify-content: center">
+<svg width="350" height="220" viewBox="0 0 350 220" aria-hidden="true" style="position: absolute; inset: 0"><path d="M60 18 C 130 4, 230 6, 300 22 S 348 90, 340 140 S 300 214, 210 212 S 70 216, 30 180 S 2 80, 60 18 Z" fill="#F6F1FF" stroke="#7B2FF7" stroke-width="2" stroke-dasharray="8 7"></path></svg>
+<div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 0 30px">
+<span style="width: 56px; height: 56px; border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%; background: linear-gradient(135deg, #7B2FF7, #C0157A); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg></span>
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 17px">Dépose ton bulletin ici</strong>
+<span style="font-size: 12px; color: #574E6B">PDF, photo ou capture d'écran · 10 Mo max<br>Revio lit les matières, notes et coefficients.</span>
+</div>
+</section>
+
+<div style="position: relative; display: flex; gap: 10px">
+<button type="button" style="flex: 1; height: 48px; border-radius: 24px 18px 22px 20px; border: 1px solid #E7DDFB; background: #FFFFFF; color: #1A1030; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>Prendre une photo</button>
+<label for="fichierReleve" style="flex: 1; height: 48px; box-sizing: border-box; border-radius: 18px 24px 20px 22px; border: 1px solid #E7DDFB; background: #FFFFFF; color: #1A1030; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 13px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg>Choisir un fichier</label>
+<input id="fichierReleve" type="file" accept=".pdf,image/*" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+</div>
+
+<section aria-label="Résultat de l'analyse" style="position: relative; background: #FFFFFF; border: 1px solid #E7DDFB; border-radius: 30px 24px 28px 26px / 26px 30px 24px 28px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><strong style="font-size: 14px">bulletin_T1.pdf</strong><span style="font-size: 12px; font-weight: 600; color: #5B1BC4">6 matières trouvées</span></div>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 13px"><input type="checkbox" checked="" style="width: 18px; height: 18px; accent-color: #7B2FF7; margin: 0">Maths<span style="margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums">14,5 · coef. 16</span></label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 13px"><input type="checkbox" checked="" style="width: 18px; height: 18px; accent-color: #7B2FF7; margin: 0">SVT<span style="margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums">15,8 · coef. 16</span></label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 13px"><input type="checkbox" checked="" style="width: 18px; height: 18px; accent-color: #7B2FF7; margin: 0">Anglais<span style="margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums">16,0 · coef. 6</span></label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 13px; background: #FDEAF5; border-radius: 14px 10px 12px 10px; padding: 0 8px; margin: 0 -8px"><input type="checkbox" checked="" style="width: 18px; height: 18px; accent-color: #7B2FF7; margin: 0">Philosophie<span style="font-size: 11px; font-weight: 700; color: #C0157A">à vérifier</span><span style="margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums">11,0 · coef. ?</span></label>
+<span style="font-size: 12px; color: #6B6280">+ 2 autres matières (Histoire-Géo, Physique-Chimie)</span>
+</section>
+
+<button type="button" style="position: absolute; left: 20px; right: 20px; bottom: 24px; height: 56px; border-radius: 30px 22px 28px 24px / 24px 30px 22px 28px; border: none; background: linear-gradient(135deg, #7B2FF7 0%, #A322D0 55%, #C0157A 100%); color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px; cursor: pointer">Ajouter les 6 matières</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

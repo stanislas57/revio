@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Matières à réviser en priorité</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7B2FF7}a:hover{color:#5B1BC4}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; padding: 20px 20px 96px; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1A1030; display: flex; flex-direction: column; gap: 12px">
+
+<svg width="300" height="300" viewBox="-100 -100 200 200" aria-hidden="true" style="position: absolute; right: -150px; top: 180px"><path fill="#FDEAF5" d="M38.5,-52.1C49.2,-44.2,56.6,-32,62.3,-18.1C68,-4.2,72,11.4,67.4,24.3C62.8,37.2,49.6,47.4,35.5,55.6C21.4,63.8,6.4,70,-9.6,70.6C-25.6,71.2,-42.6,66.2,-53.2,55C-63.8,43.8,-68,26.4,-69.8,9.4C-71.6,-7.6,-71,-24.2,-63.2,-36.5C-55.4,-48.8,-40.4,-56.8,-26.2,-62.6C-12,-68.4,1.4,-72,14.4,-68.6C27.4,-65.2,27.8,-60,38.5,-52.1Z"></path></svg>
+
+<header style="position: relative; display: flex; align-items: center; gap: 12px">
+<a href="Notes-01-MesNotes.dc.html" aria-label="Retour à Mes notes" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7DDFB; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em">À réviser en priorité</h1>
+</header>
+<p style="position: relative; margin: 0; font-size: 13px; line-height: 1.5; color: #574E6B">Classées selon ta note, le coefficient et la date du prochain examen. Mis à jour ce matin.</p>
+
+<article style="position: relative; overflow: hidden; background: linear-gradient(135deg, #7B2FF7 0%, #A322D0 55%, #C0157A 100%); color: #FFFFFF; border-radius: 36px 26px 32px 40px / 30px 38px 26px 34px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 44px; height: 44px; border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%; background: #FFFFFF; color: #5B1BC4; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; flex-shrink: 0">1</span>
+<span style="display: flex; flex-direction: column; flex-grow: 1"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 19px">Maths</strong><span style="font-size: 12px">Moyenne 14,5 · coef. 16</span></span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; font-weight: 700"><span style="background: #FFFFFF; color: #1A1030; border-radius: 999px; padding: 3px 9px">DS demain</span><span style="background: rgba(255,255,255,0.2); border-radius: 999px; padding: 3px 9px">Dérivées : 3 erreurs au dernier quiz</span></div>
+<a href="#" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 24px 18px 22px 20px; background: #FFFFFF; color: #1A1030; text-decoration: none; display: flex; align-items: center; font-weight: 600; font-size: 14px">Réviser 45 min ce soir</a>
+</article>
+
+<article style="position: relative; background: #FFFFFF; border-radius: 26px 32px 24px 30px / 30px 24px 32px 26px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 0 0 2px #E11D8F">
+<span style="width: 40px; height: 40px; border-radius: 45% 55% 48% 52% / 54% 46% 54% 46%; background: #FDEAF5; color: #C0157A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; flex-shrink: 0">2</span>
+<span style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 0"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Philosophie</strong><span style="font-size: 12px; color: #574E6B">11,0 · coef. 8 · bac blanc J-24</span><span style="font-size: 11px; font-weight: 600; color: #C0157A">Note la plus basse</span></span>
+<a href="#" style="height: 44px; padding: 0 14px; border-radius: 22px 16px 20px 18px; background: #7B2FF7; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; font-weight: 600; font-size: 13px; flex-shrink: 0">30 min</a>
+</article>
+
+<article style="position: relative; background: #E4D4FF; border-radius: 30px 24px 28px 22px / 24px 30px 22px 28px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+<span style="width: 40px; height: 40px; border-radius: 52% 48% 42% 58% / 48% 52% 50% 50%; background: #FFFFFF; color: #5B1BC4; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; flex-shrink: 0">3</span>
+<span style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 0"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">SVT</strong><span style="font-size: 12px; color: #574E6B">15,8 · coef. 16 · contrôle J-10</span><span style="font-size: 11px; font-weight: 600; color: #5B1BC4">Gros coefficient</span></span>
+<a href="#" style="height: 44px; padding: 0 14px; border-radius: 22px 16px 20px 18px; background: #1A1030; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; font-weight: 600; font-size: 13px; flex-shrink: 0">25 min</a>
+</article>
+
+<article style="position: relative; background: #FFFFFF; border: 1.5px solid #D9C8FA; border-radius: 24px 28px 30px 22px / 28px 22px 26px 30px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+<span style="width: 40px; height: 40px; border-radius: 48% 52% 56% 44% / 56% 46% 54% 44%; background: #F6F1FF; color: #574E6B; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; flex-shrink: 0">4</span>
+<span style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 0"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Physique-Chimie</strong><span style="font-size: 12px; color: #574E6B">12,1 · coef. 6 · pas d'examen prévu</span></span>
+<a href="#" style="height: 44px; padding: 0 14px; border-radius: 22px 16px 20px 18px; border: 1px solid #E7DDFB; color: #1A1030; text-decoration: none; display: flex; align-items: center; font-weight: 600; font-size: 13px; flex-shrink: 0">20 min</a>
+</article>
+
+<a href="Notes-09-Temps.dc.html" style="position: absolute; left: 20px; right: 20px; bottom: 24px; height: 56px; border-radius: 30px 22px 28px 24px / 24px 30px 22px 28px; background: #1A1030; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>Répartir mon temps</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

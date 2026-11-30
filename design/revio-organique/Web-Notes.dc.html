@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Mes notes (ordinateur)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7B2FF7}a:hover{color:#5B1BC4}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; overflow: hidden; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1A1030">
+
+<svg width="600" height="600" viewBox="-100 -100 200 200" aria-hidden="true" style="position: absolute; right: -200px; top: -230px"><path fill="#F6F1FF" d="M38.5,-52.1C49.2,-44.2,56.6,-32,62.3,-18.1C68,-4.2,72,11.4,67.4,24.3C62.8,37.2,49.6,47.4,35.5,55.6C21.4,63.8,6.4,70,-9.6,70.6C-25.6,71.2,-42.6,66.2,-53.2,55C-63.8,43.8,-68,26.4,-69.8,9.4C-71.6,-7.6,-71,-24.2,-63.2,-36.5C-55.4,-48.8,-40.4,-56.8,-26.2,-62.6C-12,-68.4,1.4,-72,14.4,-68.6C27.4,-65.2,27.8,-60,38.5,-52.1Z"></path></svg>
+<svg width="460" height="460" viewBox="-100 -100 200 200" aria-hidden="true" style="position: absolute; left: 140px; bottom: -200px"><path fill="#FDEAF5" d="M44.7,-58.6C57.3,-48.4,66.7,-34.5,71.1,-18.9C75.5,-3.3,74.9,14,67.6,27.7C60.3,41.4,46.3,51.5,31.2,58.8C16.1,66.1,0,70.6,-17.3,69.3C-34.6,68,-53.1,60.9,-63.8,47.6C-74.5,34.3,-77.4,14.8,-74.3,-3.1C-71.2,-21,-62.1,-37.3,-49,-47.7C-35.9,-58.1,-18.9,-62.6,-1.4,-60.8C16.1,-59,32.1,-68.8,44.7,-58.6Z"></path></svg>
+
+<div style="position: relative; max-width: 1440px; margin: 0 auto; padding: 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<aside aria-label="Menu" style="flex: 1 1 220px; max-width: 100%; background: #1A1030; color: #FFFFFF; border-radius: 40px 30px 44px 34px / 34px 42px 30px 40px; padding: 26px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; color: #FFFFFF; text-decoration: none">
+<svg width="40" height="40" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="wnLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B2FF7"></stop><stop offset="1" stop-color="#E11D8F"></stop></linearGradient></defs><circle cx="36" cy="36" r="30" fill="none" stroke="#3A2D55" stroke-width="9"></circle><circle cx="36" cy="36" r="30" fill="none" stroke="url(#wnLogo)" stroke-width="9" stroke-linecap="round" stroke-dasharray="141 189" transform="rotate(-90 36 36)"></circle><text x="36" y="46" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="30" fill="#FFFFFF">R</text></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em">Revio</span>
+</a>
+<nav aria-label="Navigation principale" style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="height: 46px; padding: 0 14px; border-radius: 16px; color: #CFC6E6; display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 500; font-size: 14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CFC6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg>Accueil</a>
+<a href="Web-Social.dc.html" style="height: 46px; padding: 0 14px; border-radius: 16px; color: #CFC6E6; display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 500; font-size: 14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CFC6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Social</a>
+<a href="Web-Notes.dc.html" style="height: 46px; padding: 0 14px; border-radius: 16px; color: #FFFFFF; display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>Notes</a>
+<div style="display: flex; flex-direction: column; gap: 2px; margin-left: 24px; padding-left: 12px; border-left: 2px solid #3A2D55">
+<a href="Web-Notes.dc.html" aria-current="page" style="height: 44px; padding: 0 12px; border-radius: 20px 14px 18px 16px; background: #3A2D55; color: #FFFFFF; display: flex; align-items: center; text-decoration: none; font-weight: 600; font-size: 13px">Mes notes</a>
+<a href="Web-Simulateur.dc.html" style="height: 44px; padding: 0 12px; border-radius: 14px; color: #CFC6E6; display: flex; align-items: center; text-decoration: none; font-weight: 500; font-size: 13px">Simulateur &amp; scénarios</a>
+<a href="Web-Temps.dc.html" style="height: 44px; padding: 0 12px; border-radius: 14px; color: #CFC6E6; display: flex; align-items: center; text-decoration: none; font-weight: 500; font-size: 13px">Répartir mon temps</a>
+<a href="Web-Importer.dc.html" style="height: 44px; padding: 0 12px; border-radius: 14px; color: #CFC6E6; display: flex; align-items: center; text-decoration: none; font-weight: 500; font-size: 13px">Importer · ajouter</a>
+</div>
+<a href="Artboard-f5xd.dc.html" style="height: 46px; padding: 0 14px; border-radius: 16px; color: #CFC6E6; display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 500; font-size: 14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CFC6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg>Agenda</a>
+</nav>
+<a href="#" style="height: 54px; border-radius: 28px 20px 26px 22px / 22px 28px 20px 26px; background: linear-gradient(135deg, #7B2FF7 0%, #A322D0 55%, #C0157A 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path></svg>Réviser maintenant</a>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; color: #6B6280">Terminale · 1er trimestre · mis à jour le 26 nov.</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; line-height: 1.1; letter-spacing: -0.03em">Mes notes</h1>
+<svg width="150" height="14" viewBox="0 0 180 14" aria-hidden="true"><path d="M2 8 C 20 1, 38 15, 58 8 S 96 1, 116 8 S 154 15, 178 7" fill="none" stroke="#E11D8F" stroke-width="3.5" stroke-linecap="round"></path></svg>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<div role="group" aria-label="Période" style="background: #F6F1FF; border-radius: 26px 20px 24px 22px; padding: 4px; display: flex">
+<button type="button" aria-pressed="true" style="height: 40px; padding: 0 16px; border-radius: 22px 16px 20px 18px / 18px 22px 16px 20px; border: none; background: #1A1030; color: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 14px; cursor: pointer">Trimestre 1</button>
+<button type="button" aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: none; background: transparent; color: #574E6B; font-family: Inter, sans-serif; font-weight: 600; font-size: 14px; cursor: pointer">Année</button>
+</div>
+<a href="Web-Importer.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 18px; border-radius: 26px 18px 24px 20px; border: 2px dashed #7B2FF7; color: #5B1BC4; display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B1BC4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>Importer un relevé</a>
+<a href="Web-Importer.dc.html" style="height: 48px; padding: 0 20px; border-radius: 18px 26px 20px 24px; background: #7B2FF7; color: #FFFFFF; display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Ajouter une matière</a>
+</div>
+</header>
+
+<section aria-label="Résumé" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+
+<div style="position: relative; overflow: hidden; background: #1A1030; color: #FFFFFF; border-radius: 40px 30px 36px 44px / 34px 42px 30px 38px; padding: 20px 22px; display: flex; align-items: center; gap: 16px">
+<svg width="180" height="180" viewBox="-100 -100 200 200" aria-hidden="true" style="position: absolute; right: -60px; bottom: -80px"><path fill="#261A40" d="M44.7,-58.6C57.3,-48.4,66.7,-34.5,71.1,-18.9C75.5,-3.3,74.9,14,67.6,27.7C60.3,41.4,46.3,51.5,31.2,58.8C16.1,66.1,0,70.6,-17.3,69.3C-34.6,68,-53.1,60.9,-63.8,47.6C-74.5,34.3,-77.4,14.8,-74.3,-3.1C-71.2,-21,-62.1,-37.3,-49,-47.7C-35.9,-58.1,-18.9,-62.6,-1.4,-60.8C16.1,-59,32.1,-68.8,44.7,-58.6Z"></path></svg>
+<div style="position: relative; display: flex; flex-direction: column; gap: 4px; flex-grow: 1">
+<span style="font-size: 12px; color: #CFC6E6; text-transform: uppercase; letter-spacing: 0.06em">Moyenne générale</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 50px; line-height: 1; font-variant-numeric: tabular-nums">13,8<span style="font-size: 18px; color: #CFC6E6; font-weight: 500"> /20</span></span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #CFC6E6"><span style="font-weight: 700; color: #1A1030; background: #C6F432; border-radius: 999px; padding: 2px 8px">+0,6</span>depuis octobre · Mention Bien à 0,2 pt</span>
+</div>
+<svg width="110" height="56" viewBox="0 0 96 44" role="img" aria-label="Évolution de la moyenne, de 13,2 à 13,8" style="position: relative; flex-shrink: 0"><path d="M4 34 C 16 30, 22 36, 34 28 S 54 26, 64 18 S 82 14, 92 8" fill="none" stroke="#E11D8F" stroke-width="3" stroke-linecap="round"></path><circle cx="92" cy="8" r="4" fill="#FFFFFF"></circle></svg>
+</div>
+
+<a href="#examens" style="position: relative; overflow: hidden; background: linear-gradient(135deg, #7B2FF7 0%, #A322D0 55%, #C0157A 100%); color: #FFFFFF; border-radius: 34px 40px 30px 36px / 38px 30px 40px 32px; padding: 20px 22px; text-decoration: none; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 600">Prochain examen</span>
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1">Demain</strong>
+<span style="font-size: 14px">DS de Maths · sam. 8:00 – 10:00</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 4px"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.3)"><span style="display: block; width: 70%; height: 6px; border-radius: 999px; background: #FFFFFF"></span></span>Prêt à 70 %</span>
+</a>
+
+<div style="background: #F6F1FF; border-radius: 30px 38px 32px 36px / 36px 30px 38px 32px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<a href="Web-Simulateur.dc.html" style="height: 44px; padding: 0 14px; border-radius: 22px 16px 20px 18px; background: #FFFFFF; color: #1A1030; display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B1BC4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"></path><path d="M4 10V3"></path><path d="M12 21v-9"></path><path d="M12 8V3"></path><path d="M20 21v-5"></path><path d="M20 12V3"></path><path d="M2 14h4"></path><path d="M10 8h4"></path><path d="M18 16h4"></path></svg>Simulateur<span style="margin-left: auto; font-size: 12px; font-weight: 500; color: #574E6B">Et si j'avais… ?</span></a>
+<a href="Web-Simulateur.dc.html" style="height: 44px; padding: 0 14px; border-radius: 16px 22px 18px 20px; background: #FFFFFF; color: #1A1030; display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B1BC4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v12"></path><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>Scénarios<span style="margin-left: auto; font-size: 12px; font-weight: 500; color: #574E6B">3 enregistrés</span></a>
+<a href="Web-Temps.dc.html" style="height: 44px; padding: 0 14px; border-radius: 20px 18px 22px 16px; background: #1A1030; color: #FFFFFF; display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>Répartir mon temps<span style="margin-left: auto; font-size: 12px; font-weight: 500; color: #CFC6E6">7 h</span></a>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start">
+
+<section aria-label="Matières et notes" style="flex: 999 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E7DDFB; border-radius: 40px 32px 44px 36px / 36px 44px 32px 40px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Matières et notes</h2><span style="font-size: 13px; color: #6B6280">6 matières</span></div>
+<div style="overflow-x: auto">
+<div style="min-width: 600px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: grid; grid-template-columns: 1.5fr 1.6fr 0.6fr 1.3fr 0.7fr; gap: 12px; padding: 0 14px; font-size: 12px; color: #6B6280; font-weight: 600"><span>Matière</span><span>Dernières notes</span><span>Coef.</span><span>Objectif</span><span style="text-align: right">Moyenne</span></div>
+
+<a href="#" style="display: grid; grid-template-columns: 1.5fr 1.6fr 0.6fr 1.3fr 0.7fr; gap: 12px; align-items: center; min-height: 52px; padding: 0 14px; border-radius: 24px 18px 22px 20px / 20px 24px 18px 22px; background: #E4D4FF; color: #1A1030; text-decoration: none"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 15px">Anglais</strong><span style="display: flex; gap: 4px; font-size: 12px; font-variant-numeric: tabular-nums"><span style="background: #FFFFFF; border-radius: 8px 6px 8px 6px; padding: 2px 7px">17</span><span style="background: #FFFFFF; border-radius: 6px 8px 6px 8px; padding: 2px 7px">15</span></span><span style="font-size: 13px; color: #574E6B">6</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #574E6B"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #FFFFFF"><span style="display: block; width: 100%; height: 6px; border-radius: 999px; background: #7B2FF7"></span></span>16</span><strong style="text-align: right; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-variant-numeric: tabular-nums">16,0</strong></a>
+
+<a href="#" style="display: grid; grid-template-columns: 1.5fr 1.6fr 0.6fr 1.3fr 0.7fr; gap: 12px; align-items: center; min-height: 52px; padding: 0 14px; border-radius: 18px 24px 20px 22px / 22px 18px 24px 20px; background: #FFFFFF; border: 1.5px solid #D9C8FA; color: #1A1030; text-decoration: none"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 15px">SVT <span style="font-size: 11px; font-weight: 600; color: #5B1BC4; background: #F6F1FF; border-radius: 999px; padding: 2px 7px">Spé</span></strong><span style="display: flex; gap: 4px; font-size: 12px; font-variant-numeric: tabular-nums"><span style="background: #F6F1FF; border-radius: 8px 6px 8px 6px; padding: 2px 7px">16</span><span style="background: #F6F1FF; border-radius: 6px 8px 6px 8px; padding: 2px 7px">15,5</span></span><span style="font-size: 13px; color: #574E6B">16</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #574E6B"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #EBE2FC"><span style="display: block; width: 98%; height: 6px; border-radius: 999px; background: #7B2FF7"></span></span>16</span><strong style="text-align: right; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-variant-numeric: tabular-nums">15,8</strong></a>
+
+<a href="#" style="display: grid; grid-template-columns: 1.5fr 1.6fr 0.6fr 1.3fr 0.7fr; gap: 12px; align-items: center; min-height: 52px; padding: 0 14px; border-radius: 22px 20px 24px 18px / 18px 22px 20px 24px; background: #E4D4FF; color: #1A1030; text-decoration: none"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 15px">Maths <span style="font-size: 11px; font-weight: 600; color: #5B1BC4; background: #FFFFFF; border-radius: 999px; padding: 2px 7px">Spé</span></strong><span style="display: flex; gap: 4px; font-size: 12px; font-variant-numeric: tabular-nums"><span style="background: #FFFFFF; border-radius: 8px 6px 8px 6px; padding: 2px 7px">12</span><span style="background: #FFFFFF; border-radius: 6px 8px 6px 8px; padding: 2px 7px">15</span><span style="background: #FFFFFF; border-radius: 8px 6px 8px 6px; padding: 2px 7px">16,5</span></span><span style="font-size: 13px; color: #574E6B">16</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #574E6B"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #FFFFFF"><span style="display: block; width: 97%; height: 6px; border-radius: 999px; background: #7B2FF7"></span></span>15</span><strong style="text-align: right; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-variant-numeric: tabular-nums">14,5</strong></a>
+
+<a href="#" style="display: grid; grid-template-columns: 1.5fr 1.6fr 0.6fr 1.3fr 0.7fr; gap: 12px; align-items: center; min-height: 52px; padding: 0 14px; border-radius: 20px 22px 18px 24px / 24px 20px 22px 18px; background: #FFFFFF; border: 1.5px solid #D9C8FA; color: #1A1030; text-decoration: none"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 15px">Histoire-Géo</strong><span style="display: flex; gap: 4px; font-size: 12px; font-variant-numeric: tabular-nums"><span style="background: #F6F1FF; border-radius: 8px 6px 8px 6px; padding: 2px 7px">14</span><span style="background: #F6F1FF; border-radius: 6px 8px 6px 8px; padding: 2px 7px">12,5</span></span><span style="font-size: 13px; color: #574E6B">6</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #574E6B"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #EBE2FC"><span style="display: block; width: 94%; height: 6px; border-radius: 999px; background: #7B2FF7"></span></span>14</span><strong style="text-align: right; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-variant-numeric: tabular-nums">13,2</strong></a>
+
+<a href="#" style="display: grid; grid-template-columns: 1.5fr 1.6fr 0.6fr 1.3fr 0.7fr; gap: 12px; align-items: center; min-height: 52px; padding: 0 14px; border-radius: 24px 18px 20px 22px / 22px 24px 18px 20px; background: #FDE4F2; color: #1A1030; text-decoration: none"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 15px">Physique-Chimie</strong><span style="display: flex; gap: 4px; font-size: 12px; font-variant-numeric: tabular-nums"><span style="background: #FFFFFF; border-radius: 8px 6px 8px 6px; padding: 2px 7px">11</span><span style="background: #FFFFFF; border-radius: 6px 8px 6px 8px; padding: 2px 7px">13</span></span><span style="font-size: 13px; color: #574E6B">6</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #574E6B"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #FFFFFF"><span style="display: block; width: 93%; height: 6px; border-radius: 999px; background: #7B2FF7"></span></span>13</span><strong style="text-align: right; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-variant-numeric: tabular-nums">12,1</strong></a>
+
+<a href="#" style="display: grid; grid-template-columns: 1.5fr 1.6fr 0.6fr 1.3fr 0.7fr; gap: 12px; align-items: center; min-height: 52px; padding: 0 14px; border-radius: 18px 22px 24px 20px / 20px 18px 22px 24px; background: #FFFFFF; color: #1A1030; text-decoration: none; box-shadow: 0 0 0 2px #E11D8F"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 15px">Philosophie <span style="font-size: 11px; font-weight: 700; color: #C0157A">à travailler</span></strong><span style="display: flex; gap: 4px; font-size: 12px; font-variant-numeric: tabular-nums"><span style="background: #FDEAF5; border-radius: 8px 6px 8px 6px; padding: 2px 7px">9</span><span style="background: #FDEAF5; border-radius: 6px 8px 6px 8px; padding: 2px 7px">13</span></span><span style="font-size: 13px; color: #574E6B">8</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #574E6B"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #FDEAF5"><span style="display: block; width: 92%; height: 6px; border-radius: 999px; background: #E11D8F"></span></span>12</span><strong style="text-align: right; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-variant-numeric: tabular-nums">11,0</strong></a>
+</div>
+</div>
+</section>
+
+<section aria-label="À réviser en priorité" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">À réviser en priorité</h2><span style="font-size: 13px; color: #574E6B">Selon ta note, le coefficient et la date d'examen</span></div>
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 34px 24px 30px 38px / 28px 36px 24px 32px; background: linear-gradient(135deg, #7B2FF7 0%, #A322D0 55%, #C0157A 100%); color: #FFFFFF; text-decoration: none">
+<span style="width: 42px; height: 42px; border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%; background: #FFFFFF; color: #5B1BC4; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px; flex-shrink: 0">1</span>
+<span style="display: flex; flex-direction: column; flex-grow: 1"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 17px">Maths</strong><span style="font-size: 12px">DS demain · dérivées à revoir</span></span>
+<span style="font-size: 12px; font-weight: 700; color: #1A1030; background: #FFFFFF; border-radius: 999px; padding: 4px 9px; flex-shrink: 0">45 min</span>
+</a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 26px 32px 24px 30px / 30px 24px 32px 26px; background: #FFFFFF; color: #1A1030; text-decoration: none; box-shadow: 0 0 0 2px #E11D8F">
+<span style="width: 42px; height: 42px; border-radius: 45% 55% 48% 52% / 54% 46% 54% 46%; background: #FDEAF5; color: #C0157A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px; flex-shrink: 0">2</span>
+<span style="display: flex; flex-direction: column; flex-grow: 1"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Philosophie</strong><span style="font-size: 12px; color: #574E6B">11,0 · note la plus basse</span></span>
+<span style="font-size: 12px; font-weight: 700; color: #5B1BC4; background: #F6F1FF; border-radius: 999px; padding: 4px 9px; flex-shrink: 0">30 min</span>
+</a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 30px 24px 28px 22px / 24px 30px 22px 28px; background: #E4D4FF; color: #1A1030; text-decoration: none">
+<span style="width: 42px; height: 42px; border-radius: 52% 48% 42% 58% / 48% 52% 50% 50%; background: #FFFFFF; color: #5B1BC4; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px; flex-shrink: 0">3</span>
+<span style="display: flex; flex-direction: column; flex-grow: 1"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">SVT</strong><span style="font-size: 12px; color: #574E6B">Contrôle J-10 · coef. 16</span></span>
+<span style="font-size: 12px; font-weight: 700; color: #5B1BC4; background: #FFFFFF; border-radius: 999px; padding: 4px 9px; flex-shrink: 0">25 min</span>
+</a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 24px 28px 30px 22px / 28px 22px 26px 30px; background: #FFFFFF; border: 1.5px solid #D9C8FA; color: #1A1030; text-decoration: none">
+<span style="width: 42px; height: 42px; border-radius: 48% 52% 56% 44% / 56% 46% 54% 44%; background: #F6F1FF; color: #574E6B; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px; flex-shrink: 0">4</span>
+<span style="display: flex; flex-direction: column; flex-grow: 1"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Physique-Chimie</strong><span style="font-size: 12px; color: #574E6B">12,1 · à consolider</span></span>
+<span style="font-size: 12px; font-weight: 700; color: #574E6B; background: #F6F1FF; border-radius: 999px; padding: 4px 9px; flex-shrink: 0">20 min</span>
+</a>
+</section>
+</div>
+
+<section id="examens" aria-label="Examens à venir" style="background: #FFFFFF; border: 1px solid #E7DDFB; border-radius: 44px 34px 48px 38px / 38px 46px 34px 44px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Examens à venir</h2><button type="button" style="height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 22px 16px 20px 18px; border: 2px dashed #7B2FF7; background: #FFFFFF; color: #5B1BC4; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer">Ajouter un examen</button></div>
+<div style="overflow-x: auto">
+<div style="position: relative; min-width: 720px">
+<svg width="100%" height="24" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 18px"><path d="M0 12 C 25 3, 50 21, 75 12 S 125 3, 150 12 S 200 21, 225 12 S 275 3, 300 12 S 350 21, 400 12" fill="none" stroke="#E2D6F8" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
+<div style="position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+<a href="#" style="display: flex; flex-direction: column; gap: 10px; color: #1A1030; text-decoration: none">
+<span style="width: 60px; height: 60px; border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%; background: linear-gradient(135deg, #7B2FF7 0%, #A322D0 55%, #C0157A 100%); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 10px">J-</span><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 22px">1</strong></span>
+<span style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 24px 18px 22px 20px / 20px 24px 18px 22px; background: #1A1030; color: #FFFFFF"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">DS de Maths</strong><span style="font-size: 12px; color: #CFC6E6">Sam. 28 nov. · 8:00</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #3A2D55"><span style="display: block; width: 70%; height: 6px; border-radius: 999px; background: #C6F432"></span></span>70 %</span></span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 10px; color: #1A1030; text-decoration: none">
+<span style="width: 60px; height: 60px; border-radius: 45% 55% 48% 52% / 54% 46% 54% 46%; background: #E4D4FF; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 10px; color: #574E6B">J-</span><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 22px">10</strong></span>
+<span style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 18px 24px 20px 22px / 22px 18px 24px 20px; background: #FFFFFF; border: 1.5px solid #D9C8FA"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Contrôle de SVT</strong><span style="font-size: 12px; color: #574E6B">Lun. 7 déc. · 10:00</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #574E6B"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #EBE2FC"><span style="display: block; width: 40%; height: 6px; border-radius: 999px; background: #7B2FF7"></span></span>40 %</span></span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 10px; color: #1A1030; text-decoration: none">
+<span style="width: 60px; height: 60px; border-radius: 52% 48% 42% 58% / 48% 52% 50% 50%; background: #FDE4F2; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 10px; color: #574E6B">J-</span><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 22px">13</strong></span>
+<span style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 22px 20px 24px 18px / 18px 22px 20px 24px; background: #FFFFFF; border: 1.5px solid #D9C8FA"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Oral d'anglais</strong><span style="font-size: 12px; color: #574E6B">Jeu. 10 déc. · 14:00</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #574E6B"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #EBE2FC"><span style="display: block; width: 25%; height: 6px; border-radius: 999px; background: #7B2FF7"></span></span>25 %</span></span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 10px; color: #1A1030; text-decoration: none">
+<span style="width: 60px; height: 60px; box-sizing: border-box; border-radius: 48% 52% 56% 44% / 56% 46% 54% 44%; background: #FFFFFF; border: 2px solid #E11D8F; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 10px; color: #C0157A">J-</span><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 22px">24</strong></span>
+<span style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 20px 22px 18px 24px / 24px 20px 22px 18px; background: #FDEAF5"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Bac blanc de philo</strong><span style="font-size: 12px; color: #574E6B">Lun. 21 déc. · 8:00 · 4 h</span><span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #C0157A; font-weight: 600"><span style="flex-grow: 1; height: 6px; border-radius: 999px; background: #FFFFFF"><span style="display: block; width: 10%; height: 6px; border-radius: 999px; background: #E11D8F"></span></span>10 %</span></span>
+</a>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

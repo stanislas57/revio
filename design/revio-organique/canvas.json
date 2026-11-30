@@ -1,0 +1,50 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Artboard-f5xd.dc.html": {"expand": "fill", "h": 1240, "handmade": true, "title": "Web · Emploi du temps (semaine)", "w": 1440, "x": 0, "y": 0},
+    "Mobile-Jour.dc.html": {"h": 844, "title": "Mobile · Ma journée", "w": 390, "x": 1520, "y": 0},
+    "Mobile-Mois.dc.html": {"h": 844, "title": "Mobile · Vue du mois", "w": 390, "x": 1990, "y": 0},
+    "Notes-01-MesNotes.dc.html": {"h": 844, "is_interactive": true, "title": "Notes · Mes notes", "w": 390, "x": 470, "y": 1700},
+    "Notes-02-Matieres.dc.html": {"h": 844, "is_interactive": true, "title": "Notes · Matières et notes", "w": 390, "x": 940, "y": 1700},
+    "Notes-03-Priorites.dc.html": {"h": 844, "is_interactive": true, "title": "Notes · À réviser en priorité", "w": 390, "x": 1410, "y": 1700},
+    "Notes-04-Importer.dc.html": {"h": 844, "is_interactive": true, "title": "Notes · Importer un relevé", "w": 390, "x": 1880, "y": 1700},
+    "Notes-05-Ajouter.dc.html": {"h": 844, "is_interactive": true, "title": "Notes · Ajouter une matière", "w": 390, "x": 0, "y": 2664},
+    "Notes-06-Examens.dc.html": {"h": 844, "is_interactive": true, "title": "Notes · Examens à venir", "w": 390, "x": 470, "y": 2664},
+    "Notes-07-Simulateur.dc.html": {"h": 844, "is_interactive": true, "title": "Notes · Simulateur", "w": 390, "x": 940, "y": 2664},
+    "Notes-08-Scenarios.dc.html": {"h": 844, "is_interactive": true, "title": "Notes · Scénarios", "w": 390, "x": 1410, "y": 2664},
+    "Notes-09-Temps.dc.html": {"h": 844, "is_interactive": true, "title": "Notes · Répartir mon temps", "w": 390, "x": 1880, "y": 2664},
+    "Social.dc.html": {"h": 844, "is_interactive": true, "title": "Social", "w": 390, "x": 0, "y": 1700},
+    "Web-Importer.dc.html": {"expand": "fill", "h": 1000, "is_interactive": true, "title": "Web · Importer un relevé & ajouter une matière", "w": 1440, "x": 0, "y": 6348},
+    "Web-Notes.dc.html": {"expand": "fill", "h": 1200, "is_interactive": true, "title": "Web · Mes notes (matières, priorités, examens)", "w": 1440, "x": 1520, "y": 3908},
+    "Web-Simulateur.dc.html": {"expand": "fill", "h": 1000, "is_interactive": true, "title": "Web · Simulateur & scénarios", "w": 1440, "x": 0, "y": 5228},
+    "Web-Social.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "title": "Web · Social", "w": 1440, "x": 0, "y": 3908},
+    "Web-Temps.dc.html": {"expand": "fill", "h": 1000, "is_interactive": true, "title": "Web · Répartir mon temps", "w": 1440, "x": 1520, "y": 5228},
+    "Focus-01-Minuteur.dc.html": {"h": 844, "is_interactive": true, "title": "Focus 1 · Minuteur galet", "w": 390, "x": 0, "y": 0, "page": "focus"},
+    "Focus-02-Cairn.dc.html": {"h": 844, "title": "Focus 2 · Le cairn du jour", "w": 390, "x": 470, "y": 0, "page": "focus"},
+    "Focus-03-Salle.dc.html": {"h": 844, "title": "Focus 3 · Salle d'étude en direct", "w": 390, "x": 940, "y": 0, "page": "focus"},
+    "Focus-04-Binome.dc.html": {"h": 844, "title": "Focus 4 · Focus à deux", "w": 390, "x": 1410, "y": 0, "page": "focus"},
+    "Focus-05-Ambiance.dc.html": {"h": 844, "is_interactive": true, "title": "Focus 5 · Ambiance sonore", "w": 390, "x": 1880, "y": 0, "page": "focus"},
+    "Focus-06-Preparer.dc.html": {"h": 844, "is_interactive": true, "title": "Focus 6 · Préparer ma session", "w": 390, "x": 2350, "y": 0, "page": "focus"},
+    "Focus-07-Bilan.dc.html": {"h": 844, "title": "Focus 7 · Bilan de session", "w": 390, "x": 2820, "y": 0, "page": "focus"}
+  },
+  "createdOnFiles": {"at": "2026-11-27T15:25:47.468Z", "v": 1},
+  "designSystems": [],
+  "launch": {},
+  "notes": {
+    "titreCalendrier": {"kind": "title1", "maxW": 2380, "text": "Revio · Emploi du temps organique", "w": 240, "x": 0, "y": -300},
+    "titreSocialNotes": {"kind": "title1", "maxW": 2270, "text": "Social & Mes notes · nouvelle catégorie « Notes » dans la bande", "w": 240, "x": 0, "y": 1420},
+    "titreWebSocialNotes": {"kind": "title1", "maxW": 2960, "text": "Version ordinateur · Social & Notes", "w": 240, "x": 0, "y": 3628},
+    "titreFocus": {"kind": "title1", "maxW": 3210, "text": "Revio · Focus — 7 interfaces", "x": 0, "y": -300, "page": "focus"}
+  },
+  "order": [
+    "Artboard-f5xd.dc.html", "Mobile-Jour.dc.html", "Mobile-Mois.dc.html",
+    "Social.dc.html", "Notes-01-MesNotes.dc.html", "Notes-02-Matieres.dc.html", "Notes-03-Priorites.dc.html", "Notes-04-Importer.dc.html",
+    "Notes-05-Ajouter.dc.html", "Notes-06-Examens.dc.html", "Notes-07-Simulateur.dc.html", "Notes-08-Scenarios.dc.html", "Notes-09-Temps.dc.html",
+    "Web-Social.dc.html", "Web-Notes.dc.html", "Web-Simulateur.dc.html", "Web-Temps.dc.html", "Web-Importer.dc.html",
+    "Focus-01-Minuteur.dc.html", "Focus-02-Cairn.dc.html", "Focus-03-Salle.dc.html", "Focus-04-Binome.dc.html",
+    "Focus-05-Ambiance.dc.html", "Focus-06-Preparer.dc.html", "Focus-07-Bilan.dc.html"
+  ],
+  "pages": [{"id": "principal", "name": "Agenda, social & notes"}, {"id": "focus", "name": "Focus"}],
+  "title": "Design"
+}
