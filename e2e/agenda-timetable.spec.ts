@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { parisDay } from "./support/dates";
 
 // The timetable views (week grid, day timeline, month). Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -24,8 +25,6 @@ async function api(
   if (!res.ok) throw new Error(`${path} → ${res.status} ${text.slice(0, 200)}`);
   return text ? JSON.parse(text) : null;
 }
-
-const isoPlus = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 /** A signed-in account with a fixed week of events (Mon 7 Dec 2026) and a test in a few days. */
 async function seededAccount(page: Page) {
@@ -66,7 +65,7 @@ async function seededAccount(page: Page) {
   await api("/rest/v1/exams", {
     method: "POST",
     token,
-    body: [{ title: "DS de Maths", exam_on: isoPlus(3) }],
+    body: [{ title: "DS de Maths", exam_on: parisDay(3) }],
   });
   await page.goto("/connexion");
   await page.getByLabel("E-mail").fill(email);
