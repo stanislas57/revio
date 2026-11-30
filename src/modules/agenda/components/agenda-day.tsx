@@ -5,11 +5,12 @@ import { Check, Pencil, Repeat, Trash2, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { canCheck, checkKey } from "../domain/checks";
 import { formatLongDate } from "../domain/dates";
 import { displayTitle } from "../domain/display";
 import { durationMinutes, formatDuration, itemState, lunchBreak, progress } from "../domain/timetable";
 import { KIND_LABELS, PLAN_STATUS_LABELS, type AgendaItem, type CalendarEvent } from "../domain/types";
-import { deleteEvent } from "../server/actions";
+import { deleteEvent, setEventCheck } from "../server/actions";
 import { setPlanStatus } from "@/modules/planning/server/actions";
 import { cardClass, colorOf, subTextClass, tintOf } from "./kind-style";
 import { cardRadius } from "./organic";
@@ -24,13 +25,25 @@ type Props = {
   conflicts: Set<string>;
   events: Map<string, CalendarEvent>;
   subjects: { id: string; name: string; color?: string | null }[];
+  /** The validated occurrences (`checkKey`). */
+  checks: ReadonlySet<string>;
 };
 
 /** The cards of the design are shifted a little, one after the other, so the timeline does not look ruled. */
 const STAGGER = [10, 4, 8];
 
 /** The dot of the timeline: a check when done, a ringed magenta dot when in progress, a hollow one for what is to come. */
-function Node({ state }: { state: "past" | "current" | "future" }) {
+function Node({ state, checked }: { state: "past" | "current" | "future"; checked: boolean }) {
+  if (checked) {
+    return (
+      <span
+        aria-hidden
+        className="grid size-[18px] place-items-center rounded-full bg-revio-lime text-revio-midnight"
+      >
+        <Check className="size-3" strokeWidth={3.5} />
+      </span>
+    );
+  }
   if (state === "past") {
     return (
       <span aria-hidden className="grid size-3.5 place-items-center rounded-full bg-primary text-white">
@@ -54,7 +67,7 @@ function Node({ state }: { state: "past" | "current" | "future" }) {
  * (done, in progress, to come), the cards shifted a little, the lunch break written between two cards, and, for
  * an event, the buttons to accept, lock, edit or delete it (tests are managed on Accueil).
  */
-export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, subjects }: Props) {
+export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, subjects, checks }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -108,6 +121,8 @@ export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, s
               state === "current" && timed
                 ? progress({ startTime: item.startTime!, endTime: item.endTime! }, nowMinutes)
                 : null;
+            const checkable = canCheck(item, today, nowMinutes);
+            const checked = checkable && checks.has(checkKey(item.id, item.date));
             const place = item.location ?? (item.subjectId ? names.get(item.subjectId) : undefined);
             return (
               <li key={item.key} className="relative space-y-2.5">
@@ -116,7 +131,7 @@ export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, s
                     {item.startTime ?? ""}
                   </span>
                   <span className="relative z-10 grid justify-items-center pt-[18px]">
-                    <Node state={state} />
+                    <Node state={state} checked={checked} />
                   </span>
                   <div
                     style={{ ...cardRadius(index), marginLeft: STAGGER[index % STAGGER.length] }}
@@ -193,6 +208,33 @@ export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, s
                         <summary className="min-h-6 cursor-pointer">Pourquoi cette séance ?</summary>
                         <p className="mt-1">{item.planReason}</p>
                       </details>
+                    )}
+                    {checkable && (
+                      <button
+                        type="button"
+                        aria-pressed={checked}
+                        aria-label={`${checked ? "Validé" : "Valider"} : ${item.title}`}
+                        disabled={pending}
+                        onClick={() =>
+                          start(async () => {
+                            const res = await setEventCheck({
+                              eventId: item.id,
+                              date: item.date,
+                              checked: !checked,
+                            });
+                            setMessage(res.ok ? null : res.error.message);
+                          })
+                        }
+                        className={cn(
+                          "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60",
+                          checked
+                            ? "bg-revio-lime text-revio-midnight"
+                            : "border-2 border-dashed border-primary bg-card text-foreground",
+                        )}
+                      >
+                        <Check className="size-4" strokeWidth={3} aria-hidden />
+                        {checked ? "Validé" : "Valider"}
+                      </button>
                     )}
                     {event && (
                       <div className="flex flex-wrap items-center gap-2 pt-1">

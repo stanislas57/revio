@@ -4,8 +4,13 @@ import { refresh } from "next/cache";
 import { fail, succeed, toActionError } from "@/lib/action-errors";
 import { requireUser } from "@/lib/auth";
 import type { ActionResult } from "@/lib/contracts";
-import { eventSchema, idSchema } from "../schemas";
-import type { EventInput } from "../schemas";
+import { loadSettings } from "@/modules/profile/server/queries";
+import { canCheck } from "../domain/checks";
+import { expandRange } from "../domain/occurrences";
+import { localNow } from "../domain/timetable";
+import { eventCheckSchema, eventSchema, idSchema } from "../schemas";
+import type { EventCheckInput, EventInput } from "../schemas";
+import { getAgendaData } from "./queries";
 import { validate } from "./validate";
 
 type Done = ActionResult<{ id: string }>;
@@ -66,4 +71,38 @@ export async function deleteEvent(id: string): Promise<Done> {
   if (error) return fail(toActionError(error));
   refresh();
   return succeed({ id });
+}
+
+/** Validates (or un-validates) one class or revision that has started. Always the person's own gesture; no XP. */
+export async function setEventCheck(input: EventCheckInput): Promise<Done> {
+  const v = validate(eventCheckSchema, input);
+  if (!v.ok) return v.result;
+  const { eventId, date, checked } = v.data;
+  const { supabase, user } = await requireUser();
+  if (!checked) {
+    const { error } = await supabase
+      .from("event_checks")
+      .delete()
+      .eq("event_id", eventId)
+      .eq("occurrence_on", date);
+    if (error) return fail(toActionError(error));
+    refresh();
+    return succeed({ id: eventId });
+  }
+  const [settings, data] = await Promise.all([loadSettings(supabase, user.id), getAgendaData(date, date)]);
+  const now = localNow(settings.timezone);
+  const item = expandRange(data.events, [], date, date)
+    .get(date)
+    ?.find((i) => i.id === eventId);
+  if (!item || !canCheck(item, now.date, now.minutes)) {
+    return {
+      ok: false,
+      error: { code: "validation", message: "Tu pourras valider ce créneau une fois commencé." },
+    };
+  }
+  const { error } = await supabase.from("event_checks").insert({ event_id: eventId, occurrence_on: date });
+  // Already checked (a double press, another tab): the wanted state is there.
+  if (error && error.code !== "23505") return fail(toActionError(error));
+  refresh();
+  return succeed({ id: eventId });
 }

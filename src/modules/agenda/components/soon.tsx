@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, CalendarSync, CheckCheck, Users } from "lucide-react";
+import { ArrowLeft, CalendarSync, Users } from "lucide-react";
 import Link from "next/link";
 import { MockBadge, SoonBadge } from "@/components/states/not-implemented";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,10 @@ import { Button } from "@/components/ui/button";
  * docs/SOON-BACKEND.md; when it exists, the markup stays and the real data replaces the sample.
  */
 
-/** The row under the week: ENT synchronisation, validation of classes, sessions with a buddy. */
+/** The row under the week: ENT synchronisation and sessions with a buddy. */
 export function AgendaSoonRow() {
   const items: { Icon: typeof CalendarSync; label: string }[] = [
     { Icon: CalendarSync, label: "Synchroniser mon ENT" },
-    { Icon: CheckCheck, label: "Valider mes cours" },
     { Icon: Users, label: "Réviser avec un binôme" },
   ];
   return (

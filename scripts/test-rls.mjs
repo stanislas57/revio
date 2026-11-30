@@ -1906,6 +1906,62 @@ ok(
   await db.query(`delete from auth.users where id in ($1, $2, $3)`, [J1, J2, J3]);
 }
 
+// « Valider mes cours »: strictly private checks of real, started classes and revisions
+{
+  const make = async (kind, from, until, recurrence) =>
+    (
+      await as(
+        A,
+        `insert into calendar_events (title, kind, starts_on, last_on, recurrence) values ('Chk', $1, $2, $3, $4) returning id`,
+        [kind, from, until, recurrence],
+      )
+    ).rows?.[0]?.id;
+  const cls = await make("class", "2026-01-05", "2026-02-02", "weekly");
+  const busy = await make("unavailable", "2026-01-05", "2026-01-05", "none");
+  const later = await make("study", "2099-01-05", "2099-01-05", "none");
+  const check = (uid, id, day) =>
+    as(uid, `insert into event_checks (event_id, occurrence_on) values ($1, $2)`, [id, day]);
+  ok("A checks a past occurrence of a weekly class", !(await check(A, cls, "2026-01-12")).error);
+  ok("the same occurrence cannot be checked twice", !!(await check(A, cls, "2026-01-12")).error);
+  ok("a day that is not an occurrence is refused", !!(await check(A, cls, "2026-01-13")).error);
+  ok("a day out of the series is refused", !!(await check(A, cls, "2026-02-09")).error);
+  ok("an unavailability cannot be checked", !!(await check(A, busy, "2026-01-05")).error);
+  ok("a day still to come cannot be checked", !!(await check(A, later, "2099-01-05")).error);
+  ok("B cannot check A events", !!(await check(B, cls, "2026-01-19")).error);
+  ok(
+    "the owner and the time of a check cannot be written by the client",
+    !!(
+      await as(
+        A,
+        `insert into event_checks (event_id, occurrence_on, checked_at) values ($1, '2026-01-19', now())`,
+        [cls],
+      )
+    ).error &&
+      !!(
+        await as(
+          A,
+          `insert into event_checks (event_id, occurrence_on, user_id) values ($1, '2026-01-19', $2)`,
+          [cls, A],
+        )
+      ).error,
+  );
+  ok(
+    "a check cannot be updated",
+    !!(await as(A, `update event_checks set occurrence_on = '2026-01-19'`)).error,
+  );
+  ok("B cannot see A checks", (await as(B, `select * from event_checks`)).rows?.length === 0);
+  ok("anon cannot read checks", !!(await as(null, `select * from event_checks`)).error);
+  ok(
+    "B cannot delete A checks",
+    (await as(B, `delete from event_checks returning event_id`)).rows?.length === 0,
+  );
+  await as(A, `delete from calendar_events where id in ($1, $2, $3)`, [cls, busy, later]);
+  ok(
+    "deleting an event deletes its checks",
+    (await db.query(`select count(*)::int n from event_checks`)).rows[0].n === 0,
+  );
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

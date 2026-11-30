@@ -571,3 +571,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - L'écran montre les deux durées et dit que ce n'est pas une mesure du niveau. Le temps conseillé suit les notes et les priorités du moment : le pourcentage peut bouger sans nouvelle séance.
 - Limites : deux examens d'une même matière comptent les mêmes séances ; une séance sans matière ne compte pas ; si la lecture des séances échoue, aucun pourcentage n'est affiché.
 - Calcul côté serveur (`examReadiness`), sur les seules séances de la personne (filtre `user_id` : la RLS laisse aussi lire les séances partagées par les amis). Aucune migration, rien n'est enregistré.
+
+### D-61 — « Valider mes cours » (issue #102, décidée par Stan le 30/11/2026)
+
+- Table privée `event_checks` (une ligne par occurrence validée). Propriétaire seulement ; pas de mise à jour ; le client n'écrit ni le propriétaire ni l'heure de la coche. La base refuse un événement d'une autre personne, un jour qui n'est pas une occurrence, un jour à venir et tout ce qui n'est ni un cours ni une révision. L'heure de début d'un créneau du jour est vérifiée par l'action serveur.
+- **Toujours un geste de la personne**, jamais déduit (une séance Focus ne coche rien) : possible dès le début du créneau (journée entière : le jour même). On peut décocher.
+- **Aucune XP** : « +30 XP chacun » reste « Bientôt ».
+- Vue Jour : bouton « Valider » / « Validé » et pastille lime sur la ligne du temps ; vue Semaine : coche lime sur la carte (pas sur les bandeaux « toute la journée » ni sur les blocs « N cours »). Le bouton « Bientôt » « Valider mes cours » devient un lien vers le jour courant.
+- Modifier une série ne déplace pas les coches : une coche dont le jour n'est plus une occurrence n'est plus affichée. Supprimer l'événement supprime ses coches. Les coches sont dans l'export des données.
