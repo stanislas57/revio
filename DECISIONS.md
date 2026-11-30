@@ -538,3 +538,9 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Mouvement réduit** : avec `prefers-reduced-motion` ou le réglage « Réduire les animations », la bande **ne bouge jamais seule** (elle reste défilable à la main). C'est la seule porte de sortie : sans bouton pause, l'exigence WCAG 2.2.2 (pouvoir arrêter un mouvement de plus de 5 s) n'est couverte que par ce réglage. Région focusable nommée « Tes chiffres : niveau, série, séances et amis ».
 - Les calculs (nombre de copies, retour dans le deuxième ensemble, dérive, élan) sont purs et testés (`auto-strip-math.ts`). `LinkCard` : le lien recouvrant prend maintenant le rayon de son parent (`rounded-[inherit]`), sans effet sur les autres usages.
 - Le prototype d'Accueil (PR « Prototype: new home ») est remplacé par ce choix.
+
+### D-57 — Accueil : la bande de carrés plus rapide, avec l'élan du doigt (précise D-56, demandée par Charles le 30/11/2026)
+
+- **Plus rapide et plus fluide** : 44 px par seconde (22 avant). La position est suivie **en décimales** (le navigateur n'en donne qu'un arrondi) et écrite à chaque image : l'écran affiche les fractions de pixel, au lieu de sauts d'un pixel.
+- **L'élan du doigt est écrit ici** : doigt, stylet et souris prennent la bande de la même façon (`touch-action: pan-y` laisse le défilement vertical de la page au navigateur ; un simple appui ouvre toujours la carte, un glisser ne l'ouvre pas) et la lâchent avec le même **élan qui glisse puis ralentit** (la vitesse diminue de moitié toutes les 0,32 s, plafonnée à 3 000 px/s, arrêt sous 12 px/s) avant que la dérive reprenne. Le défilement natif du téléphone ne convenait pas : la boucle remet la position dans le deuxième ensemble de carrés, ce qui coupe l'élan natif du navigateur.
+- Inchangé : défilement continu sans bouton pause ni attente, molette et pavé tactile en horizontal, clavier, mouvement réduit (la bande ne bouge jamais seule).

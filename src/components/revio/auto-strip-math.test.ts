@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { copiesFor, drift, flickSpeed, inertia, wrapScroll } from "./auto-strip-math";
+import { copiesFor, FLICK_HALF_LIFE_MS, flickSpeed, inertia, wrapScroll } from "./auto-strip-math";
 
 describe("copiesFor", () => {
   it("is at least three, and fills a wide screen with one more on each side", () => {
@@ -20,21 +20,6 @@ describe("wrapScroll", () => {
   });
   it("does nothing without a measured width", () => {
     expect(wrapScroll(123, 0)).toBe(123);
-  });
-});
-
-describe("drift", () => {
-  it("scrolls whole pixels and keeps the rest", () => {
-    // 24 px/s at 60 fps: 0.4 px a frame.
-    let acc = 0;
-    let moved = 0;
-    for (let i = 0; i < 60; i++) {
-      const { step, rest } = drift(acc, 24, 1000 / 60);
-      moved += step;
-      acc = rest;
-    }
-    expect(moved).toBeGreaterThanOrEqual(23);
-    expect(moved).toBeLessThanOrEqual(24);
   });
 });
 
@@ -61,10 +46,10 @@ describe("flick", () => {
     ).toBe(0);
   });
   it("slows down and stops", () => {
-    expect(inertia(1000, 250)).toBeCloseTo(500, 5);
+    expect(inertia(1000, FLICK_HALF_LIFE_MS)).toBeCloseTo(500, 5);
     let v = 1000;
     for (let i = 0; i < 400 && v !== 0; i++) v = inertia(v, 16);
     expect(v).toBe(0);
-    expect(inertia(-1000, 250)).toBeCloseTo(-500, 5);
+    expect(inertia(-1000, FLICK_HALF_LIFE_MS)).toBeCloseTo(-500, 5);
   });
 });

@@ -19,18 +19,14 @@ export function wrapScroll(position: number, setWidth: number): number {
   return p;
 }
 
-/** Slow drift: whole pixels to scroll after `dtMs` at `speed` px/s, and what is left over (the browser scrolls by pixels). */
-export function drift(accumulated: number, speed: number, dtMs: number): { step: number; rest: number } {
-  const total = accumulated + (speed * dtMs) / 1000;
-  const step = Math.trunc(total);
-  return { step, rest: total - step };
-}
-
-/** Friction of a flick: the speed (px/s) after `dtMs`; it halves about every 0.25 s and stops under 12 px/s. */
+/** Friction of a flick: the speed (px/s) after `dtMs`; it halves every 0.32 s (a long, soft glide) and stops under 12 px/s. */
 export function inertia(speed: number, dtMs: number): number {
-  const next = speed * Math.pow(0.5, dtMs / 250);
+  const next = speed * Math.pow(0.5, dtMs / FLICK_HALF_LIFE_MS);
   return Math.abs(next) < 12 ? 0 : next;
 }
+
+/** Time (ms) for a flick to lose half of its speed. */
+export const FLICK_HALF_LIFE_MS = 320;
 
 /** A flick never goes faster than this (px/s): the strip must not fly past all its tiles. */
 export const MAX_FLICK = 3000;

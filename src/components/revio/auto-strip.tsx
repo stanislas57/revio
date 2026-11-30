@@ -11,10 +11,10 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
-import { copiesFor, drift, flickSpeed, inertia, wrapScroll } from "./auto-strip-math";
+import { copiesFor, flickSpeed, inertia, wrapScroll } from "./auto-strip-math";
 
-/** Slow drift, in pixels a second. */
-const SPEED = 22;
+/** Drift, in pixels a second: slow enough to read, quick enough to look alive and smooth. */
+const SPEED = 44;
 
 function subscribeMotion(onChange: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,9 +31,9 @@ const reducedNow = () =>
   document.documentElement.dataset.motion === "reduce";
 
 /**
- * A row of tiles that slides slowly by itself, without ever stopping, and loops (D-56). You can take hold of it: a finger
- * scrolls it with the phone's own momentum, a mouse drags it and lets go with a flick that slows down, a trackpad or a wheel
- * scrolls it sideways, and the arrow keys move it when it has the focus. The drift carries on all the time: it only gives way
+ * A row of tiles that slides by itself, without ever stopping, and loops (D-56). You can take hold of it: a finger
+ * or a mouse drags it and lets go with a flick that glides on and slows down (the same momentum for both, written here: the
+ * browser's own would be cut by the loop), a trackpad or a wheel scrolls it sideways, and the arrow keys move it when it has the focus. The drift carries on all the time: it only gives way
  * to the hand while the hand is on it, and takes over again as soon as it lets go. With « reduced motion » (the system's or the
  * setting « Réduire les animations ») it never moves by itself: that is the way out for whoever does not want movement.
  *
@@ -45,7 +45,7 @@ export function AutoStrip({ label, items }: { label: string; items: { key: strin
   const firstSet = useRef<HTMLUListElement>(null);
   const [copies, setCopies] = useState(3);
   const reduced = useSyncExternalStore(subscribeMotion, reducedNow, () => true);
-  const state = useRef({ reduced: true, dragging: false, touching: false, visible: true });
+  const state = useRef({ reduced: true, dragging: false, visible: true });
   const pressed = useRef(false);
   const drag = useRef({ startX: 0, startScroll: 0, moved: 0, samples: [] as [number, number][], speed: 0 });
 
@@ -84,56 +84,46 @@ export function AutoStrip({ label, items }: { label: string; items: { key: strin
     if (!el) return;
     let raf = 0;
     let last = performance.now();
-    let rest = 0;
     const io = new IntersectionObserver(([e]) => {
       state.current.visible = e?.isIntersecting ?? true;
     });
     io.observe(el);
-    // The drift gives way only while a finger is on the strip (it would fight the finger).
-    const down = () => {
-      state.current.touching = true;
-    };
-    const up = () => {
-      state.current.touching = false;
-    };
-    el.addEventListener("touchstart", down, { passive: true });
-    el.addEventListener("touchend", up, { passive: true });
-    el.addEventListener("touchcancel", up, { passive: true });
+    // `pos` is the exact position (the browser only reports a rounded one): the drift moves it by fractions of a pixel, which
+    // the screen shows smoothly; whatever else moved the strip (a wheel, a key, a drag) is picked up.
+    let pos = el.scrollLeft;
+    let written = pos;
     const tick = (now: number) => {
       const dt = Math.min(64, now - last);
       last = now;
       const s = state.current;
       const w = setWidth();
+      // Anything else than this loop moved the strip: start again from where it is.
+      if (Math.abs(el.scrollLeft - written) > 1.5) pos = el.scrollLeft;
       if (s.dragging) {
-        // the scroll position is set by the pointer
+        pos = el.scrollLeft; // the pointer sets the position
       } else if (drag.current.speed !== 0) {
-        el.scrollLeft += (drag.current.speed * dt) / 1000;
+        pos += (drag.current.speed * dt) / 1000;
         drag.current.speed = inertia(drag.current.speed, dt);
-      } else if (!s.reduced && !s.touching && s.visible && !document.hidden) {
-        const { step, rest: r } = drift(rest, SPEED, dt);
-        rest = r;
-        if (step) el.scrollLeft += step;
+      } else if (!s.reduced && s.visible && !document.hidden) {
+        pos += (SPEED * dt) / 1000;
       }
-      if (w > 0) {
-        const wrapped = wrapScroll(el.scrollLeft, w);
-        if (wrapped !== el.scrollLeft) el.scrollLeft = wrapped;
-      }
+      if (w > 0) pos = wrapScroll(pos, w);
+      if (!s.dragging) el.scrollLeft = pos;
+      written = el.scrollLeft;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
-      el.removeEventListener("touchstart", down);
-      el.removeEventListener("touchend", up);
-      el.removeEventListener("touchcancel", up);
     };
   }, [setWidth]);
 
-  // A mouse takes hold of the strip (a finger keeps the browser's own scrolling and momentum). The strip only captures the
-  // pointer once it has really moved: a plain click still reaches the tile under the pointer.
+  // A finger, a pen or a mouse takes hold of the strip and lets go with a flick (`touch-action: pan-y` leaves the vertical
+  // scrolling of the page to the browser). The strip only captures the pointer once it has really moved: a plain tap or click
+  // still reaches the tile under it.
   function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     const el = viewport.current!;
     drag.current = {
       startX: e.clientX,
@@ -189,7 +179,7 @@ export function AutoStrip({ label, items }: { label: string; items: { key: strin
       }}
       onDragStart={(e) => e.preventDefault()}
       className={cn(
-        "flex cursor-grab [scrollbar-width:none] overflow-x-auto overscroll-x-contain py-3 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden",
+        "flex cursor-grab touch-pan-y [scrollbar-width:none] overflow-x-auto overscroll-x-contain py-3 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden",
         "[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
       )}
       data-testid="auto-strip"
