@@ -12,7 +12,7 @@ const TONES = {
 } as const;
 
 /**
- * A small section of the Social page (D-54): its own organic card with a coloured icon, a title and air around it, so the
+ * A small section of the Social page (D-55): its own organic card with a coloured icon, a title and air around it, so the
  * page is a few clear blocks instead of one long condensed column. The heading id is what names the region (kept as before).
  */
 export function SocialSection({

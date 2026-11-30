@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { befriend, publishSession } from "./support/social";
 
-// The Social page as a few small sections (D-54). Connected scenario: see docs/E2E.md.
+// The Social page as a few small sections (D-55). Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 test("social: small sections with air between them, and the feed shows three sessions then a fold", async ({
