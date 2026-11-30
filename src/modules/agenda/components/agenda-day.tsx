@@ -96,6 +96,7 @@ export function AgendaDay({ date, today, nowMinutes, items, conflicts, events, s
                     subjects={subjects}
                     event={event}
                     defaultDate={item.date}
+                    today={today}
                     onDone={() => setEditing(null)}
                   />
                 </li>
