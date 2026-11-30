@@ -32,7 +32,7 @@ const TINTS = [
 ] as const;
 
 /**
- * « Matières et notes » on a computer (D-49): one BIG card per subject, side by side (two or three a row), instead of
+ * « Matières et notes » on a computer (D-50): one BIG card per subject, side by side (two or three a row), instead of
  * a table of thin rows. Same figures as the table: last grades, coefficient, bar towards the goal, average. The
  * subject to work on (the lowest average under its goal) gets the magenta ring. A card leads to the subject.
  */

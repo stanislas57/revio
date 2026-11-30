@@ -55,7 +55,7 @@ export function Priorities({
   /** Suggested minutes for today by subject id (the daily goal shared by priority). */
   minutes: Map<string, number>;
   dailyGoalMinutes: number;
-  /** On a computer (D-49): big cards side by side under the subjects, instead of a narrow column. */
+  /** On a computer (D-50): big cards side by side under the subjects, instead of a narrow column. */
   spread?: boolean;
 }) {
   const byId = new Map(subjects.map((s) => [s.id, s]));
