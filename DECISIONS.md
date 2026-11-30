@@ -512,7 +512,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Reste à taper, **facultatif** : le nom (Revio propose « Révision Maths », un événement existant garde le sien) et le lieu. Mêmes actions serveur `addEvent` / `updateEvent` (validation Zod, propriétaire seulement) : aucune règle, aucune donnée, aucune migration ne change.
 - Formes organiques (rayons de `organic-radius.ts`), couleurs lilas / rose / Violet profond (consigne de Charles du 30/11 : pas de coins presque droits hors de la grille de la semaine).
 
-### D-53 — Social : fiches, duels, classement et profil d'ami plus vivants (thème F, demandé par Charles le 30/11/2026, module de Charles et Stan)
+### D-54 — Social : fiches, duels, classement et profil d'ami plus vivants (thème F, demandé par Charles le 30/11/2026, module de Charles et Stan)
 
 - **Nouvelle fiche** : bandeau en dégradé avec une **jauge** « cartes pour que tes amis gagnent de l'XP » (une carte compte quand la question et la réponse sont écrites ; le seuil est `SHEET_XP_MIN_CARDS`), cartes colorées (lilas, rose, contour) avec un numéro en blob, pastilles d'**idées de matières** génériques (« Maths », « Français »…, jamais lues dans les matières privées de la personne), gros « Ajouter une carte » en pointillé.
 - **Duel** : la carte devient une **arène** : les deux combattants glissent l'un vers l'autre, un « VS » (épées croisées) apparaît en rebondissant, des étincelles clignotent, le vainqueur porte une couronne et rebondit, le perdant est un peu plus petit. Tout est en CSS (`globals.css`, bloc `duel-*`) et **seulement** sous `prefers-reduced-motion: no-preference` et hors réglage « Réduire les animations » : sinon l'arène est fixe (tous les éléments sont là). Les scores restent lus (« Toi : 4/5 »).

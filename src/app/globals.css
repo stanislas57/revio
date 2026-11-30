@@ -425,7 +425,7 @@ input:where([type="file"]) {
 }
 
 /*
- * DUEL « battle » (D-53): the two fighters slide in and meet, the « VS » pops, sparks flash, the winner bobs. Everything is
+ * DUEL « battle » (D-54): the two fighters slide in and meet, the « VS » pops, sparks flash, the winner bobs. Everything is
  * inside « no-preference » and « not data-motion=reduce »: with `prefers-reduced-motion` or the « Réduire les animations »
  * setting the screen is simply static (the elements are all there, nothing moves).
  */

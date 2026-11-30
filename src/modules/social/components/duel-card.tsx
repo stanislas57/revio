@@ -7,7 +7,7 @@ import { initials, userLabel } from "../domain/names";
 import type { PublicUser } from "@/lib/contracts";
 
 /**
- * One duel as a « battle » (D-53): the blush card with an arena, the two fighters facing each other, a « VS » between them,
+ * One duel as a « battle » (D-54): the blush card with an arena, the two fighters facing each other, a « VS » between them,
  * and their scores out of 5 once they are known. On screen the fighters slide in, meet, the « VS » pops and the winner bobs
  * (CSS only, stopped by `prefers-reduced-motion` and the « Réduire les animations » setting: the arena is then static).
  */
