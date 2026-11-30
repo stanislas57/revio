@@ -77,13 +77,13 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
     expect(Math.abs(box.width - box.height)).toBeLessThan(2);
     expect(box.width).toBeLessThan(190);
 
-    // It slides by itself, slowly (about 22 px a second), and stays in the second set when it loops.
+    // It slides by itself, smoothly (about 44 px a second), and stays in the second set when it loops.
     await page.mouse.move(0, 0);
     const a = await left(page);
     await page.waitForTimeout(2500);
     const b = await left(page);
     expect(b).toBeGreaterThan(a);
-    expect(b - a).toBeLessThan(120);
+    expect(b - a).toBeLessThan(220);
     const w = await setWidth(page);
     expect(b).toBeGreaterThanOrEqual(w - 1);
     expect(b).toBeLessThan(2 * w + 1);
@@ -143,6 +143,71 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
     await page.mouse.move(x + 150, y, { steps: 6 });
     await page.mouse.up();
     await expect(page).toHaveURL(/\/accueil$/);
+  });
+
+  test.describe("with a finger", () => {
+    test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+    test("a finger takes hold of the strip: it follows, and glides on with momentum after the let-go, then drifts again", async ({
+      page,
+    }) => {
+      await newAccount(page, "strip4");
+      await page.goto("/accueil");
+      const box = (await strip(page).boundingBox())!;
+      const y = box.y + box.height / 2;
+      const x = box.x + box.width * 0.8;
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: "touchStart" | "touchMove" | "touchEnd", at?: number) =>
+        cdp.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: type === "touchEnd" ? [] : [{ x: at!, y, id: 1 }],
+        });
+      const w = await setWidth(page);
+      const mod = (n: number) => ((n % w) + w) % w;
+
+      const start = await left(page);
+      await touch("touchStart", x);
+      for (let i = 1; i <= 8; i++) {
+        await touch("touchMove", x - i * 20);
+        await page.waitForTimeout(16);
+      }
+      // While the finger is down, the strip follows it (to the left: the strip scrolls forward by about as much).
+      const held = mod((await left(page)) - start);
+      expect(held).toBeGreaterThan(110);
+      expect(held).toBeLessThan(220);
+
+      // Let go while moving fast: it glides on by itself, slowing down.
+      await touch("touchEnd");
+      const released = await left(page);
+      await page.waitForTimeout(500);
+      const glided = mod((await left(page)) - released);
+      expect(glided).toBeGreaterThan(40);
+      // ... and once the momentum is spent, the drift takes over again.
+      await page.waitForTimeout(3500);
+      const settled = await left(page);
+      await page.waitForTimeout(1200);
+      expect(mod((await left(page)) - settled)).toBeGreaterThan(20);
+    });
+
+    test("a tap on a tile still opens it", async ({ page }) => {
+      await newAccount(page, "strip5");
+      await page.goto("/accueil");
+      // The strip is moving: tap the middle of whichever tile (real or look-alike) is on the screen right now.
+      const at = await strip(page).evaluate((el) => {
+        const view = el.getBoundingClientRect();
+        for (const a of el.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+          const r = a.getBoundingClientRect();
+          const cx = r.x + r.width / 2;
+          if (cx > view.x + 40 && cx < view.x + view.width - 40) {
+            return { x: cx, y: r.y + r.height / 2, href: a.getAttribute("href")! };
+          }
+        }
+        return null;
+      });
+      expect(at).not.toBeNull();
+      await page.touchscreen.tap(at!.x, at!.y);
+      await expect(page).toHaveURL(new RegExp(`${at!.href.replace(/[#/]/g, "\\$&")}$`));
+    });
   });
 
   test("with reduced motion it never moves by itself, but it can still be scrolled", async ({ page }) => {
