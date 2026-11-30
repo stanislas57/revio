@@ -101,20 +101,33 @@ describe("parseAcademicText", () => {
     expect(subjects[2]?.notes).toEqual([]);
   });
 
-  it("proposes an unknown name only when the line gives a coefficient, and says to check it", () => {
-    // Lines with numbers that are not subjects, as an OCR reads them on a photo, and one real subject of a school.
+  it("proposes only subjects of the repertoire and says how many lines were left out", () => {
+    // Lines with numbers that are not subjects, as an OCR reads them on a photo.
     const doc = parseAcademicText(
       "Mathématiques coef 4 14,5\nAtelier de cuisine moléculaire coef 1 15\nMalus absentéisme 0,5\nPôle Ressource UE 3.1 12\nAnglais 12",
     );
+    expect(doc.subjects.map((s) => s.name)).toEqual(["Mathématiques", "Anglais"]);
+    expect(doc.warnings).toEqual([
+      "3 lignes ignorées : nom absent du répertoire des matières de Revio. Si c'est une matière, ajoute-la à la main.",
+    ]);
+  });
+
+  it("recognises subject names misread by the OCR, and says what was read", () => {
+    const doc = parseAcademicText(
+      "Mathématiqves coef 4 14,5\nHistoire-géograpbie coef 3 12\nPhllosophie 11\nANGIAIS LV1 coef 2 16",
+    );
     expect(doc.subjects.map((s) => s.name)).toEqual([
       "Mathématiques",
-      "Atelier de cuisine moléculaire",
-      "Anglais",
+      "Histoire-géographie",
+      "Philosophie",
+      "Anglais LV1",
     ]);
-    expect(doc.subjects[1]?.notes.join(" ")).toMatch(/absent du répertoire/);
-    expect(doc.warnings).toEqual([
-      "2 lignes ignorées : nom absent du répertoire des matières de Revio et sans coefficient. Si c'est une matière, ajoute-la à la main.",
-    ]);
+    expect(doc.subjects[0]?.notes.join(" ")).toMatch(/lu « Mathématiqves »/);
+  });
+
+  it("does not turn OCR noise or a short unknown word into a subject", () => {
+    const doc = parseAcademicText("Ixkq pmrz 12\nArtz 14\nLe ex lu 10\nMoyenne générale 12");
+    expect(doc.subjects).toEqual([]);
   });
 
   it("says when no subject was found", () => {

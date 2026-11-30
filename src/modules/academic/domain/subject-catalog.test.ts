@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findSubject, SUBJECT_COUNT, subjectKey } from "./subject-catalog";
+import { distance, findSubject, SUBJECT_COUNT, subjectKey } from "./subject-catalog";
 
 describe("subject repertoire", () => {
   it("is broad: secondary, BUT and higher education", () => {
@@ -69,5 +69,18 @@ describe("abbreviations and prefixes of report cards", () => {
     expect(findSubject("SPECIALITE NSI")?.name).toBe("Spécialité Numérique et sciences informatiques");
     expect(findSubject("option latin")?.name).toBe("Option Latin");
     expect(findSubject("lv2 espagnol")?.name).toBe("LV2 Espagnol");
+  });
+});
+
+describe("misread names", () => {
+  it("measures the edit distance and stops past the limit", () => {
+    expect(distance("mathematiques", "mathematiqves", 2)).toBe(1);
+    expect(distance("anglais", "arabe", 1)).toBe(Infinity);
+  });
+
+  it("finds a name misread by a letter or two, never a short one", () => {
+    expect(findSubject("Mathématiqves")).toEqual({ name: "Mathématiques", renamed: true });
+    expect(findSubject("SCIENCES ECONOMIQVES ET SOCIALES")?.name).toBe("Sciences économiques et sociales");
+    expect(findSubject("Artz")).toBeNull();
   });
 });

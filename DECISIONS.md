@@ -463,3 +463,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   donne cinq colonnes plus larges.
 - Le serveur ne connaît pas la largeur : la grille reste **invisible jusqu'à sa mesure** (au lieu de l'ancien cadre vide), donc aucune mise en page erronée n'est vue.
 - Mêmes données, liens, créneaux libres, trait « maintenant », rangée « journée », conflits. Aucune règle de calcul ne change.
+
+### D-49 — L'import ne propose que les matières du répertoire, même mal lues (décidée par Stan le 30/11/2026, remplace D-41)
+
+- Après un essai sur une vraie photo de relevé, D-41 proposait 40 lignes dont presque aucune n'était une matière : une
+  ligne d'en-tête lue par l'OCR rendait « structurée » chaque ligne de bruit. Stan revient à D-35 : **un nom absent du
+  répertoire n'est jamais proposé**, avec ou sans coefficient ; l'écran dit combien de lignes ont été ignorées.
+- Pour ne pas perdre les vraies matières mal lues, un nom à une ou deux lettres près d'une matière du répertoire est
+  reconnu (seuils et exemples : `docs/SUBJECTS.md`), et un chiffre au milieu d'un mot (« Phi1osophie ») est corrigé.
+- Pas d'IA payante pour lire les images (choix de Stan le 30/11/2026) : la lecture reste tesseract.js dans le navigateur
+  (D-34), donc des notes peuvent encore manquer ou être fausses sur une photo difficile.

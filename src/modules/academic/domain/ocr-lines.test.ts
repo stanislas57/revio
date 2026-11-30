@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixDigits, wordsToLines, type OcrWord } from "./ocr-lines";
+import { fixDigits, fixLetters, wordsToLines, type OcrWord } from "./ocr-lines";
 
 /** An invented word at (x, y), 20 px tall. */
 const w = (text: string, x: number, y: number, confidence = 90): OcrWord => ({
@@ -60,5 +60,16 @@ describe("fixDigits for the level of a language", () => {
     expect(fixDigits("LVl")).toBe("LV1");
     expect(fixDigits("LVB")).toBe("LVB");
     expect(fixDigits("Lvi")).toBe("Lvi");
+  });
+});
+
+describe("fixLetters", () => {
+  it("fixes a digit read in the middle of a word, only between two letters", () => {
+    expect(fixLetters("Phi1osophie")).toBe("Philosophie");
+    expect(fixLetters("ANG1AIS")).toBe("ANGLAIS");
+    expect(fixLetters("Hist0ire")).toBe("Histoire");
+    expect(fixLetters("LV1")).toBe("LV1");
+    expect(fixLetters("R1.01")).toBe("R1.01");
+    expect(fixLetters("14,5")).toBe("14,5");
   });
 });
