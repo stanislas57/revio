@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revio — Focus, bilan de session</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7B2FF7}a:hover{color:#5B1BC4}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; padding: 20px 20px 24px; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1A1030; display: flex; flex-direction: column; gap: 14px">
+
+<span aria-hidden="true" style="position: absolute; left: 34px; top: 70px; width: 10px; height: 10px; border-radius: 999px; background: #E11D8F"></span>
+<span aria-hidden="true" style="position: absolute; left: 70px; top: 40px; width: 8px; height: 14px; border-radius: 3px; background: #7B2FF7; transform: rotate(30deg)"></span>
+<span aria-hidden="true" style="position: absolute; right: 50px; top: 56px; width: 12px; height: 12px; border-radius: 4px; background: #C6F432; transform: rotate(-20deg)"></span>
+<span aria-hidden="true" style="position: absolute; right: 90px; top: 30px; width: 7px; height: 7px; border-radius: 999px; background: #A374F9"></span>
+<span aria-hidden="true" style="position: absolute; right: 28px; top: 170px; width: 9px; height: 15px; border-radius: 3px; background: #E11D8F; transform: rotate(50deg)"></span>
+<span aria-hidden="true" style="position: absolute; left: 24px; top: 200px; width: 8px; height: 8px; border-radius: 999px; background: #C9B2FA"></span>
+
+<header style="position: relative; display: flex; justify-content: flex-end">
+<a href="#" aria-label="Fermer le bilan" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7DDFB; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></a>
+</header>
+
+<section aria-label="Session terminée" style="position: relative; align-self: center; width: 270px; height: 190px; display: flex; align-items: center; justify-content: center">
+<svg width="270" height="190" viewBox="-100 -100 200 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0"><defs><linearGradient id="biBlob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B2FF7"></stop><stop offset="0.55" stop-color="#A322D0"></stop><stop offset="1" stop-color="#C0157A"></stop></linearGradient></defs><path fill="url(#biBlob)" d="M44.7,-58.6C57.3,-48.4,66.7,-34.5,71.1,-18.9C75.5,-3.3,74.9,14,67.6,27.7C60.3,41.4,46.3,51.5,31.2,58.8C16.1,66.1,0,70.6,-17.3,69.3C-34.6,68,-53.1,60.9,-63.8,47.6C-74.5,34.3,-77.4,14.8,-74.3,-3.1C-71.2,-21,-62.1,-37.3,-49,-47.7C-35.9,-58.1,-18.9,-62.6,-1.4,-60.8C16.1,-59,32.1,-68.8,44.7,-58.6Z"></path></svg>
+<div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #FFFFFF"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1">Bien joué !</strong><span style="font-size: 14px">45 min de SVT</span><span style="margin-top: 4px; font-size: 12px; font-weight: 700; color: #1A1030; background: #C6F432; border-radius: 999px; padding: 4px 10px">+60 XP</span></div>
+</section>
+
+<section aria-label="Chiffres de la session" style="position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #F6F1FF; border-radius: 24px 18px 22px 20px / 20px 24px 18px 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #574E6B">Cartes revues</span><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 22px">32</strong><span style="font-size: 12px; color: #574E6B">dont 28 justes</span></div>
+<div style="background: #F6F1FF; border-radius: 18px 24px 20px 22px / 22px 18px 24px 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #574E6B">Objectifs</span><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 22px">2 / 3</strong><span style="font-size: 12px; color: #574E6B">schéma à finir</span></div>
+<div style="background: #1A1030; color: #FFFFFF; border-radius: 22px 20px 24px 18px / 18px 22px 20px 24px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #CFC6E6">Série</span><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 22px">21 jours</strong><span style="font-size: 12px; color: #CFC6E6">+1 aujourd'hui</span></div>
+<div style="background: #FDEAF5; border-radius: 20px 22px 18px 24px / 24px 20px 22px 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #574E6B">Distraction</span><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 22px">1 min</strong><span style="font-size: 12px; color: #C0157A; font-weight: 600">hors de Revio à 22 min</span></div>
+</section>
+
+<section aria-label="Ta concentration pendant la session" style="position: relative; background: #FFFFFF; border: 1px solid #E7DDFB; border-radius: 28px 22px 26px 24px / 24px 28px 22px 26px; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 13px">Ta concentration</strong>
+<svg width="100%" height="90" viewBox="0 0 320 90" preserveAspectRatio="none" role="img" aria-label="Concentration élevée pendant toute la session, avec une baisse vers 22 minutes"><path d="M0 34 C 30 26, 60 18, 90 20 S 140 26, 156 62 S 186 30, 216 24 S 290 16, 320 20 L 320 90 L 0 90 Z" fill="#EBDDFF"></path><path d="M0 34 C 30 26, 60 18, 90 20 S 140 26, 156 62 S 186 30, 216 24 S 290 16, 320 20" fill="none" stroke="#7B2FF7" stroke-width="3" stroke-linecap="round"></path><circle cx="156" cy="62" r="5" fill="#E11D8F" stroke="#FFFFFF" stroke-width="2"></circle></svg>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #574E6B"><span>0</span><span>15 min</span><span>30 min</span><span>45 min</span></div>
+</section>
+
+<div style="position: relative; display: flex; align-items: center; gap: 10px; background: #F6F1FF; border-radius: 24px 18px 22px 20px; padding: 10px 12px">
+<span style="width: 36px; height: 36px; border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%; background: #FDEAF5; box-shadow: 0 0 0 2px #E11D8F; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0">SA</span>
+<span style="font-size: 13px; flex-grow: 1"><strong>Sarah</strong> t'a envoyé un kudos</span>
+<button type="button" style="height: 40px; padding: 0 12px; border-radius: 20px 14px 18px 16px; border: none; background: #1A1030; color: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 12px; cursor: pointer">Lui répondre</button>
+</div>
+
+<div style="position: relative; margin-top: auto; display: flex; gap: 10px">
+<button type="button" style="flex: 1; height: 54px; border-radius: 28px 20px 26px 22px / 22px 28px 20px 26px; border: none; background: #1A1030; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; cursor: pointer">Pause 5 min</button>
+<a href="Focus-01-Minuteur.dc.html" style="flex: 1; height: 54px; box-sizing: border-box; border-radius: 20px 28px 22px 26px / 26px 22px 28px 20px; border: 1px solid #CDB8F5; color: #1A1030; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">Encore 25 min</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
