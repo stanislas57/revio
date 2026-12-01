@@ -26,6 +26,28 @@ export const signUpSchema = z
     }
   });
 
+export const resetRequestSchema = z.object({ email: emailSchema });
+
+/** New password after a reset: same policy as sign-up, typed twice. The e-mail comes from the session. */
+export function newPasswordSchema(email?: string) {
+  return z.object({ password: z.string(), confirmation: z.string() }).superRefine((value, ctx) => {
+    const issues = passwordIssues(value.password, email);
+    if (issues.length > 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["password"],
+        message: `Mot de passe trop faible : ${issues.join(", ").toLowerCase()}.`,
+      });
+    } else if (value.password !== value.confirmation) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["confirmation"],
+        message: "Les deux saisies ne sont pas identiques.",
+      });
+    }
+  });
+}
+
 export type Credentials = z.infer<typeof credentialsSchema>;
 
 /** Both fields are optional (partial update); at least one must be present. */

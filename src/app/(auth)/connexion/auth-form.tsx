@@ -1,23 +1,26 @@
 "use client";
 
-import { Check, Eye, EyeOff, X } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PASSWORD_RULES, passwordIssues } from "@/modules/profile/domain/password-policy";
+import { PasswordField } from "@/modules/profile/components/password-field";
+import { passwordIssues } from "@/modules/profile/domain/password-policy";
+import { FORGOT_PASSWORD_PATH } from "@/modules/profile/domain/password-reset";
 import { signIn, signUp } from "@/modules/profile/server/auth-actions";
 
 export function AuthForm({
   next,
   initialMode = "signin",
+  resetEnabled,
 }: {
   next?: string;
   initialMode?: "signin" | "signup";
+  resetEnabled: boolean;
 }) {
   const [mode, setMode] = useState(initialMode);
-  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [signInState, signInAction, signInPending] = useActionState(signIn, undefined);
@@ -25,9 +28,6 @@ export function AuthForm({
   const isSignIn = mode === "signin";
   const state = isSignIn ? signInState : signUpState;
   const pending = isSignIn ? signInPending : signUpPending;
-  const ruleLabels = new Set(PASSWORD_RULES.map((r) => r.label));
-  // Extra issues (common password, e-mail inside…) only once the basic rules pass, to keep the list calm.
-  const extraIssues = passwordIssues(password, email).filter((issue) => !ruleLabels.has(issue));
   const signUpBlocked = !isSignIn && passwordIssues(password, email).length > 0;
 
   return (
@@ -51,64 +51,24 @@ export function AuthForm({
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Mot de passe</Label>
-            <div className="relative">
-              <Input
-                id="password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete={isSignIn ? "current-password" : "new-password"}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                aria-describedby={isSignIn ? undefined : "password-rules"}
-                className="pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Masquer la saisie" : "Afficher la saisie"}
-                aria-controls="password"
-                aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
+          <PasswordField
+            id="password"
+            label="Mot de passe"
+            autoComplete={isSignIn ? "current-password" : "new-password"}
+            value={password}
+            onChange={setPassword}
+            rulesFor={isSignIn ? undefined : { email }}
+          />
+          {isSignIn && resetEnabled && (
+            <p className="text-right text-sm">
+              <Link
+                href={FORGOT_PASSWORD_PATH}
+                className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
-                {showPassword ? (
-                  <EyeOff className="size-4" aria-hidden />
-                ) : (
-                  <Eye className="size-4" aria-hidden />
-                )}
-              </button>
-            </div>
-            {!isSignIn && (
-              <ul id="password-rules" className="space-y-1 text-xs">
-                {PASSWORD_RULES.map((rule) => {
-                  const met = rule.test(password);
-                  return (
-                    <li
-                      key={rule.id}
-                      className={`flex items-center gap-1.5 ${met ? "text-foreground" : "text-muted-foreground"}`}
-                    >
-                      {met ? (
-                        <Check className="size-3.5 text-green-600" aria-hidden />
-                      ) : (
-                        <X className="size-3.5" aria-hidden />
-                      )}
-                      {rule.label}
-                      <span className="sr-only">{met ? " : respecté" : " : manquant"}</span>
-                    </li>
-                  );
-                })}
-                {password.length > 0 &&
-                  extraIssues.map((issue) => (
-                    <li key={issue} className="flex items-center gap-1.5 text-destructive">
-                      <X className="size-3.5" aria-hidden />
-                      {issue}
-                    </li>
-                  ))}
-              </ul>
-            )}
-          </div>
+                Mot de passe oublié ?
+              </Link>
+            </p>
+          )}
           {state?.error && (
             <p role="alert" className="text-sm text-destructive">
               {state.error}

@@ -9,7 +9,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: [...PROTECTED_PREFIXES, "/connexion", "/auth", "/invite", "/design-system"],
+      disallow: [
+        ...PROTECTED_PREFIXES,
+        "/connexion",
+        "/mot-de-passe-oublie",
+        "/nouveau-mot-de-passe",
+        "/auth",
+        "/invite",
+        "/design-system",
+      ],
     },
     sitemap: new URL("/sitemap.xml", base).toString(),
   };

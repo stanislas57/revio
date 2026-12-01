@@ -44,8 +44,35 @@ pages protégées restent inaccessibles.
    Email > Confirm email_), à décider entre fondateurs.
 6. Mots de passe : dans _Authentication > Providers > Email_, mettre la longueur minimale à 12 et exiger
    minuscules, majuscules, chiffres et symboles (mêmes règles que le formulaire, D-38).
-7. Répertoire des comptes (`/admin/comptes`) : donner l'accès depuis le _SQL Editor_ avec
+7. Mot de passe oublié : voir la section « Mot de passe oublié » ci-dessous (SMTP obligatoire, désactivé
+   par défaut).
+8. Répertoire des comptes (`/admin/comptes`) : donner l'accès depuis le _SQL Editor_ avec
    `insert into public.app_admins (user_id) select id from auth.users where email = '<e-mail>';`
+
+### Mot de passe oublié (désactivé par défaut)
+
+Le lien « Mot de passe oublié ? » et la page `/mot-de-passe-oublie` ne servent qu'avec
+`PASSWORD_RESET_ENABLED=true` (variable serveur, Vercel). Sans elle, la page affiche « Pas encore
+disponible » : elle ne promet pas un e-mail qui n'arriverait pas.
+
+Pourquoi : l'envoi d'e-mails intégré de Supabase ne livre qu'aux membres de l'équipe du projet, à 2
+e-mails par heure pour tout le projet, et n'est pas prévu pour la production
+(<https://supabase.com/docs/guides/auth/auth-smtp>). Pour de vrais utilisateurs il faut un **SMTP
+personnalisé** (limite de départ : 30 e-mails par heure, réglable dans _Authentication > Rate Limits_) ;
+le plan, l'expéditeur et le domaine sont une dépense ou un choix à décider avec les fondateurs.
+
+Pour activer, dans l'ordre :
+
+1. Brancher un SMTP personnalisé (_Authentication > SMTP Settings_) et envoyer un test à une adresse hors équipe.
+2. Ajouter aux _Redirect URLs_ exactement `https://<prod>.vercel.app/auth/recuperation` (sans paramètre ;
+   et le motif des aperçus si voulu). Sans cela, Supabase renvoie vers la _Site URL_ et le lien ne marche pas.
+3. Définir `PASSWORD_RESET_ENABLED=true` sur Vercel et redéployer.
+
+Le modèle d'e-mail « Reset Password » reste celui de Supabase : le lien utilise le flux PKCE (`?code=`),
+qui ne marche que **dans le navigateur qui a demandé le lien**. Un lien à usage unique ouvert sur un autre
+appareil mène à « lien invalide ». Corriger cela demande de modifier le modèle (`token_hash`) : impossible
+sur la formule gratuite avec l'envoi intégré pour les projets créés depuis le 3 juin 2026, possible avec un
+SMTP personnalisé.
 
 ### Option B — Supabase en local
 

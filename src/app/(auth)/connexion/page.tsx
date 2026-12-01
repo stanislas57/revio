@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicEnv } from "@/lib/env";
+import { isPasswordResetEnabled } from "@/modules/profile/domain/password-reset";
 import { AuthForm } from "./auth-form";
 
 export const metadata: Metadata = { title: "Connexion" };
@@ -19,7 +20,11 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
         Calcule ta moyenne et sache quelle note viser au prochain contrôle.
       </p>
       {configured ? (
-        <AuthForm next={next} initialMode={params.mode === "inscription" ? "signup" : "signin"} />
+        <AuthForm
+          next={next}
+          initialMode={params.mode === "inscription" ? "signup" : "signin"}
+          resetEnabled={isPasswordResetEnabled(process.env.PASSWORD_RESET_ENABLED)}
+        />
       ) : (
         <p role="alert" className="max-w-sm text-center text-sm text-muted-foreground">
           Supabase n&apos;est pas encore configuré sur cet environnement. Voir README, section « Configurer
@@ -33,6 +38,11 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
       {params.compte === "supprime" && (
         <p role="status" className="max-w-sm text-center text-sm">
           Ton compte et toutes tes données ont été supprimés.
+        </p>
+      )}
+      {params.motdepasse === "modifie" && (
+        <p role="status" className="max-w-sm text-center text-sm">
+          Mot de passe modifié. Connecte-toi avec le nouveau.
         </p>
       )}
       {params.erreur === "lien" && (
