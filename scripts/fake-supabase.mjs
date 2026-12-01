@@ -4,7 +4,7 @@
 // option. This server runs the real migrations on PGlite (Postgres in WASM)
 // and enforces the real RLS policies, behind a tiny subset of the Supabase
 // HTTP API that the app uses:
-//   - Auth (GoTrue): signup, password sign-in, refresh, get user, logout.
+//   - Auth (GoTrue): signup, password sign-in, refresh, get user, logout, password reset (PKCE; no e-mail).
 //     Users are auto-confirmed. Tokens are HS256 JWTs signed with a random
 //     secret generated at start-up (restarting signs everyone out).
 //   - RPC: POST /rest/v1/rpc/<function> with named arguments (scalar, composite
@@ -23,12 +23,13 @@
 //   that user only, the `user_education` table behaves as on a database where the study_level / gender migration
 //   was never applied ("missing-columns": reads of those columns and writes carrying them fail with the real
 //   PostgREST errors) or as if it were down ("all": every request fails).
+//   POST /__test/recovery-link {"email": "…"} returns the reset link that would have been e-mailed.
 //   And POST /__test/make-admin {"username": "…"}: adds that user to public.app_admins (account directory).
 //   Off by default; it exists only in this fake server (the app has no test hook at all).
 // Then in .env.local: NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:<port>
 //                     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=local-fake-key
 import { PGlite, types } from "@electric-sql/pglite";
-import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
@@ -134,6 +135,9 @@ function session(row) {
     user: toUser(row),
   };
 }
+/** Pending password resets: one-time code → who and which PKCE challenge; the "outbox" replaces the e-mail. */
+const recoveryCodes = new Map();
+const recoveryOutbox = new Map();
 const authError = (status, code, msg) => [status, { code: status, error_code: code, msg, message: msg }];
 const findUser = async (where, value) =>
   (await db.query(`select * from auth.users where ${where} = $1`, [value])).rows[0];
@@ -177,12 +181,49 @@ async function handleAuth(method, path, url, body, bearer) {
       refreshTokens.delete(body.refresh_token);
       return [200, session(row)];
     }
+    if (grant === "pkce") {
+      const pending = recoveryCodes.get(body.auth_code);
+      const challenge = createHash("sha256")
+        .update(String(body.code_verifier ?? ""))
+        .digest("base64url");
+      if (!pending || challenge !== pending.challenge)
+        return authError(404, "flow_state_not_found", "Invalid flow state");
+      recoveryCodes.delete(body.auth_code); // single use
+      const row = await findUser("id", pending.userId);
+      return [200, session(row)];
+    }
     return authError(400, "unsupported_grant_type", "Unsupported grant type");
   }
   if (method === "GET" && path === "/user") {
     const claims = verifyJwt(bearer);
     const row = claims && (await findUser("id", claims.sub));
     if (!row) return authError(403, "bad_jwt", "invalid JWT");
+    return [200, toUser(row)];
+  }
+  if (method === "POST" && path === "/recover") {
+    const email = String(body.email ?? "")
+      .trim()
+      .toLowerCase();
+    const row = await findUser("email", email);
+    const redirectTo = url.searchParams.get("redirect_to");
+    if (row && redirectTo) {
+      const code = randomUUID();
+      recoveryCodes.set(code, { userId: row.id, challenge: body.code_challenge });
+      recoveryOutbox.set(email, `${redirectTo}?code=${code}`);
+    }
+    return [200, {}]; // same answer for an unknown address, like Supabase
+  }
+  if (method === "PUT" && path === "/user") {
+    const claims = verifyJwt(bearer);
+    const row = claims && (await findUser("id", claims.sub));
+    if (!row) return authError(403, "bad_jwt", "invalid JWT");
+    const password = String(body.password ?? "");
+    if (checkPassword(password, row.encrypted_password))
+      return authError(422, "same_password", "New password should be different from the old password.");
+    await db.query(`update auth.users set encrypted_password = $1 where id = $2`, [
+      hashPassword(password),
+      row.id,
+    ]);
     return [200, toUser(row)];
   }
   if (method === "POST" && path === "/logout") {
@@ -485,6 +526,11 @@ const server = createServer(async (req, res) => {
       if (!id) throw new RestError(404, "FAKE002", "unknown username");
       await db.query(`insert into public.app_admins (user_id) values ($1) on conflict do nothing`, [id]);
       return send(res, 200, { id });
+    }
+    if (TEST_CLOCK && url.pathname === "/__test/recovery-link" && method === "POST") {
+      // No e-mail is sent here: the test reads the link that Supabase would have e-mailed.
+      const link = recoveryOutbox.get(String(body?.email ?? "").toLowerCase()) ?? null;
+      return send(res, 200, { link });
     }
     if (url.pathname === "/health") return send(res, 200, { ok: true });
     return send(res, 404, { message: `Fake Supabase: ${method} ${url.pathname} not supported` });

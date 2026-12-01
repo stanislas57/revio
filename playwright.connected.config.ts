@@ -38,6 +38,7 @@ export default defineConfig({
       env: {
         NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${FAKE_PORT}`,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local-fake-key",
+        PASSWORD_RESET_ENABLED: "true",
       },
     },
   ],

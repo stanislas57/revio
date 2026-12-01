@@ -579,3 +579,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Aucune XP** : « +30 XP chacun » reste « Bientôt ».
 - Vue Jour : bouton « Valider » / « Validé » et pastille lime sur la ligne du temps ; vue Semaine : coche lime sur la carte (pas sur les bandeaux « toute la journée » ni sur les blocs « N cours »). Le bouton « Bientôt » « Valider mes cours » devient un lien vers le jour courant.
 - Modifier une série ne déplace pas les coches : une coche dont le jour n'est plus une occurrence n'est plus affichée. Supprimer l'événement supprime ses coches. Les coches sont dans l'export des données.
+
+### D-62 — Mot de passe oublié (réinitialisation par e-mail)
+
+- Parcours : `/mot-de-passe-oublie` (demande) → e-mail Supabase → `/auth/recuperation` (échange du code PKCE) → `/nouveau-mot-de-passe` (même politique que l'inscription, saisie deux fois) → déconnexion de tous les appareils → `/connexion`.
+- **Réponse identique** que le compte existe ou non, et même si Supabase refuse l'envoi (erreur journalisée sans l'adresse). Une seconde demande pour la même adresse dans la minute n'est pas envoyée : un refus de Supabase aurait effacé le secret nécessaire au premier lien.
+- Les deux destinations de la route de retour sont fixes : rien dans l'URL ne choisit où aller. L'écran du nouveau mot de passe n'est ouvert que par un lien de réinitialisation (cookie `httpOnly` de 15 minutes lié à l'utilisateur) ; une session ordinaire ne peut pas changer son mot de passe sans l'ancien depuis cet écran.
+- **Désactivé par défaut** (`PASSWORD_RESET_ENABLED`) tant qu'un SMTP personnalisé n'est pas branché : l'envoi intégré de Supabase ne livre qu'aux membres de l'équipe. Aucune dépense engagée par ce changement ; le choix du fournisseur et du domaine reste aux fondateurs.
+- Limite connue : le lien ne fonctionne que dans le navigateur qui l'a demandé (PKCE). Aucune migration, aucune table.
