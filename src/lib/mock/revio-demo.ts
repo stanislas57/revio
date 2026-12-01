@@ -134,10 +134,10 @@ export const DEMO_CARDS: Flashcard[] = [
 
 export const DEMO_NAV: NavItem[] = [
   { href: "/design-system", label: "Accueil", Icon: Home },
-  { href: "/design-system#fil", label: "Fil social", Icon: Users, badge: 3 },
+  { href: "/design-system#direct", label: "Fil social", Icon: Users, badge: 3 },
   { href: "/design-system#fiches", label: "Mes fiches", Icon: BookOpen },
-  { href: "/design-system#salles", label: "Salles d'étude", Icon: Layers },
-  { href: "/design-system#progression", label: "Progression", Icon: Award },
+  { href: "/design-system#binome", label: "Salles d'étude", Icon: Layers },
+  { href: "/design-system#xp", label: "Progression", Icon: Award },
 ];
 export const DEMO_DOCK = DEMO_NAV.filter((i) => i.label !== "Salles d'étude") as [
   NavItem,
