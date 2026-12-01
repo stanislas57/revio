@@ -22,7 +22,14 @@ const TILE_RADII = [
  * comes from the official result computed by the database (`finishSession`); nothing is computed or granted here. What the
  * design also shows but Revio does not measure yet (cards reviewed, goals, concentration) is listed as « Bientôt ».
  */
-export function SessionSummary({ result }: { result: SessionResult }) {
+export function SessionSummary({
+  result,
+  showActions = true,
+}: {
+  result: SessionResult;
+  /** False on public pages: both links need an account. */
+  showActions?: boolean;
+}) {
   const { level, streak } = result;
   const percent = Math.floor(level.progress * 100);
 
@@ -144,20 +151,22 @@ export function SessionSummary({ result }: { result: SessionResult }) {
           : "Cette séance n'a pas été publiée dans le fil de tes amis."}
       </p>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Link
-          href="/focus"
-          className="flex min-h-14 flex-1 items-center justify-center rounded-full bg-revio-deep px-6 font-heading text-base font-bold text-white outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
-        >
-          Nouvelle séance
-        </Link>
-        <Link
-          href="/social"
-          className="flex min-h-14 flex-1 items-center justify-center rounded-full border-[1.5px] border-revio-lilac-line bg-card px-6 font-heading text-base font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
-        >
-          Voir le fil
-        </Link>
-      </div>
+      {showActions && (
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Link
+            href="/focus"
+            className="flex min-h-14 flex-1 items-center justify-center rounded-full bg-revio-deep px-6 font-heading text-base font-bold text-white outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          >
+            Nouvelle séance
+          </Link>
+          <Link
+            href="/social"
+            className="flex min-h-14 flex-1 items-center justify-center rounded-full border-[1.5px] border-revio-lilac-line bg-card px-6 font-heading text-base font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          >
+            Voir le fil
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

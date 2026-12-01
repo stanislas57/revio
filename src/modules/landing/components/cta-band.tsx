@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SIGNUP_PATH } from "@/lib/routes";
 import { Button } from "@/components/ui/button";
 
 export function CtaBand() {
@@ -13,7 +14,7 @@ export function CtaBand() {
           n&apos;est demandé.
         </p>
         <Button asChild size="lg" className="w-full sm:w-auto">
-          <Link href="/connexion">Rejoindre la bêta</Link>
+          <Link href={SIGNUP_PATH}>Rejoindre la bêta</Link>
         </Button>
       </div>
     </section>

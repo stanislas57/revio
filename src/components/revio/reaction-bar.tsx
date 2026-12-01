@@ -34,6 +34,7 @@ export function ReactionBar({
   const timer = useRef<number | undefined>(undefined);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const focusFirst = useRef(false);
+  const mouseDown = useRef(false);
   const Current = REACTIONS.find((r) => r.id === value)?.Icon ?? SmilePlus;
 
   useEffect(() => {
@@ -106,13 +107,18 @@ export function ReactionBar({
         )}
         onKeyDown={onTriggerKey}
         onPointerDown={(e) => {
-          if (e.pointerType === "mouse") return;
+          mouseDown.current = e.pointerType === "mouse";
+          if (mouseDown.current) return;
           timer.current = window.setTimeout(() => setOpen(true), LONG_PRESS_MS);
         }}
         onPointerUp={() => window.clearTimeout(timer.current)}
         onPointerCancel={() => window.clearTimeout(timer.current)}
         onContextMenu={(e) => e.preventDefault()}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          const fromMouse = mouseDown.current;
+          mouseDown.current = false;
+          setOpen((o) => fromMouse || !o);
+        }}
       >
         <Current className="size-5" aria-hidden />
       </button>

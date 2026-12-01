@@ -144,8 +144,8 @@ export function FeedCard({
         </span>
         <div className="min-w-0 grow">
           <p className="text-[15px] leading-snug">
-            <span className="font-bold">{name}</span> {post.isMine ? "as terminé" : "a terminé"}{" "}
-            {formatMinutes(post.durationMinutes)}
+            <span className="font-bold">{post.isMine ? "Tu" : name}</span>{" "}
+            {post.isMine ? "as terminé" : "a terminé"} {formatMinutes(post.durationMinutes)}
             {post.subjectName && (
               <>
                 {" "}

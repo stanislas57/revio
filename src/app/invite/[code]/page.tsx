@@ -6,7 +6,7 @@ import { ChunkyButton } from "@/components/revio/chunky-button";
 import { RevioLogo } from "@/components/revio/logo";
 import { OrganicCard } from "@/components/revio/organic-card";
 import { getPublicEnv } from "@/lib/env";
-import { LOGIN_PATH } from "@/lib/routes";
+import { LOGIN_PATH, SIGNUP_PATH } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { RememberInvite } from "@/modules/social/components/remember-invite";
 import { isInviteCode } from "@/modules/social/domain/invite";
@@ -45,7 +45,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[code]">
         </p>
         <div className="flex w-full flex-col gap-3">
           <ChunkyButton asChild block>
-            <Link href={LOGIN_PATH}>Rejoindre Revio</Link>
+            <Link href={SIGNUP_PATH}>Rejoindre Revio</Link>
           </ChunkyButton>
           <ChunkyButton asChild block variant="secondary">
             <Link href={LOGIN_PATH}>J&apos;ai déjà un compte</Link>

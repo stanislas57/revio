@@ -9,8 +9,14 @@ import { Label } from "@/components/ui/label";
 import { PASSWORD_RULES, passwordIssues } from "@/modules/profile/domain/password-policy";
 import { signIn, signUp } from "@/modules/profile/server/auth-actions";
 
-export function AuthForm({ next }: { next?: string }) {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+export function AuthForm({
+  next,
+  initialMode = "signin",
+}: {
+  next?: string;
+  initialMode?: "signin" | "signup";
+}) {
+  const [mode, setMode] = useState(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

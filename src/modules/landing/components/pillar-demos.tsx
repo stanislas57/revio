@@ -46,6 +46,10 @@ export function GradeSimulator({ initialNext = 14 }: { initialNext?: number }) {
   const average = averageWith(next);
   const delta = average - DEMO_BASE_AVERAGE;
   const droitAverage = (SUBJECTS[1].grade + next) / 2;
+  const lowest = SUBJECTS.map((s) => ({
+    name: s.name,
+    value: s.id === "droit" ? droitAverage : s.grade,
+  })).reduce((a, b) => (b.value < a.value ? b : a));
   return (
     <div className="@container space-y-3">
       <ul className="grid grid-cols-2 gap-2 text-xs @lg:grid-cols-4">
@@ -113,7 +117,14 @@ export function GradeSimulator({ initialNext = 14 }: { initialNext?: number }) {
           {formatAverage(Math.abs(delta))})
         </span>
         <span className="block text-muted-foreground">
-          Droit passe à {formatAverage(droitAverage)} : c&apos;est la matière à travailler en priorité.
+          {lowest.name === "Droit" ? (
+            <>Droit passe à {formatAverage(droitAverage)} : c&apos;est la matière à travailler en priorité.</>
+          ) : (
+            <>
+              Droit passe à {formatAverage(droitAverage)}. La matière à travailler en priorité devient{" "}
+              {lowest.name} ({formatAverage(lowest.value)}).
+            </>
+          )}
         </span>
       </p>
     </div>
