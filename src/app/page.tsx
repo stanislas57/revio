@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   title: { absolute: "Revio : calcule ta moyenne et la note à viser" },
   description:
     "Calcule ta moyenne et la note à viser à ta prochaine évaluation pour atteindre ton objectif de l'année. Version de démonstration.",
+  // Public token proving site ownership to Google Search Console. Keep it: removing it revokes the verification.
+  verification: { google: "ALbfxtx3JZ2a6iQ5STe9tEHO__XJ06UCdwI2Gyd_SNA" },
 };
 
 export default function LandingPage() {
