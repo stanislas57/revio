@@ -19,7 +19,7 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
         Calcule ta moyenne et sache quelle note viser au prochain contrôle.
       </p>
       {configured ? (
-        <AuthForm next={next} />
+        <AuthForm next={next} initialMode={params.mode === "inscription" ? "signup" : "signin"} />
       ) : (
         <p role="alert" className="max-w-sm text-center text-sm text-muted-foreground">
           Supabase n&apos;est pas encore configuré sur cet environnement. Voir README, section « Configurer
