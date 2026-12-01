@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import { checkKey } from "../domain/checks";
 import { expandRange } from "../domain/occurrences";
 import { localNow, progress, toMinutes } from "../domain/timetable";
 import {
@@ -109,6 +110,22 @@ export async function getAgendaData(from: string, to: string): Promise<AgendaDat
       .map(toExam),
     subjects: z.array(subjectRow).parse(subjects.data ?? []),
   };
+}
+
+/**
+ * The validated occurrences of [from, to], as `checkKey` strings (RLS: owner only). An extra: when the read fails the
+ * agenda is still shown, without any check.
+ */
+export async function getEventChecks(from: string, to: string): Promise<Set<string>> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .from("event_checks")
+    .select("event_id, occurrence_on")
+    .gte("occurrence_on", from)
+    .lte("occurrence_on", to);
+  const rows = z.array(z.object({ event_id: z.string(), occurrence_on: z.string() })).safeParse(data ?? []);
+  if (error || !rows.success) return new Set();
+  return new Set(rows.data.map((r) => checkKey(r.event_id, r.occurrence_on)));
 }
 
 /** The next exams from `today` on (RLS: owner only), for the "Prochain contrôle" card and the month's "À venir". */

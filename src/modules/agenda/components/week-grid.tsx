@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Minus, Plus, TriangleAlert } from "lucide-react";
+import { Check, Minus, Plus, TriangleAlert } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -12,6 +12,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
+import { canCheck, checkKey } from "../domain/checks";
 import { addDays, eachDay, formatLongDate, formatMonth, formatWeekdayShort } from "../domain/dates";
 import { displayTitle } from "../domain/display";
 import { findConflicts } from "../domain/occurrences";
@@ -46,6 +47,8 @@ export type WeekGridProps = {
   subjects: { id: string; name: string; color?: string | null }[];
   /** The free slots to suggest (dashed cards that plan a revision when pressed). */
   slots: FreeSlot[];
+  /** The validated occurrences (`checkKey`): a lime tick on their card. */
+  checks: ReadonlySet<string>;
 };
 
 /** From this width (px) of the grid the text and the hours are roomier (a computer, a tablet): 1 px a minute at the start. */
@@ -79,7 +82,7 @@ function readDays(): 5 | 7 {
  * the start and end of a course read on its height; a name is never cut by a letter (a card grows, a column widens,
  * overlapping courses that do not fit are one « N cours » block until the zoom separates them).
  */
-export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: WeekGridProps) {
+export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots, checks }: WeekGridProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const anchor = useRef<number | null>(null);
   const [avail, setAvail] = useState(360);
@@ -465,6 +468,10 @@ export function WeekGrid({ from, today, nowMinutes, byDay, subjects, slots }: We
                           }
                           subjects={subjects}
                           clash={conflicts.has(entry.block.item.key)}
+                          checked={
+                            canCheck(entry.block.item, today, nowMinutes) &&
+                            checks.has(checkKey(entry.block.item.id, d))
+                          }
                           current={
                             isToday &&
                             entry.block.start <= nowMinutes &&
@@ -558,6 +565,7 @@ function PhoneCard({
   subjects,
   clash,
   current,
+  checked,
 }: {
   block: GroupedBlock;
   colWidth: number;
@@ -570,6 +578,7 @@ function PhoneCard({
   subjects: { id: string; name: string; color?: string | null }[];
   clash: boolean;
   current: boolean;
+  checked: boolean;
 }) {
   const { item, start, end, lane, lanes } = block;
   const laneW = colWidth / lanes - 2;
@@ -646,8 +655,17 @@ function PhoneCard({
             {clash && <TriangleAlert className="ml-1 inline size-3" aria-hidden />}
           </span>
         )}
+        {checked && (
+          <span
+            aria-hidden
+            className="absolute -top-1 -right-0.5 grid size-4 place-items-center rounded-full bg-revio-lime text-revio-midnight shadow-sm"
+          >
+            <Check className="size-2.5" strokeWidth={4} />
+          </span>
+        )}
         <span className="sr-only">
           {KIND_LABELS[item.kind]}, {item.startTime} – {item.endTime}
+          {checked ? ", validé" : ""}
           {item.location ? `, ${item.location}` : ""}
           {clash ? ", chevauche un autre créneau" : ""}
         </span>

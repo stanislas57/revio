@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { CheckCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AgendaDay } from "@/modules/agenda/components/agenda-day";
 import { AgendaHeader } from "@/modules/agenda/components/agenda-header";
@@ -17,7 +20,7 @@ import { findFreeSlots, localNow, revisedInWeek, summarize } from "@/modules/age
 import { expandRange, findConflicts } from "@/modules/agenda/domain/occurrences";
 import { viewRange } from "@/modules/agenda/domain/range";
 import { PlanCard } from "@/modules/planning/components/plan-card";
-import { getAgendaData, getUpcomingExams } from "@/modules/agenda/server/queries";
+import { getAgendaData, getEventChecks, getUpcomingExams } from "@/modules/agenda/server/queries";
 import { viewParamsSchema } from "@/modules/agenda/schemas";
 import { requireUser } from "@/lib/auth";
 import { getStudyStats } from "@/modules/focus/server/stats";
@@ -48,11 +51,12 @@ export default async function AgendaPage({
   const fetched = params.vue === "jour" ? week : { from, to };
 
   // The statistics and the streak are extras: when they fail the page still shows the agenda.
-  const [data, upcoming, stats, gamification] = await Promise.all([
+  const [data, upcoming, stats, gamification, checks] = await Promise.all([
     getAgendaData(fetched.from, fetched.to),
     params.vue === "jour" ? Promise.resolve([]) : getUpcomingExams(today, 3),
     params.vue === "jour" ? Promise.resolve(null) : getStudyStats().catch(() => null),
     params.vue === "mois" ? getMyGamification().catch(() => null) : Promise.resolve(null),
+    params.vue === "mois" ? Promise.resolve(new Set<string>()) : getEventChecks(fetched.from, fetched.to),
   ]);
   const byDay = expandRange(data.events, data.exams, fetched.from, fetched.to);
   const events = new Map(data.events.map((e) => [e.id, e]));
@@ -107,9 +111,15 @@ export default async function AgendaPage({
                 byDay={byDay}
                 subjects={data.subjects}
                 slots={slots}
+                checks={checks}
               />
             </div>
-            <div className="max-sm:order-4">
+            <div className="space-y-3 max-sm:order-4">
+              <Button asChild variant="outline" className="min-h-11 rounded-full px-4 text-[13px]">
+                <Link href={`?vue=jour&date=${today}`}>
+                  <CheckCheck aria-hidden /> Valider mes cours
+                </Link>
+              </Button>
               <AgendaSoonRow />
             </div>
           </div>
@@ -144,6 +154,7 @@ export default async function AgendaPage({
               conflicts={findConflicts(byDay.get(date) ?? [])}
               events={events}
               subjects={data.subjects}
+              checks={checks}
             />
             {date >= today && <DayCardsMock />}
           </div>

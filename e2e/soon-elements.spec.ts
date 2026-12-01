@@ -13,7 +13,7 @@ test("agenda: the unbuilt elements are marked and off, the back arrow is real", 
   await page.goto("/agenda?vue=semaine");
   const row = page.getByRole("region", { name: "Bientôt dans l'emploi du temps" });
   await expect(row).toContainText("Bientôt");
-  for (const name of [/Synchroniser mon ENT/, /Valider mes cours/, /Réviser avec un binôme/]) {
+  for (const name of [/Synchroniser mon ENT/, /Réviser avec un binôme/]) {
     await expect(row.getByRole("button", { name })).toBeDisabled();
   }
   await expect(page.getByRole("group", { name: /Binôme \(exemple/ })).toContainText("Données d'exemple");
