@@ -38,6 +38,13 @@ test.describe("landing page", () => {
     await expect(page).toHaveURL(/\/demo$/);
   });
 
+  test("has a descriptive title and the hero links to the public calculator", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle("Revio : calcule ta moyenne et la note à viser");
+    await page.getByRole("link", { name: "Calculer ma note à viser, sans compte" }).click();
+    await expect(page).toHaveURL(/\/calculateur\/note-a-viser$/);
+  });
+
   test("FAQ answers open with the keyboard", async ({ page }) => {
     await page.goto("/");
     const first = page.locator("details").first();

@@ -38,6 +38,14 @@ export function Hero() {
               <Link href="/demo">Explorer la démo</Link>
             </Button>
           </div>
+          <p>
+            <Link
+              href="/calculateur/note-a-viser"
+              className="inline-flex min-h-11 items-center rounded-md px-1 text-sm font-semibold text-brand-text underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              Calculer ma note à viser, sans compte
+            </Link>
+          </p>
           <p className="text-sm text-muted-foreground">
             Version de démonstration, en cours de construction. Aucun paiement n&apos;est demandé.
           </p>
