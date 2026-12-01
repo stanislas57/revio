@@ -73,6 +73,12 @@ export default function TargetGradeCalculatorPage() {
             Pour atteindre 12 avec un contrôle de coefficient 2, il faut une note <em>n</em> telle que (8 + 11
             × 2 + <em>n</em> × 2) ÷ 5 = 12, soit <strong>15/20</strong>.
           </p>
+          <Link
+            href="/guides/calculer-moyenne-coefficients"
+            className="inline-flex min-h-11 items-center rounded-md font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            Comment calculer sa moyenne avec des coefficients
+          </Link>
         </section>
 
         <section className="space-y-4" aria-labelledby="faq">
