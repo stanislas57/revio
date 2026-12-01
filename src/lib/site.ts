@@ -12,4 +12,8 @@ export function siteUrl(): URL {
 }
 
 /** Public pages meant to be indexed by search engines. */
-export const PUBLIC_PAGES = ["/", "/calculateur/note-a-viser"] as const;
+export const PUBLIC_PAGES = [
+  "/",
+  "/calculateur/note-a-viser",
+  "/guides/calculer-moyenne-coefficients",
+] as const;
