@@ -30,7 +30,7 @@ test("an exam starts at 0 % and a Focus session in its subject raises it", async
     .getByRole("group", { name: "Matière" })
     .getByRole("radio", { name: /^Maths/ })
     .check({ force: true });
-  await page.getByRole("button", { name: "Démarrer" }).click();
+  await page.getByRole("button", { name: /^Lancer/ }).click();
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog).toBeVisible();
   const advanced = await fetch(`${FAKE_URL}/__test/advance-clock`, {
