@@ -12,10 +12,18 @@ async function openInvite(page: Page, code: string) {
     .toBe(true);
 }
 
+/** Some browsers (Chrome on macOS) have a system share sheet: remove it to get the window with the choices. */
+async function withoutShareSheet(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+  });
+}
+
 test.describe("invite a friend: one button, then the sharing choices (D-52)", () => {
   test("the page has one button only; the choices, the link and the QR code appear after the click", async ({
     page,
   }) => {
+    await withoutShareSheet(page);
     const username = await newAccount(page, "inv");
     await page.goto("/social");
 
@@ -58,6 +66,7 @@ test.describe("invite a friend: one button, then the sharing choices (D-52)", ()
   }) => {
     const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
     const page = await context.newPage();
+    await withoutShareSheet(page);
     const username = await newAccount(page, "invcopy");
     await page.goto("/social");
     await page.getByRole("button", { name: "Inviter un ami" }).click();
@@ -83,6 +92,7 @@ test.describe("invite a friend: one button, then the sharing choices (D-52)", ()
         configurable: true,
       });
     });
+    await withoutShareSheet(page);
     const username = await newAccount(page, "invdeny");
     await page.goto("/social");
     await page.getByRole("button", { name: "Inviter un ami" }).click();
