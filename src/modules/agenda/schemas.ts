@@ -75,3 +75,11 @@ export const viewParamsSchema = z.object({
   vue: z.enum(VIEWS).catch("semaine"),
   date: isoDate.optional().catch(undefined),
 });
+
+/** One occurrence of one event, and whether the person validates it. */
+export const eventCheckSchema = z.object({
+  eventId: z.uuid({ error: "Identifiant invalide." }),
+  date: isoDate,
+  checked: z.boolean(),
+});
+export type EventCheckInput = z.input<typeof eventCheckSchema>;
