@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SIGNUP_PATH } from "@/lib/routes";
 import { RevioLogo } from "@/components/revio/logo";
 import { Button } from "@/components/ui/button";
 import { PublicTargetCalculator } from "@/modules/academic/components/public-target-calculator";
@@ -97,7 +98,7 @@ export default function TargetGradeCalculatorPage() {
             note.
           </p>
           <Button asChild className="min-h-11">
-            <Link href="/connexion">Créer un compte</Link>
+            <Link href={SIGNUP_PATH}>Créer un compte</Link>
           </Button>
         </section>
       </main>

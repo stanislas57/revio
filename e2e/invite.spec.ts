@@ -149,7 +149,10 @@ test.describe("opening an invitation link", () => {
     const bob = await (await browser.newContext()).newPage();
     await openInvite(bob, aliceName);
     await expect(bob.getByRole("heading", { level: 1 })).toContainText("Un ami t'invite");
-    await expect(bob.getByRole("link", { name: "Rejoindre Revio" })).toHaveAttribute("href", "/connexion");
+    await expect(bob.getByRole("link", { name: "Rejoindre Revio" })).toHaveAttribute(
+      "href",
+      "/connexion?mode=inscription",
+    );
     const bobName = await newAccount(bob, "bob"); // sign-up, username, onboarding skipped
     await expect(bob.getByText("Demande d'ami envoyée")).toBeVisible();
     // Sent only once: the invitation is forgotten.

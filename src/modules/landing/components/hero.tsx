@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { SIGNUP_PATH } from "@/lib/routes";
 import { Button } from "@/components/ui/button";
 import { TargetDemo } from "./target-demo";
 
@@ -30,7 +31,7 @@ export function Hero() {
           </p>
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="min-h-11 w-full sm:w-auto">
-              <Link href="/connexion">
+              <Link href={SIGNUP_PATH}>
                 Rejoindre la bêta <ArrowUpRight aria-hidden />
               </Link>
             </Button>

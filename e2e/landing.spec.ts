@@ -78,7 +78,10 @@ test.describe("landing hero", () => {
       /Calcule ta moyenne\.\s*Sache quelle note viser\./,
     );
     await expect(hero).toContainText("réussir ton année");
-    await expect(hero.getByRole("link", { name: "Rejoindre la bêta" })).toHaveAttribute("href", "/connexion");
+    await expect(hero.getByRole("link", { name: "Rejoindre la bêta" })).toHaveAttribute(
+      "href",
+      "/connexion?mode=inscription",
+    );
     await expect(hero.getByRole("link", { name: "Explorer la démo" })).toHaveAttribute("href", "/demo");
     await expect(page.getByRole("list", { name: "La boucle de Revio" }).getByRole("listitem")).toHaveText([
       // The ✦ separators are decorative (aria-hidden) but part of the text content.
@@ -239,13 +242,13 @@ test.describe("landing hero", () => {
     await expect(preview).toContainText("Objectif du jour atteint : +50 XP");
   });
 
-  test("Rejoindre la bêta, Accès bêta and Se connecter lead to the login page", async ({ page }) => {
+  test("Rejoindre la bêta and Accès bêta open sign-up, Se connecter opens sign-in", async ({ page }) => {
     await page.goto("/");
     for (const name of ["Rejoindre la bêta", "Se connecter", "Accès bêta"]) {
       const links = page.getByRole("link", { name });
       expect(await links.count(), name).toBeGreaterThan(0);
       for (const href of await links.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
-        expect(href, name).toBe("/connexion");
+        expect(href, name).toBe(name === "Se connecter" ? "/connexion" : "/connexion?mode=inscription");
       }
     }
   });
