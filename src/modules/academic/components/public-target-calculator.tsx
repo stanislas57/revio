@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +17,16 @@ const initialRows = (): Row[] => [
   { key: 0, value: "8", max: "20", coef: "1" },
   { key: 1, value: "11", max: "20", coef: "2" },
 ];
+
+/** Upper bound for a scale or a coefficient: far above real use, and keeps the arithmetic finite. */
+const MAX_INPUT = 1000;
+
+function inputError(maxValue: number, coefficient: number): string | null {
+  if (!(maxValue > 0 && maxValue <= MAX_INPUT)) return `le barème doit être entre 0 (exclu) et ${MAX_INPUT}.`;
+  if (!(coefficient >= 0 && coefficient <= MAX_INPUT))
+    return `le coefficient doit être entre 0 et ${MAX_INPUT}.`;
+  return null;
+}
 
 /**
  * "Quelle note viser ?" for visitors without an account. Everything stays in the browser:
@@ -36,7 +47,9 @@ export function PublicTargetCalculator() {
       const coefficient = parseDecimal(row.coef);
       if ([value, maxValue, coefficient].some(Number.isNaN))
         return { error: `Note ${i + 1} : renseigne des nombres (ex. 12 ou 12,5).` } as const;
-      if (maxValue <= 0 || coefficient < 0 || value < 0 || value > maxValue)
+      const invalid = inputError(maxValue, coefficient);
+      if (invalid) return { error: `Note ${i + 1} : ${invalid}` } as const;
+      if (value < 0 || value > maxValue)
         return { error: `Note ${i + 1} : la note doit être entre 0 et le barème.` } as const;
       grades.push({ value, maxValue, coefficient });
     }
@@ -46,18 +59,32 @@ export function PublicTargetCalculator() {
     if ([goal, maxValue, coefficient].some(Number.isNaN))
       return { error: "Renseigne l'objectif et la prochaine note avec des nombres." } as const;
     if (goal < 0 || goal > 20) return { error: "L'objectif doit être entre 0 et 20." } as const;
-    if (maxValue <= 0 || coefficient < 0)
-      return { error: "Prochaine note : barème > 0 et coefficient ≥ 0." } as const;
-    return { ...calculateTargetGrade(grades, { maxValue, coefficient }, goal), goal, maxValue } as const;
+    const invalid = inputError(maxValue, coefficient);
+    if (invalid) return { error: `Prochaine note : ${invalid}` } as const;
+    return {
+      ...calculateTargetGrade(grades, { maxValue, coefficient }, goal),
+      goal,
+      maxValue,
+      count: grades.length,
+    } as const;
   }, [rows, target, next]);
 
   const updateRow = (key: number, field: "value" | "max" | "coef", value: string) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
 
+  const list = useRef<HTMLFieldSetElement>(null);
+  const removeRow = (key: number, index: number) => {
+    flushSync(() => setRows((rs) => rs.filter((r) => r.key !== key)));
+    // The focused button is gone: move to the row that took its place, else to "Ajouter une note".
+    const items = list.current?.querySelectorAll("li");
+    const target = items?.[Math.min(index, items.length - 1)]?.querySelector("input");
+    (target ?? list.current?.querySelector<HTMLButtonElement>(":scope > button"))?.focus();
+  };
+
   return (
     <Card>
       <CardContent className="space-y-6">
-        <fieldset className="space-y-2">
+        <fieldset ref={list} className="space-y-2">
           <legend className="text-sm font-medium">Tes notes actuelles</legend>
           <div
             aria-hidden
@@ -95,7 +122,7 @@ export function PublicTargetCalculator() {
                   size="icon"
                   className="size-11"
                   aria-label={`Retirer la note ${i + 1}`}
-                  onClick={() => setRows((rs) => rs.filter((r) => r.key !== row.key))}
+                  onClick={() => removeRow(row.key, i)}
                 >
                   <X aria-hidden />
                 </Button>
@@ -148,7 +175,9 @@ export function PublicTargetCalculator() {
             <>
               <p className="text-sm text-muted-foreground">
                 {outcome.current === null
-                  ? "Pas encore de note : le prochain contrôle fera toute la moyenne."
+                  ? outcome.count === 0
+                    ? "Pas encore de note : le prochain contrôle fera toute la moyenne."
+                    : "Tes notes ont toutes un coefficient 0 : elles ne comptent pas dans la moyenne."
                   : `Moyenne actuelle : ${formatAverage(outcome.current)}/20`}
               </p>
               <p className="text-lg">
@@ -168,7 +197,8 @@ export function PublicTargetCalculator() {
                 ) : outcome.result.status === "impossible" ? (
                   <>
                     Pas atteignable avec ce seul contrôle : même avec la note maximale, ta moyenne serait de{" "}
-                    {formatAverage(outcome.result.best)}.
+                    {/* Rounded down: "14,00" would contradict an unreachable 14. */}
+                    {formatAverage(Math.floor(outcome.result.best * 100 + 1e-9) / 100)}.
                   </>
                 ) : (
                   <>Ce contrôle ne changera pas ta moyenne (coefficient nul).</>

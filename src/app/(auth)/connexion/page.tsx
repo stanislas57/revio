@@ -20,7 +20,11 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
         Calcule ta moyenne et sache quelle note viser au prochain contrôle.
       </p>
       {configured ? (
-        <AuthForm next={next} resetEnabled={isPasswordResetEnabled(process.env.PASSWORD_RESET_ENABLED)} />
+        <AuthForm
+          next={next}
+          initialMode={params.mode === "inscription" ? "signup" : "signin"}
+          resetEnabled={isPasswordResetEnabled(process.env.PASSWORD_RESET_ENABLED)}
+        />
       ) : (
         <p role="alert" className="max-w-sm text-center text-sm text-muted-foreground">
           Supabase n&apos;est pas encore configuré sur cet environnement. Voir README, section « Configurer

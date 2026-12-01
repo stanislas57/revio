@@ -41,7 +41,7 @@ export default function DemoPage() {
         <h2 id="demo-focus" className="text-xl font-semibold">
           Focus : fin de séance
         </h2>
-        <SessionSummary result={FIXTURE_SESSION_RESULT} />
+        <SessionSummary result={FIXTURE_SESSION_RESULT} showActions={false} />
       </section>
 
       <section className="space-y-4" aria-labelledby="demo-social">

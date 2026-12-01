@@ -15,7 +15,7 @@ const QUESTIONS = [
   },
   {
     q: "Les moyennes calculées sont-elles officielles ?",
-    a: "Non. Revio applique une convention simple et commune (notes ramenées sur 20, pondérées par les coefficients). Les règles réelles varient selon les établissements : compense toujours avec le règlement de ta formation.",
+    a: "Non. Revio applique une convention simple et commune (notes ramenées sur 20, pondérées par les coefficients). Les règles réelles varient selon les établissements : compare toujours avec le règlement de ta formation.",
   },
   {
     q: "Comment gagne-t-on des XP et une série ?",

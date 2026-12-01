@@ -11,7 +11,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [
         ...PROTECTED_PREFIXES,
-        "/notes",
         "/connexion",
         "/mot-de-passe-oublie",
         "/nouveau-mot-de-passe",

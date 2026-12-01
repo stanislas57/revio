@@ -11,8 +11,16 @@ import { passwordIssues } from "@/modules/profile/domain/password-policy";
 import { FORGOT_PASSWORD_PATH } from "@/modules/profile/domain/password-reset";
 import { signIn, signUp } from "@/modules/profile/server/auth-actions";
 
-export function AuthForm({ next, resetEnabled }: { next?: string; resetEnabled: boolean }) {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+export function AuthForm({
+  next,
+  initialMode = "signin",
+  resetEnabled,
+}: {
+  next?: string;
+  initialMode?: "signin" | "signup";
+  resetEnabled: boolean;
+}) {
+  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [signInState, signInAction, signInPending] = useActionState(signIn, undefined);

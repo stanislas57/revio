@@ -12,10 +12,18 @@ async function openInvite(page: Page, code: string) {
     .toBe(true);
 }
 
+/** Some browsers (Chrome on macOS) have a system share sheet: remove it to get the window with the choices. */
+async function withoutShareSheet(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+  });
+}
+
 test.describe("invite a friend: one button, then the sharing choices (D-52)", () => {
   test("the page has one button only; the choices, the link and the QR code appear after the click", async ({
     page,
   }) => {
+    await withoutShareSheet(page);
     const username = await newAccount(page, "inv");
     await page.goto("/social");
 
@@ -58,6 +66,7 @@ test.describe("invite a friend: one button, then the sharing choices (D-52)", ()
   }) => {
     const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
     const page = await context.newPage();
+    await withoutShareSheet(page);
     const username = await newAccount(page, "invcopy");
     await page.goto("/social");
     await page.getByRole("button", { name: "Inviter un ami" }).click();
@@ -83,6 +92,7 @@ test.describe("invite a friend: one button, then the sharing choices (D-52)", ()
         configurable: true,
       });
     });
+    await withoutShareSheet(page);
     const username = await newAccount(page, "invdeny");
     await page.goto("/social");
     await page.getByRole("button", { name: "Inviter un ami" }).click();
@@ -149,7 +159,10 @@ test.describe("opening an invitation link", () => {
     const bob = await (await browser.newContext()).newPage();
     await openInvite(bob, aliceName);
     await expect(bob.getByRole("heading", { level: 1 })).toContainText("Un ami t'invite");
-    await expect(bob.getByRole("link", { name: "Rejoindre Revio" })).toHaveAttribute("href", "/connexion");
+    await expect(bob.getByRole("link", { name: "Rejoindre Revio" })).toHaveAttribute(
+      "href",
+      "/connexion?mode=inscription",
+    );
     const bobName = await newAccount(bob, "bob"); // sign-up, username, onboarding skipped
     await expect(bob.getByText("Demande d'ami envoyée")).toBeVisible();
     // Sent only once: the invitation is forgotten.
