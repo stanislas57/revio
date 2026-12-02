@@ -64,7 +64,7 @@ test.describe("links between the screens", () => {
     },
     {
       from: "/social",
-      nav: "Notifications, classement et exemple de profil",
+      nav: "Fiches et exemple de profil",
       link: /^Exemple de profil d'ami/,
       to: /\/social\/amis\//,
       title: "Profil d'un ami",
@@ -76,6 +76,9 @@ test.describe("links between the screens", () => {
     await signUpWithUsername(page);
     for (const c of CASES) {
       await page.goto(c.from);
+      // Secondary tools of Social sit in the fold « Plus » (D-60).
+      if (c.from === "/social" && c.nav === "Fiches et exemple de profil")
+        await page.getByText("Plus : groupes, binôme, fiches").click();
       const link = page.getByRole("navigation", { name: c.nav }).getByRole("link", { name: c.link });
       await expect(link).toBeVisible();
       // Only a destination that still shows sample data is labelled so, before the link is followed.

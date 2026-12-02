@@ -23,12 +23,14 @@ test("propose, accept, fix a meeting, then end the pair", async ({ browser }) =>
   await befriend(a, b, bob);
 
   await a.goto("/social");
+  await a.getByText("Plus : groupes, binôme, fiches").click();
   const mine = a.getByRole("region", { name: "Ton binôme" });
   await mine.getByLabel("Proposer un binôme à un ami").selectOption({ label: `@${bob}` });
   await mine.getByRole("button", { name: "Proposer" }).click();
   await expect(mine.getByText(`Proposition envoyée à @${bob}.`)).toBeVisible();
 
   await b.goto("/social");
+  await b.getByText("Plus : groupes, binôme, fiches").click();
   const theirs = b.getByRole("region", { name: "Ton binôme" });
   await expect(theirs).toContainText("même avec des séances privées");
   await theirs.getByRole("button", { name: "Accepter le binôme" }).click();
@@ -42,6 +44,7 @@ test("propose, accept, fix a meeting, then end the pair", async ({ browser }) =>
   await expect(theirs).toContainText(/Rendez-vous le .+ : Chimie\./);
 
   await a.reload();
+  await a.getByText("Plus : groupes, binôme, fiches").click();
   await expect(mine).toContainText("Chimie");
   await mine.getByText("Rendez-vous et réglages").click();
   a.once("dialog", (d) => void d.accept());

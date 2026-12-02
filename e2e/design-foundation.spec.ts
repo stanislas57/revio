@@ -76,7 +76,7 @@ test.describe("the menu (connected)", () => {
     expect(new Set(radii).size).toBeGreaterThan(1);
     // The entries of the design, the gradient button.
     const nav = panel.getByRole("navigation", { name: "Navigation principale" });
-    await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Social", "Agenda"]);
+    await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Social"]);
     await expect(panel.getByRole("link", { name: "Réviser maintenant" })).toBeVisible();
 
     // The title is on the left of the page, in Space Grotesk, under its own small line.

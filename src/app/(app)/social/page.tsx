@@ -115,6 +115,7 @@ export default async function SocialPage({
         </div>
       ) : (
         <div className="space-y-8">
+          {profile.username && <ShareInvite username={profile.username} />}
           <FriendsStudying friends={live} />
 
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -216,7 +217,6 @@ export default async function SocialPage({
                   initialResults={search?.ok ? search.data : null}
                   initialError={search && !search.ok ? search.error.message : null}
                 />
-                {profile.username && <ShareInvite username={profile.username} />}
                 {outgoing.length > 0 && (
                   <div className="space-y-2 pt-2">
                     <h3 className="text-sm font-bold text-revio-text-readable">Demandes envoyées</h3>
@@ -228,22 +228,6 @@ export default async function SocialPage({
 
             <div className="min-w-0 space-y-5 lg:sticky lg:top-6">
               {league && <LeagueCard league={league} />}
-              {myGroups[0] && <GroupCard group={myGroups[0]} />}
-              <Link
-                href="/social?onglet=groupes"
-                className="flex min-h-11 items-center justify-center rounded-full border bg-card px-4 text-sm font-semibold text-brand-text outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {groupInvites > 0
-                  ? `Invitations à un groupe (${groupInvites})`
-                  : myGroups.length > 0
-                    ? "Voir mes groupes"
-                    : "Créer un groupe"}
-              </Link>
-              <BuddyCard
-                state={buddy}
-                friends={friends.map((f) => f.user)}
-                studyingIds={live.map((f) => f.user.id)}
-              />
               <SectionLinks
                 single
                 label="Notifications, classement et exemple de profil"
@@ -258,12 +242,6 @@ export default async function SocialPage({
                     icon: Bell,
                   },
                   {
-                    href: "/social/fiches",
-                    title: "Fiches",
-                    description: "Écrire une fiche et réviser celles de tes amis.",
-                    icon: BookOpen,
-                  },
-                  {
                     href: "/social/duels",
                     title: "Duels",
                     description: "5 questions d'une fiche, contre un ami.",
@@ -275,16 +253,51 @@ export default async function SocialPage({
                     description: "Tes XP de la semaine, comparés à ceux de tes amis.",
                     icon: Medal,
                   },
-                  {
-                    // Real friends cannot be linked yet: getSocialProfile does not exist (S-09), so only the sample ids resolve.
-                    href: `/social/amis/${FIXTURE_PROFILE_FRIEND.id}`,
-                    title: "Exemple de profil d'ami",
-                    description: "Ce qu'un ami voit de toi : niveau, série, séances partagées.",
-                    icon: UserRound,
-                    mock: true,
-                  },
                 ]}
               />
+              <details id="plus" className="group space-y-5">
+                <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-primary px-4 text-sm font-semibold text-brand-text">
+                  Plus : groupes, binôme, fiches
+                </summary>
+                <div className="space-y-5 pt-5">
+                  {myGroups[0] && <GroupCard group={myGroups[0]} />}
+                  <Link
+                    href="/social?onglet=groupes"
+                    className="flex min-h-11 items-center justify-center rounded-full border bg-card px-4 text-sm font-semibold text-brand-text outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  >
+                    {groupInvites > 0
+                      ? `Invitations à un groupe (${groupInvites})`
+                      : myGroups.length > 0
+                        ? "Voir mes groupes"
+                        : "Créer un groupe"}
+                  </Link>
+                  <BuddyCard
+                    state={buddy}
+                    friends={friends.map((f) => f.user)}
+                    studyingIds={live.map((f) => f.user.id)}
+                  />
+                  <SectionLinks
+                    single
+                    label="Fiches et exemple de profil"
+                    links={[
+                      {
+                        href: "/social/fiches",
+                        title: "Fiches",
+                        description: "Écrire une fiche et réviser celles de tes amis.",
+                        icon: BookOpen,
+                      },
+                      {
+                        // Real friends cannot be linked yet: getSocialProfile does not exist (S-09), so only the sample ids resolve.
+                        href: `/social/amis/${FIXTURE_PROFILE_FRIEND.id}`,
+                        title: "Exemple de profil d'ami",
+                        description: "Ce qu'un ami voit de toi : niveau, série, séances partagées.",
+                        icon: UserRound,
+                        mock: true,
+                      },
+                    ]}
+                  />
+                </div>
+              </details>
             </div>
           </div>
         </div>

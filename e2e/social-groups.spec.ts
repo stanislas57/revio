@@ -34,7 +34,8 @@ test("create a group, invite a friend, add up the week, leave", async ({ browser
 
   await publishSession(b, bob);
   await a.goto("/social");
-  // The first group also sits beside the feed.
+  // The first group also sits beside the feed, in the fold « Plus » (D-60).
+  await a.getByText("Plus : groupes, binôme, fiches").click();
   await expect(a.getByRole("region", { name: "Groupe Prépa bac SES" })).toContainText("30 min / 10 h");
 
   await b.goto("/social?onglet=groupes");

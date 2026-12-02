@@ -69,7 +69,7 @@ test("with no friend, the page opens on a phone, explains what to do and does no
   ).toBe(0);
 });
 
-test("the tabs: Amis is the page, Ma classe says it is not available yet, Groupes opens; the header search finds a friend", async ({
+test("the tabs: Amis is the page, Ma classe is not offered but its address says it is not available yet, Groupes opens; the header search finds a friend", async ({
   browser,
 }) => {
   const a = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
@@ -80,9 +80,9 @@ test("the tabs: Amis is the page, Ma classe says it is not available yet, Groupe
   await a.goto("/social");
   const tabs = a.getByRole("navigation", { name: "Affichage" });
   await expect(tabs.getByRole("link", { name: "Amis" })).toHaveAttribute("aria-current", "page");
-  await tabs.getByRole("link", { name: "Ma classe" }).click();
-  await expect(a).toHaveURL(/onglet=classe/);
-  await expect(tabs.getByRole("link", { name: "Ma classe" })).toHaveAttribute("aria-current", "page");
+  // « Ma classe » is not offered while it is not available (D-60); its address still says so.
+  await expect(tabs.getByRole("link", { name: "Ma classe" })).toHaveCount(0);
+  await a.goto("/social?onglet=classe");
   await expect(a.getByRole("note")).toContainText("Pas encore disponible");
   await tabs.getByRole("link", { name: "Groupes" }).click();
   await expect(a.getByRole("heading", { name: "Créer un groupe" })).toBeVisible();
