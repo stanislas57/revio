@@ -11,7 +11,8 @@ import type { NavItem } from "./mobile-dock";
 /**
  * Horizontal navigation of the "barre en haut" layout: the logo, every entry with its icon and its name, and the
  * account actions. The active entry sits on a soft-purple pill that slides between entries. Under 768 px the
- * entries form their own row that scrolls sideways (the active one is brought into view).
+ * entries form their own row, centred, that scrolls sideways only if it does not fit (the active one is brought
+ * into view).
  */
 export function TopNav({
   items,
@@ -67,7 +68,9 @@ export function TopNav({
           <LayoutGroup id="top-nav">
             <ul
               ref={scroller}
-              className="flex snap-x gap-1 overflow-x-auto px-4 pb-2 md:justify-center md:px-1 md:pb-0"
+              // Centred on a phone too: the auto margins of the first and last entries centre the row when it fits and,
+              // unlike `justify-center`, never push the first entry out of reach when it does not (it scrolls).
+              className="flex snap-x gap-1 overflow-x-auto px-4 pb-2 md:justify-center md:px-1 md:pb-0 max-md:[&>li:first-child]:ml-auto max-md:[&>li:last-child]:mr-auto"
             >
               {items.map(({ href, label, Icon }) => {
                 const active = href === activeHref;

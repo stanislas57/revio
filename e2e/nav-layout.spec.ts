@@ -91,3 +91,22 @@ test("the cards are radios: Space on the focused one switches the layout", async
   await expect(page.getByText("Disposition enregistrée.")).toBeVisible();
   await expect(sidebar).toBeChecked();
 });
+
+test("on mobile the row of entries is centred under the logo bar, on every tab and width", async ({
+  page,
+}) => {
+  await newAccount(page, "navc");
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/accueil", "/notes", "/social", "/focus"]) {
+      await page.goto(path);
+      const gaps = await page.evaluate(() => {
+        const strip = document.querySelector('nav[aria-label="Navigation principale"] ul')!;
+        const links = [...strip.children].map((li) => li.getBoundingClientRect());
+        return { left: links[0]!.left, right: window.innerWidth - links[links.length - 1]!.right };
+      });
+      // The space left of the first entry and right of the last one are the same (within 2 px).
+      expect(Math.abs(gaps.left - gaps.right), `${width} px, ${path}`).toBeLessThanOrEqual(2);
+    }
+  }
+});
