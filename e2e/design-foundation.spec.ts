@@ -40,7 +40,7 @@ test.describe("the menu (connected)", () => {
   test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
   async function chooseSidebar(page: Page) {
-    await page.goto("/profil");
+    await page.goto("/profil#apparence");
     await page
       .getByRole("group", { name: "Disposition du menu" })
       .getByText("Barre latérale à gauche", { exact: true })
