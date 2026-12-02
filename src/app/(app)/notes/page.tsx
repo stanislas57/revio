@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { PeriodToggleMock } from "@/modules/academic/components/soon";
 import { ExamsTimeline } from "@/modules/academic/components/exams-timeline";
 import { NotesHub } from "@/modules/academic/components/notes-hub";
-import { AverageCard, NextExamCard, NotesLinks } from "@/modules/academic/components/notes-hero";
+import { AverageCard, NextExamCard } from "@/modules/academic/components/notes-hero";
+import { NotesActions } from "@/modules/academic/components/notes-actions";
 import { ConventionNote, Priorities } from "@/modules/academic/components/priorities";
 import { SubjectsGridSection } from "@/modules/academic/components/subjects-grid";
 import { SubjectsSection } from "@/modules/academic/components/subjects-section";
@@ -20,17 +21,7 @@ export const metadata: Metadata = { title: "Mes notes" };
 
 export default async function NotesPage() {
   const data = await loadNotesOverview();
-  const {
-    snapshot,
-    dashboard,
-    scenarios,
-    education,
-    settings,
-    trend,
-    minutes,
-    weeklyGoalMinutes,
-    readiness,
-  } = data;
+  const { snapshot, dashboard, education, settings, trend, minutes, readiness } = data;
   const lastGrade = dashboard.activeSubjects
     .flatMap((s) => s.grades.map((g) => g.gradedOn))
     .filter((d): d is string => d !== null)
@@ -85,18 +76,14 @@ export default async function NotesPage() {
         }
       />
 
-      {/* The average first (everywhere); the next exam and the shortcuts join it from 1024 px. */}
-      <section aria-label="Résumé de tes notes" className="grid gap-4 lg:grid-cols-3">
+      {/* The average and the next test (D-60: two blocks), then ONE big button and three short links. */}
+      <section aria-label="Résumé de tes notes" className="grid gap-4 lg:grid-cols-2">
         <AverageCard dashboard={dashboard} trend={trend} />
         <div className="hidden lg:contents">
           <NextExamCard dashboard={dashboard} readiness={readiness} />
-          <NotesLinks
-            scenarioCount={scenarios.length}
-            weeklyGoalMinutes={weeklyGoalMinutes}
-            hasSubjects={dashboard.activeSubjects.length > 0}
-          />
         </div>
       </section>
+      <NotesActions hasSubjects={dashboard.activeSubjects.length > 0} />
 
       {dashboard.activeSubjects.length === 0 ? (
         <SubjectsSection data={data} />
@@ -127,7 +114,14 @@ export default async function NotesPage() {
         </>
       )}
 
-      <TargetForm target={snapshot.targetAverage} />
+      <details className="group [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 font-heading text-sm font-bold">
+          Mon objectif de moyenne
+        </summary>
+        <div className="px-4 pb-4">
+          <TargetForm target={snapshot.targetAverage} />
+        </div>
+      </details>
       <ConventionNote />
     </div>
   );

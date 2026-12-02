@@ -118,7 +118,7 @@ test("Mes notes: the average, the next exam and the way to the other pages", asy
 
   // The links lead to the sub-pages.
   const more = page.getByRole("group", { name: "Aller plus loin" });
-  await more.getByRole("link", { name: /Simulateur/ }).click();
+  await more.getByRole("link", { name: "Quelle note viser ?" }).click();
   await expect(page).toHaveURL(/\/notes\/simulateur$/);
   await page.getByRole("link", { name: "Mes notes", exact: true }).first().click();
   await expect(page).toHaveURL(/\/notes$/);
@@ -199,9 +199,9 @@ test("mobile: the Notes tab, no horizontal scroll, 44 px targets", async ({ page
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
-  // On a phone the page is the average and one tile per screen (the web page shows them all at once).
+  // On a phone the page is the average, one big button and three tiles (the web page shows them all at once).
   const tiles = page.getByRole("list", { name: "Mes notes" }).getByRole("link");
-  await expect(tiles).toHaveCount(6);
+  await expect(tiles).toHaveCount(3);
   const small = await tiles.evaluateAll(
     (els) => els.filter((e) => e.getBoundingClientRect().height < 44).length,
   );

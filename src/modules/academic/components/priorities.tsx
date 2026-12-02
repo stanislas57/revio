@@ -62,7 +62,7 @@ export function Priorities({
   const nextExam = new Map<string, number>();
   for (const e of dashboard.upcomingExams)
     if (e.subjectId && !nextExam.has(e.subjectId)) nextExam.set(e.subjectId, e.inDays);
-  const top = dashboard.priorities.filter((p) => p.needsAttention).slice(0, 4);
+  const top = dashboard.priorities.filter((p) => p.needsAttention).slice(0, 3);
   return (
     <section
       aria-labelledby="priorites"
@@ -90,7 +90,7 @@ export function Priorities({
             : "Aucune matière sous l'objectif : bravo."}
         </p>
       ) : (
-        <ol className={cn(spread ? "grid gap-5 lg:grid-cols-2 xl:grid-cols-4" : "flex flex-col gap-2.5")}>
+        <ol className={cn(spread ? "grid gap-5 lg:grid-cols-3" : "flex flex-col gap-2.5")}>
           {top.map((p, i) => {
             const s = byId.get(p.id);
             const r = RANKS[i]!;

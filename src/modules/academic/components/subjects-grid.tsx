@@ -9,6 +9,9 @@ import { weightedAverage } from "../domain/weighted-average";
 import type { NotesOverview } from "../server/overview";
 import { SubjectsTable } from "./subjects-table";
 
+/** Subjects shown at once; the others are behind « Toutes mes matières » (D-60). */
+const VISIBLE = 4;
+
 /** Backgrounds of the big cards, in the design's order: lilac, blush, outlined, then again. */
 const TINTS = [
   {
@@ -50,7 +53,7 @@ export function SubjectsGridSection({ data }: { data: NotesOverview }) {
         </span>
       </div>
       <ul className="grid gap-5 lg:grid-cols-2 2xl:grid-cols-3">
-        {dashboard.activeSubjects.map((s, i) => (
+        {dashboard.activeSubjects.slice(0, VISIBLE).map((s, i) => (
           <li key={s.id} className="flex">
             <SubjectBigCard
               subject={s}
@@ -61,6 +64,25 @@ export function SubjectsGridSection({ data }: { data: NotesOverview }) {
           </li>
         ))}
       </ul>
+      {dashboard.activeSubjects.length > VISIBLE && (
+        <details className="space-y-5">
+          <summary className="flex min-h-11 w-fit cursor-pointer items-center rounded-full border-2 border-dashed border-primary px-5 text-sm font-bold text-brand-text">
+            Toutes mes matières ({dashboard.activeSubjects.length})
+          </summary>
+          <ul className="grid gap-5 pt-5 lg:grid-cols-2 2xl:grid-cols-3">
+            {dashboard.activeSubjects.slice(VISIBLE).map((s, i) => (
+              <li key={s.id} className="flex">
+                <SubjectBigCard
+                  subject={s}
+                  index={i + VISIBLE}
+                  overallTarget={snapshot.targetAverage}
+                  work={s.id === toWork}
+                />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {archived.length > 0 && (
         <details className="space-y-3">
           <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">
