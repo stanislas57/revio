@@ -9,7 +9,7 @@ import { weightedAverage } from "../domain/weighted-average";
 import type { NotesOverview } from "../server/overview";
 import { SubjectsTable } from "./subjects-table";
 
-/** Subjects shown at once; the others are behind « Toutes mes matières » (D-60). */
+/** Subjects shown at once; the others are behind « Toutes mes matières » (D-63). */
 const VISIBLE = 4;
 
 /** Backgrounds of the big cards, in the design's order: lilac, blush, outlined, then again. */

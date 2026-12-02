@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 /**
- * One row of the Profil settings list (D-60): a title and a short hint, the form opens on tap. The address
+ * One row of the Profil settings list (D-63): a title and a short hint, the form opens on tap. The address
  * `/profil#<id>` (or the id of anything inside the row, such as `#ecole`) opens the row and scrolls to it, so the
  * links that already point to a setting keep working.
  */

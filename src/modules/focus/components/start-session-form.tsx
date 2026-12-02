@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import type { SubjectRef } from "../domain/session-row";
 import { startSession } from "../server/actions";
 
-/** The three durations shown at once; the others are one tap away (D-60: three choices at a time). */
+/** The three durations shown at once; the others are one tap away (D-63: three choices at a time). */
 const MAIN_DURATIONS = [
   { value: "25", label: "25 min" },
   { value: "45", label: "45 min" },
@@ -110,7 +110,7 @@ function DurationPill({
 }
 
 /**
- * The preparation of a Focus session as ONE short flow (D-60): « Qu'est-ce que tu révises ? » (the subject an exam suggests
+ * The preparation of a Focus session as ONE short flow (D-63): « Qu'est-ce que tu révises ? » (the subject an exam suggests
  * and two others, the rest one tap away), the duration (three choices, two more one tap away) and the big « Lancer » button.
  * Sharing and what does not exist yet (with a friend, in a room, goals, do not disturb, ambiance) are in « Options », closed.
  */

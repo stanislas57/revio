@@ -52,7 +52,7 @@ export default async function FocusPage({
             initialSubjectId={subjects.some((x) => x.id === wanted) ? (wanted ?? "") : ""}
           />
         )}
-        {/* The past sessions are one tap away (D-60): the screen is for starting. */}
+        {/* The past sessions are one tap away (D-63): the screen is for starting. */}
         <details className="group space-y-3 [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             <span id="recent-title">Séances récentes</span>

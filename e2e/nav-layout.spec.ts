@@ -67,7 +67,7 @@ test("on mobile the top bar has four targets that all fit, and replaces the bott
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
   await expect(nav).toHaveCount(1);
   await expect(nav.getByRole("link", { name: "Accueil" })).toBeVisible();
-  // Four targets (D-60) fit in 375 px, without sliding: only the current tab writes its name, the others are icons.
+  // Four targets (D-63) fit in 375 px, without sliding: only the current tab writes its name, the others are icons.
   const strip = nav.getByRole("list");
   expect(await strip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   expect(

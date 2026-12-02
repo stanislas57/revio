@@ -9,7 +9,7 @@ export type NavItem = {
 };
 
 /**
- * The three entries of the menu (Accueil, Notes, Social), each on an existing route (D-60): with the raised "Réviser" button
+ * The three entries of the menu (Accueil, Notes, Social), each on an existing route (D-63): with the raised "Réviser" button
  * (Focus) they are the four targets of the mobile bar, the most a teenager has to choose from. Notes comes right after the
  * home: the average and the grade to aim for are the first use of the app (D-31). The agenda has no entry of its own any more:
  * it is one tap from the home card « Aujourd'hui », from « Réviser » (Planifier) and from a test of Notes, and its address

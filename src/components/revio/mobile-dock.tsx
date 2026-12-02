@@ -18,7 +18,7 @@ export type NavItem = {
 
 /**
  * The bottom bar of the design (mobile): a floating Deep Violet pill with the irregular corners of the design, three
- * entries around the raised violet-to-magenta "Réviser" blob (Focus): four targets in all (D-60). The current entry shows its label
+ * entries around the raised violet-to-magenta "Réviser" blob (Focus): four targets in all (D-63). The current entry shows its label
  * on a lighter violet; the others are icons (their name is still read). Shown under 768 px; the caller places it
  * (`fixed` at the bottom in the app shell).
  */

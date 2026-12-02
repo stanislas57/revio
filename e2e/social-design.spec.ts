@@ -80,7 +80,7 @@ test("the tabs: Amis is the page, Ma classe is not offered but its address says 
   await a.goto("/social");
   const tabs = a.getByRole("navigation", { name: "Affichage" });
   await expect(tabs.getByRole("link", { name: "Amis" })).toHaveAttribute("aria-current", "page");
-  // « Ma classe » is not offered while it is not available (D-60); its address still says so.
+  // « Ma classe » is not offered while it is not available (D-63); its address still says so.
   await expect(tabs.getByRole("link", { name: "Ma classe" })).toHaveCount(0);
   await a.goto("/social?onglet=classe");
   await expect(a.getByRole("note")).toContainText("Pas encore disponible");

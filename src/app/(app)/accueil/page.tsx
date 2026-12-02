@@ -66,7 +66,7 @@ export default async function AccueilPage() {
 
   return (
     <div data-page-background="landing" className="space-y-8">
-      {/* ONE thing to do (D-60): the data of the person turned into the next action, with one big button. */}
+      {/* ONE thing to do (D-63): the data of the person turned into the next action, with one big button. */}
       <div className="pt-4 sm:pt-8">
         <HomeActionCard action={action} name={name ?? ""} />
       </div>

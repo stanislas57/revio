@@ -10,7 +10,7 @@ const ICONS: Record<NextAction["kind"], LucideIcon> = {
 };
 
 /**
- * « Ta prochaine action » (D-60): the one thing the home asks for, as a big gradient card with ONE big button. The data of the
+ * « Ta prochaine action » (D-63): the one thing the home asks for, as a big gradient card with ONE big button. The data of the
  * person (subjects, tests, streak) is already turned into the sentence, in `nextAction`.
  */
 export function HomeActionCard({ action, name }: { action: NextAction; name: string }) {

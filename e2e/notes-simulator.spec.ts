@@ -42,7 +42,7 @@ test("scenarios: proposals are cards computed from the grades; a card opens the 
   await accountWithTwoSubjects(page, "scp");
   // A goal of 14 for the whole average.
   await page.goto("/notes");
-  // The objective is folded (D-60): open it.
+  // The objective is folded (D-63): open it.
   await page.getByText("Mon objectif de moyenne").click();
   await page.getByLabel("Objectif de moyenne (/20)").fill("14");
   await page

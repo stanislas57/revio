@@ -20,7 +20,7 @@ async function advanceClock(minutes: number, username: string) {
 async function startAndAdvance(page: Page) {
   const username = await newAccount(page, "imm");
   await page.goto("/focus");
-  // The start screen preselects 45 min (D-60); these tests are about the free stopwatch, one tap away.
+  // The start screen preselects 45 min (D-63); these tests are about the free stopwatch, one tap away.
   await page.getByText("Autre durée").click();
   await page.getByText("Chrono libre", { exact: true }).click();
   await page.getByRole("button", { name: /^Lancer/ }).click();

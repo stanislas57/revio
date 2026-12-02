@@ -61,7 +61,7 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
 
   // Overall target and dashboard gap (« Mes notes »).
   await page.goto("/notes");
-  // The objective is folded (D-60): open it.
+  // The objective is folded (D-63): open it.
   await page.getByText("Mon objectif de moyenne").click();
   await page.getByLabel("Objectif de moyenne (/20)").fill("14");
   await page

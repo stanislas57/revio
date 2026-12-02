@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Clock, GitBranch, Plus, Target } from "lucide-react";
 
 /**
- * « Mes notes » asks for ONE thing (D-60): « Quelle note viser ? », the simulator, as the big button; the other ways on are
+ * « Mes notes » asks for ONE thing (D-63): « Quelle note viser ? », the simulator, as the big button; the other ways on are
  * three short links under it. The scenarios are saved from the simulator, and « Ajouter » leads to the one page that adds or
  * imports subjects.
  */

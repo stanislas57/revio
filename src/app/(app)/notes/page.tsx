@@ -76,7 +76,7 @@ export default async function NotesPage() {
         }
       />
 
-      {/* The average and the next test (D-60: two blocks), then ONE big button and three short links. */}
+      {/* The average and the next test (D-63: two blocks), then ONE big button and three short links. */}
       <section aria-label="Résumé de tes notes" className="grid gap-4 lg:grid-cols-2">
         <AverageCard dashboard={dashboard} trend={trend} />
         <div className="hidden lg:contents">

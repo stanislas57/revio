@@ -1,5 +1,5 @@
 /**
- * « Ta prochaine action » of the home (D-60): the data of the person turned into ONE thing to do, in few words (ten at most
+ * « Ta prochaine action » of the home (D-63): the data of the person turned into ONE thing to do, in few words (ten at most
  * per line, in « tu »). The rules, in order: no subject yet, a test within three days, a streak to keep, else a focus.
  */
 

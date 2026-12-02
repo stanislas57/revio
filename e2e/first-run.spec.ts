@@ -35,7 +35,7 @@ test.describe("first run", () => {
   test("Focus: no session yet, the button leads to the start form", async ({ page }) => {
     await newAccount(page);
     await page.goto("/focus");
-    // The past sessions are folded (D-60): open them to see that there is none yet.
+    // The past sessions are folded (D-63): open them to see that there is none yet.
     await page.getByText("Séances récentes").click();
     await expect(page.getByText("Aucune séance pour l'instant")).toBeVisible();
     await page.getByRole("link", { name: "Lance ta première séance" }).click();
@@ -59,7 +59,7 @@ test.describe("first run", () => {
     await newAccount(page);
     await page.goto("/profil");
     await expect(page.getByText("Ta progression démarre avec ta première séance")).toBeVisible();
-    // No made-up figure: the figures tiles are not on Profil any more (D-60), the page only invites to start.
+    // No made-up figure: the figures tiles are not on Profil any more (D-63), the page only invites to start.
 
     await page.getByRole("link", { name: "Lance ta première séance" }).click();
     await expect(page).toHaveURL(/\/focus$/);

@@ -139,7 +139,7 @@ export const DEMO_NAV: NavItem[] = [
   { href: "/design-system#binome", label: "Salles d'étude", Icon: Layers },
   { href: "/design-system#xp", label: "Progression", Icon: Award },
 ];
-/** The mobile bar has three tabs around the raised « Réviser » button (D-60). */
+/** The mobile bar has three tabs around the raised « Réviser » button (D-63). */
 export const DEMO_DOCK = DEMO_NAV.filter((i) =>
   ["Accueil", "Fil social", "Mes fiches"].includes(i.label),
 ) as [NavItem, NavItem, NavItem];

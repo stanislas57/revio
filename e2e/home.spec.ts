@@ -8,7 +8,7 @@ test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 test("home: the landing's title, then organic cards that lead to their pages", async ({ page }) => {
   const username = await newAccount(page, "home");
   await page.goto("/accueil");
-  // ONE thing to do (D-60): a new account has no subject, so the action is to add one.
+  // ONE thing to do (D-63): a new account has no subject, so the action is to add one.
   const action = page.getByRole("region", { name: "Ajoute ta première matière" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ajoute ta première matière");
   await expect(action.getByText("Ta prochaine action")).toBeVisible();

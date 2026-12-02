@@ -64,7 +64,7 @@ export function ShellSidebar({
   );
 }
 
-/** Mobile (< md): the bottom bar, three tabs and the raised "Réviser" button (Focus) among them: four targets (D-60). */
+/** Mobile (< md): the bottom bar, three tabs and the raised "Réviser" button (Focus) among them: four targets (D-63). */
 export function ShellDock() {
   const pathname = usePathname();
   return (

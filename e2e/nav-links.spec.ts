@@ -76,7 +76,7 @@ test.describe("links between the screens", () => {
     await signUpWithUsername(page);
     for (const c of CASES) {
       await page.goto(c.from);
-      // Secondary tools of Social sit in the fold « Plus » (D-60).
+      // Secondary tools of Social sit in the fold « Plus » (D-63).
       if (c.from === "/social" && c.nav === "Fiches et exemple de profil")
         await page.getByText("Plus : groupes, binôme, fiches").click();
       const link = page.getByRole("navigation", { name: c.nav }).getByRole("link", { name: c.link });

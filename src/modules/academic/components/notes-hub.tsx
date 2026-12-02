@@ -6,7 +6,7 @@ import type { NotesOverview } from "../server/overview";
 
 type Tile = { href: string; Icon: LucideIcon; title: string; hint: string; tone: string; radius: string };
 
-/** The phone's « Mes notes »: three tiles, one per screen (D-60; the web page shows them all at once instead). */
+/** The phone's « Mes notes »: three tiles, one per screen (D-63; the web page shows them all at once instead). */
 export function NotesHub({ data }: { data: NotesOverview }) {
   const { dashboard } = data;
   const subjects = dashboard.activeSubjects.length;
