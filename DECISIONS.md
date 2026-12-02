@@ -600,3 +600,10 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Agenda sur téléphone** : les lignes « Bientôt » (exemples, rien d'enregistré) sont masquées sur petit écran.
 - Rien n'est supprimé côté serveur : aucune route, aucune table, aucune migration. Seules des entrées de menu et des blocs d'écran sont retirés, pliés ou déplacés.
 - Limite connue : l'Agenda n'ouvre pas encore par défaut sur « Aujourd'hui » sur téléphone (la vue par défaut ne dépend pas de la taille d'écran).
+
+### D-64 — Déroulants organiques : peu d'éléments visibles, le reste à un geste (demandé par Charles)
+
+- **Composant partagé** `src/components/revio/organic-dropdown.tsx` (`OrganicDropdown`) : un vrai bouton aux coins irréguliers (`chipRadius`), `aria-expanded`, `aria-controls`, 44 px au moins, clavier (Entrée, Espace). Hauteur animée (`grid-template-rows` 0fr → 1fr) ; fermé, le contenu est `visibility: hidden` (rien n'y reçoit le focus). `prefers-reduced-motion` et `html[data-motion="reduce"]` coupent l'animation. Changement minimal d'un dossier partagé : un seul fichier ajouté, aucun fichier existant de `src/components` ni `src/lib` modifié.
+- **Notes** (module `academic`, Stan) : 3 matières avec leur moyenne et leurs 3 dernières notes ; « Toutes mes matières (N) » pour les autres ; dans une matière, « Voir toutes les notes (N) » quand elle a plus de 3 notes. **Aucun déroulant** à 3 matières ou moins, ni à 3 notes ou moins. Aucune nouvelle lecture : les notes étaient déjà chargées avec les matières (`loadNotesOverview`). Les notes et matières restent privées ; la moyenne reste une **convention Revio**.
+- **Focus** : 3 matières en petits carrés, « Toutes mes matières (N) » avec un champ de recherche (casse et accents ignorés, logique pure dans `src/modules/focus/domain/subject-search.ts`, testée). Aucun résultat : message gentil. La matière choisie reste visible et sélectionnée. Pendant une recherche, les carrés s'effacent (inertes) pour qu'aucune matière ne soit proposée deux fois. Les matières restent des radios natifs.
+- Aucune table, aucune migration, aucune route.
