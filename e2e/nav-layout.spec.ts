@@ -59,7 +59,7 @@ test("the layout switches at once, is saved on the account and survives a reload
   await expect(page.getByRole("complementary")).toBeVisible();
 });
 
-test("on mobile the top bar scrolls sideways and replaces the bottom bar", async ({ page }) => {
+test("on mobile the top bar has four targets that all fit, and replaces the bottom bar", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await newAccount(page, "navm");
   await page.goto("/profil");
@@ -67,13 +67,13 @@ test("on mobile the top bar scrolls sideways and replaces the bottom bar", async
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
   await expect(nav).toHaveCount(1);
   await expect(nav.getByRole("link", { name: "Accueil" })).toBeVisible();
-  // Five entries do not fit in 375 px: the strip scrolls, the page itself does not.
+  // Four targets (D-60) fit in 375 px, without sliding: only the current tab writes its name, the others are icons.
   const strip = nav.getByRole("list");
-  expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(await strip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
-  await nav.getByRole("link", { name: "Réviser" }).scrollIntoViewIfNeeded();
+  await expect(nav.getByRole("link", { name: "Réviser" })).toBeInViewport({ ratio: 1 });
   // Targets stay at least 44 px high.
   const small = await nav
     .getByRole("link")
