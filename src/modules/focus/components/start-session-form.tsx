@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, BellOff, ChevronDown, Lightbulb, Users, Volume2, Zap } from "lucide-react";
+import { Ban, BellOff, ChevronDown, Lightbulb, Search, Users, Volume2, Zap } from "lucide-react";
+import { OrganicDropdown } from "@/components/revio/organic-dropdown";
 import { WavyUnderline } from "@/components/revio/wavy-underline";
 import { SoonBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
 import type { SubjectRef } from "../domain/session-row";
+import { filterSubjects, withChosen } from "../domain/subject-search";
 import { startSession } from "../server/actions";
 
 /** The three durations shown at once; the others are one tap away (D-63: three choices at a time). */
@@ -22,8 +24,8 @@ const MORE_DURATIONS = [
 ];
 const ALL_DURATIONS = [...MAIN_DURATIONS, ...MORE_DURATIONS];
 
-/** Subjects shown at once next to « Aucune matière »; the others are behind « Toutes mes matières ». */
-const VISIBLE_SUBJECTS = 2;
+/** Subjects shown at once next to « Aucune matière »; the others, and the search, are behind « Toutes mes matières (N) » (D-64). */
+const VISIBLE_SUBJECTS = 3;
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const CHIP = "[border-radius:22px_16px_20px_18px/18px_22px_16px_20px]";
@@ -77,6 +79,138 @@ function SubjectSquare({
         </span>
       </span>
     </label>
+  );
+}
+
+/**
+ * One subject as a row of the dropdown: a native radio in a label (its own group: the squares can show the same subject
+ * while a search is typed, and two radios of one group cannot both be checked), text of 16 px, at least 44 px high. The colour dot never replaces the name.
+ */
+function SubjectRow({
+  subject,
+  checked,
+  onChange,
+  pinned = false,
+}: {
+  subject: SubjectRef;
+  checked: boolean;
+  onChange: () => void;
+  pinned?: boolean;
+}) {
+  return (
+    <li>
+      <label className="relative block cursor-pointer">
+        <input
+          type="radio"
+          name="subjectIdList"
+          value={subject.id}
+          checked={checked}
+          onChange={onChange}
+          className="peer sr-only"
+        />
+        <span
+          className={cn(
+            "flex min-h-11 items-center gap-3 bg-background px-4 py-2 text-base font-semibold transition-colors",
+            CHIP,
+            "peer-checked:bg-revio-deep peer-checked:text-white",
+            "peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50",
+          )}
+        >
+          <span
+            aria-hidden
+            className="size-3 shrink-0 rounded-full border border-black/10"
+            style={{
+              backgroundColor:
+                subject.color && HEX.test(subject.color) ? subject.color : "var(--revio-lilac)",
+            }}
+          />
+          <span className="min-w-0 [overflow-wrap:anywhere]">{subject.name}</span>
+          {pinned && <span className="ml-auto shrink-0 text-sm font-normal opacity-90">Ta matière</span>}
+        </span>
+      </label>
+    </li>
+  );
+}
+
+/**
+ * The inside of « Toutes mes matières (N) »: a search field (case and accents ignored), then the subjects that are
+ * not already shown as squares, or every match while a search is typed. The chosen subject stays in the list,
+ * selected, even when the search filters it out. Nothing found: a kind message.
+ */
+function SubjectSearchList({
+  subjects,
+  rest,
+  subjectId,
+  onChoose,
+  query,
+  onQueryChange,
+}: {
+  subjects: SubjectRef[];
+  rest: SubjectRef[];
+  subjectId: string;
+  onChoose: (id: string) => void;
+  query: string;
+  onQueryChange: (query: string) => void;
+}) {
+  const inputId = useId();
+  const searching = query.trim() !== "";
+  const results = searching ? filterSubjects(subjects, query) : rest;
+  const { items, pinned } = searching
+    ? withChosen(results, subjects, subjectId)
+    : { items: results, pinned: null };
+  return (
+    <div className="space-y-3">
+      <div>
+        <label htmlFor={inputId} className="mb-1.5 block text-sm font-semibold">
+          Chercher une matière
+        </label>
+        <div className="relative">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-revio-text-readable"
+          />
+          <input
+            id={inputId}
+            type="search"
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter filters nothing more: it must not submit the form and start a session by mistake.
+              if (e.key === "Enter") e.preventDefault();
+            }}
+            autoComplete="off"
+            placeholder="Ex. maths"
+            className={cn(
+              "min-h-11 w-full border bg-background pr-4 pl-12 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              CHIP,
+            )}
+          />
+        </div>
+      </div>
+      {results.length === 0 && (
+        <p role="status" className="px-1 text-base text-revio-text-readable">
+          Aucune matière ne ressemble à « {query.trim()} ». Essaie un autre mot.
+        </p>
+      )}
+      {items.length > 0 && (
+        <ul aria-label="Matières" className="space-y-1.5">
+          {items.map((s) => (
+            <SubjectRow
+              key={s.id}
+              subject={s}
+              checked={subjectId === s.id}
+              onChange={() => onChoose(s.id)}
+              pinned={pinned?.id === s.id}
+            />
+          ))}
+        </ul>
+      )}
+      {searching && results.length > 0 && (
+        <p role="status" className="sr-only">
+          {results.length} matière{results.length > 1 ? "s" : ""} trouvée{results.length > 1 ? "s" : ""}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -138,12 +272,17 @@ export function StartSessionForm({
     ? `Lancer ${ALL_DURATIONS.find((d) => d.value === planned)?.label}`
     : "Lancer le chrono libre";
 
-  // The suggested subject first, then the others; the chosen one is always among the visible ones.
+  // While a search is typed its results list every match, the squares included: the squares step aside (inert) so
+  // that no subject is offered twice.
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
+
+  // The suggested subject first, then the others. A chosen subject that is not among the squares is named on the
+  // closed dropdown (« Choisie : … ») and stays checked inside it.
   const ordered = suggested ? [suggested, ...subjects.filter((s) => s.id !== suggested.id)] : subjects;
-  const chosen = ordered.find((s) => s.id === subjectId);
   const visible = ordered.slice(0, VISIBLE_SUBJECTS);
-  if (chosen && !visible.some((s) => s.id === chosen.id)) visible[VISIBLE_SUBJECTS - 1] = chosen;
-  const hidden = ordered.filter((s) => !visible.some((v) => v.id === s.id));
+  const hidden = ordered.slice(VISIBLE_SUBJECTS);
+  const chosenHidden = hidden.find((s) => s.id === subjectId);
   const moreChosen = MORE_DURATIONS.some((d) => d.value === planned);
 
   const square = (s: SubjectRef) => (
@@ -188,6 +327,17 @@ export function StartSessionForm({
           });
         }}
       >
+        {subjects.length === 0 && (
+          <p className="[border-radius:26px_22px_28px_24px/22px_28px_24px_26px] bg-revio-lilac p-4 text-base">
+            Pas encore de matière : ajoute-en une pour y rattacher tes séances.{" "}
+            <Link
+              href="/notes/ajouter"
+              className="font-semibold text-brand-text underline underline-offset-4"
+            >
+              Ajouter une matière
+            </Link>
+          </p>
+        )}
         {subjects.length > 0 && (
           <fieldset
             className="space-y-3 [border-radius:30px_26px_32px_28px/26px_32px_28px_30px] bg-revio-lilac p-5"
@@ -200,7 +350,14 @@ export function StartSessionForm({
                 Suggéré : {suggestion.text}
               </p>
             )}
-            <div className="grid grid-cols-[repeat(auto-fill,80px)] gap-2">
+            <div
+              inert={searching}
+              aria-hidden={searching || undefined}
+              className={cn(
+                "grid grid-cols-[repeat(auto-fill,80px)] gap-2 transition-opacity",
+                searching && "opacity-50",
+              )}
+            >
               <SubjectSquare
                 value=""
                 name="Aucune matière"
@@ -212,13 +369,20 @@ export function StartSessionForm({
               {visible.map(square)}
             </div>
             {hidden.length > 0 && (
-              <details className="group">
-                <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-sm font-bold text-brand-text outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                  Toutes mes matières{" "}
-                  <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
-                </summary>
-                <div className="grid grid-cols-[repeat(auto-fill,80px)] gap-2 pt-2">{hidden.map(square)}</div>
-              </details>
+              <OrganicDropdown
+                label={`Toutes mes matières (${subjects.length})`}
+                hint={chosenHidden ? `Choisie : ${chosenHidden.name}` : undefined}
+                index={2}
+              >
+                <SubjectSearchList
+                  subjects={ordered}
+                  rest={hidden}
+                  subjectId={subjectId}
+                  onChoose={setSubjectId}
+                  query={query}
+                  onQueryChange={setQuery}
+                />
+              </OrganicDropdown>
             )}
           </fieldset>
         )}
