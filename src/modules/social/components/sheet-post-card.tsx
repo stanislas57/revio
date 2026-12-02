@@ -46,7 +46,7 @@ export function SheetPostCard({
           </span>
         )}
       </header>
-      <div className="flex flex-col gap-1.5 [border-radius:28px_20px_26px_22px/22px_28px_20px_26px] bg-brand-soft [background-image:radial-gradient(circle,var(--revio-dots)_1.2px,transparent_1.6px)] [background-size:14px_14px] px-[22px] py-5">
+      <div className="flex flex-col gap-1.5 [border-radius:28px_20px_26px_22px/22px_28px_20px_26px] bg-revio-lilac [background-image:radial-gradient(circle,color-mix(in_srgb,var(--primary)_30%,transparent)_1.2px,transparent_1.6px)] [background-size:14px_14px] px-[22px] py-5">
         <strong className="font-heading text-2xl leading-tight font-bold break-words">{sheet.title}</strong>
         <span className="text-sm text-revio-text-readable">{sheetSummary(sheet)}</span>
       </div>
