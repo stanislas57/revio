@@ -10,7 +10,7 @@ const TOP = "Barre horizontale en haut";
 test("the layout switches at once, is saved on the account and survives a reload", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await newAccount(page, "navl");
-  await page.goto("/profil");
+  await page.goto("/profil#apparence");
 
   // Default: the top bar, with the two preview cards offered.
   await expect(page.getByRole("complementary")).toHaveCount(0);
@@ -52,7 +52,7 @@ test("the layout switches at once, is saved on the account and survives a reload
   await other.close();
 
   // Back to the sidebar.
-  await page.goto("/profil");
+  await page.goto("/profil#apparence");
   await page.getByRole("group", { name: "Disposition du menu" }).getByText(SIDEBAR, { exact: true }).click();
   await expect(page.getByRole("complementary")).toBeVisible();
   await page.reload();
@@ -62,7 +62,7 @@ test("the layout switches at once, is saved on the account and survives a reload
 test("on mobile the top bar has four targets that all fit, and replaces the bottom bar", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await newAccount(page, "navm");
-  await page.goto("/profil");
+  await page.goto("/profil#apparence");
 
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
   await expect(nav).toHaveCount(1);
@@ -84,7 +84,7 @@ test("on mobile the top bar has four targets that all fit, and replaces the bott
 test("the cards are radios: Space on the focused one switches the layout", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await newAccount(page, "navk");
-  await page.goto("/profil");
+  await page.goto("/profil#apparence");
   const sidebar = page.getByRole("radio", { name: new RegExp(SIDEBAR) });
   await sidebar.focus();
   await page.keyboard.press("Space");

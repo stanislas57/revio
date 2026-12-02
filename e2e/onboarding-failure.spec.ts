@@ -33,7 +33,7 @@ test("a failed read is not « onboarding not done »: the app opens, Mes informa
   await expect(onboarding(page)).toHaveCount(0);
   await expect(appNav(page)).toBeVisible();
 
-  await page.goto("/profil");
+  await page.goto("/profil#mes-informations");
   await expect(page.locator("#mes-informations").getByRole("status")).toContainText(
     "ne sont pas disponibles",
   );

@@ -1,18 +1,15 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SettingsFold } from "./settings-fold";
 import { AccountActions } from "./account-actions";
 import { AUDIENCE_TITLES, groupByAudience, MY_DATA, NOT_COLLECTED } from "../domain/my-data";
 
 /** "Mes données": what is kept, who sees it, and the export / account deletion actions. */
 export function MyData() {
   return (
-    <Card id="mes-donnees" className="scroll-mt-20">
-      <CardHeader>
-        <CardTitle>Mes données</CardTitle>
-        <CardDescription>
-          Ce que Revio garde sur toi et ce que voient les autres, en clair. {NOT_COLLECTED}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <SettingsFold id="mes-donnees" title="Mes données" hint="Ce que Revio garde sur toi">
+      <p className="text-sm text-revio-text-readable">
+        Ce que Revio garde sur toi et ce que voient les autres, en clair. {NOT_COLLECTED}
+      </p>
+      <div className="space-y-6">
         {groupByAudience(MY_DATA).map(({ audience, items }) => (
           <section key={audience} aria-labelledby={`data-${audience}`} className="space-y-2">
             <h3 id={`data-${audience}`} className="text-sm font-semibold">
@@ -35,7 +32,7 @@ export function MyData() {
           </h3>
           <AccountActions />
         </section>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsFold>
   );
 }

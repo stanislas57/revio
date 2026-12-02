@@ -59,8 +59,7 @@ test.describe("first run", () => {
     await newAccount(page);
     await page.goto("/profil");
     await expect(page.getByText("Ta progression démarre avec ta première séance")).toBeVisible();
-    // No made-up figure: everything is zero.
-    await expect(page.getByText("Séances terminées").locator("xpath=following-sibling::dd")).toHaveText("0");
+    // No made-up figure: the figures tiles are not on Profil any more (D-60), the page only invites to start.
 
     await page.getByRole("link", { name: "Lance ta première séance" }).click();
     await expect(page).toHaveURL(/\/focus$/);
