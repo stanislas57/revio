@@ -18,7 +18,7 @@ test("the layout switches at once, is saved on the account and survives a reload
   await expect(group.getByRole("radio", { name: new RegExp(TOP) })).toBeChecked();
   await expect(group.getByRole("radio", { name: new RegExp(SIDEBAR) })).not.toBeChecked();
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
-  await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Social", "Agenda", "Réviser"]);
+  await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Social", "Réviser"]);
   // On the profile no entry is marked (it has none): on Notes, Notes is.
   await expect(nav.locator('a[aria-current="page"]')).toHaveCount(0);
   // Icons and names, in one horizontal line (every entry on the same row).

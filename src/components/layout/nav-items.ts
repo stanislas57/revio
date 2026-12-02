@@ -1,4 +1,4 @@
-import { BarChart3, CalendarDays, Home, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, Home, Users, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   href: string;
@@ -9,10 +9,12 @@ export type NavItem = {
 };
 
 /**
- * The four entries of the menu (Accueil, Notes, Social, Agenda), each on an existing route. Notes comes right
- * after the home: the average and the grade to aim for are the first use of the app (D-31). All four are on the mobile bar too, around the raised "Réviser" button (Focus). The profile, the
- * statistics and the ranking have no entry of their own: the profile is the card of the sidebar (and the avatar
- * of the header), the statistics a link of the profile, the ranking a link of Social.
+ * The three entries of the menu (Accueil, Notes, Social), each on an existing route (D-60): with the raised "Réviser" button
+ * (Focus) they are the four targets of the mobile bar, the most a teenager has to choose from. Notes comes right after the
+ * home: the average and the grade to aim for are the first use of the app (D-31). The agenda has no entry of its own any more:
+ * it is one tap from the home card « Aujourd'hui », from « Réviser » (Planifier) and from a test of Notes, and its address
+ * (`/agenda`) is unchanged. The profile, the statistics and the ranking have no entry either: the profile is the card of the
+ * sidebar (and the avatar of the header), the statistics a link of the profile, the ranking a link of Social.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/accueil", label: "Accueil", icon: Home },
@@ -28,7 +30,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     ],
   },
   { href: "/social", label: "Social", icon: Users },
-  { href: "/agenda", label: "Agenda", icon: CalendarDays },
 ];
 
 /** Where the profile card and the avatar lead. */
