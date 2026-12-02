@@ -3,6 +3,7 @@ import { GraduationCap } from "lucide-react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import type { NotesOverview } from "../server/overview";
+import { SubjectCardList } from "./subjects-grid";
 import { SubjectsTable } from "./subjects-table";
 import { TemplateImport } from "./template-import";
 
@@ -25,7 +26,7 @@ export function SubjectsSection({ data, framed = true }: { data: NotesOverview; 
         {snapshot.subjects.length === 0 && <TemplateImport />}
       </div>
     ) : (
-      <SubjectsTable
+      <SubjectCardList
         subjects={dashboard.activeSubjects}
         overallTarget={snapshot.targetAverage}
         toWork={toWork}

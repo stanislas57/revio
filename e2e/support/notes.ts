@@ -11,7 +11,14 @@ export async function addSubject(page: Page, name: string, coefficient?: string)
   await page.getByRole("button", { name: "Enregistrer la matière" }).click();
   await expect(page.getByLabel("Nom de la matière")).toHaveValue("");
   await page.goto("/notes/matieres");
-  await expect(page.getByRole("link", { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+  // Attached, not visible: from the fourth subject on, a card sits in the closed dropdown « Toutes mes matières ».
+  // (A closed dropdown is hidden from the accessibility tree, so a plain locator is used.)
+  await expect(
+    page
+      .locator("a")
+      .filter({ hasText: new RegExp(`^${name}`) })
+      .first(),
+  ).toBeAttached();
 }
 
 /** Opens the page of a subject (from « Matières et notes ») and returns its card. */

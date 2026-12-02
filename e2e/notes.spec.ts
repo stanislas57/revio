@@ -139,10 +139,13 @@ test("Mes notes on a computer: big subject cards side by side, « À réviser en
   await page.goto("/notes");
 
   const subjects = page.getByRole("region", { name: "Matières et notes" });
-  const maths = await subjects.getByRole("link", { name: /Maths/ }).boundingBox();
-  const philo = await subjects.getByRole("link", { name: /Philosophie/ }).boundingBox();
-  const svt = await subjects.getByRole("link", { name: /SVT/ }).boundingBox();
-  // Two subjects on the same line, the next two on the line below; each card is big.
+  // The card is the list item (the link of the name is stretched over it). Three subjects at once (D-64).
+  const cards = subjects.getByRole("list", { name: "Mes matières" }).getByRole("listitem");
+  await expect(cards).toHaveCount(3);
+  const maths = await cards.nth(0).boundingBox();
+  const philo = await cards.nth(1).boundingBox();
+  const svt = await cards.nth(2).boundingBox();
+  // Two subjects on the same line, the next one on the line below; each card is big.
   expect(Math.abs(maths!.y - philo!.y)).toBeLessThan(2);
   expect(philo!.x).toBeGreaterThan(maths!.x + maths!.width - 1);
   expect(svt!.y).toBeGreaterThan(maths!.y + maths!.height);
