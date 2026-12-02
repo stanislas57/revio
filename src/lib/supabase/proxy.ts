@@ -53,10 +53,20 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (isSignedIn && pathname === LOGIN_PATH) {
-    const url = request.nextUrl.clone();
-    url.pathname = HOME_PATH;
-    url.search = "";
-    return NextResponse.redirect(url);
+    // `getClaims` only reads the token (it can be valid for up to an hour after the account was deleted or the
+    // sessions were closed everywhere), while the protected pages ask the server through `requireUser`. Trusting the
+    // token alone made /connexion send such a person to /accueil and /accueil send them back: a redirect loop.
+    // So the server is asked before leaving the login page; if it refuses, the stale session is dropped here and
+    // the login form opens.
+    const { data: verified } = await supabase.auth.getUser();
+    if (verified.user) {
+      const url = request.nextUrl.clone();
+      url.pathname = HOME_PATH;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+    await supabase.auth.signOut({ scope: "local" });
+    return response;
   }
 
   return response;
