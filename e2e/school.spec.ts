@@ -75,7 +75,8 @@ test("typing a school sends one search, not one per letter", async ({ page }) =>
 test("the home screen shows no personal information block", async ({ page }) => {
   await newAccount(page, "accueil");
   await page.goto("/accueil");
-  await expect(page.getByRole("heading", { level: 1, name: /Calcule ta moyenne/ })).toBeVisible();
+  // The home asks for ONE thing (D-60): a new account has no subject yet.
+  await expect(page.getByRole("heading", { level: 1, name: "Ajoute ta première matière" })).toBeVisible();
   await expect(page.locator("[aria-labelledby=first-run-title]")).toHaveCount(0);
   await expect(page.getByText("Type d'établissement")).toHaveCount(0);
 });

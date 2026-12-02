@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Timer } from "lucide-react";
+import { CalendarDays, ChevronDown, Timer } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,13 @@ import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/f
 
 export const metadata: Metadata = { title: "Focus" };
 
-export default async function FocusPage() {
+export default async function FocusPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const raw = await searchParams;
+  const wanted = Array.isArray(raw.matiere) ? raw.matiere[0] : raw.matiere;
   const [active, recent, subjects, settings, snapshot] = await Promise.all([
     getActiveSession(),
     getRecentSessions(),
@@ -43,28 +49,39 @@ export default async function FocusPage() {
             subjects={subjects}
             defaultShare={settings.shareSessionsByDefault}
             suggestion={suggestion}
+            initialSubjectId={subjects.some((x) => x.id === wanted) ? (wanted ?? "") : ""}
           />
         )}
-        <section className="space-y-3" aria-labelledby="recent-title">
-          <h2 id="recent-title" className="text-lg font-semibold">
-            Séances récentes
-          </h2>
-          {recent.length > 0 ? (
-            <RecentSessions sessions={recent} />
-          ) : (
-            <EmptyState
-              icon={Timer}
-              title="Aucune séance pour l'instant"
-              description="Chaque minute de révision rapporte 1 XP, dès 5 minutes de séance. Tes séances terminées apparaîtront ici."
-            >
-              {!active && (
-                <Button asChild className="min-h-11">
-                  <Link href="#nouvelle-seance">Lance ta première séance</Link>
-                </Button>
-              )}
-            </EmptyState>
-          )}
-        </section>
+        {/* The past sessions are one tap away (D-60): the screen is for starting. */}
+        <details className="group space-y-3 [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <span id="recent-title">Séances récentes</span>
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="px-4 pb-4">
+            {recent.length > 0 ? (
+              <RecentSessions sessions={recent} />
+            ) : (
+              <EmptyState
+                icon={Timer}
+                title="Aucune séance pour l'instant"
+                description="Chaque minute de révision rapporte 1 XP, dès 5 minutes de séance. Tes séances terminées apparaîtront ici."
+              >
+                {!active && (
+                  <Button asChild className="min-h-11">
+                    <Link href="#nouvelle-seance">Lance ta première séance</Link>
+                  </Button>
+                )}
+              </EmptyState>
+            )}
+          </div>
+        </details>
+        <Link
+          href="/agenda"
+          className="mx-auto flex min-h-11 w-fit items-center gap-2 rounded-full px-5 text-sm font-bold text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <CalendarDays className="size-4" aria-hidden /> Planifier mes révisions
+        </Link>
       </div>
     </>
   );
