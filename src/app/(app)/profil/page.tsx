@@ -8,10 +8,8 @@ import { LinkCard } from "@/components/revio/link-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LevelCard } from "@/modules/gamification/components/level-card";
 import { LevelLadder } from "@/modules/gamification/components/level-ladder";
-import { StatTiles } from "@/modules/gamification/components/stat-tiles";
 import { StreakPanel } from "@/modules/gamification/components/streak-panel";
 import { getMyGamification } from "@/modules/gamification/server/queries";
 import { RemindersMock } from "@/modules/profile/components/reminders-mock";
@@ -26,6 +24,7 @@ import { SettingsForm } from "@/modules/profile/components/settings-form";
 import { SETTINGS_MESSAGES } from "@/modules/profile/domain/settings-messages";
 import { getLocale } from "@/modules/profile/server/locale";
 import { getMyProfile, getMySettings } from "@/modules/profile/server/queries";
+import { SettingsFold } from "@/modules/profile/components/settings-fold";
 import { SectionLinks } from "@/modules/social/components/section-links";
 
 export const metadata: Metadata = { title: "Profil" };
@@ -69,10 +68,6 @@ export default async function ProfilPage() {
             </div>
           </EmptyState>
         )}
-        <LinkCard href="/profil/statistiques" label="Voir mes statistiques détaillées">
-          <StatTiles totalMinutes={stats.totalMinutes} sessions={stats.sessionsCount} />
-        </LinkCard>
-
         <SectionLinks
           label="Trophées et statistiques"
           links={[
@@ -91,45 +86,37 @@ export default async function ProfilPage() {
           ]}
         />
 
-        <Card id="niveaux" className="scroll-mt-20">
-          <CardHeader>
-            <CardTitle>Niveaux</CardTitle>
-            <CardDescription>Seuils provisoires, susceptibles d&apos;évoluer.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <LevelLadder currentLevel={stats.level.current.number} />
-          </CardContent>
-        </Card>
+        <SettingsFold id="niveaux" title="Tous les niveaux" hint="Seuils provisoires, susceptibles d'évoluer">
+          <LevelLadder currentLevel={stats.level.current.number} />
+        </SettingsFold>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Mon compte</CardTitle>
-            <CardDescription>
-              <span className="break-all">{profile.email}</span>. Tes notes et matières ne sont jamais
-              visibles par tes amis.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <section aria-labelledby="settings-title" className="space-y-3">
+          <h2 id="settings-title" className="text-xl font-extrabold">
+            Mes réglages
+          </h2>
+
+          <SettingsFold id="mon-compte" title="Mon compte" hint={profile.email}>
+            <p className="text-sm text-revio-text-readable">
+              Tes notes et matières ne sont jamais visibles par tes amis.
+            </p>
             <ProfileForm username={profile.username ?? ""} displayName={profile.displayName} />
-          </CardContent>
-        </Card>
+          </SettingsFold>
 
-        <Card id="mes-informations" className="scroll-mt-20">
-          <CardHeader>
-            <CardTitle>Mes informations</CardTitle>
-            <CardDescription>
-              École, niveau d&apos;études et, si tu le souhaites, ton sexe : demandés à l&apos;inscription,
-              modifiables ici. Visibles par toi seul, jamais par tes amis.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-10">
+          <SettingsFold
+            id="mes-informations"
+            title="Mes informations"
+            hint="École, niveau, sexe (facultatif)"
+          >
+            <p className="text-sm text-revio-text-readable">
+              Demandés à l&apos;inscription, modifiables ici. Visibles par toi seul, jamais par tes amis.
+            </p>
             {education.unavailable ? (
               <p role="status" className="text-sm text-muted-foreground">
                 Tes informations d&apos;études ne sont pas disponibles pour le moment. Rien n&apos;est perdu :
                 réessaie un peu plus tard.
               </p>
             ) : (
-              <>
+              <div className="space-y-10">
                 <section id="ecole" aria-labelledby="ecole-title" className="scroll-mt-20 space-y-4">
                   <h3 id="ecole-title" className="text-xl font-extrabold">
                     Mon école
@@ -137,38 +124,29 @@ export default async function ProfilPage() {
                   <SchoolPicker current={education.school} currentCustomName={education.customSchoolName} />
                 </section>
                 <EducationDetailsForm studyLevel={education.studyLevel} gender={education.gender} />
-              </>
+              </div>
             )}
-          </CardContent>
-        </Card>
+          </SettingsFold>
 
-        <Card id="apparence" className="scroll-mt-20">
-          <CardHeader>
-            <CardTitle>Apparence</CardTitle>
-            <CardDescription>
+          <SettingsFold id="apparence" title="Apparence" hint="Menu et animations">
+            <p className="text-sm text-revio-text-readable">
               Où se trouve le menu (enregistré sur ton compte), et les animations de l&apos;interface (sur cet
               appareil).
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-8">
-            <NavLayoutSwitcher />
-            <MotionToggle />
-          </CardContent>
-        </Card>
+            </p>
+            <div className="space-y-8">
+              <NavLayoutSwitcher />
+              <MotionToggle />
+            </div>
+          </SettingsFold>
 
-        <Card id="reglages" lang={locale} className="scroll-mt-20">
-          <CardHeader>
-            <CardTitle>{m.title}</CardTitle>
-            <CardDescription>{m.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
+          <SettingsFold id="reglages" lang={locale} title={m.title} hint={m.description}>
             <LanguageSelector locale={locale} />
             <SettingsForm settings={settings} locale={locale} />
-          </CardContent>
-        </Card>
+          </SettingsFold>
 
-        <RemindersMock />
-        <MyData />
+          <RemindersMock />
+          <MyData />
+        </section>
       </div>
     </>
   );

@@ -120,7 +120,10 @@ export default async function AgendaPage({
                   <CheckCheck aria-hidden /> Valider mes cours
                 </Link>
               </Button>
-              <AgendaSoonRow />
+              {/* The « Bientôt » rows (samples, nothing saved) are left out on a phone: less to read (D-63). */}
+              <div className="max-sm:hidden">
+                <AgendaSoonRow />
+              </div>
             </div>
           </div>
         )}
@@ -156,7 +159,11 @@ export default async function AgendaPage({
               subjects={data.subjects}
               checks={checks}
             />
-            {date >= today && <DayCardsMock />}
+            {date >= today && (
+              <div className="max-sm:hidden">
+                <DayCardsMock />
+              </div>
+            )}
           </div>
         )}
 

@@ -66,7 +66,7 @@ fond qui porte du texte blanc) utilise `--revio-social-text`. Le texte sur citro
 - **Menu** : sur ordinateur, panneau flottant Violet profond à gauche (logo à anneau, entrées, sous-pages de Notes sur une
   ligne verticale, bouton « Réviser maintenant » en dégradé, puis le profil, la barre d'XP et les actions du compte) ; sur
   mobile, barre flottante Violet profond avec le bouton éclair en relief au milieu. Le menu **en haut** reste le choix par
-  défaut (D-29) et l'ordre est Accueil, Notes, Social, Agenda (D-31) ; la barre latérale se choisit dans Profil > Apparence.
+  défaut (D-29) et l'ordre est Accueil, Notes, Social (D-31, Agenda retiré de la barre par D-63) ; la barre latérale se choisit dans Profil > Apparence.
 
 ## Mode sombre
 

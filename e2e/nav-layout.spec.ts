@@ -10,7 +10,7 @@ const TOP = "Barre horizontale en haut";
 test("the layout switches at once, is saved on the account and survives a reload", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await newAccount(page, "navl");
-  await page.goto("/profil");
+  await page.goto("/profil#apparence");
 
   // Default: the top bar, with the two preview cards offered.
   await expect(page.getByRole("complementary")).toHaveCount(0);
@@ -18,7 +18,7 @@ test("the layout switches at once, is saved on the account and survives a reload
   await expect(group.getByRole("radio", { name: new RegExp(TOP) })).toBeChecked();
   await expect(group.getByRole("radio", { name: new RegExp(SIDEBAR) })).not.toBeChecked();
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
-  await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Social", "Agenda", "Réviser"]);
+  await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Social", "Réviser"]);
   // On the profile no entry is marked (it has none): on Notes, Notes is.
   await expect(nav.locator('a[aria-current="page"]')).toHaveCount(0);
   // Icons and names, in one horizontal line (every entry on the same row).
@@ -52,28 +52,28 @@ test("the layout switches at once, is saved on the account and survives a reload
   await other.close();
 
   // Back to the sidebar.
-  await page.goto("/profil");
+  await page.goto("/profil#apparence");
   await page.getByRole("group", { name: "Disposition du menu" }).getByText(SIDEBAR, { exact: true }).click();
   await expect(page.getByRole("complementary")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("complementary")).toBeVisible();
 });
 
-test("on mobile the top bar scrolls sideways and replaces the bottom bar", async ({ page }) => {
+test("on mobile the top bar has four targets that all fit, and replaces the bottom bar", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await newAccount(page, "navm");
-  await page.goto("/profil");
+  await page.goto("/profil#apparence");
 
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
   await expect(nav).toHaveCount(1);
   await expect(nav.getByRole("link", { name: "Accueil" })).toBeVisible();
-  // Five entries do not fit in 375 px: the strip scrolls, the page itself does not.
+  // Four targets (D-63) fit in 375 px, without sliding: only the current tab writes its name, the others are icons.
   const strip = nav.getByRole("list");
-  expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(await strip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
-  await nav.getByRole("link", { name: "Réviser" }).scrollIntoViewIfNeeded();
+  await expect(nav.getByRole("link", { name: "Réviser" })).toBeInViewport({ ratio: 1 });
   // Targets stay at least 44 px high.
   const small = await nav
     .getByRole("link")
@@ -84,7 +84,7 @@ test("on mobile the top bar scrolls sideways and replaces the bottom bar", async
 test("the cards are radios: Space on the focused one switches the layout", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await newAccount(page, "navk");
-  await page.goto("/profil");
+  await page.goto("/profil#apparence");
   const sidebar = page.getByRole("radio", { name: new RegExp(SIDEBAR) });
   await sidebar.focus();
   await page.keyboard.press("Space");

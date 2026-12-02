@@ -12,9 +12,9 @@ test.describe("'Mes données' (connected)", () => {
 
   test("explains what is kept and who sees it; export and deletion are available", async ({ page }) => {
     await newAccount(page, "priv");
-    await page.goto("/profil");
+    await page.goto("/profil#mes-donnees");
     const section = page.locator("#mes-donnees");
-    await expect(section.getByRole("heading", { name: "Mes données" })).toBeVisible();
+    await expect(section.getByText("Mes données", { exact: true })).toBeVisible();
 
     // Three audiences, widest first.
     await expect(section.getByRole("heading", { level: 3 })).toHaveText([

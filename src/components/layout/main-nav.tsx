@@ -30,7 +30,7 @@ const SIDEBAR_ITEMS: RevioNavItem[] = NAV_ITEMS.map(({ href, label, icon, childr
 }));
 /** The top bar has no central "Réviser" button: Focus is an entry of its own there. */
 const TOP_ITEMS: RevioNavItem[] = [...SIDEBAR_ITEMS, { href: FOCUS, label: "Réviser", Icon: Zap }];
-const MOBILE_ITEMS = SIDEBAR_ITEMS as [RevioNavItem, RevioNavItem, RevioNavItem, RevioNavItem];
+const MOBILE_ITEMS = SIDEBAR_ITEMS as [RevioNavItem, RevioNavItem, RevioNavItem];
 
 /** Desktop (md+): the white sidebar with the "Réviser maintenant" button and the profile card. */
 export function ShellSidebar({
@@ -64,7 +64,7 @@ export function ShellSidebar({
   );
 }
 
-/** Mobile (< md): the bottom bar, four tabs and the raised "Réviser" button (Focus) in the middle. */
+/** Mobile (< md): the bottom bar, three tabs and the raised "Réviser" button (Focus) among them: four targets (D-63). */
 export function ShellDock() {
   const pathname = usePathname();
   return (

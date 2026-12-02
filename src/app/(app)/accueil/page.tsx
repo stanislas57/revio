@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AutoStrip } from "@/components/revio/auto-strip";
-import { ChunkyButton } from "@/components/revio/chunky-button";
+import { HomeActionCard } from "@/modules/academic/components/home-action-card";
 import { HomeNotesCard } from "@/modules/academic/components/home-notes-card";
+import { nextAction } from "@/modules/academic/domain/next-action";
 import { buildDashboard } from "@/modules/academic/domain/dashboard";
 import { HomeUpcomingCard } from "@/modules/agenda/components/home-upcoming-card";
 import { expandRange } from "@/modules/agenda/domain/occurrences";
@@ -51,29 +51,25 @@ export default async function AccueilPage() {
   const name = profile.displayName || profile.username;
   const dashboard = buildDashboard(snapshot);
   const names = new Map(snapshot.subjects.map((s) => [s.id, s.name]));
+  const nextExam = dashboard.upcomingExams[0] ?? null;
+  const action = nextAction({
+    activeSubjects: dashboard.activeSubjects.length,
+    nextExam: nextExam && {
+      title: nextExam.title,
+      examOn: nextExam.examOn,
+      inDays: nextExam.inDays,
+      subjectId: nextExam.subjectId,
+      subjectName: nextExam.subjectName,
+    },
+    streak: stats.streak,
+  });
 
   return (
-    <div data-page-background="landing" className="space-y-10">
-      {/* The landing's title, same words and same typography: the average and the grade to aim for come first. */}
-      <section aria-labelledby="home-title" className="space-y-5 pt-6 pb-2 text-center sm:pt-10">
-        <p className="inline-flex items-center rounded-pill bg-brand-soft px-3 py-1 text-xs font-bold tracking-wide text-brand-soft-foreground uppercase">
-          Accueil{name ? ` · Salut, ${name} !` : ""}
-        </p>
-        <h1
-          id="home-title"
-          className="landing-display text-[2.25rem] leading-[1.02] text-balance sm:text-[3.5rem]"
-        >
-          Calcule ta moyenne. <em className="block text-brand-text">Sache quelle note viser.</em>
-        </h1>
-        {/* The simulator needs a subject: without one, the button says what to do first. */}
-        <ChunkyButton asChild size="lg" className="min-h-11">
-          {dashboard.activeSubjects.length === 0 ? (
-            <Link href="/notes/importer#ajouter-matiere">Ajouter ma première matière</Link>
-          ) : (
-            <Link href="/notes/simulateur">Quelle note viser ?</Link>
-          )}
-        </ChunkyButton>
-      </section>
+    <div data-page-background="landing" className="space-y-8">
+      {/* ONE thing to do (D-63): the data of the person turned into the next action, with one big button. */}
+      <div className="pt-4 sm:pt-8">
+        <HomeActionCard action={action} name={name ?? ""} />
+      </div>
 
       <section aria-label="Ton tableau de bord" className="space-y-6">
         <HomeNotesCard dashboard={dashboard} subjectNames={names} />

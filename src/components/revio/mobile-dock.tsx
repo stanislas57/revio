@@ -17,8 +17,8 @@ export type NavItem = {
 };
 
 /**
- * The bottom bar of the design (mobile): a floating Deep Violet pill with the irregular corners of the design, two
- * entries on each side of the raised violet-to-magenta "Réviser" blob (Focus). The current entry shows its label
+ * The bottom bar of the design (mobile): a floating Deep Violet pill with the irregular corners of the design, three
+ * entries around the raised violet-to-magenta "Réviser" blob (Focus): four targets in all (D-63). The current entry shows its label
  * on a lighter violet; the others are icons (their name is still read). Shown under 768 px; the caller places it
  * (`fixed` at the bottom in the app shell).
  */
@@ -29,8 +29,8 @@ export function MobileDock({
   reviseActive = false,
   className,
 }: {
-  /** Exactly four items: two on each side of the central button. */
-  items: [NavItem, NavItem, NavItem, NavItem];
+  /** Exactly three items: two before the central button, one after it. */
+  items: [NavItem, NavItem, NavItem];
   activeHref: string;
   reviseHref: string;
   /** The revise button leads to the current page: marks it `aria-current`. */
@@ -65,9 +65,13 @@ export function MobileDock({
         className,
       )}
     >
-      <ul className="flex items-center justify-between">
-        {tab(items[0])}
-        {tab(items[1])}
+      <ul className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
+        <li className="flex items-center justify-start gap-1">
+          <ul className="flex items-center gap-1">
+            {tab(items[0])}
+            {tab(items[1])}
+          </ul>
+        </li>
         <li>
           <Link
             href={reviseHref}
@@ -78,8 +82,9 @@ export function MobileDock({
             <span className="sr-only">Réviser</span>
           </Link>
         </li>
-        {tab(items[2])}
-        {tab(items[3])}
+        <li className="flex items-center justify-center">
+          <ul className="flex items-center">{tab(items[2])}</ul>
+        </li>
       </ul>
     </nav>
   );

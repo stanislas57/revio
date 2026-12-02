@@ -31,10 +31,10 @@ test.describe("reminders mock-up (connected)", () => {
       };
     });
     await newAccount(page, "rem");
-    await page.goto("/profil");
+    await page.goto("/profil#rappels");
 
     const card = page.locator("#rappels");
-    await expect(card.getByRole("heading", { name: /Rappels/ })).toBeVisible();
+    await expect(card.locator("summary")).toContainText("Rappels");
     await expect(card.getByText("Données d'exemple")).toBeVisible();
     await expect(card.getByRole("note")).toContainText("Pas encore disponible");
     await expect(card.getByRole("button", { name: "Enregistrer les rappels" })).toBeDisabled();

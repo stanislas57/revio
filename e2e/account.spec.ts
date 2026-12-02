@@ -44,7 +44,7 @@ test("export contains only my data, then deleting the account removes it", async
   const email = await signUp(page, "acct14");
   await addSubject(page, "Maths", "3");
 
-  await page.goto("/profil");
+  await page.goto("/profil#mes-donnees");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("link", { name: "Exporter mes données" }).click(),

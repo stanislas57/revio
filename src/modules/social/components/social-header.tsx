@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 
 export const SOCIAL_TABS = [
   { id: "amis", label: "Amis" },
-  { id: "classe", label: "Ma classe" },
   { id: "groupes", label: "Groupes" },
 ] as const;
-export type SocialTab = (typeof SOCIAL_TABS)[number]["id"];
+/** « Ma classe » is not a tab any more (D-63): it is not available yet, so it is no longer offered; ?onglet=classe still opens its note. */
+export type SocialTab = (typeof SOCIAL_TABS)[number]["id"] | "classe";
 
-/** Amis / Ma classe / Groupes, as in the design: the current one is Deep Violet. */
+/** Amis / Groupes, as in the design: the current one is Deep Violet. */
 export function SocialTabs({ current }: { current: SocialTab }) {
   return (
     <nav aria-label="Affichage" className="flex [border-radius:26px_20px_24px_22px] bg-brand-soft p-1">
@@ -38,7 +38,7 @@ export function SocialTabs({ current }: { current: SocialTab }) {
  */
 export function SocialSearch({ defaultValue }: { defaultValue?: string }) {
   return (
-    <form action="/social#ajouter-ami" role="search" className="relative">
+    <form action="/social#ajouter-ami" role="search" className="relative max-md:hidden">
       <label htmlFor="header-search" className="sr-only">
         Rechercher un ami
       </label>

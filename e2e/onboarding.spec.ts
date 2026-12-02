@@ -51,7 +51,7 @@ test.describe("onboarding after sign-up", () => {
     await expect(page.getByRole("heading", { name: "Choisis ton pseudo" })).toHaveCount(0);
     await skipOnboarding(page);
     await page.goto("/accueil");
-    await expect(page.getByRole("heading", { level: 1, name: /Calcule ta moyenne/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Ajoute ta première matière/ })).toBeVisible();
     await page.goto("/social");
     await expect(page.getByText("Ajouter un ami")).toBeVisible();
     await page.goto("/profil");

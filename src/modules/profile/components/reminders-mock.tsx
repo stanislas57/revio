@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Bell } from "lucide-react";
 import { MockBadge, NotImplemented } from "@/components/states/not-implemented";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SettingsFold } from "./settings-fold";
 import { DEFAULT_REMINDER, describeReminder, REMINDER_DAYS } from "../domain/reminders";
 
 /**
@@ -20,17 +20,20 @@ export function RemindersMock() {
     setDays((current) => (current.includes(id) ? current.filter((d) => d !== id) : [...current, id]));
 
   return (
-    <Card id="rappels" className="scroll-mt-20">
-      <CardHeader>
-        <CardTitle role="heading" aria-level={2} className="flex flex-wrap items-center gap-2">
+    <SettingsFold
+      id="rappels"
+      title={
+        <span className="inline-flex flex-wrap items-center gap-2">
           <Bell className="size-5" aria-hidden /> Rappels <MockBadge />
-        </CardTitle>
-        <CardDescription>
-          Un rappel quotidien pour garder ta série. Maquette : tu peux essayer l&apos;écran, mais rien
-          n&apos;est enregistré et aucune notification n&apos;est envoyée.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
+        </span>
+      }
+      hint="Un rappel quotidien pour garder ta série"
+    >
+      <p className="text-sm text-revio-text-readable">
+        Maquette : tu peux essayer l&apos;écran, mais rien n&apos;est enregistré et aucune notification
+        n&apos;est envoyée.
+      </p>
+      <div className="space-y-5">
         <NotImplemented
           owner="Stan"
           feature="Les rappels n'existent pas encore côté serveur : aucune permission de notification n'est demandée et aucune valeur n'est conservée."
@@ -74,7 +77,7 @@ export function RemindersMock() {
         <p className="text-xs text-muted-foreground">
           Bouton désactivé : l&apos;enregistrement viendra avec le serveur.
         </p>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsFold>
   );
 }

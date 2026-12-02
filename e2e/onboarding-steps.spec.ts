@@ -39,7 +39,7 @@ test("onboarding: one question per screen, then the answers are in « Mes inform
   await expect(page.getByRole("heading", { name: "Personnalise Revio" })).toHaveCount(0);
 
   // Réglages > Mes informations: the three answers, editable.
-  await page.goto("/profil");
+  await page.goto("/profil#mes-informations");
   const info = page.locator("#mes-informations");
   await expect(info.getByText("École choisie :")).toContainText("Avignon Université");
   await expect(info.getByRole("radio", { name: /Terminale/ })).toHaveAttribute("aria-checked", "true");
@@ -82,7 +82,7 @@ test("onboarding: every question can be left empty, with the keyboard too, and R
   await page.getByRole("button", { name: "Terminer" }).click();
   await expect(page.getByRole("heading", { name: "Personnalise Revio" })).toHaveCount(0);
 
-  await page.goto("/profil");
+  await page.goto("/profil#mes-informations");
   const info = page.locator("#mes-informations");
   await expect(info.getByText("Aucune école choisie.")).toBeVisible();
   // The level chosen with the keyboard before going back was kept (Première), the gender was skipped.
@@ -97,7 +97,7 @@ test("onboarding: « Plus tard » skips everything and saves nothing", async ({ 
   await newAccountBeforeOnboarding(page, "onblater");
   await page.getByRole("button", { name: "Plus tard" }).click();
   await expect(page.getByRole("heading", { name: "Personnalise Revio" })).toHaveCount(0);
-  await page.goto("/profil");
+  await page.goto("/profil#mes-informations");
   const info = page.locator("#mes-informations");
   await expect(info.getByText("Aucune école choisie.")).toBeVisible();
   await expect(info.getByRole("radio", { checked: true })).toHaveCount(0);
@@ -111,6 +111,6 @@ test("onboarding: a school missing from the list can be typed", async ({ page })
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByRole("button", { name: "Terminer" }).click();
   await expect(page.getByRole("heading", { name: "Personnalise Revio" })).toHaveCount(0);
-  await page.goto("/profil");
+  await page.goto("/profil#mes-informations");
   await expect(page.locator("#mes-informations").getByText("École choisie :")).toContainText("Albert School");
 });

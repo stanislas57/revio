@@ -8,7 +8,7 @@ test("school in the profile: search by kind and words, save it, find it again, r
   page,
 }) => {
   await newAccount(page, "ecole");
-  await page.goto("/profil");
+  await page.goto("/profil#mes-informations");
   const card = page.locator("#ecole");
   await expect(card).toBeVisible();
 
@@ -33,7 +33,7 @@ test("a school missing from the list can be typed, saved, then replaced by a lis
   page,
 }) => {
   await newAccount(page, "ecolelibre");
-  await page.goto("/profil");
+  await page.goto("/profil#mes-informations");
   const card = page.locator("#ecole");
 
   await card.getByRole("button", { name: "Mon école n'est pas dans la liste" }).click();
@@ -60,7 +60,7 @@ test("a school missing from the list can be typed, saved, then replaced by a lis
 
 test("typing a school sends one search, not one per letter", async ({ page }) => {
   await newAccount(page, "ecolevite");
-  await page.goto("/profil");
+  await page.goto("/profil#mes-informations");
   const searches: string[] = [];
   page.on("request", (r) => {
     if (new URL(r.url()).pathname === "/profil/ecoles") searches.push(r.url());
@@ -75,14 +75,15 @@ test("typing a school sends one search, not one per letter", async ({ page }) =>
 test("the home screen shows no personal information block", async ({ page }) => {
   await newAccount(page, "accueil");
   await page.goto("/accueil");
-  await expect(page.getByRole("heading", { level: 1, name: /Calcule ta moyenne/ })).toBeVisible();
+  // The home asks for ONE thing (D-63): a new account has no subject yet.
+  await expect(page.getByRole("heading", { level: 1, name: "Ajoute ta première matière" })).toBeVisible();
   await expect(page.locator("[aria-labelledby=first-run-title]")).toHaveCount(0);
   await expect(page.getByText("Type d'établissement")).toHaveCount(0);
 });
 
 test("a too short search asks for more letters, a nonsense one finds nothing", async ({ page }) => {
   await newAccount(page, "short");
-  await page.goto("/profil");
+  await page.goto("/profil#mes-informations");
   const query = page.getByLabel("Nom ou ville");
   await query.fill("zzqqxxww");
   await expect(page.getByText("Aucun établissement trouvé.")).toBeVisible();
@@ -93,7 +94,7 @@ test("the summary cards of the notes lead to their section", async ({ page }) =>
   await page.goto("/notes");
   await page.getByRole("link", { name: "Modifier mon objectif" }).click();
   await expect(page).toHaveURL(/\/notes#target$/);
-  await page.goto("/profil");
-  await page.getByRole("link", { name: "Voir mes statistiques détaillées" }).click();
+  await page.goto("/profil#mes-informations");
+  await page.getByRole("link", { name: "Voir mes statistiques", exact: true }).click();
   await expect(page).toHaveURL(/\/profil\/statistiques/);
 });

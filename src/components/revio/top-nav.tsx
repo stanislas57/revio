@@ -95,7 +95,10 @@ export function TopNav({
                       <span
                         className={cn(
                           "relative whitespace-nowrap",
-                          active ? "font-semibold text-white" : "font-medium text-revio-text-readable",
+                          // On a phone only the current tab writes its name (the four targets fit; the others are icons).
+                          active
+                            ? "font-semibold text-white"
+                            : "font-medium text-revio-text-readable max-md:sr-only",
                         )}
                       >
                         {label}

@@ -30,7 +30,7 @@ test("a friend joins a running session; the host is told, and can refuse to be j
   await expect(a.getByText("t'a rejoint en révision.")).toHaveCount(1);
 
   // Alice turns it off in her settings: the arrow is gone for Bob.
-  await a.goto("/profil");
+  await a.goto("/profil#reglages");
   await a.getByLabel("Accepter qu'on me rejoigne").uncheck();
   await a.getByRole("button", { name: "Enregistrer les réglages" }).click();
   await expect(a.getByRole("status").filter({ hasText: /enregistr/i })).toBeVisible();
