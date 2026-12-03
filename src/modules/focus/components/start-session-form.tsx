@@ -465,7 +465,13 @@ export function StartSessionForm({
                 <Lightbulb className="size-4" aria-hidden /> Objectifs de la session <SoonBadge />
               </p>
               <p className="flex flex-wrap items-center gap-2">
-                <BellOff className="size-4" aria-hidden /> Ne pas déranger <SoonBadge />
+                <BellOff className="size-4" aria-hidden /> Ne pas déranger :{" "}
+                <Link
+                  href="/focus/concentration"
+                  className="font-semibold text-brand-text underline underline-offset-4"
+                >
+                  prépare ton téléphone
+                </Link>
               </p>
               <p className="flex flex-wrap items-center gap-2">
                 <Volume2 className="size-4" aria-hidden /> Son d&apos;ambiance <SoonBadge />{" "}
