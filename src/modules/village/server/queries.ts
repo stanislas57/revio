@@ -46,3 +46,15 @@ export async function getMyVillage(): Promise<MyVillage> {
       .map((p) => ({ id: p.building_id, cost: p.cost, builtAt: p.created_at })),
   };
 }
+
+/**
+ * The island, or null when it cannot be read (for instance the database is not up to date): the profile and the island
+ * page then say so kindly instead of failing as a whole.
+ */
+export async function getMyVillageOrNull(): Promise<MyVillage | null> {
+  try {
+    return await getMyVillage();
+  } catch {
+    return null;
+  }
+}

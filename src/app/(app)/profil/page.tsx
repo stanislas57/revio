@@ -25,18 +25,21 @@ import { SETTINGS_MESSAGES } from "@/modules/profile/domain/settings-messages";
 import { getLocale } from "@/modules/profile/server/locale";
 import { getMyProfile, getMySettings } from "@/modules/profile/server/queries";
 import { SettingsFold } from "@/modules/profile/components/settings-fold";
+import { IslandCard } from "@/modules/village/components/island-card";
+import { getMyVillageOrNull } from "@/modules/village/server/queries";
 import { SectionLinks } from "@/modules/social/components/section-links";
 
 export const metadata: Metadata = { title: "Profil" };
 
 export default async function ProfilPage() {
   const { supabase, user } = await requireUser();
-  const [profile, stats, settings, locale, education] = await Promise.all([
+  const [profile, stats, settings, locale, education, village] = await Promise.all([
     getMyProfile(),
     getMyGamification(),
     getMySettings(),
     getLocale(),
     loadMyEducation(supabase, user.id),
+    getMyVillageOrNull(),
   ]);
   const m = SETTINGS_MESSAGES[locale];
 
@@ -68,6 +71,8 @@ export default async function ProfilPage() {
             </div>
           </EmptyState>
         )}
+        <IslandCard village={village} />
+
         <SectionLinks
           label="Trophées et statistiques"
           links={[

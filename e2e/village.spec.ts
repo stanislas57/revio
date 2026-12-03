@@ -32,12 +32,12 @@ test("a new village is empty, kind about it, and nothing can be bought yet", asy
   await expect(page.getByRole("heading", { name: "Mon village", level: 1 })).toBeVisible();
   await expect(balance(page)).toHaveText("0");
   await expect(page.getByText("Ton village attend sa première séance")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Lance une séance" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Lance une séance", exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: /terrain vide/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Construire/ })).toHaveCount(4);
   for (const b of await page.getByRole("button", { name: /^Construire/ }).all())
     await expect(b).toBeDisabled();
-  await expect(page.getByText("Il te manque 90 XP.")).toBeVisible();
+  await expect(page.getByText("Il te manque 90 XP.", { exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);

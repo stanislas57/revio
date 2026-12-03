@@ -19,3 +19,6 @@ règles pures ; la page « Mon village » vient dans la PR suivante.
 bibliothèque 7, fontaine 10, plafond 25). Règles en SQL (`village_bonus_pct`, `village_bonus_pct_for`) et dans
 `finish_study_session` ; copie d'affichage dans `domain/bonus.ts` (un test les compare). Ligne `village_bonus` dans le journal
 d'XP (niveau, trophées, solde ; pas la ligue). Aucune nouvelle table.
+**Mon île (profil)** : `IslandCard` sur le profil (la scène, la progression, la prochaine étape) et section « Ma progression » sur
+la page de l'île (`domain/progress.ts`, `IslandProgress`). Si la base ne répond pas (migrations non appliquées par exemple),
+`getMyVillageOrNull()` renvoie null : la carte et la page le disent gentiment au lieu d'échouer en entier.

@@ -9,13 +9,36 @@ import { VillageScene } from "@/modules/village/components/village-scene";
 import { VillageShop } from "@/modules/village/components/village-shop";
 import { BONUS_CAP_PCT, villageBonusPct } from "@/modules/village/domain/bonus";
 import { BUILDINGS } from "@/modules/village/domain/catalog";
-import { getMyVillage } from "@/modules/village/server/queries";
+import { IslandProgress } from "@/modules/village/components/island-progress";
+import { getMyVillageOrNull } from "@/modules/village/server/queries";
 
 export const metadata: Metadata = { title: "Mon village" };
 
 export default async function VillagePage() {
   await requireUser();
-  const village = await getMyVillage();
+  const village = await getMyVillageOrNull();
+  if (!village) {
+    return (
+      <>
+        <Link
+          href="/profil"
+          className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <ArrowLeft className="size-4" aria-hidden /> Retour au profil
+        </Link>
+        <PageHeader title="Mon village" description="Chaque séance fait grandir ton village." />
+        <EmptyState
+          icon={Sprout}
+          title="Ton île n'est pas disponible pour l'instant"
+          description="Rien n'est perdu : ton XP et tes bâtiments sont gardés. Réessaie dans un instant."
+        >
+          <Button asChild className="min-h-11">
+            <Link href="/profil/village">Réessayer</Link>
+          </Button>
+        </EmptyState>
+      </>
+    );
+  }
   const builtIds = village.built.map((b) => b.id);
   const bonus = villageBonusPct(builtIds);
   const complete = BUILDINGS.every((b) => builtIds.includes(b.id));
@@ -63,6 +86,13 @@ export default async function VillagePage() {
         )}
 
         <VillageScene built={builtIds} />
+
+        <section aria-labelledby="progress-title" className="space-y-3">
+          <h2 id="progress-title" className="font-heading text-2xl font-extrabold">
+            Ma progression
+          </h2>
+          <IslandProgress built={builtIds} balance={village.balance} showFocusLink />
+        </section>
 
         <section aria-labelledby="shop-title" className="space-y-3">
           <h2 id="shop-title" className="font-heading text-2xl font-extrabold">
