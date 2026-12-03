@@ -2034,6 +2034,134 @@ ok(
   );
 }
 
+// village bonus (D-67): a percentage of the duration XP of a FINISHED session, in the ledger, not in the ranking
+{
+  const P0 = "00000000-0000-0000-0000-0000000000f1"; // no building
+  const P1 = "00000000-0000-0000-0000-0000000000f2"; // cabin
+  const P4 = "00000000-0000-0000-0000-0000000000f3"; // everything
+  for (const [id, mail] of [
+    [P0, "p0"],
+    [P1, "p1"],
+    [P4, "p4"],
+  ])
+    await db.exec(
+      `insert into auth.users (id, email, raw_user_meta_data) values ('${id}','${mail}@x.fr','{}');`,
+    );
+  const own = async (uid, b, n) =>
+    db.query(
+      `insert into village_purchases (user_id, building_id, cost, idempotency_key) values ($1,$2,1,$3)`,
+      [uid, b, `purchase:00000000-0000-4000-8000-${String(n).padStart(12, "0")}`],
+    );
+  await own(P1, "cabin", 901);
+  for (const [i, b] of ["cabin", "workshop", "library", "fountain"].entries()) await own(P4, b, 910 + i);
+  const play = async (uid, minutes, mode = "'free'") => {
+    const id = (await as(uid, `select id from public.start_study_session(${mode})`)).rows?.[0]?.id;
+    await db.query(
+      `update study_sessions set started_at = started_at - make_interval(mins => $2::int) where id=$1`,
+      [id, minutes],
+    );
+    const r = (await as(uid, `select public.finish_study_session($1) as r`, [id])).rows?.[0]?.r;
+    return { id, r };
+  };
+  const bonusRows = async (uid) =>
+    (
+      await db.query(
+        `select coalesce(sum(amount),0)::int n, count(*)::int c from xp_transactions where user_id=$1 and reason='village_bonus'`,
+        [uid],
+      )
+    ).rows[0];
+
+  const a0 = await play(P0, 45);
+  ok(
+    "no building: no bonus, XP unchanged (45 min + daily goal = 95)",
+    a0.r?.earned_xp === 95 && (await bonusRows(P0)).c === 0,
+  );
+
+  const a1 = await play(P1, 45);
+  const item1 = a1.r?.breakdown?.find((b) => b.reason === "village_bonus");
+  ok(
+    "cabin +3 %: 45 min gives 1 XP of bonus (1.35 rounded)",
+    item1?.xp === 1 && item1?.pct === 3 && a1.r?.earned_xp === 96,
+  );
+  ok("the bonus is its own line of the ledger", (await bonusRows(P1)).n === 1);
+  ok(
+    "the total of the summary and the stats include the bonus",
+    a1.r?.total_xp === 96 &&
+      (await db.query(`select total_xp from user_stats where user_id=$1`, [P1])).rows[0]?.total_xp === 96,
+  );
+  ok(
+    "the post shows the XP with the bonus",
+    (await db.query(`select earned_xp from posts where study_session_id=$1`, [a1.id])).rows[0]?.earned_xp ===
+      96,
+  );
+
+  const a4 = await play(P4, 45);
+  const item4 = a4.r?.breakdown?.find((b) => b.reason === "village_bonus");
+  ok(
+    "every building: +25 % (the cap), 45 min gives 11 XP (11.25 rounded)",
+    item4?.xp === 11 && item4?.pct === 25 && a4.r?.earned_xp === 106,
+  );
+  ok(
+    "the bonus of a person: all four = 25 (the cap), the cabin alone = 3",
+    (await as(P4, `select public.village_my_bonus_pct() as p`)).rows?.[0]?.p === 25 &&
+      (await db.query(`select public.village_bonus_pct_for($1) as p`, [P1])).rows[0].p === 3,
+  );
+
+  const again = (await as(P4, `select public.finish_study_session($1) as r`, [a4.id])).rows?.[0]?.r;
+  ok(
+    "finishing twice pays the bonus once",
+    again?.already_finalized === true &&
+      again?.earned_xp === 106 &&
+      (await bonusRows(P4)).c === 1 &&
+      (await bonusRows(P4)).n === 11,
+  );
+
+  const early = await play(P4, 10, "'countdown', null, 45");
+  ok("an abandoned session earns no bonus", early.r?.abandoned === true && (await bonusRows(P4)).c === 1);
+
+  const tiny = await play(P1, 6);
+  ok(
+    "a very short session with a small bonus rounds to nothing, without a zero line",
+    tiny.r?.breakdown?.every((b) => b.reason !== "village_bonus") && (await bonusRows(P1)).c === 1,
+  );
+
+  ok(
+    "the client cannot write a bonus line",
+    !!(
+      await as(
+        P0,
+        `insert into xp_transactions (user_id, amount, reason, idempotency_key) values ('${P0}', 50, 'village_bonus', 'x')`,
+      )
+    ).error,
+  );
+  ok(
+    "the building percentages are read from the database",
+    (await as(P0, `select public.village_bonus_pct('workshop') as p`)).rows?.[0]?.p === 5,
+  );
+  ok(
+    "the helper that sums a person's bonus is not callable by clients",
+    !!(await as(P0, `select public.village_bonus_pct_for('${P4}')`)).error,
+  );
+
+  // The weekly ranking compares the revision done, not the size of the village.
+  await db.exec(
+    `insert into friendships (requester_id, addressee_id, status) values ('${P0}', '${P4}', 'accepted'), ('${P1}', '${P4}', 'accepted')`,
+  );
+  const board = (await as(P4, `select user_id, weekly_xp from public.weekly_leaderboard()`)).rows ?? [];
+  const mine = board.find((x) => x.user_id === P4)?.weekly_xp;
+  ok("the ranking leaves the village bonus out (106 earned, 95 compared)", mine === 95);
+  const league = (await as(P4, `select user_id, weekly_xp from public.weekly_league()`)).rows ?? [];
+  ok("the league leaves it out too", league.find((x) => x.user_id === P4)?.weekly_xp === 95);
+  ok(
+    "the spendable balance includes the bonus",
+    (await as(P4, `select public.village_balance() as b`)).rows?.[0]?.b ===
+      (await db.query(`select coalesce(sum(amount),0)::int n from xp_transactions where user_id=$1`, [P4]))
+        .rows[0].n -
+        4,
+  );
+  await db.exec(`delete from auth.users where id in ('${P0}', '${P1}', '${P4}')`);
+}
+
 // village: XP is the currency (D-65). Spending is derived (earned XP minus costs), never a debit of xp_transactions.
 {
   const buy = async (uid, building, key) =>

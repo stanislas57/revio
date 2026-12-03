@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { VillageScene } from "@/modules/village/components/village-scene";
 import { VillageShop } from "@/modules/village/components/village-shop";
+import { BONUS_CAP_PCT, villageBonusPct } from "@/modules/village/domain/bonus";
 import { BUILDINGS } from "@/modules/village/domain/catalog";
 import { getMyVillage } from "@/modules/village/server/queries";
 
@@ -16,6 +17,7 @@ export default async function VillagePage() {
   await requireUser();
   const village = await getMyVillage();
   const builtIds = village.built.map((b) => b.id);
+  const bonus = villageBonusPct(builtIds);
   const complete = BUILDINGS.every((b) => builtIds.includes(b.id));
   return (
     <>
@@ -41,6 +43,12 @@ export default async function VillagePage() {
             Ton niveau ne baisse jamais quand tu dépenses.
           </p>
         </section>
+
+        <p className="text-base font-semibold">
+          {bonus > 0
+            ? `Ton village te rapporte +${bonus} % d'XP à chaque séance terminée (maximum ${BONUS_CAP_PCT} %).`
+            : `Chaque bâtiment ajoute un bonus d'XP à chaque séance terminée (jusqu'à +${BONUS_CAP_PCT} %).`}
+        </p>
 
         {village.balance === 0 && village.built.length === 0 && (
           <EmptyState

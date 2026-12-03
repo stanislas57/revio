@@ -9,6 +9,15 @@ const purchaseSchema = z.object({
   created_at: z.string(),
 });
 
+/** The village bonus of the signed-in person, in percent (0 to 25), decided by the database. */
+export async function getMyVillageBonusPct(): Promise<number> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("village_my_bonus_pct");
+  if (error) return 0; // the bonus is an extra: the screen still works without it
+  const parsed = z.number().int().min(0).max(25).safeParse(data);
+  return parsed.success ? parsed.data : 0;
+}
+
 export type MyVillage = {
   /** XP that can be spent (earned minus spent). */
   balance: number;

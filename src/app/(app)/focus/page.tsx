@@ -10,6 +10,7 @@ import { StartSessionForm } from "@/modules/focus/components/start-session-form"
 import { buildDashboard } from "@/modules/academic/domain/dashboard";
 import { getAcademicSnapshot } from "@/modules/academic/server/queries";
 import { getMySettings } from "@/modules/profile/server/queries";
+import { getMyVillageBonusPct } from "@/modules/village/server/queries";
 import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/focus/server/queries";
 
 export const metadata: Metadata = { title: "Focus" };
@@ -21,12 +22,13 @@ export default async function FocusPage({
 }) {
   const raw = await searchParams;
   const wanted = Array.isArray(raw.matiere) ? raw.matiere[0] : raw.matiere;
-  const [active, recent, subjects, settings, snapshot] = await Promise.all([
+  const [active, recent, subjects, settings, snapshot, villageBonusPct] = await Promise.all([
     getActiveSession(),
     getRecentSessions(),
     listMySubjects(),
     getMySettings(),
     getAcademicSnapshot(),
+    getMyVillageBonusPct(),
   ]);
   // The subject of the next exam is suggested (the person still chooses): « contrôle dans 2 jours ».
   const next = buildDashboard(snapshot).upcomingExams.find(
@@ -43,7 +45,7 @@ export default async function FocusPage({
       <PageHeader title="Focus" description="Lance une séance de révision chronométrée et gagne de l'XP." />
       <div className="space-y-6">
         {active ? (
-          <ActiveSessionPanel session={active} />
+          <ActiveSessionPanel session={active} villageBonusPct={villageBonusPct} />
         ) : (
           <StartSessionForm
             subjects={subjects}

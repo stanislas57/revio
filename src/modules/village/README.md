@@ -14,3 +14,8 @@ règles pures ; la page « Mon village » vient dans la PR suivante.
 - `domain/` : catalogue (miroir du SQL, un test les compare), solde, réponses de l'achat. `server/` : `getMyVillage()`,
   `buyBuilding()` (Zod + `requireUser()`).
 - Pas encore : la page, l'avatar, les habitants, la 3D, le blocage du téléphone.
+
+**Bonus d'XP (D-67)** : chaque bâtiment ajoute un pourcentage à l'XP de durée d'une séance terminée (cabane 3, atelier 5,
+bibliothèque 7, fontaine 10, plafond 25). Règles en SQL (`village_bonus_pct`, `village_bonus_pct_for`) et dans
+`finish_study_session` ; copie d'affichage dans `domain/bonus.ts` (un test les compare). Ligne `village_bonus` dans le journal
+d'XP (niveau, trophées, solde ; pas la ligue). Aucune nouvelle table.
