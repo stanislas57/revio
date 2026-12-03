@@ -1,0 +1,189 @@
+"use client";
+
+import { useState } from "react";
+import { X } from "lucide-react";
+import { formatMinutes } from "@/modules/focus/domain/format";
+import type { Tree } from "../domain/forest";
+import { HORIZON, SCENE_WIDTH as W, sceneHeight, seeded, spotFor } from "../domain/scene";
+import { dayName } from "./dates";
+import { TreeArt, treeLabel } from "./tree-art";
+import { TreeShape } from "./tree-shape";
+
+/**
+ * Day sky in light mode, night with moon and fireflies in dark mode. The movement is gentle and stops with
+ * `prefers-reduced-motion` and with `html[data-motion="reduce"]`.
+ */
+const CSS = `
+.fs-sky-a{stop-color:#9fd8ff}.fs-sky-b{stop-color:#eaf7ff}.dark .fs-sky-a{stop-color:#141a45}.dark .fs-sky-b{stop-color:#3a3d7c}
+.fs-ground-a{stop-color:#a8d977}.fs-ground-b{stop-color:#5ea450}.dark .fs-ground-a{stop-color:#35684a}.dark .fs-ground-b{stop-color:#1b3d31}
+.fs-hill1{fill:#b9e0a8}.dark .fs-hill1{fill:#2b4a5c}.fs-hill2{fill:#93cc84}.dark .fs-hill2{fill:#2c5750}
+.fs-sun{fill:#ffd86b}.dark .fs-sun{fill:#f2efd9}
+.fs-cloud{fill:#fff;opacity:.9}.dark .fs-cloud{opacity:.12}
+.fs-night{display:none}.dark .fs-night{display:inline}
+.fs-tuft{stroke:#4f9446;opacity:.7}.dark .fs-tuft{stroke:#4d8a63}
+@keyframes fs-sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+@keyframes fs-drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes fs-glow{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes fs-plant{from{transform:scale(0)}70%{transform:scale(1.08)}to{transform:scale(1)}}
+.fs-sway{animation:fs-sway 6s ease-in-out infinite}
+.fs-drift{animation:fs-drift 14s ease-in-out infinite alternate}
+.fs-glow{animation:fs-glow 3.2s ease-in-out infinite}
+.fs-plant{animation:fs-plant .7s ease-out both}
+@media (prefers-reduced-motion:reduce){.fs-anim{animation:none!important}}
+html[data-motion="reduce"] .fs-anim{animation:none!important}
+`;
+
+/** Grass tufts, flowers and stones: fixed places that fill the ground, empty or not. */
+function Decor({ height }: { height: number }) {
+  const count = Math.round((height - HORIZON) / 7);
+  return (
+    <g aria-hidden>
+      {Array.from({ length: count }, (_, i) => {
+        const x = 8 + seeded(`d${i}`, 1) * (W - 16);
+        const y = HORIZON + 14 + seeded(`d${i}`, 2) * (height - HORIZON - 22);
+        const kind = seeded(`d${i}`, 3);
+        if (kind < 0.16)
+          return (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              <circle r="2.4" fill={kind < 0.08 ? "#fff" : "#ffd1e6"} />
+              <circle r="0.9" fill="#f4b400" />
+            </g>
+          );
+        if (kind < 0.2) return <ellipse key={i} cx={x} cy={y} rx="5" ry="3" fill="#b8bfb4" opacity="0.8" />;
+        return (
+          <path
+            key={i}
+            className="fs-tuft"
+            d={`M${x - 3} ${y}l1-4M${x} ${y}v-6M${x + 3} ${y}l-1-4`}
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+/**
+ * The whole forest in one picture: every tree stands in the same clearing, the oldest at the back. Touching a tree says
+ * when it was planted. The picture is a shortcut for the eye and the finger; the list under it holds the same
+ * information for the keyboard and screen readers.
+ */
+export function ForestScene({ trees }: { trees: Tree[] }) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  // `trees` comes newest first: the oldest takes the first spot.
+  const placed = [...trees]
+    .reverse()
+    .map((tree, i) => ({ tree, spot: spotFor(i, tree.sessionId) }))
+    .sort((a, b) => a.spot.y - b.spot.y);
+  const height = sceneHeight(trees.length);
+  const selected = trees.find((t) => t.sessionId === chosen) ?? null;
+  const newest = trees[0]?.sessionId;
+
+  return (
+    <div className="relative">
+      <style>{CSS}</style>
+      <svg
+        viewBox={`0 0 ${W} ${height}`}
+        className="mx-auto block w-full max-w-2xl [border-radius:30px_26px_32px_28px/26px_32px_28px_30px]"
+        role="img"
+        aria-label={`Ta forêt : ${trees.length} arbre${trees.length > 1 ? "s" : ""}`}
+        data-testid="forest-scene"
+      >
+        <defs>
+          <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="fs-sky-a" />
+            <stop offset="1" className="fs-sky-b" />
+          </linearGradient>
+          <linearGradient id="fs-ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="fs-ground-a" />
+            <stop offset="1" className="fs-ground-b" />
+          </linearGradient>
+        </defs>
+        <rect width={W} height={height} fill="url(#fs-sky)" />
+        <g className="fs-night" fill="#fff">
+          {Array.from({ length: 22 }, (_, i) => (
+            <circle key={i} cx={seeded(`s${i}`, 1) * W} cy={seeded(`s${i}`, 2) * 80} r="0.9" opacity="0.8" />
+          ))}
+        </g>
+        <circle cx="304" cy="40" r="20" className="fs-sun" />
+        <g className="fs-anim fs-drift fs-cloud">
+          <path d="M42 46a12 12 0 0 1 22-6 10 10 0 0 1 17 6 9 9 0 0 1 1 17H46a9 9 0 0 1-4-17Z" />
+          <path d="M190 30a9 9 0 0 1 17-4 8 8 0 0 1 13 5 7 7 0 0 1 0 13h-27a7 7 0 0 1-3-14Z" />
+        </g>
+        <path d={`M0 112Q70 66 150 104T360 88V${height}H0Z`} className="fs-hill1" />
+        <path d={`M0 126Q110 92 210 122T360 112V${height}H0Z`} className="fs-hill2" />
+        <path
+          d={`M0 ${HORIZON + 14}Q90 ${HORIZON} 190 ${HORIZON + 12}T360 ${HORIZON + 4}V${height}H0Z`}
+          fill="url(#fs-ground)"
+        />
+        <Decor height={height} />
+        {placed.map(({ tree, spot }) => (
+          <g
+            key={tree.sessionId}
+            transform={`translate(${spot.x} ${spot.y}) scale(${spot.scale})`}
+            className="cursor-pointer"
+            data-tree={tree.size}
+            data-species={tree.species}
+            onClick={() => setChosen(tree.sessionId === chosen ? null : tree.sessionId)}
+          >
+            {tree.sessionId === chosen && <ellipse cy="1" rx="26" ry="8" fill="#fff" opacity="0.75" />}
+            <g className={tree.sessionId === newest ? "fs-anim fs-plant" : undefined}>
+              <g
+                className="fs-anim fs-sway"
+                style={{ animationDelay: `-${(seeded(tree.sessionId, 6) * 6).toFixed(2)}s` }}
+              >
+                <TreeShape size={tree.size} species={tree.species} seed={tree.sessionId} />
+              </g>
+            </g>
+            {tree.species !== "oak" && (
+              <path d="M17-66l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffe27a" className="fs-anim fs-glow" />
+            )}
+          </g>
+        ))}
+        <g className="fs-night" aria-hidden>
+          {Array.from({ length: 14 }, (_, i) => (
+            <circle
+              key={i}
+              cx={seeded(`f${i}`, 1) * W}
+              cy={HORIZON + seeded(`f${i}`, 2) * (height - HORIZON - 10)}
+              r="1.8"
+              fill="#f6ff8f"
+              className="fs-anim fs-glow"
+              style={{ animationDelay: `-${(i * 0.37).toFixed(2)}s` }}
+            />
+          ))}
+        </g>
+      </svg>
+      {selected && (
+        <div
+          role="status"
+          className="sticky bottom-24 z-10 mx-auto mt-3 flex max-w-sm items-center gap-3 rounded-3xl border bg-card p-3 shadow-lg md:bottom-4"
+        >
+          <TreeArt
+            size={selected.size}
+            species={selected.species}
+            seed={selected.sessionId}
+            className="h-16 w-auto"
+          />
+          <p className="min-w-0 flex-1 text-sm text-revio-text-readable">
+            <span className="block font-heading text-base font-bold text-foreground">
+              {treeLabel(selected.size, selected.species)}
+            </span>
+            {dayName(selected.day)} · {formatMinutes(selected.minutes)}
+            <span className="block truncate">{selected.subjectName ?? "Révision"}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setChosen(null)}
+            aria-label="Fermer"
+            className="grid size-11 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

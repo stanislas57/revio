@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronDown, Timer } from "lucide-react";
+import { CalendarDays, ChevronDown, Timer, Trees } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,6 @@ import { StartSessionForm } from "@/modules/focus/components/start-session-form"
 import { buildDashboard } from "@/modules/academic/domain/dashboard";
 import { getAcademicSnapshot } from "@/modules/academic/server/queries";
 import { getMySettings } from "@/modules/profile/server/queries";
-import { getMyForestBonusPct } from "@/modules/forest/server/queries";
 import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/focus/server/queries";
 
 export const metadata: Metadata = { title: "Focus" };
@@ -22,13 +21,12 @@ export default async function FocusPage({
 }) {
   const raw = await searchParams;
   const wanted = Array.isArray(raw.matiere) ? raw.matiere[0] : raw.matiere;
-  const [active, recent, subjects, settings, snapshot, forestBonusPct] = await Promise.all([
+  const [active, recent, subjects, settings, snapshot] = await Promise.all([
     getActiveSession(),
     getRecentSessions(),
     listMySubjects(),
     getMySettings(),
     getAcademicSnapshot(),
-    getMyForestBonusPct(),
   ]);
   // The subject of the next exam is suggested (the person still chooses): « contrôle dans 2 jours ».
   const next = buildDashboard(snapshot).upcomingExams.find(
@@ -45,7 +43,7 @@ export default async function FocusPage({
       <PageHeader title="Focus" description="Lance une séance de révision chronométrée et gagne de l'XP." />
       <div className="space-y-6">
         {active ? (
-          <ActiveSessionPanel session={active} forestBonusPct={forestBonusPct} />
+          <ActiveSessionPanel session={active} />
         ) : (
           <StartSessionForm
             subjects={subjects}
@@ -78,6 +76,12 @@ export default async function FocusPage({
             )}
           </div>
         </details>
+        <Link
+          href="/profil/foret"
+          className="mx-auto flex min-h-11 w-fit items-center gap-2 rounded-full px-5 text-sm font-bold text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <Trees className="size-4" aria-hidden /> Ma forêt
+        </Link>
         <Link
           href="/agenda"
           className="mx-auto flex min-h-11 w-fit items-center gap-2 rounded-full px-5 text-sm font-bold text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"

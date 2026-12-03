@@ -54,7 +54,9 @@ test("a planned session says what is at stake, asks before stopping, and stoppin
 
   // The question, with the safe choice first and focused.
   const ask = dialog.getByRole("alertdialog");
-  await expect(ask).toContainText("Tu perds l'XP de cette séance, pas le reste.");
+  await expect(ask).toContainText(
+    "Ton arbre en cours va mourir et tu perds l'XP de cette séance. Ta forêt reste.",
+  );
   await expect(ask.getByRole("button", { name: "Continuer" })).toBeFocused();
   const names = await ask.getByRole("button").allInnerTexts();
   expect(names).toEqual(["Continuer", "Abandonner"]);
@@ -113,7 +115,9 @@ test("in the normal panel too: « Arrêter » asks, and « Abandonner » is offe
   await expect(panel.getByText(/XP en jeu/)).toBeVisible();
   await expect(panel.getByRole("button", { name: "Abandonner" })).toHaveCount(0);
   await panel.getByRole("button", { name: "Arrêter" }).click();
-  await expect(panel.getByRole("alertdialog")).toContainText("Tu perds l'XP de cette séance, pas le reste.");
+  await expect(panel.getByRole("alertdialog")).toContainText(
+    "Ton arbre en cours va mourir et tu perds l'XP de cette séance. Ta forêt reste.",
+  );
   await panel.getByRole("button", { name: "Continuer" }).click();
   await expect(panel.getByRole("alertdialog")).toHaveCount(0);
 

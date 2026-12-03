@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Pause, Play, Square, X } from "lucide-react";
 import { AnimatedNumber } from "@/components/revio/animated-number";
@@ -16,8 +16,6 @@ type Props = {
   timerLabel: string;
   /** XP of the session so far, estimated with the real rules (`liveXpEstimate`). */
   xp: number;
-  /** Part of `xp` that comes from the forest bonus (D-69), shown apart. */
-  forestXp?: number;
   paused: boolean;
   busy: boolean;
   onPause: () => void;
@@ -29,13 +27,15 @@ type Props = {
   onAbandon: () => void;
   /** « Focus engagé » (D-68): screen kept on, away message. */
   guard: { screenKeptOn: boolean; awayMessage: string | null; dismiss: () => void };
+  /** The tree growing with this session (D-70). */
+  tree?: ReactNode;
 };
 
 const FOCUSABLE = "button:not([disabled])";
 const noopSubscribe = () => () => {};
 
 /** The XP counter: lime pill (midnight text), the number slides, and a "+N XP" floats up when it grows. */
-function XpCounter({ xp, atStake, forestXp }: { xp: number; atStake: boolean; forestXp: number }) {
+function XpCounter({ xp, atStake }: { xp: number; atStake: boolean }) {
   const [seen, setSeen] = useState(xp);
   const [gain, setGain] = useState<{ n: number; key: number } | null>(null);
   // Derived during render (no effect): a growth of the estimate starts one floating "+N XP".
@@ -58,7 +58,6 @@ function XpCounter({ xp, atStake, forestXp }: { xp: number; atStake: boolean; fo
             ? `L'XP commence à la ${XP_RULES.minSessionMinutes}e minute.`
             : "XP de la séance, estimée : le total officiel arrive à la fin."}
       </p>
-      {forestXp > 0 && <p className="text-sm font-semibold text-white">dont +{forestXp} grâce à ta forêt</p>}
       {gain && (
         <span
           key={gain.key}
@@ -86,7 +85,6 @@ export function FocusFullscreen({
   time,
   timerLabel,
   xp,
-  forestXp = 0,
   paused,
   busy,
   onPause,
@@ -96,6 +94,7 @@ export function FocusFullscreen({
   earlyStop,
   onAbandon,
   guard,
+  tree,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
   // Escape first closes the question, then the full screen (the key handler lives in an effect: it reads a ref).
@@ -163,7 +162,7 @@ export function FocusFullscreen({
       aria-modal="true"
       aria-label="Séance en plein écran"
       style={{ backgroundImage: "var(--revio-focus-gradient)" }}
-      className="focus-enter revio-gradient-drift fixed inset-0 z-[100] flex flex-col items-center justify-center gap-12 px-4 text-center text-white"
+      className="focus-enter revio-gradient-drift fixed inset-0 z-[100] flex flex-col items-center justify-center-safe gap-6 overflow-y-auto px-4 py-6 text-center text-white sm:gap-10"
     >
       <Button
         type="button"
@@ -184,7 +183,9 @@ export function FocusFullscreen({
         {time}
       </p>
 
-      <XpCounter xp={xp} atStake={earlyStop} forestXp={forestXp} />
+      {tree}
+
+      <XpCounter xp={xp} atStake={earlyStop} />
 
       <p role="status" className="sr-only">
         {paused ? "Séance en pause" : "Séance en cours"}

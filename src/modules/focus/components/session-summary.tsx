@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Clock, Flame, Gauge, Sparkles, Target } from "lucide-react";
 import { SoonBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
@@ -25,15 +26,16 @@ const TILE_RADII = [
 export function SessionSummary({
   result,
   showActions = true,
+  tree,
 }: {
   result: SessionResult;
   /** False on public pages: both links need an account. */
   showActions?: boolean;
+  /** The tree planted by this session (D-70). */
+  tree?: ReactNode;
 }) {
   const { level, streak } = result;
   const percent = Math.floor(level.progress * 100);
-  // « dont +N XP grâce à ta forêt » (D-69): the bonus line of the official summary.
-  const forestBonus = result.xpBreakdown.find((i) => i.reason === "forest_bonus")?.xp ?? 0;
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
@@ -51,13 +53,10 @@ export function SessionSummary({
             </p>
           )}
         </div>
-        {forestBonus > 0 && !result.belowMinimum && (
-          <p className="text-sm font-semibold text-revio-text-readable">
-            dont +{forestBonus} XP grâce à ta forêt
-          </p>
-        )}
         <p className="sr-only">Séance terminée</p>
       </div>
+
+      {tree}
 
       <div className={cn("space-y-1 text-center text-sm text-revio-text-readable delay-150", appear)}>
         {result.belowMinimum ? (

@@ -1,139 +1,82 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { chooseFreeTimer } from "./support/focus";
 import { newAccount } from "./support/new-account";
-import { balance, fullscreen, plannedSession, plant } from "./support/forest";
 
-// « Ma forêt » (D-69): the XP earned is spent on trees; the level never drops. Connected scenario: docs/E2E.md.
+// « Ma forêt » (D-70): every finished session plants a tree. Connected scenario: docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
-test("a new forest is empty, kind about it, and nothing can be planted yet", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 900 });
-  await newAccount(page, "fr0");
-  await page.goto("/profil/foret");
-  await expect(page.getByRole("heading", { name: "Ma forêt", level: 1 })).toBeVisible();
-  await expect(balance(page)).toHaveText("0");
-  await expect(page.getByText("Ta forêt attend son premier arbre")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Lance une séance", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Planter/ })).toHaveCount(8);
-  for (const b of await page.getByRole("button", { name: /^Planter/ }).all()) await expect(b).toBeDisabled();
-  await expect(page.getByText("Il te manque 40 XP.", { exact: true })).toBeVisible();
-  await expect(page.getByText("0 arbre sur 25")).toBeVisible();
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-  ).toBe(0);
-});
+const FAKE_URL = process.env.E2E_FAKE_SUPABASE_URL ?? "http://127.0.0.1:54399";
 
-test("earn XP, plant an oak: the balance drops, the count goes up, the level does not move", async ({
-  page,
-}) => {
-  const me = await newAccount(page, "fr1");
-  await plannedSession(page, me);
-  await page.goto("/profil/foret");
-  await expect(balance(page)).toHaveText("95");
-  await expect(page.getByText("Ta forêt attend son premier arbre")).toHaveCount(0);
-
-  // 95 XP: the cheap trees are within reach, the dear ones are not.
-  await expect(page.getByRole("button", { name: /Planter : Chêne/ })).toBeEnabled();
-  await expect(page.getByRole("button", { name: /Planter : Érable/ })).toBeDisabled();
-  await expect(page.getByText("Il te manque 25 XP.")).toBeVisible();
-
-  await plant(page, "Chêne");
-  await expect(balance(page)).toHaveText("5");
-  await expect(page.getByText("1 arbre sur 25")).toBeVisible();
-  await expect(page.getByText("1 planté")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Planter : Chêne/ })).toBeDisabled();
-
-  // The XP earned is untouched: still 95 on the profile, the level did not move.
-  await page.goto("/profil");
-  await expect(page.getByText("Niveau 1")).toBeVisible();
-  await expect(page.getByText("95 XP").first()).toBeVisible();
-  await page.goto("/profil/foret");
-  await expect(page.getByText("1 arbre sur 25")).toBeVisible();
-});
-
-test("the same species can be planted again and again", async ({ page }) => {
-  const me = await newAccount(page, "fr2");
-  await plannedSession(page, me);
-  await page.goto("/profil/foret");
-  await plant(page, "Sapin");
-  await plant(page, "Sapin");
-  await expect(balance(page)).toHaveText("15");
-  await expect(page.getByText("2 plantés")).toBeVisible();
-  await expect(page.getByText("2 arbres sur 25")).toBeVisible();
-});
-
-test("a double click pays once", async ({ page }) => {
-  const me = await newAccount(page, "fr3");
-  await plannedSession(page, me);
-  await page.goto("/profil/foret");
-  await page.getByRole("button", { name: /Planter : Sapin/ }).dblclick();
-  await expect(page.getByText("1 arbre sur 25")).toBeVisible();
-  await expect(balance(page)).toHaveText("55");
+async function advance(page: Page, username: string, minutes: number) {
+  const shift = await fetch(`${FAKE_URL}/__test/advance-clock`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ minutes, username }),
+  });
+  expect(shift.ok).toBe(true);
+  // The fake clock moved the session on the server only: reload, as the screen would after real minutes.
   await page.reload();
-  await expect(balance(page)).toHaveText("55");
-  await expect(page.getByText("1 arbre sur 25")).toBeVisible();
-});
+}
 
-test("abandoning a session takes nothing from the balance or the forest", async ({ page }) => {
-  const me = await newAccount(page, "fr4");
-  await plannedSession(page, me);
+const noSideScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+test("a finished session plants a tree that shows in the forest", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const me = await newAccount(page, "fo1");
   await page.goto("/profil/foret");
-  await plant(page, "Chêne");
-  await expect(balance(page)).toHaveText("5");
+  await expect(page.getByText("Ta forêt attend son premier arbre")).toBeVisible();
 
   await page.goto("/focus");
+  await chooseFreeTimer(page);
+  await page.getByRole("button", { name: "Lancer le chrono libre" }).click();
+  const full = page.getByRole("dialog", { name: "Séance en plein écran" });
+  await expect(full.getByRole("img", { name: "Ton arbre : graine en terre" })).toBeVisible();
+  await advance(page, me, 30);
+  await expect(full.getByRole("img", { name: "Ton arbre : arbre" })).toBeVisible();
+  await expect(full.getByText("Grand arbre dans 15 min")).toBeVisible();
+  await full.getByRole("button", { name: "Terminer" }).click();
+
+  await expect(page).toHaveURL(/\/focus\/seance\//);
+  const planted = page.getByRole("region", { name: "Ton arbre" });
+  await expect(planted).toContainText("Un arbre de plus dans ta forêt");
+  await planted.getByRole("link", { name: "Voir ma forêt" }).click();
+  await expect(page.getByRole("heading", { name: "Ma forêt", level: 1 })).toBeVisible();
+  const scene = page.getByTestId("forest-scene");
+  await expect(scene.locator("[data-tree='tree']")).toHaveCount(1);
+  // The trees sway for ever: a still forest for the click, as for people who ask for less motion.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await scene.locator("[data-tree]").click();
+  await expect(page.getByRole("status").filter({ hasText: "30 min" })).toBeVisible();
+  await page.getByText("Voir la liste de mes arbres").click();
+  await page.locator("main details details summary").first().click();
+  await expect(page.locator("main details details[open]")).toContainText("30 min");
+  expect(await noSideScroll(page)).toBe(0);
+});
+
+test("a planned session stopped early plants nothing", async ({ page }) => {
+  const me = await newAccount(page, "fo2");
+  await page.goto("/focus");
   await page.getByRole("button", { name: /^Lancer/ }).click();
-  await expect(fullscreen(page)).toBeVisible();
-  // A planned session stopped now earns nothing: « Arrêter » asks first, then abandons.
-  await fullscreen(page).getByRole("button", { name: "Arrêter" }).click();
-  await fullscreen(page).getByRole("button", { name: "Abandonner" }).click();
+  await expect(page.getByRole("dialog", { name: "Séance en plein écran" })).toBeVisible();
+  await advance(page, me, 30);
+  const full = page.getByRole("dialog", { name: "Séance en plein écran" });
+  await full.getByRole("button", { name: "Arrêter" }).click();
+  await expect(full.getByRole("alertdialog")).toContainText("Ton arbre en cours va mourir");
+  await full.getByRole("button", { name: "Abandonner" }).click();
   await expect(page.getByRole("button", { name: /^Lancer/ })).toBeVisible();
-
   await page.goto("/profil/foret");
-  await expect(balance(page)).toHaveText("5");
-  await expect(page.getByText("1 arbre sur 25")).toBeVisible();
+  await expect(page.getByText("Ta forêt attend son premier arbre")).toBeVisible();
 });
 
-test("the forest is private: another account sees its own, empty forest", async ({ browser }) => {
-  const a = await (await browser.newContext()).newPage();
-  const b = await (await browser.newContext()).newPage();
-  const alice = await newAccount(a, "fr5a");
-  await newAccount(b, "fr5b");
-  await plannedSession(a, alice);
-  await a.goto("/profil/foret");
-  await plant(a, "Chêne");
-  await expect(balance(a)).toHaveText("5");
-
-  await b.goto("/profil/foret");
-  await expect(balance(b)).toHaveText("0");
-  await expect(b.getByText("0 arbre sur 25")).toBeVisible();
-});
-
-test("the profile has a « Ma forêt » section with the progression, and the old address still works", async ({
-  page,
-}) => {
-  const me = await newAccount(page, "fr6");
-  await page.setViewportSize({ width: 390, height: 900 });
+test("the profile shows the forest, and the old village address leads to it", async ({ page }) => {
+  await newAccount(page, "fo3");
   await page.goto("/profil");
   const card = page.getByRole("region", { name: "Ma forêt" });
-  await expect(card).toBeVisible();
-  await expect(card.getByText("0 arbre sur 25")).toBeVisible();
-  await expect(card.getByText("Il te manque 40 XP pour planter un sapin.")).toBeVisible();
-  await expect(card.getByRole("progressbar", { name: "Progression de ta forêt" })).toHaveAttribute(
-    "aria-valuenow",
-    "0",
-  );
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-  ).toBe(0);
-
+  await expect(card).toContainText("Révise 10 minutes pour planter ton premier arbre.");
   await page.getByRole("link", { name: "Voir ma forêt" }).click();
   await expect(page).toHaveURL(/\/profil\/foret$/);
+  await expect(page.getByRole("button", { name: /^Planter :/ })).toHaveCount(0);
   await page.goto("/profil/village");
   await expect(page).toHaveURL(/\/profil\/foret$/);
-
-  await plannedSession(page, me);
-  await page.goto("/profil");
-  await expect(
-    page.getByRole("region", { name: "Ma forêt" }).getByText("Tu as de quoi planter un arbre. Choisis-le !"),
-  ).toBeVisible();
 });

@@ -19,7 +19,7 @@ import {
   resumeSession,
 } from "../server/actions";
 import { liveXpEstimate } from "../domain/live-xp";
-import { bonusXp } from "@/modules/forest/domain/bonus";
+import { GrowingTree } from "@/modules/forest/components/growing-tree";
 import { isEarlyStop } from "../domain/stakes";
 import { AbandonConfirm } from "./abandon-confirm";
 import { FocusGuardNotice } from "./focus-guard-notice";
@@ -33,14 +33,7 @@ const HEARTBEAT_MS = 60_000;
  * Running-session screen. The displayed time is computed from the server
  * timestamps (never a bare counter), so a reload or a second tab stays correct.
  */
-export function ActiveSessionPanel({
-  session,
-  forestBonusPct = 0,
-}: {
-  session: ActiveSession;
-  /** Bonus of the forest in percent (D-69), added to the XP shown. */
-  forestBonusPct?: number;
-}) {
+export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [offset] = useState(() => clockOffsetMs(session.serverNow, Date.now()));
@@ -82,9 +75,7 @@ export function ActiveSessionPanel({
   const [confirming, setConfirming] = useState(false);
   // « Focus engagé » (D-68): screen kept on, and a kind message when coming back after leaving the app.
   const guard = useFocusGuard(true);
-  const durationXp = liveXpEstimate(elapsed ?? 0);
-  const forestXp = bonusXp(durationXp, forestBonusPct);
-  const xpAtStake = durationXp + forestXp;
+  const xpAtStake = liveXpEstimate(elapsed ?? 0);
 
   const timeText =
     elapsed === null ? "--:--" : formatDuration(planned !== null ? Math.max(0, remaining ?? 0) : elapsed);
@@ -117,7 +108,6 @@ export function ActiveSessionPanel({
       {immersive && (
         <FocusFullscreen
           xp={xpAtStake}
-          forestXp={forestXp}
           time={timeText}
           timerLabel={planned ? "Temps restant" : "Temps écoulé"}
           paused={paused}
@@ -129,6 +119,11 @@ export function ActiveSessionPanel({
           earlyStop={earlyStop}
           onAbandon={abandon}
           guard={guard}
+          tree={
+            elapsed === null ? null : (
+              <GrowingTree seed={session.id} seconds={elapsed} plannedMinutes={session.plannedMinutes} />
+            )
+          }
         />
       )}
       <section
@@ -159,6 +154,10 @@ export function ActiveSessionPanel({
           </p>
         </div>
 
+        {elapsed !== null && (
+          <GrowingTree seed={session.id} seconds={elapsed} plannedMinutes={session.plannedMinutes} />
+        )}
+
         {planned !== null && elapsed !== null && (
           // The ring above is decorative: this is the progress read by screen readers.
           <ProgressBar
@@ -182,9 +181,7 @@ export function ActiveSessionPanel({
         />
         {earlyStop && (
           <p className="text-sm font-semibold">
-            XP en jeu : +{xpAtStake}
-            {forestXp > 0 ? ` (dont +${forestXp} grâce à ta forêt)` : ""}. Va au bout du temps prévu pour la
-            gagner.
+            XP en jeu : +{xpAtStake}. Va au bout du temps prévu pour la gagner.
           </p>
         )}
 

@@ -26,7 +26,7 @@ import { getLocale } from "@/modules/profile/server/locale";
 import { getMyProfile, getMySettings } from "@/modules/profile/server/queries";
 import { SettingsFold } from "@/modules/profile/components/settings-fold";
 import { ForestCard } from "@/modules/forest/components/forest-card";
-import { getMyForestOrNull } from "@/modules/forest/server/queries";
+import { getMyForest } from "@/modules/forest/server/queries";
 import { SectionLinks } from "@/modules/social/components/section-links";
 
 export const metadata: Metadata = { title: "Profil" };
@@ -39,7 +39,8 @@ export default async function ProfilPage() {
     getMySettings(),
     getLocale(),
     loadMyEducation(supabase, user.id),
-    getMyForestOrNull(),
+    // The forest is an extra of the profile: if it cannot be read, the rest of the page still opens.
+    getMyForest().catch(() => null),
   ]);
   const m = SETTINGS_MESSAGES[locale];
 
@@ -71,7 +72,7 @@ export default async function ProfilPage() {
             </div>
           </EmptyState>
         )}
-        <ForestCard forest={forest} />
+        <ForestCard trees={forest} />
 
         <SectionLinks
           label="Trophées et statistiques"
@@ -79,7 +80,7 @@ export default async function ProfilPage() {
             {
               href: "/profil/foret",
               title: "Ma forêt",
-              description: "Plante des arbres avec ton XP.",
+              description: "Un arbre pour chaque séance.",
               icon: TreePine,
             },
             {

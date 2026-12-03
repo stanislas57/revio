@@ -1,13 +1,16 @@
 import { LinkCard } from "@/components/revio/link-card";
 import { cardRadius } from "@/components/revio/organic-radius";
-import type { MyForest } from "../server/queries";
-import { ForestProgress } from "./forest-progress";
+import type { Tree } from "../domain/forest";
+import { TreeArt } from "./tree-art";
+
+const SHOWN = 5;
 
 /**
- * « Ma forêt » on the profile: the XP to spend, the trees planted, the bonus and the next step. The whole card leads to the
- * forest page. When the forest cannot be read, it says so kindly and still leads to the page.
+ * « Ma forêt » on the profile: the number of trees and the latest ones, the whole card leading to the forest. `trees` null
+ * means the forest could not be read: it says so kindly and still leads to the page.
  */
-export function ForestCard({ forest }: { forest: MyForest | null }) {
+export function ForestCard({ trees }: { trees: Tree[] | null }) {
+  const count = trees?.length ?? 0;
   return (
     <LinkCard href="/profil/foret" label="Voir ma forêt" className="[border-radius:inherit]">
       <section
@@ -18,18 +21,25 @@ export function ForestCard({ forest }: { forest: MyForest | null }) {
         <h2 id="forest-title" className="font-heading text-2xl font-extrabold">
           Ma forêt
         </h2>
-        {forest ? (
-          <>
-            <p className="text-base text-revio-text-readable">
-              {forest.balance} XP à dépenser. Chaque séance fait pousser ta forêt.
-            </p>
-            <ForestProgress trees={forest.trees} balance={forest.balance} />
-          </>
-        ) : (
-          <p className="text-base">
-            Ta forêt n&apos;est pas disponible pour l&apos;instant. Réessaie un peu plus tard : rien
-            n&apos;est perdu.
-          </p>
+        <p className="text-base text-revio-text-readable">
+          {trees === null
+            ? "Ta forêt n'est pas disponible pour l'instant. Rien n'est perdu : réessaie un peu plus tard."
+            : count === 0
+              ? "Révise 10 minutes pour planter ton premier arbre."
+              : `${count} arbre${count > 1 ? "s" : ""} planté${count > 1 ? "s" : ""} en révisant.`}
+        </p>
+        {trees && count > 0 && (
+          <div aria-hidden className="flex items-end gap-1">
+            {trees.slice(0, SHOWN).map((t) => (
+              <TreeArt
+                key={t.sessionId}
+                size={t.size}
+                species={t.species}
+                seed={t.sessionId}
+                className="h-16 w-auto"
+              />
+            ))}
+          </div>
         )}
       </section>
     </LinkCard>

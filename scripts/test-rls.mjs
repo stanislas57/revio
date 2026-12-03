@@ -2034,234 +2034,64 @@ ok(
   );
 }
 
-// forest bonus (D-69): 1 % of the duration XP of a FINISHED session per 100 XP planted, at most 25 %; in the ledger, not in the ranking
+// automatic forest (D-70): derived from the sessions. The shop and the bonus of D-69 are gone; what was bought is kept.
 {
-  const P0 = "00000000-0000-0000-0000-0000000000f1"; // no tree
-  const P1 = "00000000-0000-0000-0000-0000000000f2"; // 300 XP planted
-  const P2 = "00000000-0000-0000-0000-0000000000f5"; // 800 XP planted
-  const P4 = "00000000-0000-0000-0000-0000000000f3"; // 3,000 XP planted: over the cap
-  for (const [id, mail] of [
-    [P0, "p0"],
-    [P1, "p1"],
-    [P2, "p2"],
-    [P4, "p4"],
-  ])
-    await db.exec(
-      `insert into auth.users (id, email, raw_user_meta_data) values ('${id}','${mail}@x.fr','{}');`,
+  const D = "00000000-0000-0000-0000-00000000000d";
+  const P = "00000000-0000-0000-0000-0000000000f3"; // 3,000 XP of trees bought before D-70
+  await db.exec(
+    `insert into auth.users (id, email, raw_user_meta_data) values ('${D}','d@x.fr','{}'), ('${P}','p@x.fr','{}');`,
+  );
+  const k = (n) => `purchase:00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const plant = (uid, n) =>
+    db.query(
+      `insert into forest_trees (user_id, species, cost, idempotency_key) values ($1,'sequoia',600,$2)`,
+      [uid, k(n)],
     );
-  const plant = async (uid, species, cost, n) =>
-    db.query(`insert into forest_trees (user_id, species, cost, idempotency_key) values ($1,$2,$3,$4)`, [
-      uid,
-      species,
-      cost,
-      `purchase:00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
-    ]);
-  for (let k = 0; k < 3; k++) await plant(P1, "oak", 100, 900 + k);
-  for (let k = 0; k < 4; k++) await plant(P2, "maple", 200, 920 + k);
-  for (let k = 0; k < 5; k++) await plant(P4, "sequoia", 600, 940 + k);
-  const play = async (uid, minutes, mode = "'free'") => {
-    const id = (await as(uid, `select id from public.start_study_session(${mode})`)).rows?.[0]?.id;
-    await db.query(
-      `update study_sessions set started_at = started_at - make_interval(mins => $2::int) where id=$1`,
-      [id, minutes],
-    );
-    const r = (await as(uid, `select public.finish_study_session($1) as r`, [id])).rows?.[0]?.r;
-    return { id, r };
-  };
-  const bonusRows = async (uid) =>
-    (
-      await db.query(
-        `select coalesce(sum(amount),0)::int n, count(*)::int c from xp_transactions where user_id=$1 and reason='forest_bonus'`,
-        [uid],
-      )
-    ).rows[0];
+  for (let n = 0; n < 5; n++) await plant(P, 940 + n);
+  await plant(B, 960);
+  await plant(B, 961);
 
-  const a0 = await play(P0, 45);
+  const id = (await as(P, `select id from public.start_study_session('free')`)).rows?.[0]?.id;
+  await db.query(`update study_sessions set started_at = started_at - interval '45 minutes' where id=$1`, [
+    id,
+  ]);
+  const r = (await as(P, `select public.finish_study_session($1) as r`, [id])).rows?.[0]?.r;
   ok(
-    "no tree: no bonus, XP unchanged (45 min + daily goal = 95)",
-    a0.r?.earned_xp === 95 && (await bonusRows(P0)).c === 0,
+    "trees bought earlier pay no bonus any more (45 min + daily goal = 95)",
+    r?.earned_xp === 95 && r?.breakdown?.every((b) => b.reason !== "forest_bonus"),
   );
+  ok("nothing can be bought any more", !!(await as(B, `select public.forest_buy('fir', $1)`, [k(1)])).error);
+  for (const fn of ["forest_balance()", "forest_my_bonus_pct()", "forest_price('oak')"])
+    ok(`${fn} is gone`, !!(await as(B, `select public.${fn}`)).error);
 
-  const a1 = await play(P1, 45);
-  const item1 = a1.r?.breakdown?.find((b) => b.reason === "forest_bonus");
-  ok(
-    "300 XP planted = +3 %: 45 min gives 1 XP of bonus (1.35 rounded)",
-    item1?.xp === 1 && item1?.pct === 3 && a1.r?.earned_xp === 96,
+  // A bonus line paid before D-70 stays in the ledger and stays out of the weekly ranking.
+  await db.query(
+    `insert into xp_transactions (user_id, amount, reason, idempotency_key) values ($1, 11, 'forest_bonus', 'session-bonus:old')`,
+    [P],
   );
-  ok("the bonus is its own line of the ledger", (await bonusRows(P1)).n === 1);
-  ok(
-    "the total of the summary and the stats include the bonus",
-    a1.r?.total_xp === 96 &&
-      (await db.query(`select total_xp from user_stats where user_id=$1`, [P1])).rows[0]?.total_xp === 96,
-  );
-  ok(
-    "the post shows the XP with the bonus",
-    (await db.query(`select earned_xp from posts where study_session_id=$1`, [a1.id])).rows[0]?.earned_xp ===
-      96,
-  );
-
-  const a2 = await play(P2, 45);
-  const item2 = a2.r?.breakdown?.find((b) => b.reason === "forest_bonus");
-  ok("800 XP planted = +8 %: 45 min gives 4 XP (3.6 rounded)", item2?.xp === 4 && item2?.pct === 8);
-
-  const a4 = await play(P4, 45);
-  const item4 = a4.r?.breakdown?.find((b) => b.reason === "forest_bonus");
-  ok(
-    "3,000 XP planted is above the cap: +25 %, 45 min gives 11 XP (11.25 rounded)",
-    item4?.xp === 11 && item4?.pct === 25 && a4.r?.earned_xp === 106,
-  );
-  ok(
-    "the bonus of a person: 3 for 300 XP, 25 over the cap",
-    (await as(P4, `select public.forest_my_bonus_pct() as p`)).rows?.[0]?.p === 25 &&
-      (await db.query(`select public.forest_bonus_pct_for($1) as p`, [P1])).rows[0].p === 3 &&
-      (await db.query(`select public.forest_bonus_pct_for($1) as p`, [P0])).rows[0].p === 0,
-  );
-
-  const again = (await as(P4, `select public.finish_study_session($1) as r`, [a4.id])).rows?.[0]?.r;
-  ok(
-    "finishing twice pays the bonus once",
-    again?.already_finalized === true &&
-      again?.earned_xp === 106 &&
-      (await bonusRows(P4)).c === 1 &&
-      (await bonusRows(P4)).n === 11,
-  );
-
-  const early = await play(P4, 10, "'countdown', null, 45");
-  ok("an abandoned session earns no bonus", early.r?.abandoned === true && (await bonusRows(P4)).c === 1);
-
-  const tiny = await play(P1, 6);
-  ok(
-    "a very short session with a small bonus rounds to nothing, without a zero line",
-    tiny.r?.breakdown?.every((b) => b.reason !== "forest_bonus") && (await bonusRows(P1)).c === 1,
-  );
-
+  const board = (await as(P, `select user_id, weekly_xp from public.weekly_leaderboard()`)).rows ?? [];
+  ok("the ranking still leaves old bonus lines out", board.find((x) => x.user_id === P)?.weekly_xp === 95);
+  const league = (await as(P, `select user_id, weekly_xp from public.weekly_league()`)).rows ?? [];
+  ok("the league leaves them out too", league.find((x) => x.user_id === P)?.weekly_xp === 95);
   ok(
     "the client cannot write a bonus line",
     !!(
       await as(
-        P0,
-        `insert into xp_transactions (user_id, amount, reason, idempotency_key) values ('${P0}', 50, 'forest_bonus', 'x')`,
+        D,
+        `insert into xp_transactions (user_id, amount, reason, idempotency_key) values ('${D}', 50, 'forest_bonus', 'x')`,
       )
     ).error,
   );
-  ok(
-    "the helper that sums a person's bonus is not callable by clients",
-    !!(await as(P0, `select public.forest_bonus_pct_for('${P4}')`)).error,
-  );
 
-  // The weekly ranking compares the revision done, not the size of the forest.
-  await db.exec(
-    `insert into friendships (requester_id, addressee_id, status) values ('${P0}', '${P4}', 'accepted'), ('${P1}', '${P4}', 'accepted')`,
-  );
-  const board = (await as(P4, `select user_id, weekly_xp from public.weekly_leaderboard()`)).rows ?? [];
-  ok(
-    "the ranking leaves the forest bonus out (106 earned, 95 compared)",
-    board.find((x) => x.user_id === P4)?.weekly_xp === 95,
-  );
-  const league = (await as(P4, `select user_id, weekly_xp from public.weekly_league()`)).rows ?? [];
-  ok("the league leaves it out too", league.find((x) => x.user_id === P4)?.weekly_xp === 95);
-  ok(
-    "the spendable balance includes the bonus",
-    (await as(P4, `select public.forest_balance() as b`)).rows?.[0]?.b ===
-      (await db.query(`select coalesce(sum(amount),0)::int n from xp_transactions where user_id=$1`, [P4]))
-        .rows[0].n -
-        3000,
-  );
-  await db.exec(`delete from auth.users where id in ('${P0}', '${P1}', '${P2}', '${P4}')`);
-}
-
-// forest: XP is the currency (D-69). Spending is derived (earned XP minus costs), never a debit of xp_transactions.
-{
-  const buy = async (uid, species, key) =>
-    (await as(uid, `select public.forest_buy($1, $2) as r`, [species, key])).rows?.[0]?.r;
-  // A fresh person with no XP at all (the others earned some in the earlier tests).
-  const D = "00000000-0000-0000-0000-00000000000d";
-  const L = "00000000-0000-0000-0000-0000000000f9";
-  await db.exec(
-    `insert into auth.users (id, email, raw_user_meta_data) values ('${D}','d@x.fr','{}'), ('${L}','l@x.fr','{}');`,
-  );
-  const k = (n) => `purchase:00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-  const xpRows = async (uid) =>
-    (await db.query(`select coalesce(sum(amount),0)::int n from xp_transactions where user_id=$1`, [uid]))
-      .rows[0].n;
-  const xpBefore = await xpRows(B);
-  await db.query(
-    `insert into xp_transactions (user_id, amount, reason, idempotency_key) values ($1, 300, 'adjustment', 'test:forest:1')`,
-    [B],
-  );
-  const earned = xpBefore + 300;
-  const bal = async (uid) => (await as(uid, `select public.forest_balance() as b`)).rows?.[0]?.b;
-  const trees = async (uid) =>
-    (await db.query(`select count(*)::int n from forest_trees where user_id=$1`, [uid])).rows[0].n;
-
-  ok(
-    "the prices are set by the database",
-    (await as(B, `select public.forest_price('oak') as p`)).rows?.[0]?.p === 90,
-  );
-  ok("balance starts as the XP earned", (await bal(B)) === earned);
-  ok("a person with no XP has a balance of 0", (await bal(D)) === 0);
-
-  const r1 = await buy(B, "oak", k(1));
-  ok(
-    "planting a tree pays its price",
-    r1?.outcome === "bought" && r1?.balance === earned - 90 && (await bal(B)) === earned - 90,
-  );
-  const r2 = await buy(B, "oak", k(1));
-  ok(
-    "the same key is never paid twice (double click)",
-    r2?.outcome === "already" && (await bal(B)) === earned - 90 && (await trees(B)) === 1,
-  );
-  const r3 = await buy(B, "oak", k(2));
-  ok(
-    "another key plants another tree of the same species",
-    r3?.outcome === "bought" && (await trees(B)) === 2 && (await bal(B)) === earned - 180,
-  );
-  const r4 = await buy(B, "golden", k(3));
-  ok(
-    "not enough XP: nothing is paid and the balance never goes negative",
-    r4?.outcome === "insufficient" &&
-      r4?.price === 500 &&
-      (await bal(B)) === earned - 180 &&
-      (await bal(B)) >= 0 &&
-      (await trees(B)) === 2,
-  );
-  ok("an unknown species is refused", (await buy(B, "baobab", k(4)))?.outcome === "unknown");
-  ok("a person with no XP cannot plant", (await buy(D, "fir", k(5)))?.outcome === "insufficient");
-  ok("a bad purchase key is refused", !!(await as(B, `select public.forest_buy('fir', 'x')`)).error);
-  ok("anonymous cannot plant", !!(await as(null, `select public.forest_buy('fir', $1)`, [k(6)])).error);
-
-  ok("the XP ledger is never debited by a purchase", (await xpRows(B)) === earned);
-
-  // The clearing holds 25 trees.
-  for (let n = 0; n < 25; n++)
-    await db.query(
-      `insert into forest_trees (user_id, species, cost, idempotency_key) values ($1,'fir',1,$2)`,
-      [L, k(700 + n)],
-    );
-  const full = await buy(L, "fir", k(799));
-  ok(
-    "the clearing is full at 25 trees: nothing more is planted",
-    full?.outcome === "full" && (await trees(L)) === 25,
-  );
-
-  // A stopped session takes nothing from the balance, the trees or the forest.
-  const vs = (await as(B, `select id from public.start_study_session('free')`)).rows?.[0]?.id;
-  ok("B starts a session to abandon", !!vs);
-  ok("B abandons it", !(await as(B, `select public.cancel_study_session($1)`, [vs])).error);
-  ok(
-    "stopping a session removes nothing: balance, trees and ledger intact",
-    (await bal(B)) === earned - 180 && (await trees(B)) === 2 && (await xpRows(B)) === earned,
-  );
-
-  // Privacy: strictly owner only, and the client cannot write.
+  // The trees bought earlier: strictly owner only, and the client cannot write.
   ok("B sees their own trees", (await as(B, `select * from forest_trees`)).rows?.length === 2);
-  ok("D cannot see B trees", (await as(D, `select * from forest_trees`)).rows?.length === 0);
+  ok("D cannot see anyone's trees", (await as(D, `select * from forest_trees`)).rows?.length === 0);
   ok(
     "A cannot see B trees",
     (await as(A, `select * from forest_trees where user_id='${B}'`)).rows?.length === 0,
   );
   ok(
-    "the client cannot insert a tree directly (free tree)",
+    "the client cannot insert a tree",
     !!(
       await as(
         D,
@@ -2269,10 +2099,15 @@ ok(
       )
     ).error,
   );
-  ok("the client cannot change a cost", !!(await as(B, `update forest_trees set cost = 1`)).error);
+  ok("the client cannot change a tree", !!(await as(B, `update forest_trees set cost = 1`)).error);
   ok("the client cannot delete a tree", !!(await as(B, `delete from forest_trees`)).error);
   ok("anonymous cannot read trees", !!(await as(null, `select * from forest_trees`)).error);
-  await db.exec(`delete from auth.users where id in ('${D}', '${L}')`);
+  // The forest itself is the sessions: another person cannot read them.
+  ok(
+    "another person's sessions (their forest) stay unreadable",
+    (await as(D, `select id from study_sessions where user_id='${P}'`)).rows?.length === 0,
+  );
+  await db.exec(`delete from auth.users where id in ('${D}', '${P}')`);
 }
 
 // delete cascade

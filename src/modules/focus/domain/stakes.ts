@@ -16,4 +16,5 @@ export function isEarlyStop(
   return elapsedSeconds < plannedMinutes * 60 - EARLY_STOP_GRACE_SECONDS;
 }
 
-export const ABANDON_WARNING = "Tu perds l'XP de cette séance, pas le reste.";
+export const ABANDON_WARNING =
+  "Ton arbre en cours va mourir et tu perds l'XP de cette séance. Ta forêt reste.";

@@ -655,3 +655,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Nouvelle migration `20261204100000_forest.sql`** (les migrations fusionnées ne sont pas modifiées) : nouvelle table `forest_trees` (propriétaire seulement, aucune écriture cliente), reprise de ce que le village avait vendu (cabane → chêne, atelier → cerisier, bibliothèque → pin parasol, fontaine → séquoia, au prix payé : le solde ne bouge pas), suppression des tables et fonctions du village, raison du journal `village_bonus` renommée `forest_bonus`, `finish_study_session` et les deux fonctions de classement réécrites. Elle fonctionne que les migrations du village aient été appliquées ou non.
 - **Cosmétique, sans effet sur l'XP** (PR suivantes) : la scène isométrique de la forêt (rivière, fleurs, oiseaux, lucioles la nuit), et la croissance d'un arbre sur 3 jours selon sa date de plantation.
 - **Nom** : « Ma forêt » (`/profil/foret`) ; l'ancienne adresse `/profil/village` redirige.
+
+### D-70 — La forêt devient automatique : chaque séance terminée plante un arbre (demandée par Stan le 03/12/2026, remplace la boutique et le bonus de D-69)
+
+- **Règle** (convention Revio) : pousse dès 10 min révisées, arbre dès 25, grand arbre dès 45 ; dans la dernière minute d'une séance planifiée, la durée prévue compte. Une séance planifiée arrêtée avant la fin (D-66) ne plante rien : seul l'arbre en cours meurt, la forêt existante ne perd rien.
+- **Série** : le premier arbre du jour où la série atteint 3 jours est un cerisier, 7 un érable rouge, 21 un séquoia. Aucun multiplicateur.
+- **La forêt se calcule** à partir des séances terminées, anciennes comprises : aucune nouvelle table. Supprimer une séance retire son arbre ; changer de fuseau peut déplacer un arbre rare. Pas de limite de places.
+- **Boutique et bonus retirés** : nouvelle migration `20261204110000_automatic_forest.sql` (`finish_study_session` sans bonus, fonctions d'achat supprimées). La table `forest_trees` et les lignes `forest_bonus` du journal sont conservées ; le classement de la semaine continue d'ignorer ces lignes. L'XP n'ayant jamais été débitée, personne ne perd d'XP ni de niveau. Les arbres achetés ne sont plus affichés.
+- **Privée** : rien de nouveau n'est visible par les amis.
