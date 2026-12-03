@@ -17,6 +17,9 @@ test("a new forest is empty, kind about it, and nothing can be planted yet", asy
   for (const b of await page.getByRole("button", { name: /^Planter/ }).all()) await expect(b).toBeDisabled();
   await expect(page.getByText("Il te manque 40 XP.", { exact: true })).toBeVisible();
   await expect(page.getByText("0 arbre sur 25")).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "Ta forêt : une clairière vide, prête pour ton premier arbre." }),
+  ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
@@ -40,6 +43,7 @@ test("earn XP, plant an oak: the balance drops, the count goes up, the level doe
   await expect(balance(page)).toHaveText("5");
   await expect(page.getByText("1 arbre sur 25")).toBeVisible();
   await expect(page.getByText("1 planté")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Ta forêt : 1 arbre (1 chêne)." })).toBeVisible();
   await expect(page.getByRole("button", { name: /Planter : Chêne/ })).toBeDisabled();
 
   // The XP earned is untouched: still 95 on the profile, the level did not move.
@@ -59,6 +63,7 @@ test("the same species can be planted again and again", async ({ page }) => {
   await expect(balance(page)).toHaveText("15");
   await expect(page.getByText("2 plantés")).toBeVisible();
   await expect(page.getByText("2 arbres sur 25")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Ta forêt : 2 arbres (2 sapins)." })).toBeVisible();
 });
 
 test("a double click pays once", async ({ page }) => {
@@ -136,4 +141,20 @@ test("the profile has a « Ma forêt » section with the progression, and the ol
   await expect(
     page.getByRole("region", { name: "Ma forêt" }).getByText("Tu as de quoi planter un arbre. Choisis-le !"),
   ).toBeVisible();
+});
+
+test("the trees sway slowly, and stand still with reduced motion", async ({ page }) => {
+  const me = await newAccount(page, "fr7");
+  await plannedSession(page, me);
+  await page.goto("/profil/foret");
+  await plant(page, "Chêne");
+  const tree = page.locator("svg .fs-sway").first();
+  const name = () => tree.evaluate((el) => getComputedStyle(el).animationName);
+  expect(await name()).toBe("fs-sway");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await name()).toBe("none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(await name()).toBe("fs-sway");
+  await page.evaluate(() => document.documentElement.setAttribute("data-motion", "reduce"));
+  expect(await name()).toBe("none");
 });
