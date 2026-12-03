@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import type { Tree } from "../domain/forest";
+import { describeForest } from "../domain/looks";
 import { HORIZON, SCENE_WIDTH as W, sceneHeight, seeded, spotFor } from "../domain/scene";
 import { dayName } from "./dates";
 import { TreeArt, treeLabel } from "./tree-art";
@@ -88,7 +89,7 @@ export function ForestScene({ trees }: { trees: Tree[] }) {
         viewBox={`0 0 ${W} ${height}`}
         className="mx-auto block w-full max-w-2xl [border-radius:30px_26px_32px_28px/26px_32px_28px_30px]"
         role="img"
-        aria-label={`Ta forêt : ${trees.length} arbre${trees.length > 1 ? "s" : ""}`}
+        aria-label={describeForest(trees)}
         data-testid="forest-scene"
       >
         <defs>
