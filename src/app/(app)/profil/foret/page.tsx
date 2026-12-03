@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { ForestProgress } from "@/modules/forest/components/forest-progress";
+import { ForestScene } from "@/modules/forest/components/forest-scene";
 import { ForestShop } from "@/modules/forest/components/forest-shop";
 import type { SpeciesId } from "@/modules/forest/domain/catalog";
 import { getMyForestOrNull } from "@/modules/forest/server/queries";
@@ -74,6 +75,8 @@ export default async function ForestPage() {
             </Button>
           </EmptyState>
         )}
+
+        <ForestScene trees={forest.trees} />
 
         <section aria-labelledby="progress-title" className="space-y-3">
           <h2 id="progress-title" className="font-heading text-2xl font-extrabold">
