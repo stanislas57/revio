@@ -1,6 +1,6 @@
 /**
  * The spendable XP (D-65). The XP ledger is never debited: the level, the trophies and the league keep reading
- * the XP EARNED, and what was spent on buildings is subtracted only here. Pure, mirrored by `village_balance()` in SQL.
+ * the XP EARNED, and what was planted in trees is subtracted only here. Pure, mirrored by `forest_balance()` in SQL.
  */
 
 export function spendableXp(earnedXp: number, spentXp: number): number {

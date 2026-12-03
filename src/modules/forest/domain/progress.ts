@@ -1,41 +1,57 @@
-import { BUILDINGS, type Building, type BuildingId } from "./catalog";
+import { MAX_TREES, SPECIES, type Species } from "./catalog";
+import { BONUS_CAP_PCT, forestBonusPct, xpToNextBonusPoint } from "./bonus";
 
 /**
- * How far the island has come (D-65): buildings built out of the catalogue, and the next one to aim for. Pure, so the
- * profile card and the island page say the same thing.
+ * How far the forest has come (D-69): trees planted out of the 25 places, the bonus they pay, and the next step. Pure, so
+ * the profile card and the forest page say the same thing.
  */
-export type IslandProgress = {
-  built: number;
+export type ForestProgress = {
+  trees: number;
   total: number;
   /** 0 to 100. */
   percent: number;
-  complete: boolean;
-  /** The next building in the order they are offered, null when everything is built. */
-  next: Building | null;
-  /** XP still missing for `next` (0 when it can be built now). */
+  full: boolean;
+  plantedXp: number;
+  bonusPct: number;
+  /** XP still to plant for one more point of bonus, null at the cap. */
+  toNextBonus: number | null;
+  /** The cheapest tree, the next one to aim for when nothing is affordable yet. */
+  cheapest: Species;
   missingXp: number;
-  canBuildNext: boolean;
+  canPlant: boolean;
 };
 
-export function islandProgress(built: readonly BuildingId[], balance: number): IslandProgress {
-  const total = BUILDINGS.length;
-  const count = BUILDINGS.filter((b) => built.includes(b.id)).length;
-  const next = BUILDINGS.find((b) => !built.includes(b.id)) ?? null;
-  const missing = next ? Math.max(0, next.price - Math.max(0, balance)) : 0;
+export function forestProgress(trees: readonly { cost: number }[], balance: number): ForestProgress {
+  const plantedXp = trees.reduce((n, t) => n + t.cost, 0);
+  const cheapest = SPECIES[0]!;
+  const missing = Math.max(0, cheapest.price - Math.max(0, balance));
+  const full = trees.length >= MAX_TREES;
   return {
-    built: count,
-    total,
-    percent: Math.round((count / total) * 100),
-    complete: next === null,
-    next,
+    trees: trees.length,
+    total: MAX_TREES,
+    percent: Math.round((Math.min(trees.length, MAX_TREES) / MAX_TREES) * 100),
+    full,
+    plantedXp,
+    bonusPct: forestBonusPct(plantedXp),
+    toNextBonus: xpToNextBonusPoint(plantedXp),
+    cheapest,
     missingXp: missing,
-    canBuildNext: next !== null && missing === 0,
+    canPlant: !full && missing === 0,
   };
 }
 
 /** A short sentence for the next step, in French (tutoiement). */
-export function nextStepText(p: IslandProgress): string {
-  if (!p.next) return "Ton île est complète pour l'instant. Bravo !";
-  if (p.canBuildNext) return `Tu peux construire : ${p.next.name} (${p.next.price} XP).`;
-  return `Prochain : ${p.next.name}. Il te manque ${p.missingXp} XP.`;
+export function nextStepText(p: ForestProgress): string {
+  if (p.full) return "Ta clairière est pleine : quelle forêt !";
+  if (p.canPlant) return "Tu as de quoi planter un arbre. Choisis-le !";
+  return `Il te manque ${p.missingXp} XP pour planter un ${p.cheapest.name.toLowerCase()}.`;
+}
+
+/** The bonus in words: « Ta forêt te rapporte +3 % d'XP… » */
+export function bonusText(p: ForestProgress): string {
+  if (p.bonusPct === 0)
+    return "Plante des arbres : chaque tranche de 100 XP plantés ajoute +1 % d'XP à tes séances.";
+  if (p.bonusPct >= BONUS_CAP_PCT)
+    return `Ta forêt te rapporte +${BONUS_CAP_PCT} % d'XP à chaque séance : le maximum !`;
+  return `Ta forêt te rapporte +${p.bonusPct} % d'XP à chaque séance terminée (maximum ${BONUS_CAP_PCT} %).`;
 }

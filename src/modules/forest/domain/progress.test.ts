@@ -1,52 +1,54 @@
 import { describe, expect, it } from "vitest";
-import { islandProgress, nextStepText } from "./progress";
+import { bonusText, forestProgress, nextStepText } from "./progress";
 
-describe("islandProgress", () => {
-  it("starts empty: aim for the cabin", () => {
-    const p = islandProgress([], 0);
+const trees = (...costs: number[]) => costs.map((cost) => ({ cost }));
+
+describe("forestProgress", () => {
+  it("starts empty: aim for the cheapest tree", () => {
+    const p = forestProgress([], 0);
     expect(p).toMatchObject({
-      built: 0,
-      total: 4,
+      trees: 0,
+      total: 25,
       percent: 0,
-      complete: false,
-      missingXp: 90,
-      canBuildNext: false,
+      full: false,
+      plantedXp: 0,
+      bonusPct: 0,
+      missingXp: 40,
+      canPlant: false,
     });
-    expect(p.next?.id).toBe("cabin");
+    expect(p.cheapest.id).toBe("fir");
+    expect(p.toNextBonus).toBe(100);
   });
-  it("says what is missing for the next building, and when it can be built", () => {
-    expect(islandProgress(["cabin"], 5).missingXp).toBe(145);
-    const ready = islandProgress(["cabin"], 150);
-    expect(ready.canBuildNext).toBe(true);
-    expect(ready.missingXp).toBe(0);
-    expect(ready.next?.id).toBe("workshop");
-  });
-  it("follows the order the buildings are offered in, whatever was built", () => {
-    expect(islandProgress(["workshop"], 0).next?.id).toBe("cabin");
-    expect(islandProgress(["cabin", "workshop"], 0).percent).toBe(50);
-  });
-  it("is complete with every building", () => {
-    const p = islandProgress(["cabin", "workshop", "library", "fountain"], 12);
+  it("adds up what was planted for the bonus, and says when a tree can be planted", () => {
+    const p = forestProgress(trees(90, 90, 120), 45);
     expect(p).toMatchObject({
-      built: 4,
-      percent: 100,
-      complete: true,
-      next: null,
+      trees: 3,
+      percent: 12,
+      plantedXp: 300,
+      bonusPct: 3,
+      canPlant: true,
       missingXp: 0,
-      canBuildNext: false,
     });
+    expect(forestProgress(trees(90), 10).missingXp).toBe(30);
+  });
+  it("is full at 25 trees, and nothing more can be planted", () => {
+    const p = forestProgress(trees(...Array(25).fill(40)), 1000);
+    expect(p).toMatchObject({ trees: 25, percent: 100, full: true, canPlant: false });
   });
   it("does not count a negative balance as more missing XP", () => {
-    expect(islandProgress([], -50).missingXp).toBe(90);
+    expect(forestProgress([], -50).missingXp).toBe(40);
   });
 });
 
-describe("nextStepText", () => {
-  it("covers the three cases", () => {
-    expect(nextStepText(islandProgress([], 0))).toBe("Prochain : Cabane. Il te manque 90 XP.");
-    expect(nextStepText(islandProgress([], 95))).toBe("Tu peux construire : Cabane (90 XP).");
-    expect(nextStepText(islandProgress(["cabin", "workshop", "library", "fountain"], 0))).toContain(
-      "complète",
-    );
+describe("texts", () => {
+  it("covers the three next steps", () => {
+    expect(nextStepText(forestProgress([], 0))).toBe("Il te manque 40 XP pour planter un sapin.");
+    expect(nextStepText(forestProgress([], 95))).toContain("Choisis-le");
+    expect(nextStepText(forestProgress(trees(...Array(25).fill(40)), 0))).toContain("pleine");
+  });
+  it("tells how the bonus works, grows and tops out", () => {
+    expect(bonusText(forestProgress([], 0))).toContain("100 XP plantés");
+    expect(bonusText(forestProgress(trees(300), 0))).toContain("+3 %");
+    expect(bonusText(forestProgress(trees(3000), 0))).toContain("le maximum");
   });
 });

@@ -1,59 +1,60 @@
 import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { BUILDING_IDS, type BuildingId } from "../domain/catalog";
+import { SPECIES_IDS, type SpeciesId } from "../domain/catalog";
 
-const purchaseSchema = z.object({
-  building_id: z.enum(BUILDING_IDS),
+const treeSchema = z.object({
+  id: z.string(),
+  species: z.enum(SPECIES_IDS),
   cost: z.number().int(),
   created_at: z.string(),
 });
 
-/** The village bonus of the signed-in person, in percent (0 to 25), decided by the database. */
-export async function getMyVillageBonusPct(): Promise<number> {
+/** The forest bonus of the signed-in person, in percent (0 to 25), decided by the database. */
+export async function getMyForestBonusPct(): Promise<number> {
   const { supabase } = await requireUser();
-  const { data, error } = await supabase.rpc("village_my_bonus_pct");
+  const { data, error } = await supabase.rpc("forest_my_bonus_pct");
   if (error) return 0; // the bonus is an extra: the screen still works without it
   const parsed = z.number().int().min(0).max(25).safeParse(data);
   return parsed.success ? parsed.data : 0;
 }
 
-export type MyVillage = {
-  /** XP that can be spent (earned minus spent). */
+export type MyForest = {
+  /** XP that can be spent (earned minus planted). */
   balance: number;
-  /** Buildings already built, oldest first. */
-  built: { id: BuildingId; cost: number; builtAt: string }[];
+  /** Trees planted, oldest first. */
+  trees: { id: string; species: SpeciesId; cost: number; plantedAt: string }[];
 };
 
-/** The village of the signed-in person: the balance and what is built. Owner only (RLS and the function). */
-export async function getMyVillage(): Promise<MyVillage> {
+/** The forest of the signed-in person: the balance and the trees. Owner only (RLS and the function). */
+export async function getMyForest(): Promise<MyForest> {
   const { supabase, user } = await requireUser();
-  const [balance, purchases] = await Promise.all([
-    supabase.rpc("village_balance"),
+  const [balance, trees] = await Promise.all([
+    supabase.rpc("forest_balance"),
     supabase
-      .from("village_purchases")
-      .select("building_id, cost, created_at")
+      .from("forest_trees")
+      .select("id, species, cost, created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: true }),
   ]);
-  if (balance.error) throw new Error("village: balance unavailable");
-  if (purchases.error) throw new Error("village: purchases unavailable");
+  if (balance.error) throw new Error("forest: balance unavailable");
+  if (trees.error) throw new Error("forest: trees unavailable");
   return {
     balance: z.number().int().parse(balance.data),
-    built: z
-      .array(purchaseSchema)
-      .parse(purchases.data)
-      .map((p) => ({ id: p.building_id, cost: p.cost, builtAt: p.created_at })),
+    trees: z
+      .array(treeSchema)
+      .parse(trees.data)
+      .map((t) => ({ id: t.id, species: t.species, cost: t.cost, plantedAt: t.created_at })),
   };
 }
 
 /**
- * The island, or null when it cannot be read (for instance the database is not up to date): the profile and the island
+ * The forest, or null when it cannot be read (for instance the database is not up to date): the profile and the forest
  * page then say so kindly instead of failing as a whole.
  */
-export async function getMyVillageOrNull(): Promise<MyVillage | null> {
+export async function getMyForestOrNull(): Promise<MyForest | null> {
   try {
-    return await getMyVillage();
+    return await getMyForest();
   } catch {
     return null;
   }
