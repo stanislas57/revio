@@ -14,14 +14,16 @@ export type Building = {
   blurb: string;
   /** XP spent. */
   price: number;
+  /** Percent added to the duration XP of every finished session (D-67). Mirrors `village_bonus_pct` in SQL. */
+  bonusPct: number;
 };
 
 /** In the order they are offered: the first costs about one session, the last about a week. */
 export const BUILDINGS: readonly Building[] = [
-  { id: "cabin", name: "Cabane", blurb: "Ton premier toit.", price: 90 },
-  { id: "workshop", name: "Atelier", blurb: "Là où tu bricoles tes idées.", price: 150 },
-  { id: "library", name: "Bibliothèque", blurb: "Tes fiches, bien rangées.", price: 250 },
-  { id: "fountain", name: "Fontaine", blurb: "Une pause au calme.", price: 400 },
+  { id: "cabin", name: "Cabane", blurb: "Ton premier toit.", price: 90, bonusPct: 3 },
+  { id: "workshop", name: "Atelier", blurb: "Là où tu bricoles tes idées.", price: 150, bonusPct: 5 },
+  { id: "library", name: "Bibliothèque", blurb: "Tes fiches, bien rangées.", price: 250, bonusPct: 7 },
+  { id: "fountain", name: "Fontaine", blurb: "Une pause au calme.", price: 400, bonusPct: 10 },
 ];
 
 export function buildingById(id: string): Building | undefined {
