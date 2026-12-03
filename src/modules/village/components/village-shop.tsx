@@ -60,6 +60,9 @@ export function VillageShop({ balance, built }: { balance: number; built: readon
               <div>
                 <strong className="block font-heading text-lg font-extrabold">{b.name}</strong>
                 <span className="block text-sm text-revio-text-readable">{b.blurb}</span>
+                <span className="mt-1 block text-sm font-bold text-brand-text">
+                  +{b.bonusPct} % d&apos;XP à chaque séance
+                </span>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span className="font-heading text-base font-bold tabular-nums">{b.price} XP</span>

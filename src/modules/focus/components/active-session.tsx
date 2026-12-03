@@ -19,6 +19,7 @@ import {
   resumeSession,
 } from "../server/actions";
 import { liveXpEstimate } from "../domain/live-xp";
+import { bonusXp } from "@/modules/village/domain/bonus";
 import { isEarlyStop } from "../domain/stakes";
 import { AbandonConfirm } from "./abandon-confirm";
 import { FocusFullscreen } from "./focus-fullscreen";
@@ -30,7 +31,14 @@ const HEARTBEAT_MS = 60_000;
  * Running-session screen. The displayed time is computed from the server
  * timestamps (never a bare counter), so a reload or a second tab stays correct.
  */
-export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
+export function ActiveSessionPanel({
+  session,
+  villageBonusPct = 0,
+}: {
+  session: ActiveSession;
+  /** Bonus of the village in percent (D-67), added to the XP shown. */
+  villageBonusPct?: number;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [offset] = useState(() => clockOffsetMs(session.serverNow, Date.now()));
@@ -70,7 +78,9 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
   // A planned session stopped now would earn nothing (D-66): say it, and ask before abandoning.
   const earlyStop = isEarlyStop(session.plannedMinutes, elapsed);
   const [confirming, setConfirming] = useState(false);
-  const xpAtStake = liveXpEstimate(elapsed ?? 0);
+  const durationXp = liveXpEstimate(elapsed ?? 0);
+  const villageXp = bonusXp(durationXp, villageBonusPct);
+  const xpAtStake = durationXp + villageXp;
 
   const timeText =
     elapsed === null ? "--:--" : formatDuration(planned !== null ? Math.max(0, remaining ?? 0) : elapsed);
@@ -102,7 +112,8 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
     <>
       {immersive && (
         <FocusFullscreen
-          xp={liveXpEstimate(elapsed ?? 0)}
+          xp={xpAtStake}
+          villageXp={villageXp}
           time={timeText}
           timerLabel={planned ? "Temps restant" : "Temps écoulé"}
           paused={paused}
@@ -161,7 +172,9 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
         )}
         {earlyStop && (
           <p className="text-sm font-semibold">
-            XP en jeu : +{xpAtStake}. Va au bout du temps prévu pour la gagner.
+            XP en jeu : +{xpAtStake}
+            {villageXp > 0 ? ` (dont +${villageXp} grâce à ton village)` : ""}. Va au bout du temps prévu pour
+            la gagner.
           </p>
         )}
 
