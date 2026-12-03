@@ -128,3 +128,19 @@ test("the village page is reached from the profile", async ({ page }) => {
     .click();
   await expect(page).toHaveURL(/\/profil\/village$/);
 });
+
+test("the island's water moves all the time, and stands still with reduced motion", async ({ page }) => {
+  await newAccount(page, "vl6");
+  await page.goto("/profil/village");
+  const wave = page.locator("svg .vs-wave1").first();
+  const name = () => wave.evaluate((el) => getComputedStyle(el).animationName);
+  expect(await name()).toBe("vs-wave");
+  // The system preference stops every animation of the island.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await name()).toBe("none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(await name()).toBe("vs-wave");
+  // So does the setting « Réduire les animations ».
+  await page.evaluate(() => document.documentElement.setAttribute("data-motion", "reduce"));
+  expect(await name()).toBe("none");
+});

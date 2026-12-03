@@ -31,3 +31,14 @@ export function paintOrder(): { row: number; col: number }[] {
     for (let col = 0; col < GRID_SIZE; col++) cells.push({ row, col });
   return cells.sort((a, b) => a.row + a.col - (b.row + b.col) || a.row - b.row);
 }
+
+/** What grows on the cells that hold no building: it makes the island look lived in. Fixed, like the buildings. */
+export type DecorKind = "palm" | "rocks" | "flowers" | "bush" | "palm-small";
+
+export const DECOR_CELLS: readonly { row: number; col: number; kind: DecorKind }[] = [
+  { row: 0, col: 1, kind: "palm" },
+  { row: 1, col: 0, kind: "rocks" },
+  { row: 1, col: 2, kind: "bush" },
+  { row: 2, col: 1, kind: "flowers" },
+  { row: 2, col: 2, kind: "palm-small" },
+];
