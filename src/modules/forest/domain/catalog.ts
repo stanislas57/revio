@@ -19,6 +19,8 @@ export type SpeciesId = (typeof SPECIES_IDS)[number];
 export type Species = {
   id: SpeciesId;
   name: string;
+  /** « sapins », « arbres dorés »: for the text alternative of the scene. */
+  plural: string;
   /** One short line, in French, for a 13 to 19 year old. */
   blurb: string;
   /** XP spent. */
@@ -27,14 +29,32 @@ export type Species = {
 
 /** In the order they are offered, cheapest first. */
 export const SPECIES: readonly Species[] = [
-  { id: "fir", name: "Sapin", blurb: "Vert toute l'année, même sous la neige.", price: 40 },
-  { id: "birch", name: "Bouleau", blurb: "Tronc blanc, feuilles qui tremblent.", price: 60 },
-  { id: "oak", name: "Chêne", blurb: "Solide, avec ses glands.", price: 90 },
-  { id: "maple", name: "Érable", blurb: "Il rougit et perd ses feuilles.", price: 120 },
-  { id: "cherry", name: "Cerisier", blurb: "Des fleurs roses plein les branches.", price: 150 },
-  { id: "parasol", name: "Pin parasol", blurb: "Une ombrelle de verdure.", price: 200 },
-  { id: "sequoia", name: "Séquoia", blurb: "Le géant de la forêt.", price: 300 },
-  { id: "golden", name: "Arbre doré", blurb: "Rare : il brille.", price: 500 },
+  { id: "fir", name: "Sapin", plural: "sapins", blurb: "Vert toute l'année, même sous la neige.", price: 40 },
+  {
+    id: "birch",
+    name: "Bouleau",
+    plural: "bouleaux",
+    blurb: "Tronc blanc, feuilles qui tremblent.",
+    price: 60,
+  },
+  { id: "oak", name: "Chêne", plural: "chênes", blurb: "Solide, avec ses glands.", price: 90 },
+  { id: "maple", name: "Érable", plural: "érables", blurb: "Il rougit et perd ses feuilles.", price: 120 },
+  {
+    id: "cherry",
+    name: "Cerisier",
+    plural: "cerisiers",
+    blurb: "Des fleurs roses plein les branches.",
+    price: 150,
+  },
+  {
+    id: "parasol",
+    name: "Pin parasol",
+    plural: "pins parasol",
+    blurb: "Une ombrelle de verdure.",
+    price: 200,
+  },
+  { id: "sequoia", name: "Séquoia", plural: "séquoias", blurb: "Le géant de la forêt.", price: 300 },
+  { id: "golden", name: "Arbre doré", plural: "arbres dorés", blurb: "Rare : il brille.", price: 500 },
 ];
 
 /** The clearing holds this many trees (5 × 5). Same figure as `forest_buy`. */
