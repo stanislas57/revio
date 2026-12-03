@@ -44,6 +44,10 @@ test("a finished session plants a tree that shows in the forest", async ({ page 
   await expect(page.getByRole("heading", { name: "Ma forêt", level: 1 })).toBeVisible();
   const scene = page.getByTestId("forest-scene");
   await expect(scene.locator("[data-tree='tree']")).toHaveCount(1);
+  await expect(scene).toHaveAttribute(
+    "aria-label",
+    /^Ta forêt : 1 arbre \(1 (chêne|peuplier|sapin|bouleau|pin parasol)\)$/,
+  );
   // The trees sway for ever: a still forest for the click, as for people who ask for less motion.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await scene.locator("[data-tree]").click();

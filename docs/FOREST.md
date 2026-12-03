@@ -36,6 +36,9 @@ La série ne change pas (un jour compte à partir de 10 min, D-15). Aucun multip
 
 Une série cassée ne détruit rien. En la reconstruisant, on peut regagner les mêmes essences.
 
+Un arbre ordinaire prend l'un de cinq dessins (chêne, peuplier, sapin enneigé, bouleau, pin parasol). C'est
+décoratif : cela ne change ni sa taille ni ce qu'il faut pour le planter.
+
 ## Écrans
 
 1. **Pendant la séance** : l'arbre pousse (pousse, arbre, grand arbre) et le prochain palier est indiqué.
