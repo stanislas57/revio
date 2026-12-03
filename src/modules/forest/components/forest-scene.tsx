@@ -34,6 +34,9 @@ const CSS = `
 html[data-motion="reduce"] .fs-anim{animation:none!important}
 `;
 
+/** How high the touchable area of a tree goes, a little under the top of its drawing. */
+const TAP_HEIGHT: Record<Tree["size"], number> = { sprout: 36, tree: 48, big: 64 };
+
 /** Grass tufts, flowers and stones: fixed places that fill the ground, empty or not. */
 function Decor({ height }: { height: number }) {
   const count = Math.round((height - HORIZON) / 7);
@@ -130,6 +133,14 @@ export function ForestScene({ trees }: { trees: Tree[] }) {
             onClick={() => setChosen(tree.sessionId === chosen ? null : tree.sessionId)}
           >
             {tree.sessionId === chosen && <ellipse cy="1" rx="26" ry="8" fill="#fff" opacity="0.75" />}
+            {/* The whole tree answers the finger: some drawings are empty in their middle. */}
+            <rect
+              x="-14"
+              y={-TAP_HEIGHT[tree.size]}
+              width="28"
+              height={TAP_HEIGHT[tree.size]}
+              fill="transparent"
+            />
             <g className={tree.sessionId === newest ? "fs-anim fs-plant" : undefined}>
               <g
                 className="fs-anim fs-sway"
