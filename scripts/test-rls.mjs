@@ -1962,6 +1962,102 @@ ok(
   );
 }
 
+// village: XP is the currency (D-65). Spending is derived (earned XP minus costs), never a debit of xp_transactions.
+{
+  const buy = async (uid, building, key) =>
+    (await as(uid, `select public.village_buy($1, $2) as r`, [building, key])).rows?.[0]?.r;
+  // A fresh person with no XP at all (the others earned some in the earlier tests).
+  const D = "00000000-0000-0000-0000-00000000000d";
+  await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${D}','d@x.fr','{}');`);
+  const k = (n) => `purchase:00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const xpRows = async (uid) =>
+    (await db.query(`select coalesce(sum(amount),0)::int n from xp_transactions where user_id=$1`, [uid]))
+      .rows[0].n;
+  const xpBefore = await xpRows(B);
+  await db.query(
+    `insert into xp_transactions (user_id, amount, reason, idempotency_key) values ($1, 200, 'adjustment', 'test:village:1')`,
+    [B],
+  );
+  const earned = xpBefore + 200;
+  const bal = async (uid) => (await as(uid, `select public.village_balance() as b`)).rows?.[0]?.b;
+
+  ok(
+    "the village catalogue prices are set by the database",
+    (await as(B, `select public.village_price('cabin') as p`)).rows?.[0]?.p === 90,
+  );
+  ok("balance starts as the XP earned", (await bal(B)) === earned);
+  ok("a person with no XP has a balance of 0", (await bal(D)) === 0);
+
+  const r1 = await buy(B, "cabin", k(1));
+  ok(
+    "buying a building pays its price",
+    r1?.outcome === "bought" && r1?.balance === earned - 90 && (await bal(B)) === earned - 90,
+  );
+  const r2 = await buy(B, "cabin", k(1));
+  ok(
+    "the same key is never paid twice (double click)",
+    r2?.outcome === "already" &&
+      (await bal(B)) === earned - 90 &&
+      (await db.query(`select count(*)::int n from village_purchases where user_id=$1`, [B])).rows[0].n === 1,
+  );
+  const r3 = await buy(B, "cabin", k(2));
+  ok(
+    "a building already built is not bought again, with another key",
+    r3?.outcome === "owned" && (await bal(B)) === earned - 90,
+  );
+  const r4 = await buy(B, "fountain", k(3));
+  ok(
+    "not enough XP: nothing is paid and the balance never goes negative",
+    r4?.outcome === "insufficient" &&
+      r4?.price === 400 &&
+      (await bal(B)) === earned - 90 &&
+      (await bal(B)) >= 0,
+  );
+  ok("an unknown building is refused", (await buy(B, "castle", k(4)))?.outcome === "unknown");
+  ok("a person with no XP cannot buy", (await buy(D, "cabin", k(5)))?.outcome === "insufficient");
+  ok("a bad purchase key is refused", !!(await as(B, `select public.village_buy('workshop', 'x')`)).error);
+  ok("anonymous cannot buy", !!(await as(null, `select public.village_buy('workshop', $1)`, [k(6)])).error);
+
+  ok("the XP ledger is never debited by a purchase", (await xpRows(B)) === earned);
+  ok(
+    "the level source (total XP) does not drop after a purchase",
+    (await db.query(`select coalesce(sum(amount),0)::int n from xp_transactions where user_id=$1`, [B]))
+      .rows[0].n === earned,
+  );
+
+  // A stopped session takes nothing from the balance, the purchases or the village.
+  const vs = (await as(B, `select id from public.start_study_session('free')`)).rows?.[0]?.id;
+  ok("B starts a session to abandon", !!vs);
+  ok("B abandons it", !(await as(B, `select public.cancel_study_session($1)`, [vs])).error);
+  ok(
+    "stopping a session removes nothing: balance, purchases and ledger intact",
+    (await bal(B)) === earned - 90 &&
+      (await db.query(`select count(*)::int n from village_purchases where user_id=$1`, [B])).rows[0].n ===
+        1 &&
+      (await xpRows(B)) === earned,
+  );
+
+  // Privacy: strictly owner only, and the client cannot write.
+  ok("B sees their own purchase", (await as(B, `select * from village_purchases`)).rows?.length === 1);
+  ok("D cannot see B purchases", (await as(D, `select * from village_purchases`)).rows?.length === 0);
+  ok(
+    "A cannot see B purchases",
+    (await as(A, `select * from village_purchases where user_id='${B}'`)).rows?.length === 0,
+  );
+  ok(
+    "the client cannot insert a purchase directly (free building)",
+    !!(
+      await as(
+        C,
+        `insert into village_purchases (user_id, building_id, cost, idempotency_key) values ('${C}', 'cabin', 1, '${k(7)}')`,
+      )
+    ).error,
+  );
+  ok("the client cannot change a cost", !!(await as(B, `update village_purchases set cost = 1`)).error);
+  ok("the client cannot delete a purchase", !!(await as(B, `delete from village_purchases`)).error);
+  ok("anonymous cannot read purchases", !!(await as(null, `select * from village_purchases`)).error);
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);
@@ -1972,6 +2068,10 @@ ok(
 );
 
 await db.exec(`delete from auth.users where id in ('${B}', '${C}')`);
+ok(
+  "user deletion cascades to village purchases",
+  (await db.query(`select count(*)::int n from village_purchases`)).rows[0].n === 0,
+);
 ok(
   "user deletion cascades to calendar events",
   (await db.query(`select count(*)::int n from calendar_events`)).rows[0].n === 0,
