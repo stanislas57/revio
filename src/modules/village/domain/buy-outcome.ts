@@ -18,11 +18,11 @@ export function parseBuyOutcome(raw: unknown): BuyOutcome | null {
 export function buyMessage(o: BuyOutcome, name: string): string {
   switch (o.outcome) {
     case "bought":
-      return `${name} est construit(e) !`;
+      return `Bravo ! Ton village accueille : ${name}.`;
     case "already":
-      return `${name} est déjà construit(e).`;
+      return `${name} est déjà dans ton village.`;
     case "owned":
-      return `Tu as déjà ${name}.`;
+      return `${name} est déjà dans ton village.`;
     case "insufficient":
       return o.price !== undefined
         ? `Il te manque ${Math.max(0, o.price - o.balance)} XP. Une séance de plus !`
