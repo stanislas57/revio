@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addSubject } from "./support/notes";
 import { skipOnboarding } from "./support/new-account";
+import { chooseFreeTimer } from "./support/focus";
 
 // A brand-new account (just after choosing a username) has no data: each tab explains what to do and
 // offers one clear action. Connected scenario: `npm run test:e2e:connected`.
@@ -77,6 +78,7 @@ test.describe("first run", () => {
     await expect(page.getByText("Aucune matière pour l'instant")).toHaveCount(0);
 
     await page.goto("/focus");
+    await chooseFreeTimer(page);
     await page.getByRole("button", { name: /^Lancer/ }).click();
     await expect(page.getByRole("timer")).toBeVisible();
     await page.getByRole("button", { name: "Terminer" }).click();

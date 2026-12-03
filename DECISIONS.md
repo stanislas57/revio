@@ -617,3 +617,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Séance abandonnée** : l'XP d'une séance n'est créditée qu'à sa fin réussie ; abandonner (`cancel_study_session`) ne crédite rien et ne retire rien du solde, des achats ou du village. La règle « Terminer avant le temps prévu ne crédite plus » et l'écran de confirmation viennent dans une PR Focus séparée.
 - **Données** : seuls le bâtiment, son prix et la date sont stockés, privés (propriétaire seulement), inclus dans l'export et supprimés avec le compte.
 - **Choix validés** : rendu 2D isométrique en SVG (pas de 3D) ; blocage du téléphone par un mode « focus engagé » dans l'appli avec un guide « Ne pas déranger » (aucune appli native, aucune dépense) ; avatar par une bibliothèque, en phase 2, licence à vérifier avant adoption. Le module `village` est de la responsabilité de Charles.
+
+### D-66 — « Arrêter » a un prix : une séance planifiée ne rapporte de l'XP que si elle va au bout (demandée par Charles, validée à l'étape 0 de « Mon village »)
+
+- **Règle** : une séance **planifiée** (compte à rebours) arrêtée avant son terme est **abandonnée** : aucune XP pour elle, et **rien n'est jamais retiré** de l'XP déjà gagnée, des achats ni du village. Une séance en **chrono libre** n'a pas de durée prévue : « Terminer » crédite comme avant.
+- **Grâce** : la dernière minute avant le temps prévu compte comme la fin (minuteur en retard, appui un peu tôt). Les 5 premières minutes ne rapportaient déjà rien (D-14) : arrêter plus tôt ne coûte rien.
+- **Côté base, avec l'horloge du serveur** (D-14, D-17) : `finish_study_session` applique la règle, puis appelle le moteur d'XP inchangé, renommé `_finish_study_session_credit` et fermé aux clients (sinon on le rappellerait pour la contourner). Le client ne fait qu'afficher la règle (`focus/domain/stakes.ts`, un test garde la même grâce que le SQL).
+- **Écran** : « XP en jeu » pendant une séance planifiée avant son terme ; le bouton devient « Arrêter » et demande confirmation : « Tu perds l'XP de cette séance, pas le reste. », avec « Continuer » en premier et déjà actif. Après le terme, « Terminer » revient, et « Abandonner » reste possible (même question). Plus de `window.confirm`.
+- **Imprévu** : la pause existe déjà. Une limite de pause de 10 minutes n'est **pas** faite ici (à décider après usage).
+- **Tests existants** : les parcours qui avancent l'horloge du faux serveur choisissent « Chrono libre » (ou rechargent l'écran après avoir avancé), parce que le faux serveur ne déplace pas l'écran.
+- **Migration** : `20261203110000_stop_early_session.sql`, à appliquer à la vraie base. Sans elle, l'écran affiche la règle mais la base créditerait encore une séance arrêtée trop tôt.

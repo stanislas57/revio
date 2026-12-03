@@ -87,13 +87,17 @@ export async function heartbeatSession(sessionId: string): Promise<ActionResult<
   return error ? fail(toActionError(error, MESSAGES)) : succeed(null);
 }
 
-/** Idempotent: calling it again returns the same summary with alreadyFinalized = true. */
-export async function finishSession(sessionId: string): Promise<ActionResult<SessionResult>> {
+/**
+ * Idempotent: calling it again returns the same summary with alreadyFinalized = true. `null` means the database
+ * abandoned the session instead (a planned session finished before its end earns nothing, D-66).
+ */
+export async function finishSession(sessionId: string): Promise<ActionResult<SessionResult | null>> {
   const id = idSchema.safeParse(sessionId);
   if (!id.success) return fail({ code: "validation", message: "Séance invalide." });
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("finish_study_session", { p_session_id: id.data });
   if (error) return fail(toActionError(error, { ...MESSAGES, "55000": "Cette séance a été annulée." }));
+  if ((data as { abandoned?: unknown } | null)?.abandoned === true) return succeed(null);
   try {
     return succeed(toSessionResult(data));
   } catch {

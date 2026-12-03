@@ -17,6 +17,8 @@ async function earnXp(page: Page, username: string) {
     body: JSON.stringify({ minutes: 45, username }),
   });
   expect(shift.ok).toBe(true);
+  // The fake clock moved the session on the server only: reload, as the screen would after 45 real minutes.
+  await page.reload();
   await page.getByRole("button", { name: "Terminer" }).first().click();
   await expect(page).toHaveURL(/\/focus\/seance\//);
 }
@@ -94,8 +96,8 @@ test("abandoning a session takes nothing from the balance or the village", async
   await page.goto("/focus");
   await page.getByRole("button", { name: /^Lancer/ }).click();
   await expect(page.getByLabel("Séance en cours")).toBeVisible();
-  await page.keyboard.press("Escape");
-  page.once("dialog", (d) => void d.accept());
+  // A planned session stopped now earns nothing: « Arrêter » asks first, then abandons.
+  await page.getByRole("button", { name: "Arrêter" }).click();
   await page.getByRole("button", { name: "Abandonner" }).click();
   await expect(page.getByRole("button", { name: /^Lancer/ })).toBeVisible();
 

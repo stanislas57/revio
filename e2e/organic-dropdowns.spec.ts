@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject, openSubject } from "./support/notes";
+import { chooseFreeTimer } from "./support/focus";
 
 // The organic dropdowns (D-64): « Toutes mes matières (N) » and « Voir toutes les notes (N) » in Notes, and
 // « Toutes mes matières (N) » with a search in Focus. Connected scenario: see docs/E2E.md.
@@ -167,6 +168,8 @@ test.describe("Focus", () => {
     // Closed again, the button says what is chosen.
     await button.click();
     await expect(button).toContainText("Choisie : Physique-Chimie");
+
+    await chooseFreeTimer(page);
 
     await page.getByRole("button", { name: /^Lancer/ }).click();
     const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });

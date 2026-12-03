@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject } from "./support/notes";
+import { chooseFreeTimer } from "./support/focus";
 
 // « Réviser »: the subject of a session is chosen among small squares. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -32,6 +33,7 @@ test("the subjects are small squares: none by default, one chosen, the session c
   // One subject at a time, chosen as before (the form still sends `subjectId`).
   await group.getByRole("radio", { name: /^Maths/ }).check({ force: true });
   await expect(group.getByRole("radio", { name: "Aucune matière" })).not.toBeChecked();
+  await chooseFreeTimer(page);
   await page.getByRole("button", { name: /^Lancer/ }).click();
   // The session opens full screen; ending it shows the summary, which names the subject that was chosen.
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });

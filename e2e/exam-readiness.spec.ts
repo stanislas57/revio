@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject } from "./support/notes";
+import { chooseFreeTimer } from "./support/focus";
 
 // « Prêt à X % » (D-60): real Focus sessions against the advised time. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -30,6 +31,7 @@ test("an exam starts at 0 % and a Focus session in its subject raises it", async
     .getByRole("group", { name: "Matière" })
     .getByRole("radio", { name: /^Maths/ })
     .check({ force: true });
+  await chooseFreeTimer(page);
   await page.getByRole("button", { name: /^Lancer/ }).click();
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog).toBeVisible();

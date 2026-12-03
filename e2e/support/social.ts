@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { chooseFreeTimer } from "./focus";
 
 const FAKE_URL = process.env.E2E_FAKE_SUPABASE_URL ?? "http://127.0.0.1:54399";
 
@@ -27,6 +28,7 @@ export async function advanceClock(username: string, minutes: number): Promise<v
 /** A finished 30-minute shared session: it appears in the feed of the user's friends. */
 export async function publishSession(page: Page, username: string): Promise<void> {
   await page.goto("/focus");
+  await chooseFreeTimer(page);
   await page.getByRole("button", { name: /^Lancer/ }).click();
   await expect(page.getByLabel("Séance en cours")).toBeVisible();
   await advanceClock(username, 30);
