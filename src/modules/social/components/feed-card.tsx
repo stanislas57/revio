@@ -31,7 +31,7 @@ const CONFETTI = [
 /**
  * One completed session in the feed, as in the design. Never shows a grade. A streak milestone is the Deep Violet card with
  * its confetti that invites a bravo; the others are white cards: the person's initials, what they finished and when, the
- * XP as a lime pill (rewards only), the session on a dotted lilac panel, the bravo, then the lightning, the heart and
+ * XP as a lime pill (rewards only), the session on a plain lilac panel, the bravo, then the lightning, the heart and
  * the comments. A post given its own `onToggle` (sample data) has the bravo only.
  */
 export function FeedCard({
@@ -164,7 +164,7 @@ export function FeedCard({
         </span>
       </header>
 
-      <div className="flex flex-col gap-1.5 [border-radius:28px_20px_26px_22px/22px_28px_20px_26px] bg-revio-lilac [background-image:radial-gradient(circle,color-mix(in_srgb,var(--primary)_30%,transparent)_1.2px,transparent_1.6px)] [background-size:14px_14px] px-[22px] py-5">
+      <div className="flex flex-col gap-1.5 [border-radius:28px_20px_26px_22px/22px_28px_20px_26px] bg-revio-lilac px-[22px] py-5">
         <strong className="font-heading text-2xl leading-tight font-bold">
           {formatMinutes(post.durationMinutes)} de révision
         </strong>
