@@ -22,6 +22,8 @@ import { liveXpEstimate } from "../domain/live-xp";
 import { bonusXp } from "@/modules/village/domain/bonus";
 import { isEarlyStop } from "../domain/stakes";
 import { AbandonConfirm } from "./abandon-confirm";
+import { FocusGuardNotice } from "./focus-guard-notice";
+import { useFocusGuard } from "./use-focus-guard";
 import { FocusFullscreen } from "./focus-fullscreen";
 import { useNow } from "./use-now";
 
@@ -78,6 +80,8 @@ export function ActiveSessionPanel({
   // A planned session stopped now would earn nothing (D-66): say it, and ask before abandoning.
   const earlyStop = isEarlyStop(session.plannedMinutes, elapsed);
   const [confirming, setConfirming] = useState(false);
+  // « Focus engagé » (D-68): screen kept on, and a kind message when coming back after leaving the app.
+  const guard = useFocusGuard(true);
   const durationXp = liveXpEstimate(elapsed ?? 0);
   const villageXp = bonusXp(durationXp, villageBonusPct);
   const xpAtStake = durationXp + villageXp;
@@ -124,6 +128,7 @@ export function ActiveSessionPanel({
           onClose={closeImmersive}
           earlyStop={earlyStop}
           onAbandon={abandon}
+          guard={guard}
         />
       )}
       <section
@@ -170,6 +175,11 @@ export function ActiveSessionPanel({
         {planned !== null && elapsed !== null && !timeUp && (
           <p className="text-sm text-muted-foreground">Écoulé : {formatDuration(elapsed)}</p>
         )}
+        <FocusGuardNotice
+          screenKeptOn={guard.screenKeptOn}
+          awayMessage={guard.awayMessage}
+          onDismiss={guard.dismiss}
+        />
         {earlyStop && (
           <p className="text-sm font-semibold">
             XP en jeu : +{xpAtStake}

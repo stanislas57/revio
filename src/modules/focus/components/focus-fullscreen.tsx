@@ -7,6 +7,7 @@ import { AnimatedNumber } from "@/components/revio/animated-number";
 import { Button } from "@/components/ui/button";
 import { XP_RULES } from "@/modules/gamification/domain/xp";
 import { AbandonConfirm } from "./abandon-confirm";
+import { FocusGuardNotice } from "./focus-guard-notice";
 
 type Props = {
   /** Text of the big timer, already formatted ("12:34", or "--:--" before the first tick). */
@@ -26,6 +27,8 @@ type Props = {
   /** A planned session stopped now would earn nothing (D-66): the button says « Arrêter » and asks first. */
   earlyStop: boolean;
   onAbandon: () => void;
+  /** « Focus engagé » (D-68): screen kept on, away message. */
+  guard: { screenKeptOn: boolean; awayMessage: string | null; dismiss: () => void };
 };
 
 const FOCUSABLE = "button:not([disabled])";
@@ -94,6 +97,7 @@ export function FocusFullscreen({
   onClose,
   earlyStop,
   onAbandon,
+  guard,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
   // Escape first closes the question, then the full screen (the key handler lives in an effect: it reads a ref).
@@ -187,6 +191,13 @@ export function FocusFullscreen({
       <p role="status" className="sr-only">
         {paused ? "Séance en pause" : "Séance en cours"}
       </p>
+
+      <FocusGuardNotice
+        tone="dark"
+        screenKeptOn={guard.screenKeptOn}
+        awayMessage={guard.awayMessage}
+        onDismiss={guard.dismiss}
+      />
 
       {confirming ? (
         <AbandonConfirm
