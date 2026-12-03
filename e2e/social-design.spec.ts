@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
+import { chooseFreeTimer } from "./support/focus";
 
 // The Social page in the design of the app: live friends, feed, ranking. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -24,6 +25,7 @@ test("a friend studying, then a feed post and the week's ranking beside it", asy
 
   // Alice studies: Bob sees a card « En révision maintenant ».
   await a.goto("/focus");
+  await chooseFreeTimer(a);
   await a.getByRole("button", { name: /^Lancer/ }).click();
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
   await b.goto("/social");

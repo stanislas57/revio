@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { skipOnboarding } from "./support/new-account";
+import { chooseFreeTimer } from "./support/focus";
 
 // Full two-account journey on the local fake Supabase: sign-up, username, friends, a shared Focus
 // session that earns XP, the feed, a "Bravo" and the profile. Run with `npm run test:e2e:connected`,
@@ -65,6 +66,7 @@ test("two accounts: friends, shared session with XP, feed, bravo, profile", asyn
 
   await test.step("Alice starts a shared session, Bob sees her live", async () => {
     await a.goto("/focus");
+    await chooseFreeTimer(a);
     await a.getByRole("button", { name: /^Lancer/ }).click();
     await expect(a.getByRole("timer")).toBeVisible();
     await b.goto("/social");

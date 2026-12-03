@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
+import { chooseFreeTimer } from "./support/focus";
 
 const FAKE_URL = process.env.E2E_FAKE_SUPABASE_URL ?? "http://127.0.0.1:54399";
 
@@ -23,6 +24,7 @@ test.describe("achievements (connected)", () => {
     await expect(page.getByText("Indestructible")).toBeVisible();
 
     await page.goto("/focus");
+    await chooseFreeTimer(page);
     await page.getByRole("button", { name: /^Lancer/ }).click();
     await expect(page.getByRole("timer")).toBeVisible();
     const shift = await fetch(`${FAKE_URL}/__test/advance-clock`, {

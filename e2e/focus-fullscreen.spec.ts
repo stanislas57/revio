@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
+import { chooseFreeTimer } from "./support/focus";
 
 // Connected scenario with the simulated clock of `npm run test:e2e:connected` (the fake server started
 // with --test-clock moves the start of the running session into the past).
@@ -21,8 +22,7 @@ async function startAndAdvance(page: Page) {
   const username = await newAccount(page, "imm");
   await page.goto("/focus");
   // The start screen preselects 45 min (D-63); these tests are about the free stopwatch, one tap away.
-  await page.getByText("Autre durée").click();
-  await page.getByText("Chrono libre", { exact: true }).click();
+  await chooseFreeTimer(page);
   await page.getByRole("button", { name: /^Lancer/ }).click();
   await expect(page.getByRole("timer")).toBeVisible();
   await advanceClock(MINUTES, username);
@@ -150,6 +150,7 @@ test.describe("full-screen Focus", () => {
   test("before the 5th minute the counter says when XP starts", async ({ page }) => {
     const username = await newAccount(page, "immzero");
     await page.goto("/focus");
+    await chooseFreeTimer(page);
     await page.getByRole("button", { name: /^Lancer/ }).click();
     const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
     await expect(dialog).toBeVisible();

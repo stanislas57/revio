@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { befriend } from "./support/social";
+import { chooseFreeTimer } from "./support/focus";
 
 // « Rejoindre » a friend in a session. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -18,6 +19,7 @@ test("a friend joins a running session; the host is told, and can refuse to be j
   await befriend(a, b, bob);
 
   await a.goto("/focus");
+  await chooseFreeTimer(a);
   await a.getByRole("button", { name: /^Lancer/ }).click();
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
 

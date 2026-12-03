@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addSubject } from "./support/notes";
 import { skipOnboarding } from "./support/new-account";
+import { chooseFreeTimer } from "./support/focus";
 
 // Main demo journey (docs/DEMO.md) on the local fake Supabase. Skipped otherwise.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -45,6 +46,7 @@ test("demo journey: friends, live study, private grades", async ({ browser }) =>
 
   // Alice studies; Bob sees her live.
   await a.goto("/focus");
+  await chooseFreeTimer(a);
   await a.getByRole("button", { name: /^Lancer/ }).click();
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
   await b.goto("/social");
