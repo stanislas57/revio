@@ -34,7 +34,7 @@ export const EXPORT_TABLES = [
   { key: "sheetReviews", table: "sheet_reviews", column: "user_id" },
   { key: "sheetReports", table: "sheet_reports", column: "user_id" },
   { key: "duelAnswers", table: "duel_answers", column: "user_id" },
-  { key: "villagePurchases", table: "village_purchases", column: "user_id" },
+  { key: "forestTrees", table: "forest_trees", column: "user_id" },
 ] as const;
 
 export type ExportKey = (typeof EXPORT_TABLES)[number]["key"] | "friendships" | "buddies";

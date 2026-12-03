@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Sprout } from "lucide-react";
-import { BarChart3, House, Trophy } from "lucide-react";
+import { BarChart3, Trophy, TreePine } from "lucide-react";
 import { MotionToggle } from "@/components/layout/motion-preference";
 import { NavLayoutSwitcher } from "@/components/layout/nav-layout-switcher";
 import { LinkCard } from "@/components/revio/link-card";
@@ -25,21 +25,21 @@ import { SETTINGS_MESSAGES } from "@/modules/profile/domain/settings-messages";
 import { getLocale } from "@/modules/profile/server/locale";
 import { getMyProfile, getMySettings } from "@/modules/profile/server/queries";
 import { SettingsFold } from "@/modules/profile/components/settings-fold";
-import { IslandCard } from "@/modules/village/components/island-card";
-import { getMyVillageOrNull } from "@/modules/village/server/queries";
+import { ForestCard } from "@/modules/forest/components/forest-card";
+import { getMyForestOrNull } from "@/modules/forest/server/queries";
 import { SectionLinks } from "@/modules/social/components/section-links";
 
 export const metadata: Metadata = { title: "Profil" };
 
 export default async function ProfilPage() {
   const { supabase, user } = await requireUser();
-  const [profile, stats, settings, locale, education, village] = await Promise.all([
+  const [profile, stats, settings, locale, education, forest] = await Promise.all([
     getMyProfile(),
     getMyGamification(),
     getMySettings(),
     getLocale(),
     loadMyEducation(supabase, user.id),
-    getMyVillageOrNull(),
+    getMyForestOrNull(),
   ]);
   const m = SETTINGS_MESSAGES[locale];
 
@@ -71,16 +71,16 @@ export default async function ProfilPage() {
             </div>
           </EmptyState>
         )}
-        <IslandCard village={village} />
+        <ForestCard forest={forest} />
 
         <SectionLinks
           label="Trophées et statistiques"
           links={[
             {
-              href: "/profil/village",
-              title: "Mon village",
-              description: "Dépense ton XP pour construire.",
-              icon: House,
+              href: "/profil/foret",
+              title: "Ma forêt",
+              description: "Plante des arbres avec ton XP.",
+              icon: TreePine,
             },
             {
               href: "/profil/trophees",
