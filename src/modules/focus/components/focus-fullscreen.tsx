@@ -6,6 +6,7 @@ import { Pause, Play, Square, X } from "lucide-react";
 import { AnimatedNumber } from "@/components/revio/animated-number";
 import { Button } from "@/components/ui/button";
 import { XP_RULES } from "@/modules/gamification/domain/xp";
+import { AbandonConfirm } from "./abandon-confirm";
 
 type Props = {
   /** Text of the big timer, already formatted ("12:34", or "--:--" before the first tick). */
@@ -20,13 +21,16 @@ type Props = {
   onResume: () => void;
   onFinish: () => void;
   onClose: () => void;
+  /** A planned session stopped now would earn nothing (D-66): the button says « Arrêter » and asks first. */
+  earlyStop: boolean;
+  onAbandon: () => void;
 };
 
 const FOCUSABLE = "button:not([disabled])";
 const noopSubscribe = () => () => {};
 
 /** The XP counter: lime pill (midnight text), the number slides, and a "+N XP" floats up when it grows. */
-function XpCounter({ xp }: { xp: number }) {
+function XpCounter({ xp, atStake }: { xp: number; atStake: boolean }) {
   const [seen, setSeen] = useState(xp);
   const [gain, setGain] = useState<{ n: number; key: number } | null>(null);
   // Derived during render (no effect): a growth of the estimate starts one floating "+N XP".
@@ -41,9 +45,13 @@ function XpCounter({ xp }: { xp: number }) {
         <span className="text-lg font-extrabold">XP</span>
       </p>
       <p className="text-sm text-white">
-        {xp === 0
-          ? `L'XP commence à la ${XP_RULES.minSessionMinutes}e minute.`
-          : "XP de la séance, estimée : le total officiel arrive à la fin."}
+        {atStake
+          ? xp === 0
+            ? `XP en jeu : elle commence à la ${XP_RULES.minSessionMinutes}e minute. Va au bout du temps prévu pour la gagner.`
+            : "XP en jeu : tu la gagnes en allant au bout du temps prévu."
+          : xp === 0
+            ? `L'XP commence à la ${XP_RULES.minSessionMinutes}e minute.`
+            : "XP de la séance, estimée : le total officiel arrive à la fin."}
       </p>
       {gain && (
         <span
@@ -78,7 +86,15 @@ export function FocusFullscreen({
   onResume,
   onFinish,
   onClose,
+  earlyStop,
+  onAbandon,
 }: Props) {
+  const [confirming, setConfirming] = useState(false);
+  // Escape first closes the question, then the full screen (the key handler lives in an effect: it reads a ref).
+  const confirmingRef = useRef(false);
+  useEffect(() => {
+    confirmingRef.current = confirming;
+  }, [confirming]);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   // The portal needs `document`: nothing is rendered on the server (the view opens by itself, so it would be).
@@ -99,7 +115,8 @@ export function FocusFullscreen({
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        if (confirmingRef.current) setConfirming(false);
+        else onClose();
         return;
       }
       if (event.key !== "Tab") return;
@@ -159,41 +176,54 @@ export function FocusFullscreen({
         {time}
       </p>
 
-      <XpCounter xp={xp} />
+      <XpCounter xp={xp} atStake={earlyStop} />
 
       <p role="status" className="sr-only">
         {paused ? "Séance en pause" : "Séance en cours"}
       </p>
 
-      <div className="flex w-full max-w-sm flex-wrap justify-center gap-3">
-        {paused ? (
+      {confirming ? (
+        <AbandonConfirm
+          tone="dark"
+          xp={xp}
+          busy={busy}
+          onKeep={() => setConfirming(false)}
+          onAbandon={() => {
+            setConfirming(false);
+            onAbandon();
+          }}
+        />
+      ) : (
+        <div className="flex w-full max-w-sm flex-wrap justify-center gap-3">
+          {paused ? (
+            <Button
+              variant="outline"
+              className="min-h-11 flex-1 border-white/60 bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white motion-reduce:transition-none"
+              disabled={busy}
+              onClick={onResume}
+            >
+              <Play aria-hidden /> Reprendre
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              className="min-h-11 flex-1 border-white/60 bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white motion-reduce:transition-none"
+              disabled={busy}
+              onClick={onPause}
+            >
+              <Pause aria-hidden /> Pause
+            </Button>
+          )}
           <Button
             variant="outline"
             className="min-h-11 flex-1 border-white/60 bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white motion-reduce:transition-none"
             disabled={busy}
-            onClick={onResume}
+            onClick={earlyStop ? () => setConfirming(true) : onFinish}
           >
-            <Play aria-hidden /> Reprendre
+            <Square aria-hidden /> {earlyStop ? "Arrêter" : "Terminer"}
           </Button>
-        ) : (
-          <Button
-            variant="outline"
-            className="min-h-11 flex-1 border-white/60 bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white motion-reduce:transition-none"
-            disabled={busy}
-            onClick={onPause}
-          >
-            <Pause aria-hidden /> Pause
-          </Button>
-        )}
-        <Button
-          variant="outline"
-          className="min-h-11 flex-1 border-white/60 bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white motion-reduce:transition-none"
-          disabled={busy}
-          onClick={onFinish}
-        >
-          <Square aria-hidden /> Terminer
-        </Button>
-      </div>
+        </div>
+      )}
     </div>,
     document.body,
   );

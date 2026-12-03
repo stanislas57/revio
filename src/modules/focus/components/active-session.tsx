@@ -19,6 +19,8 @@ import {
   resumeSession,
 } from "../server/actions";
 import { liveXpEstimate } from "../domain/live-xp";
+import { isEarlyStop } from "../domain/stakes";
+import { AbandonConfirm } from "./abandon-confirm";
 import { FocusFullscreen } from "./focus-fullscreen";
 import { useNow } from "./use-now";
 
@@ -65,6 +67,10 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
   const planned = session.plannedMinutes ? session.plannedMinutes * 60 : null;
   const remaining = planned !== null && elapsed !== null ? planned - elapsed : null;
   const timeUp = remaining !== null && remaining <= 0;
+  // A planned session stopped now would earn nothing (D-66): say it, and ask before abandoning.
+  const earlyStop = isEarlyStop(session.plannedMinutes, elapsed);
+  const [confirming, setConfirming] = useState(false);
+  const xpAtStake = liveXpEstimate(elapsed ?? 0);
 
   const timeText =
     elapsed === null ? "--:--" : formatDuration(planned !== null ? Math.max(0, remaining ?? 0) : elapsed);
@@ -79,10 +85,18 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
     });
 
   const finish = () =>
-    run(
-      () => finishSession(session.id),
-      () => router.push(`/focus/seance/${session.id}`),
-    );
+    startTransition(async () => {
+      const res = await finishSession(session.id);
+      if (!res.ok) toast.error(res.error.message);
+      // null: the database abandoned the session (stopped before the end of a planned one): back to the start screen.
+      else if (res.data === null) router.refresh();
+      else router.push(`/focus/seance/${session.id}`);
+    });
+
+  const abandon = () => {
+    setConfirming(false);
+    run(() => cancelSession(session.id));
+  };
 
   return (
     <>
@@ -97,6 +111,8 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
           onResume={() => run(() => resumeSession(session.id))}
           onFinish={finish}
           onClose={closeImmersive}
+          earlyStop={earlyStop}
+          onAbandon={abandon}
         />
       )}
       <section
@@ -143,6 +159,11 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
         {planned !== null && elapsed !== null && !timeUp && (
           <p className="text-sm text-muted-foreground">Écoulé : {formatDuration(elapsed)}</p>
         )}
+        {earlyStop && (
+          <p className="text-sm font-semibold">
+            XP en jeu : +{xpAtStake}. Va au bout du temps prévu pour la gagner.
+          </p>
+        )}
 
         <div className="flex w-full max-w-sm flex-col gap-2 sm:flex-row">
           {paused ? (
@@ -165,23 +186,35 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
               <Pause aria-hidden /> Pause
             </Button>
           )}
-          <Button size="lg" className="min-h-11 flex-1" disabled={pending} onClick={finish}>
-            <Square aria-hidden /> Terminer
+          <Button
+            size="lg"
+            className="min-h-11 flex-1"
+            disabled={pending}
+            onClick={earlyStop ? () => setConfirming(true) : finish}
+          >
+            <Square aria-hidden /> {earlyStop ? "Arrêter" : "Terminer"}
           </Button>
         </div>
-        <Button
-          className="min-h-11"
-          variant="ghost"
-          size="sm"
-          disabled={pending}
-          onClick={() => {
-            if (window.confirm("Abandonner cette séance ? Elle ne rapportera pas d'XP.")) {
-              run(() => cancelSession(session.id));
-            }
-          }}
-        >
-          <X aria-hidden /> Abandonner
-        </Button>
+        {confirming ? (
+          <AbandonConfirm
+            xp={xpAtStake}
+            busy={pending}
+            onKeep={() => setConfirming(false)}
+            onAbandon={abandon}
+          />
+        ) : (
+          !earlyStop && (
+            <Button
+              className="min-h-11"
+              variant="ghost"
+              size="sm"
+              disabled={pending}
+              onClick={() => setConfirming(true)}
+            >
+              <X aria-hidden /> Abandonner
+            </Button>
+          )
+        )}
         <Button
           ref={trigger}
           className="min-h-11"
