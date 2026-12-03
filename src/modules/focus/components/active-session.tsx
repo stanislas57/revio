@@ -19,7 +19,7 @@ import {
   resumeSession,
 } from "../server/actions";
 import { liveXpEstimate } from "../domain/live-xp";
-import { bonusXp } from "@/modules/village/domain/bonus";
+import { bonusXp } from "@/modules/forest/domain/bonus";
 import { isEarlyStop } from "../domain/stakes";
 import { AbandonConfirm } from "./abandon-confirm";
 import { FocusGuardNotice } from "./focus-guard-notice";
@@ -35,11 +35,11 @@ const HEARTBEAT_MS = 60_000;
  */
 export function ActiveSessionPanel({
   session,
-  villageBonusPct = 0,
+  forestBonusPct = 0,
 }: {
   session: ActiveSession;
-  /** Bonus of the village in percent (D-67), added to the XP shown. */
-  villageBonusPct?: number;
+  /** Bonus of the forest in percent (D-69), added to the XP shown. */
+  forestBonusPct?: number;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -83,8 +83,8 @@ export function ActiveSessionPanel({
   // « Focus engagé » (D-68): screen kept on, and a kind message when coming back after leaving the app.
   const guard = useFocusGuard(true);
   const durationXp = liveXpEstimate(elapsed ?? 0);
-  const villageXp = bonusXp(durationXp, villageBonusPct);
-  const xpAtStake = durationXp + villageXp;
+  const forestXp = bonusXp(durationXp, forestBonusPct);
+  const xpAtStake = durationXp + forestXp;
 
   const timeText =
     elapsed === null ? "--:--" : formatDuration(planned !== null ? Math.max(0, remaining ?? 0) : elapsed);
@@ -117,7 +117,7 @@ export function ActiveSessionPanel({
       {immersive && (
         <FocusFullscreen
           xp={xpAtStake}
-          villageXp={villageXp}
+          forestXp={forestXp}
           time={timeText}
           timerLabel={planned ? "Temps restant" : "Temps écoulé"}
           paused={paused}
@@ -183,8 +183,8 @@ export function ActiveSessionPanel({
         {earlyStop && (
           <p className="text-sm font-semibold">
             XP en jeu : +{xpAtStake}
-            {villageXp > 0 ? ` (dont +${villageXp} grâce à ton village)` : ""}. Va au bout du temps prévu pour
-            la gagner.
+            {forestXp > 0 ? ` (dont +${forestXp} grâce à ta forêt)` : ""}. Va au bout du temps prévu pour la
+            gagner.
           </p>
         )}
 

@@ -16,8 +16,8 @@ type Props = {
   timerLabel: string;
   /** XP of the session so far, estimated with the real rules (`liveXpEstimate`). */
   xp: number;
-  /** Part of `xp` that comes from the village bonus (D-67), shown apart. */
-  villageXp?: number;
+  /** Part of `xp` that comes from the forest bonus (D-69), shown apart. */
+  forestXp?: number;
   paused: boolean;
   busy: boolean;
   onPause: () => void;
@@ -35,7 +35,7 @@ const FOCUSABLE = "button:not([disabled])";
 const noopSubscribe = () => () => {};
 
 /** The XP counter: lime pill (midnight text), the number slides, and a "+N XP" floats up when it grows. */
-function XpCounter({ xp, atStake, villageXp }: { xp: number; atStake: boolean; villageXp: number }) {
+function XpCounter({ xp, atStake, forestXp }: { xp: number; atStake: boolean; forestXp: number }) {
   const [seen, setSeen] = useState(xp);
   const [gain, setGain] = useState<{ n: number; key: number } | null>(null);
   // Derived during render (no effect): a growth of the estimate starts one floating "+N XP".
@@ -58,9 +58,7 @@ function XpCounter({ xp, atStake, villageXp }: { xp: number; atStake: boolean; v
             ? `L'XP commence à la ${XP_RULES.minSessionMinutes}e minute.`
             : "XP de la séance, estimée : le total officiel arrive à la fin."}
       </p>
-      {villageXp > 0 && (
-        <p className="text-sm font-semibold text-white">dont +{villageXp} grâce à ton village</p>
-      )}
+      {forestXp > 0 && <p className="text-sm font-semibold text-white">dont +{forestXp} grâce à ta forêt</p>}
       {gain && (
         <span
           key={gain.key}
@@ -88,7 +86,7 @@ export function FocusFullscreen({
   time,
   timerLabel,
   xp,
-  villageXp = 0,
+  forestXp = 0,
   paused,
   busy,
   onPause,
@@ -186,7 +184,7 @@ export function FocusFullscreen({
         {time}
       </p>
 
-      <XpCounter xp={xp} atStake={earlyStop} villageXp={villageXp} />
+      <XpCounter xp={xp} atStake={earlyStop} forestXp={forestXp} />
 
       <p role="status" className="sr-only">
         {paused ? "Séance en pause" : "Séance en cours"}

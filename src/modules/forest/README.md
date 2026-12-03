@@ -1,24 +1,19 @@
-# Module `village` — Responsable : Charles
+# Module `forest` — Responsable : Charles
 
-« Mon village » : l'XP gagnée se dépense en bâtiments (décision D-65). Phase 1, PR 1 : base de données, serveur et
-règles pures ; la page « Mon village » vient dans la PR suivante.
+« Ma forêt » : l'XP gagnée se dépense en arbres (décision D-69, qui remplace « Mon village » de D-65 et D-67).
 
-- **Aucune écriture d'XP par le client.** `village_buy(p_building, p_key)` (SQL `security definer`) décide le prix
-  (`village_price`), vérifie le solde et écrit l'achat dans `village_purchases` en une étape atomique (verrou consultatif
-  par personne). Clé d'idempotence `purchase:<uuid>` : un double clic ne paie jamais deux fois.
-- **Le journal d'XP n'est jamais débité.** Niveau, trophées et ligue lisent `sum(xp_transactions.amount)` : un achat
-  ne les fait pas baisser. Solde dépensable = XP gagnée − somme des `cost` (`village_balance()`), calculé, jamais stocké.
-- **Abandonner une séance** (`cancel_study_session`) ne retire rien : ni solde, ni achats.
-- Table `village_purchases` : propriétaire seulement (lecture), aucune écriture cliente, incluse dans l'export et
-  supprimée avec le compte. Cas dans `scripts/test-rls.mjs`.
-- `domain/` : catalogue (miroir du SQL, un test les compare), solde, réponses de l'achat. `server/` : `getMyVillage()`,
-  `buyBuilding()` (Zod + `requireUser()`).
-- Pas encore : la page, l'avatar, les habitants, la 3D, le blocage du téléphone.
-
-**Bonus d'XP (D-67)** : chaque bâtiment ajoute un pourcentage à l'XP de durée d'une séance terminée (cabane 3, atelier 5,
-bibliothèque 7, fontaine 10, plafond 25). Règles en SQL (`village_bonus_pct`, `village_bonus_pct_for`) et dans
-`finish_study_session` ; copie d'affichage dans `domain/bonus.ts` (un test les compare). Ligne `village_bonus` dans le journal
-d'XP (niveau, trophées, solde ; pas la ligue). Aucune nouvelle table.
-**Mon île (profil)** : `IslandCard` sur le profil (la scène, la progression, la prochaine étape) et section « Ma progression » sur
-la page de l'île (`domain/progress.ts`, `IslandProgress`). Si la base ne répond pas (migrations non appliquées par exemple),
-`getMyVillageOrNull()` renvoie null : la carte et la page le disent gentiment au lieu d'échouer en entier.
+- **Aucune écriture d'XP par le client.** `forest_buy(p_species, p_key)` (SQL `security definer`) décide le prix
+  (`forest_price`), vérifie le solde et la place (25 arbres) et écrit l'arbre dans `forest_trees` en une étape atomique
+  (verrou consultatif par personne). Clé d'idempotence `purchase:<uuid>` : un double clic ne paie jamais deux fois.
+- **Le journal d'XP n'est jamais débité.** Niveau, trophées et ligue lisent `sum(xp_transactions.amount)` : planter ne les
+  fait pas baisser. Solde dépensable = XP gagnée − somme des `cost` (`forest_balance()`), calculé, jamais stocké.
+- **Bonus d'XP** : +1 % de l'XP de durée d'une séance terminée par tranche de 100 XP plantés, 25 % au plus
+  (`forest_bonus_pct_for`, `finish_study_session`). Ligne `forest_bonus` du journal : niveau, trophées et solde, pas la ligue.
+  Copie d'affichage dans `domain/bonus.ts` (un test la compare au SQL).
+- **Abandonner une séance** ne retire rien : ni solde, ni arbres.
+- Table `forest_trees` : propriétaire seulement (lecture), aucune écriture cliente, incluse dans l'export et supprimée avec le
+  compte. Cas dans `scripts/test-rls.mjs`.
+- `domain/` : catalogue (miroir du SQL, un test les compare), solde, bonus, progression, réponses de l'achat. `server/` :
+  `getMyForest()`, `getMyForestOrNull()` (la page le dit gentiment si la base ne répond pas), `plantTree()` (Zod + `requireUser()`).
+- `components/` : `ForestShop`, `ForestProgress`, `ForestCard` (profil).
+- Pas encore : la scène de la forêt (rivière, décors, animaux, croissance), l'avatar.
