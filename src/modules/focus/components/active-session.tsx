@@ -20,9 +20,10 @@ import {
 } from "../server/actions";
 import { liveXpEstimate } from "../domain/live-xp";
 import { GrowingTree } from "@/modules/forest/components/growing-tree";
-import { bonusXp } from "@/modules/village/domain/bonus";
 import { isEarlyStop } from "../domain/stakes";
 import { AbandonConfirm } from "./abandon-confirm";
+import { FocusGuardNotice } from "./focus-guard-notice";
+import { useFocusGuard } from "./use-focus-guard";
 import { FocusFullscreen } from "./focus-fullscreen";
 import { useNow } from "./use-now";
 
@@ -32,14 +33,7 @@ const HEARTBEAT_MS = 60_000;
  * Running-session screen. The displayed time is computed from the server
  * timestamps (never a bare counter), so a reload or a second tab stays correct.
  */
-export function ActiveSessionPanel({
-  session,
-  villageBonusPct = 0,
-}: {
-  session: ActiveSession;
-  /** Bonus of the village in percent (D-67), added to the XP shown. */
-  villageBonusPct?: number;
-}) {
+export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [offset] = useState(() => clockOffsetMs(session.serverNow, Date.now()));
@@ -79,9 +73,9 @@ export function ActiveSessionPanel({
   // A planned session stopped now would earn nothing (D-66): say it, and ask before abandoning.
   const earlyStop = isEarlyStop(session.plannedMinutes, elapsed);
   const [confirming, setConfirming] = useState(false);
-  const durationXp = liveXpEstimate(elapsed ?? 0);
-  const villageXp = bonusXp(durationXp, villageBonusPct);
-  const xpAtStake = durationXp + villageXp;
+  // « Focus engagé » (D-68): screen kept on, and a kind message when coming back after leaving the app.
+  const guard = useFocusGuard(true);
+  const xpAtStake = liveXpEstimate(elapsed ?? 0);
 
   const timeText =
     elapsed === null ? "--:--" : formatDuration(planned !== null ? Math.max(0, remaining ?? 0) : elapsed);
@@ -114,7 +108,6 @@ export function ActiveSessionPanel({
       {immersive && (
         <FocusFullscreen
           xp={xpAtStake}
-          villageXp={villageXp}
           time={timeText}
           timerLabel={planned ? "Temps restant" : "Temps écoulé"}
           paused={paused}
@@ -125,6 +118,7 @@ export function ActiveSessionPanel({
           onClose={closeImmersive}
           earlyStop={earlyStop}
           onAbandon={abandon}
+          guard={guard}
           tree={
             elapsed === null ? null : (
               <GrowingTree seed={session.id} seconds={elapsed} plannedMinutes={session.plannedMinutes} />
@@ -180,11 +174,14 @@ export function ActiveSessionPanel({
         {planned !== null && elapsed !== null && !timeUp && (
           <p className="text-sm text-muted-foreground">Écoulé : {formatDuration(elapsed)}</p>
         )}
+        <FocusGuardNotice
+          screenKeptOn={guard.screenKeptOn}
+          awayMessage={guard.awayMessage}
+          onDismiss={guard.dismiss}
+        />
         {earlyStop && (
           <p className="text-sm font-semibold">
-            XP en jeu : +{xpAtStake}
-            {villageXp > 0 ? ` (dont +${villageXp} grâce à ton village)` : ""}. Va au bout du temps prévu pour
-            la gagner.
+            XP en jeu : +{xpAtStake}. Va au bout du temps prévu pour la gagner.
           </p>
         )}
 

@@ -638,10 +638,28 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Affichage** : « dont +N XP grâce à ton village » et une ligne « Bonus de ton village (+X %) » en fin de séance ; ce que rapporte chaque bâtiment et le total sur la page du village ; « XP en jeu » inclut le bonus pendant la séance.
 - **Effet sur l'économie de D-65** : modeste par construction. Pour 5 séances de 45 min par semaine : +5 XP (cabane), +20 (cabane et atelier), +35, +55 (tout construit), sur 475 XP sans bonus, soit au plus environ +12 % de l'XP de la semaine. À réévaluer après usage.
 
-### D-70 — « Ma forêt » : chaque séance terminée plante un arbre (demandée par Stan le 03/12/2026)
+### D-68 — « Focus engagé » : dans l'appli seulement, sans blocage du téléphone (validé par Charles à l'étape 0 de « Mon village », option C avec le guide A ; aucune dépense)
+
+- **Ce que fait Revio** : pendant une séance, garder l'écran allumé quand le navigateur le permet (API _Screen Wake Lock_, redemandée au retour sur l'onglet) et le dire (« Écran maintenu allumé pendant la séance. ») ; au retour après avoir quitté l'appli ou l'onglet plus de 5 secondes, un message calme avec la durée (« Tu as quitté Revio pendant 1 min 20. Reviens vite, ta séance continue ! »). Le plein écran de D-33/D-58 existait déjà.
+- **Ce que Revio ne fait pas, et le dit** : un site ne peut ni bloquer les autres applis ni couper les notifications. La page `/focus/concentration` l'explique et guide pas à pas l'activation de « Ne pas déranger » / « Concentration » sur iPhone et Android (les noms varient selon la marque et la version). Le lien est dans « Options » de l'écran de lancement.
+- **Aucune pénalité** pour être parti : l'XP ne baisse pas, la séance continue. Le seul prix d'un arrêt reste celui de D-66.
+- **Aucune donnée** : rien n'est envoyé ni stocké (pas de journal d'absences) ; tout reste dans l'appareil le temps de la séance. Aucune table, aucune migration, aucune librairie.
+- **Natif non fait** : iOS (Screen Time / FamilyControls, accord spécial d'Apple, compte payant) et Android restent une décision séparée, avec l'accord explicite des deux fondateurs pour la dépense.
+
+### D-69 — « Ma forêt » remplace « Mon village » : on plante des arbres avec l'XP (demandé par Charles, validé avec lui ; à relire par Stan : le bonus et la ligue sont touchés)
+
+- **Remplace D-65 et D-67.** Plus de bâtiments : des arbres, tous différents mais toujours des arbres. L'XP reste la monnaie ; chaque arbre planté coûte de l'XP ; le but est une forêt.
+- **Huit espèces** (convention Revio, prix décidés par la base) : sapin 40, bouleau 60, chêne 90, érable 120, cerisier 150, pin parasol 200, séquoia 300, arbre doré 500. Plusieurs arbres de la même espèce possibles. **Clairière de 25 places** (5 × 5) : au-delà, « ta clairière est pleine ».
+- **Bonus d'XP** : **+1 % de l'XP de durée de chaque séance terminée par tranche de 100 XP plantés, 25 % au plus**. Les espèces sont cosmétiques : 1 000 XP plantés donnent +10 % quelle que soit la composition (on ne gagne rien à n'acheter que des sapins). Arrondi à l'XP entier le plus proche ; rien sans séance terminée ; rien pour une séance abandonnée. Le plafond de 300 XP de durée par jour s'applique avant le bonus. Même place dans le journal d'XP qu'avant : une ligne `forest_bonus` (clé `session-bonus:<uuid>`), comptée pour le niveau, les trophées et le solde, **pas pour la ligue ni le classement de la semaine**.
+- **Écriture côté base uniquement** : `forest_buy` (SQL `security definer`) décide le prix, vérifie le solde et la place, écrit l'arbre de façon atomique (verrou consultatif par personne), avec la clé d'idempotence `purchase:<uuid>`. Le journal d'XP n'est jamais débité ; solde = XP gagnée − prix des arbres plantés.
+- **Nouvelle migration `20261204100000_forest.sql`** (les migrations fusionnées ne sont pas modifiées) : nouvelle table `forest_trees` (propriétaire seulement, aucune écriture cliente), reprise de ce que le village avait vendu (cabane → chêne, atelier → cerisier, bibliothèque → pin parasol, fontaine → séquoia, au prix payé : le solde ne bouge pas), suppression des tables et fonctions du village, raison du journal `village_bonus` renommée `forest_bonus`, `finish_study_session` et les deux fonctions de classement réécrites. Elle fonctionne que les migrations du village aient été appliquées ou non.
+- **Cosmétique, sans effet sur l'XP** (PR suivantes) : la scène isométrique de la forêt (rivière, fleurs, oiseaux, lucioles la nuit), et la croissance d'un arbre sur 3 jours selon sa date de plantation.
+- **Nom** : « Ma forêt » (`/profil/foret`) ; l'ancienne adresse `/profil/village` redirige.
+
+### D-70 — La forêt devient automatique : chaque séance terminée plante un arbre (demandée par Stan le 03/12/2026, remplace la boutique et le bonus de D-69)
 
 - **Règle** (convention Revio) : pousse dès 10 min révisées, arbre dès 25, grand arbre dès 45 ; dans la dernière minute d'une séance planifiée, la durée prévue compte. Une séance planifiée arrêtée avant la fin (D-66) ne plante rien : seul l'arbre en cours meurt, la forêt existante ne perd rien.
 - **Série** : le premier arbre du jour où la série atteint 3 jours est un cerisier, 7 un érable rouge, 21 un séquoia. Aucun multiplicateur.
-- **Aucune table, aucune migration** : la forêt se calcule à partir des séances terminées, anciennes comprises. Conséquences : supprimer une séance retire son arbre ; changer de fuseau peut déplacer un arbre rare.
+- **La forêt se calcule** à partir des séances terminées, anciennes comprises : aucune nouvelle table. Supprimer une séance retire son arbre ; changer de fuseau peut déplacer un arbre rare. Pas de limite de places.
+- **Boutique et bonus retirés** : nouvelle migration `20261204110000_automatic_forest.sql` (`finish_study_session` sans bonus, fonctions d'achat supprimées). La table `forest_trees` et les lignes `forest_bonus` du journal sont conservées ; le classement de la semaine continue d'ignorer ces lignes. L'XP n'ayant jamais été débitée, personne ne perd d'XP ni de niveau. Les arbres achetés ne sont plus affichés.
 - **Privée** : rien de nouveau n'est visible par les amis.
-- **Village** : inchangé ici ; son retrait fera l'objet d'une PR séparée (`docs/FOREST.md`).

@@ -68,3 +68,15 @@ test("a planned session stopped early plants nothing", async ({ page }) => {
   await page.goto("/profil/foret");
   await expect(page.getByText("Ta forêt attend son premier arbre")).toBeVisible();
 });
+
+test("the profile shows the forest, and the old village address leads to it", async ({ page }) => {
+  await newAccount(page, "fo3");
+  await page.goto("/profil");
+  const card = page.getByRole("region", { name: "Ma forêt" });
+  await expect(card).toContainText("Révise 10 minutes pour planter ton premier arbre.");
+  await page.getByRole("link", { name: "Voir ma forêt" }).click();
+  await expect(page).toHaveURL(/\/profil\/foret$/);
+  await expect(page.getByRole("button", { name: /^Planter :/ })).toHaveCount(0);
+  await page.goto("/profil/village");
+  await expect(page).toHaveURL(/\/profil\/foret$/);
+});

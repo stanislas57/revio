@@ -1,11 +1,12 @@
 # « Ma forêt » — fiche de la première version
 
-Statut : **PR 1 (la forêt) codée ; PR 2 (retrait du village) à faire.** Les seuils et les essences sont des conventions Revio, modifiables.
+Statut : **codée (décision D-70).** Elle remplace la boutique et le bonus de D-69. Les seuils et les essences sont des
+conventions Revio, modifiables.
 
 ## But
 
 Rendre l'effort visible : chaque séance de révision plante un arbre, la forêt grandit et donne envie de revenir.
-Elle **remplace « Mon village »**.
+Elle remplace « Mon village » (D-65) puis la forêt à acheter (D-69).
 
 ## Règles
 
@@ -52,41 +53,25 @@ Dessins en SVG faits dans le code, aucune dépense. Chaque arbre a un équivalen
 
 ## Technique
 
-- **Aucune nouvelle table** : la forêt se calcule à partir des séances terminées (`study_sessions`). Rien à écrire
-  côté client, et l'export comme la suppression de compte couvrent déjà ces données.
+- **Aucune nouvelle table** : la forêt se calcule à partir des séances terminées (`study_sessions`).
 - Les séances déjà faites plantent leurs arbres dès le premier jour.
-- Règles pures et testées dans `src/modules/forest/domain/` (taille, grâce, essences, regroupement par mois).
-- Lecture dans `src/modules/forest/server/`, avec `requireUser()`. Charger toute l'histoire par pages : une lecture
-  simple peut être tronquée par la limite de lignes de Supabase.
+- Règles pures et testées dans `src/modules/forest/domain/` ; lecture paginée dans `server/`, avec `requireUser()`.
 - La série utilise `gamification/domain/streak.ts`, sans la modifier.
 
-## Sort du village
+## Ce qui disparaît (D-69)
 
-| Élément                            | Décision proposée                                                                 |
-| ---------------------------------- | --------------------------------------------------------------------------------- |
-| XP et niveaux des élèves           | inchangés : les achats n'ont jamais débité le journal d'XP (D-65)                 |
-| Bonus d'XP des bâtiments (D-67)    | arrêté par une nouvelle migration qui réécrit `finish_study_session`              |
-| Bonus déjà gagnés                  | conservés ; toujours exclus du classement de la semaine                           |
-| Achat de bâtiments (`village_buy`) | droit d'exécution retiré                                                          |
-| Table `village_purchases`          | conservée (aucune donnée détruite), toujours exportée et supprimée avec le compte |
-| Page `/profil/village`             | redirige vers `/profil/foret`                                                     |
-| Bâtiments construits               | ne sont plus affichés : à annoncer aux élèves concernés                           |
+| Élément                  | Décision                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| XP et niveaux des élèves | inchangés : les achats n'ont jamais débité le journal d'XP                        |
+| Bonus d'XP               | arrêté par la migration `20261204110000_automatic_forest.sql`                     |
+| Bonus déjà gagnés        | conservés ; toujours exclus du classement de la semaine                           |
+| Achat d'arbres           | fonctions supprimées                                                              |
+| Table `forest_trees`     | conservée (aucune donnée détruite), toujours exportée et supprimée avec le compte |
+| Arbres achetés           | ne sont plus affichés : à annoncer aux élèves concernés                           |
 
-Les anciennes migrations ne sont pas modifiées.
+## Mise en ligne
 
-## Livraison
-
-1. **PR 1 — La forêt** : règles, page, arbre pendant et en fin de séance.
-2. **PR 2 — Retrait du village** : écrans, bonus, migration, tests.
-
-Le module `village` appartient à Charles : le signaler dans la PR 2. Consigner la décision dans `DECISIONS.md`.
-
-## Vérifications attendues
-
-- Tests Vitest : 9, 10, 24, 25, 44 et 45 min ; grâce ; pauses ; passage de minuit ; fuseau ; série cassée puis refaite.
-- `scripts/test-rls.mjs` : plus d'achat possible, plus de bonus sur une nouvelle séance, forêt d'autrui illisible.
-- Playwright : séance terminée → arbre visible ; arrêt anticipé → aucun arbre ajouté.
-- `npm run check` avant chaque PR.
+Appliquer la migration à la vraie base. Sans elle, le bonus continue d'être versé par la base.
 
 ## Limites connues
 
@@ -96,8 +81,3 @@ Le module `village` appartient à Charles : le signaler dans la PR 2. Consigner 
 ## Hors de cette version
 
 Boutique, multiplicateur, classement ou partage de forêts, essence par matière, notifications.
-
-## Comment savoir si ça marche
-
-Comparer, avant et après, la part des élèves qui refont une séance dans les 7 jours. Avec peu d'utilisateurs,
-demander aussi à cinq élèves ce qu'ils regardent dans leur forêt.

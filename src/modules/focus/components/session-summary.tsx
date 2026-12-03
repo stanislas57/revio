@@ -36,8 +36,6 @@ export function SessionSummary({
 }) {
   const { level, streak } = result;
   const percent = Math.floor(level.progress * 100);
-  // « dont +N XP grâce à ton village » (D-67): the bonus line of the official summary.
-  const villageBonus = result.xpBreakdown.find((i) => i.reason === "village_bonus")?.xp ?? 0;
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
@@ -55,11 +53,6 @@ export function SessionSummary({
             </p>
           )}
         </div>
-        {villageBonus > 0 && !result.belowMinimum && (
-          <p className="text-sm font-semibold text-revio-text-readable">
-            dont +{villageBonus} XP grâce à ton village
-          </p>
-        )}
         <p className="sr-only">Séance terminée</p>
       </div>
 

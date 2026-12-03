@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Sprout } from "lucide-react";
-import { BarChart3, House, Trees, Trophy } from "lucide-react";
+import { BarChart3, Trophy, TreePine } from "lucide-react";
 import { MotionToggle } from "@/components/layout/motion-preference";
 import { NavLayoutSwitcher } from "@/components/layout/nav-layout-switcher";
 import { LinkCard } from "@/components/revio/link-card";
@@ -25,18 +25,22 @@ import { SETTINGS_MESSAGES } from "@/modules/profile/domain/settings-messages";
 import { getLocale } from "@/modules/profile/server/locale";
 import { getMyProfile, getMySettings } from "@/modules/profile/server/queries";
 import { SettingsFold } from "@/modules/profile/components/settings-fold";
+import { ForestCard } from "@/modules/forest/components/forest-card";
+import { getMyForest } from "@/modules/forest/server/queries";
 import { SectionLinks } from "@/modules/social/components/section-links";
 
 export const metadata: Metadata = { title: "Profil" };
 
 export default async function ProfilPage() {
   const { supabase, user } = await requireUser();
-  const [profile, stats, settings, locale, education] = await Promise.all([
+  const [profile, stats, settings, locale, education, forest] = await Promise.all([
     getMyProfile(),
     getMyGamification(),
     getMySettings(),
     getLocale(),
     loadMyEducation(supabase, user.id),
+    // The forest is an extra of the profile: if it cannot be read, the rest of the page still opens.
+    getMyForest().catch(() => null),
   ]);
   const m = SETTINGS_MESSAGES[locale];
 
@@ -68,6 +72,8 @@ export default async function ProfilPage() {
             </div>
           </EmptyState>
         )}
+        <ForestCard trees={forest} />
+
         <SectionLinks
           label="Trophées et statistiques"
           links={[
@@ -75,13 +81,7 @@ export default async function ProfilPage() {
               href: "/profil/foret",
               title: "Ma forêt",
               description: "Un arbre pour chaque séance.",
-              icon: Trees,
-            },
-            {
-              href: "/profil/village",
-              title: "Mon village",
-              description: "Dépense ton XP pour construire.",
-              icon: House,
+              icon: TreePine,
             },
             {
               href: "/profil/trophees",
