@@ -19,6 +19,7 @@ import {
   resumeSession,
 } from "../server/actions";
 import { liveXpEstimate } from "../domain/live-xp";
+import { GrowingTree } from "@/modules/forest/components/growing-tree";
 import { bonusXp } from "@/modules/village/domain/bonus";
 import { isEarlyStop } from "../domain/stakes";
 import { AbandonConfirm } from "./abandon-confirm";
@@ -124,6 +125,11 @@ export function ActiveSessionPanel({
           onClose={closeImmersive}
           earlyStop={earlyStop}
           onAbandon={abandon}
+          tree={
+            elapsed === null ? null : (
+              <GrowingTree seed={session.id} seconds={elapsed} plannedMinutes={session.plannedMinutes} />
+            )
+          }
         />
       )}
       <section
@@ -153,6 +159,10 @@ export function ActiveSessionPanel({
             {timeText}
           </p>
         </div>
+
+        {elapsed !== null && (
+          <GrowingTree seed={session.id} seconds={elapsed} plannedMinutes={session.plannedMinutes} />
+        )}
 
         {planned !== null && elapsed !== null && (
           // The ring above is decorative: this is the progress read by screen readers.

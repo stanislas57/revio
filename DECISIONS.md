@@ -637,3 +637,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **`finish_study_session`** est réécrite (nouvelle migration `20261203120000_village_bonus.sql`) : règle d'arrêt anticipé de D-66, moteur d'XP inchangé, puis bonus. Le récapitulatif stocké et la publication du fil contiennent le bonus.
 - **Affichage** : « dont +N XP grâce à ton village » et une ligne « Bonus de ton village (+X %) » en fin de séance ; ce que rapporte chaque bâtiment et le total sur la page du village ; « XP en jeu » inclut le bonus pendant la séance.
 - **Effet sur l'économie de D-65** : modeste par construction. Pour 5 séances de 45 min par semaine : +5 XP (cabane), +20 (cabane et atelier), +35, +55 (tout construit), sur 475 XP sans bonus, soit au plus environ +12 % de l'XP de la semaine. À réévaluer après usage.
+
+### D-70 — « Ma forêt » : chaque séance terminée plante un arbre (demandée par Stan le 03/12/2026)
+
+- **Règle** (convention Revio) : pousse dès 10 min révisées, arbre dès 25, grand arbre dès 45 ; dans la dernière minute d'une séance planifiée, la durée prévue compte. Une séance planifiée arrêtée avant la fin (D-66) ne plante rien : seul l'arbre en cours meurt, la forêt existante ne perd rien.
+- **Série** : le premier arbre du jour où la série atteint 3 jours est un cerisier, 7 un érable rouge, 21 un séquoia. Aucun multiplicateur.
+- **Aucune table, aucune migration** : la forêt se calcule à partir des séances terminées, anciennes comprises. Conséquences : supprimer une séance retire son arbre ; changer de fuseau peut déplacer un arbre rare.
+- **Privée** : rien de nouveau n'est visible par les amis.
+- **Village** : inchangé ici ; son retrait fera l'objet d'une PR séparée (`docs/FOREST.md`).

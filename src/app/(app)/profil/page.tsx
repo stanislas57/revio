@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Sprout } from "lucide-react";
-import { BarChart3, House, Trophy } from "lucide-react";
+import { BarChart3, House, Trees, Trophy } from "lucide-react";
 import { MotionToggle } from "@/components/layout/motion-preference";
 import { NavLayoutSwitcher } from "@/components/layout/nav-layout-switcher";
 import { LinkCard } from "@/components/revio/link-card";
@@ -71,6 +71,12 @@ export default async function ProfilPage() {
         <SectionLinks
           label="Trophées et statistiques"
           links={[
+            {
+              href: "/profil/foret",
+              title: "Ma forêt",
+              description: "Un arbre pour chaque séance.",
+              icon: Trees,
+            },
             {
               href: "/profil/village",
               title: "Mon village",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Clock, Flame, Gauge, Sparkles, Target } from "lucide-react";
 import { SoonBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
@@ -25,10 +26,13 @@ const TILE_RADII = [
 export function SessionSummary({
   result,
   showActions = true,
+  tree,
 }: {
   result: SessionResult;
   /** False on public pages: both links need an account. */
   showActions?: boolean;
+  /** The tree planted by this session (D-70). */
+  tree?: ReactNode;
 }) {
   const { level, streak } = result;
   const percent = Math.floor(level.progress * 100);
@@ -58,6 +62,8 @@ export function SessionSummary({
         )}
         <p className="sr-only">Séance terminée</p>
       </div>
+
+      {tree}
 
       <div className={cn("space-y-1 text-center text-sm text-revio-text-readable delay-150", appear)}>
         {result.belowMinimum ? (
