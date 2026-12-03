@@ -663,3 +663,10 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **La forêt se calcule** à partir des séances terminées, anciennes comprises : aucune nouvelle table. Supprimer une séance retire son arbre ; changer de fuseau peut déplacer un arbre rare. Pas de limite de places.
 - **Boutique et bonus retirés** : nouvelle migration `20261204110000_automatic_forest.sql` (`finish_study_session` sans bonus, fonctions d'achat supprimées). La table `forest_trees` et les lignes `forest_bonus` du journal sont conservées ; le classement de la semaine continue d'ignorer ces lignes. L'XP n'ayant jamais été débitée, personne ne perd d'XP ni de niveau. Les arbres achetés ne sont plus affichés.
 - **Privée** : rien de nouveau n'est visible par les amis.
+
+### D-71 — « Réviser » sans choix de matière, avec la forêt sur la page (demandée par Stan le 03/12/2026, remplace le choix de matière de D-63/D-64 sur cet écran)
+
+- **Lancement** : aucune matière n'est demandée ; les cinq durées (25, 45, 60, 90 min, chrono libre) sont visibles d'un coup, 45 min présélectionnée.
+- **Sous le bouton** : le principe de la forêt, puis « Ma forêt » (niveau, XP, arbres, série, temps, séances, clairière).
+- **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
+- La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.

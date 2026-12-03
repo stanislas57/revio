@@ -64,7 +64,7 @@ test.describe("first run", () => {
 
     await page.getByRole("link", { name: "Lance ta première séance" }).click();
     await expect(page).toHaveURL(/\/focus$/);
-    await expect(page.getByRole("heading", { name: "Focus", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Réviser", level: 1 })).toBeVisible();
 
     await page.goto("/profil");
     await page.getByRole("link", { name: "Ajoute ton premier ami" }).click();
