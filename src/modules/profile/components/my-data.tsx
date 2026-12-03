@@ -1,4 +1,5 @@
 import { SettingsFold } from "./settings-fold";
+import { LegalLinks } from "@/modules/legal/components/legal-links";
 import { AccountActions } from "./account-actions";
 import { AUDIENCE_TITLES, groupByAudience, MY_DATA, NOT_COLLECTED } from "../domain/my-data";
 

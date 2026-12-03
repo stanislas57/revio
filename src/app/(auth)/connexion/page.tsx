@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicEnv } from "@/lib/env";
+import { LegalLinks } from "@/modules/legal/components/legal-links";
 import { isPasswordResetEnabled } from "@/modules/profile/domain/password-reset";
 import { AuthForm } from "./auth-form";
 
@@ -50,6 +51,7 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
           Lien de confirmation invalide ou expiré.
         </p>
       )}
+      <LegalLinks className="justify-center" />
     </main>
   );
 }
