@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
-import { addSubject } from "./support/notes";
+import { addSubject, openSubject } from "./support/notes";
 import { chooseFreeTimer } from "./support/focus";
 
 // « Prêt à X % » (D-60): real Focus sessions against the advised time. Connected scenario: see docs/E2E.md.
@@ -26,11 +26,11 @@ test("an exam starts at 0 % and a Focus session in its subject raises it", async
   await expect(exam).toContainText("0 min révisées sur 4 h conseillées");
   await expect(page.getByText("convention Revio : le temps révisé")).toBeVisible();
 
-  await page.goto("/focus");
-  await page
-    .getByRole("group", { name: "Matière" })
-    .getByRole("radio", { name: /^Maths/ })
-    .check({ force: true });
+  // Réviser asks for no subject (D-71): a session opened from a subject carries it.
+  await openSubject(page, "Maths");
+  const subjectId = page.url().split("/").pop();
+  await page.goto(`/focus?matiere=${subjectId}`);
+  await expect(page.getByText("Séance pour Maths")).toBeVisible();
   await chooseFreeTimer(page);
   await page.getByRole("button", { name: /^Lancer/ }).click();
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
