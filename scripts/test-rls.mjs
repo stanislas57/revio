@@ -1962,6 +1962,78 @@ ok(
   );
 }
 
+// stopping a planned session early (D-66): abandoned, nothing credited, nothing taken
+{
+  const E = "00000000-0000-0000-0000-00000000000e";
+  await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${E}','e@x.fr','{}');`);
+  const xp = async () =>
+    (await db.query(`select coalesce(sum(amount),0)::int n from xp_transactions where user_id=$1`, [E]))
+      .rows[0].n;
+  const shift = (id, minutes) =>
+    db.query(
+      `update study_sessions set started_at = started_at - make_interval(mins => $2::int) where id=$1`,
+      [id, minutes],
+    );
+  const status = async (id) =>
+    (await db.query(`select status from study_sessions where id=$1`, [id])).rows[0]?.status;
+  await db.query(
+    `insert into xp_transactions (user_id, amount, reason, idempotency_key) values ($1, 300, 'adjustment', 'test:stakes:1')`,
+    [E],
+  );
+
+  const early = (await as(E, `select id from public.start_study_session('countdown', null, 45)`)).rows?.[0]
+    ?.id;
+  await shift(early, 30);
+  const r1 = (await as(E, `select public.finish_study_session($1) as r`, [early])).rows?.[0]?.r;
+  ok(
+    "a planned session stopped early is abandoned and earns nothing",
+    r1?.abandoned === true && r1?.earned_xp === 0 && (await status(early)) === "abandoned",
+  );
+  ok("stopping early takes nothing from the XP already earned", (await xp()) === 300);
+  ok(
+    "an abandoned session cannot be finished afterwards",
+    !!(await as(E, `select public.finish_study_session($1)`, [early])).error,
+  );
+  ok(
+    "an abandoned session leaves no post",
+    (await db.query(`select count(*)::int n from posts where study_session_id=$1`, [early])).rows[0].n === 0,
+  );
+
+  const edge = (await as(E, `select id from public.start_study_session('countdown', null, 45)`)).rows?.[0]
+    ?.id;
+  await shift(edge, 43);
+  ok(
+    "43 min of 45 is still early",
+    (await as(E, `select public.finish_study_session($1) as r`, [edge])).rows?.[0]?.r?.abandoned === true,
+  );
+
+  const grace = (await as(E, `select id from public.start_study_session('countdown', null, 45)`)).rows?.[0]
+    ?.id;
+  await shift(grace, 44);
+  const r2 = (await as(E, `select public.finish_study_session($1) as r`, [grace])).rows?.[0]?.r;
+  ok(
+    "within one minute of the planned time counts as the end",
+    r2?.abandoned === undefined && r2?.earned_xp > 0 && (await status(grace)) === "completed",
+  );
+
+  const free = (await as(E, `select id from public.start_study_session('free')`)).rows?.[0]?.id;
+  await shift(free, 10);
+  const r3 = (await as(E, `select public.finish_study_session($1) as r`, [free])).rows?.[0]?.r;
+  ok(
+    "a free session still earns its time when finished",
+    r3?.abandoned === undefined && r3?.earned_xp === 10,
+  );
+
+  ok(
+    "the crediting function is not callable by the client (it would skip the rule)",
+    !!(await as(E, `select public._finish_study_session_credit($1)`, [free])).error,
+  );
+  ok(
+    "anonymous cannot finish a session",
+    !!(await as(null, `select public.finish_study_session($1)`, [free])).error,
+  );
+}
+
 // village: XP is the currency (D-65). Spending is derived (earned XP minus costs), never a debit of xp_transactions.
 {
   const buy = async (uid, building, key) =>
