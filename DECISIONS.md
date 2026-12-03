@@ -637,3 +637,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **`finish_study_session`** est réécrite (nouvelle migration `20261203120000_village_bonus.sql`) : règle d'arrêt anticipé de D-66, moteur d'XP inchangé, puis bonus. Le récapitulatif stocké et la publication du fil contiennent le bonus.
 - **Affichage** : « dont +N XP grâce à ton village » et une ligne « Bonus de ton village (+X %) » en fin de séance ; ce que rapporte chaque bâtiment et le total sur la page du village ; « XP en jeu » inclut le bonus pendant la séance.
 - **Effet sur l'économie de D-65** : modeste par construction. Pour 5 séances de 45 min par semaine : +5 XP (cabane), +20 (cabane et atelier), +35, +55 (tout construit), sur 475 XP sans bonus, soit au plus environ +12 % de l'XP de la semaine. À réévaluer après usage.
+
+### D-68 — « Focus engagé » : dans l'appli seulement, sans blocage du téléphone (validé par Charles à l'étape 0 de « Mon village », option C avec le guide A ; aucune dépense)
+
+- **Ce que fait Revio** : pendant une séance, garder l'écran allumé quand le navigateur le permet (API _Screen Wake Lock_, redemandée au retour sur l'onglet) et le dire (« Écran maintenu allumé pendant la séance. ») ; au retour après avoir quitté l'appli ou l'onglet plus de 5 secondes, un message calme avec la durée (« Tu as quitté Revio pendant 1 min 20. Reviens vite, ta séance continue ! »). Le plein écran de D-33/D-58 existait déjà.
+- **Ce que Revio ne fait pas, et le dit** : un site ne peut ni bloquer les autres applis ni couper les notifications. La page `/focus/concentration` l'explique et guide pas à pas l'activation de « Ne pas déranger » / « Concentration » sur iPhone et Android (les noms varient selon la marque et la version). Le lien est dans « Options » de l'écran de lancement.
+- **Aucune pénalité** pour être parti : l'XP ne baisse pas, la séance continue. Le seul prix d'un arrêt reste celui de D-66.
+- **Aucune donnée** : rien n'est envoyé ni stocké (pas de journal d'absences) ; tout reste dans l'appareil le temps de la séance. Aucune table, aucune migration, aucune librairie.
+- **Natif non fait** : iOS (Screen Time / FamilyControls, accord spécial d'Apple, compte payant) et Android restent une décision séparée, avec l'accord explicite des deux fondateurs pour la dépense.
