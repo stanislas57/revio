@@ -1,0 +1,16 @@
+# Module `village` — Responsable : Charles
+
+« Mon village » : l'XP gagnée se dépense en bâtiments (décision D-65). Phase 1, PR 1 : base de données, serveur et
+règles pures ; la page « Mon village » vient dans la PR suivante.
+
+- **Aucune écriture d'XP par le client.** `village_buy(p_building, p_key)` (SQL `security definer`) décide le prix
+  (`village_price`), vérifie le solde et écrit l'achat dans `village_purchases` en une étape atomique (verrou consultatif
+  par personne). Clé d'idempotence `purchase:<uuid>` : un double clic ne paie jamais deux fois.
+- **Le journal d'XP n'est jamais débité.** Niveau, trophées et ligue lisent `sum(xp_transactions.amount)` : un achat
+  ne les fait pas baisser. Solde dépensable = XP gagnée − somme des `cost` (`village_balance()`), calculé, jamais stocké.
+- **Abandonner une séance** (`cancel_study_session`) ne retire rien : ni solde, ni achats.
+- Table `village_purchases` : propriétaire seulement (lecture), aucune écriture cliente, incluse dans l'export et
+  supprimée avec le compte. Cas dans `scripts/test-rls.mjs`.
+- `domain/` : catalogue (miroir du SQL, un test les compare), solde, réponses de l'achat. `server/` : `getMyVillage()`,
+  `buyBuilding()` (Zod + `requireUser()`).
+- Pas encore : la page, l'avatar, les habitants, la 3D, le blocage du téléphone.
