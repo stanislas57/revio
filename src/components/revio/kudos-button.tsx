@@ -26,16 +26,7 @@ export function KudosButton({
   const ref = useRef<HTMLButtonElement>(null);
 
   function send() {
-    const box = ref.current?.getBoundingClientRect();
-    if (box) {
-      void celebrate({
-        particleCount: 36,
-        origin: {
-          x: (box.left + box.width / 2) / window.innerWidth,
-          y: (box.top + box.height / 2) / window.innerHeight,
-        },
-      });
-    }
+    void celebrate({ kind: "kudos", element: ref.current });
     onSend();
   }
 

@@ -37,7 +37,7 @@ export function QuestList({
       chestJustOpened(previous.current, quests) &&
       claimDaily(window.localStorage, "quest-chest", dayKey())
     ) {
-      void celebrate();
+      void celebrate({ kind: "quest" });
     }
     previous.current = quests;
   }, [quests]);

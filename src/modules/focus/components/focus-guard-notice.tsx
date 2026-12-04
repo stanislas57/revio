@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
@@ -46,6 +47,16 @@ export function FocusGuardNotice({
           Écran maintenu allumé pendant la séance.
         </p>
       )}
+      {/* The do-not-disturb guide (D-68) is offered here: the start screen keeps only « Avec un ami » in its options. */}
+      <Link
+        href="/focus/concentration"
+        className={cn(
+          "inline-flex min-h-11 items-center rounded text-sm font-semibold underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60",
+          dark ? "text-white" : "text-brand-text",
+        )}
+      >
+        Ne pas être dérangé·e : prépare ton téléphone
+      </Link>
     </div>
   );
 }

@@ -713,7 +713,26 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Classes communes `leaf-chip` (pastille cliquable) et `leaf-chip-tag` (étiquette en lecture seule) dans `src/app/globals.css`.
 - Appliquée aux choix « Ajouter un examen » (type, matière, jour proche), aux idées de matières d'une fiche (Social) et à l'étiquette de type d'une matière (Spé, tronc commun, option). L'agenda n'est pas repeint (il sera retiré par la PR planning) ; les cartes de matières du simulateur seront revues avec lui.
 
-### D-77 — Modifier l'XP d'un compte depuis la console (demandée par Stan le 04/12/2026)
+### D-77 — Boutons : petite levée au survol et onde au clic (mission UI/UX du 04/12/2026, accord des deux fondateurs)
+
+- Au niveau du `Button` shadcn (donc partout, `ChunkyButton` compris) : les boutons pleins montent de 2 px avec un halo violet doux au survol, sur une courbe « ressort » ; au clic, ils rétrécissent un peu et une onde de la couleur du texte part du centre puis s'efface.
+- L'onde vit dans `::after` (`src/app/globals.css`), sans rien découper. Avec les animations réduites (préférence du système ou réglage Revio), rien ne bouge et l'onde disparaît.
+
+### D-78 — Célébrations : une même animation légère pour chaque étape accomplie (accord des deux fondateurs, 04/12/2026)
+
+- **Quand** : séance terminée (au-dessus du minimum), passage de niveau (plus fort), objectif de moyenne atteint (une fois par appareil et par objectif), note ajoutée, examen ajouté, coffre des quêtes du jour, encouragement envoyé.
+- **Quoi** : quelques confettis aux couleurs de la charte (`canvas-confetti`, déjà présent) partant de l'élément, et une courte pulsation lumineuse sur lui (0,9 s). Rien ne bouge en continu.
+- **Désactivable** : jamais avec `prefers-reduced-motion` ni avec « Réduire les animations » ; nouveau réglage « Célébrations » dans Profil > Apparence (sur l'appareil, `localStorage`, rien sur le compte).
+- **Code** : règles pures et tailles dans `src/components/revio/celebration.ts` (tests Vitest), `celebrate()` dans `confetti.ts`, `<CelebrateOnMount>` pour ce qui s'affiche une fois accompli. Aucune donnée ni table nouvelle ; l'XP reste calculée par la base. Modules `academic` (Stan) et `focus`/`gamification` (Charles) touchés.
+
+### D-79 — « Réviser » allégé, carte de niveau enrichie, arbre en 4 stades (accord des deux fondateurs, 04/12/2026)
+
+- **Lancement** : l'en-tête « Nouvelle session de focus » est retiré ; restent « Prêt à réviser ? » et « Combien de temps ? ». Dans « Options », seul « Avec un ami » (Bientôt, avec son aperçu) reste. La case « Partager avec mes amis » disparaît : chaque séance suit le réglage « Partager mes séances par défaut », rappelé dans « Options » avec un lien vers les réglages. Le guide « Ne pas être dérangé·e » est proposé pendant la séance (plein écran et panneau).
+- **Carte de niveau** : barre dégradée violet → bleu qui se remplit à l'apparition, reflet lumineux qui la parcourt (coupés avec le mouvement réduit), XP dans le niveau / taille du niveau, XP restante et pourcentage.
+- **Arbre de la séance** : 4 stades visibles — Graine, Pousse, Arbuste, Arbre — aux seuils de D-70 inchangés (0, 10, 25, 45 min). Les tailles sont renommées partout (« Arbre » → « Arbuste », « Grand arbre » → « Arbre ») ; aucune donnée ne change. L'XP affichée pendant la séance reste une estimation, le total officiel est calculé par la base.
+- Modules `focus`, `gamification`, `forest` (Charles) et `profile` (textes des réglages) touchés.
+
+### D-80 — Modifier l'XP d'un compte depuis la console (demandée par Stan le 04/12/2026)
 
 - Sur la fiche `/admin/utilisateurs/<id>` : ajouter / retirer de l'XP, ou fixer le total, avec un motif facultatif.
 - Seule voie : `admin_adjust_xp()` (security definer, admins uniquement). Elle ajoute une ligne `adjustment` au journal
