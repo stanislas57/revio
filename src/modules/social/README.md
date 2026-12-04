@@ -47,7 +47,7 @@ séance sur un panneau pointillé, « Bravo ») ; palier de série = carte Viole
 À côté du fil, la « Ligue » (voir plus bas).
 
 **Fond** : les éléments d'abord montrés avec des exemples sont tous branchés (sections ci-dessous,
-`docs/SOCIAL-BACKEND.md`). « Ma classe » et l'exemple de profil d'ami ont été retirés (D-69).
+`docs/SOCIAL-BACKEND.md`). « Ma classe » et l'exemple de profil d'ami ont été retirés (D-86).
 
 ## Réactions, commentaires et modération (migration `20261129130000_social_reactions_comments.sql`)
 

@@ -46,3 +46,38 @@ test("create a group, invite a friend, add up the week, leave", async ({ browser
   await theirs.getByRole("button", { name: "Quitter le groupe" }).click();
   await expect(theirs).toHaveCount(0);
 });
+
+test("groups: two big choices, an illustrated empty list, and the new group comes in at once", async ({
+  page,
+}) => {
+  await newAccount(page, "grx");
+  await page.goto("/social?onglet=groupes");
+  const choices = page.getByRole("group", { name: "Groupes" });
+  // No group yet: « Créer un groupe » is open, with name ideas, goal choices and what is not built yet.
+  await expect(choices.getByRole("button", { name: "Créer un groupe" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByRole("note")).toContainText("Pas encore disponible");
+  await choices.getByRole("button", { name: "Mes groupes (0)" }).click();
+  await expect(page.getByText("Pas encore de groupe")).toBeVisible();
+  await page.getByRole("button", { name: "Créer mon premier groupe" }).click();
+
+  await page
+    .getByRole("group", { name: "Idées de nom" })
+    .getByRole("button", { name: "Révisions maths" })
+    .click();
+  await expect(page.getByLabel("Nom du groupe")).toHaveValue("Révisions maths");
+  await page.getByText("15 h", { exact: true }).click();
+  await expect(page.getByLabel("Objectif commun par semaine (heures)")).toHaveValue("15");
+  await page.getByRole("button", { name: "Créer le groupe" }).click();
+
+  await expect(choices.getByRole("button", { name: "Mes groupes (1)" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const group = page.getByRole("region", { name: "Groupe Révisions maths" });
+  await expect(group).toContainText("0 min / 15 h");
+  await expect(group).toContainText("0 %");
+  await expect(group.getByRole("list", { name: "Membres" })).toContainText("Toi");
+});

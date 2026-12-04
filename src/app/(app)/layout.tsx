@@ -9,6 +9,7 @@ import { loadShellProfile } from "@/modules/profile/server/queries";
 import { loadMyEducation } from "@/modules/profile/server/school";
 import { InviteAcceptor } from "@/modules/social/components/invite-acceptor";
 import { INVITE_COOKIE } from "@/modules/social/domain/invite";
+import { countUnreadNotifications } from "@/modules/social/server/notifications";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { supabase, user } = await requireUser();
@@ -26,10 +27,24 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   // An invitation link opened before signing up: the friend request is sent now, once the app is open.
   const hasInvite = cookieStore.has(INVITE_COOKIE);
 
+  // The badge is a bonus: if the count cannot be read, the app opens without it.
+  const unread = await countUnreadNotifications().catch(() => 0);
+
   const level = levelProgress(me.totalXp);
   const name = me.displayName || me.username;
   return (
-    <AppShell profile={{ name, levelNumber: level.current.number, levelName: level.current.name }}>
+    <AppShell
+      profile={{
+        name,
+        subtitle: `${level.current.name}`,
+        initials: name.slice(0, 2).toUpperCase(),
+        level: level.current.number,
+        xp: level.totalXp,
+        // At the last level the bar is full.
+        xpMax: level.next?.minXp ?? Math.max(level.totalXp, 1),
+        unread,
+      }}
+    >
       {hasInvite && <InviteAcceptor />}
       {children}
     </AppShell>

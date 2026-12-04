@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { initials } from "../domain/names";
 
@@ -6,16 +7,20 @@ export function UserAvatar({
   user,
   live = false,
   className,
+  ringColor,
 }: {
   user: { displayName: string; username: string | null };
   live?: boolean;
   className?: string;
+  /** A colour for the ring instead of the brand violet (members of a group). */
+  ringColor?: string;
 }) {
   return (
     <span className={cn("relative inline-flex size-10 shrink-0", className)}>
       <span
         aria-hidden
         className="flex size-full items-center justify-center [border-radius:55%_45%_52%_48%/48%_54%_46%_52%] bg-brand-soft text-sm font-bold text-brand-soft-foreground ring-2 ring-primary"
+        style={ringColor ? ({ "--tw-ring-color": ringColor } as CSSProperties) : undefined}
       >
         {initials(user)}
       </span>

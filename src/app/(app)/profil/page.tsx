@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Sprout } from "lucide-react";
-import { BarChart3, House, Trophy } from "lucide-react";
+import { BarChart3, Trophy, TreePine } from "lucide-react";
+import { CelebrationToggle } from "@/components/layout/celebration-preference";
 import { MotionToggle } from "@/components/layout/motion-preference";
 import { LinkCard } from "@/components/revio/link-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
+import { LegalSettingsLinks } from "@/modules/legal/components/legal-settings-links";
 import { LevelCard } from "@/modules/gamification/components/level-card";
 import { LevelLadder } from "@/modules/gamification/components/level-ladder";
 import { StreakPanel } from "@/modules/gamification/components/streak-panel";
@@ -21,20 +23,21 @@ import { SettingsForm } from "@/modules/profile/components/settings-form";
 import { SETTINGS_MESSAGES } from "@/modules/profile/domain/settings-messages";
 import { getMyProfile, getMySettings } from "@/modules/profile/server/queries";
 import { SettingsFold } from "@/modules/profile/components/settings-fold";
-import { IslandCard } from "@/modules/village/components/island-card";
-import { getMyVillageOrNull } from "@/modules/village/server/queries";
+import { ForestCard } from "@/modules/forest/components/forest-card";
+import { getMyForest } from "@/modules/forest/server/queries";
 import { SectionLinks } from "@/modules/social/components/section-links";
 
 export const metadata: Metadata = { title: "Profil" };
 
 export default async function ProfilPage() {
   const { supabase, user } = await requireUser();
-  const [profile, stats, settings, education, village] = await Promise.all([
+  const [profile, stats, settings, education, forest] = await Promise.all([
     getMyProfile(),
     getMyGamification(),
     getMySettings(),
     loadMyEducation(supabase, user.id),
-    getMyVillageOrNull(),
+    // The forest is an extra of the profile: if it cannot be read, the rest of the page still opens.
+    getMyForest().catch(() => null),
   ]);
 
   return (
@@ -65,16 +68,16 @@ export default async function ProfilPage() {
             </div>
           </EmptyState>
         )}
-        <IslandCard village={village} />
+        <ForestCard trees={forest} />
 
         <SectionLinks
           label="Trophées et statistiques"
           links={[
             {
-              href: "/profil/village",
-              title: "Mon village",
-              description: "Dépense ton XP pour construire.",
-              icon: House,
+              href: "/profil/foret",
+              title: "Ma forêt",
+              description: "Un arbre pour chaque séance.",
+              icon: TreePine,
             },
             {
               href: "/profil/trophees",
@@ -135,9 +138,12 @@ export default async function ProfilPage() {
 
           <SettingsFold id="apparence" title="Apparence" hint="Animations">
             <p className="text-sm text-revio-text-readable">
-              Les animations de l&apos;interface (réglage de cet appareil).
+              Les animations et les célébrations de l&apos;interface (enregistrées sur cet appareil).
             </p>
-            <MotionToggle />
+            <div className="space-y-8">
+              <MotionToggle />
+              <CelebrationToggle />
+            </div>
           </SettingsFold>
 
           <SettingsFold id="reglages" title={SETTINGS_MESSAGES.title} hint={SETTINGS_MESSAGES.description}>
@@ -145,6 +151,14 @@ export default async function ProfilPage() {
           </SettingsFold>
 
           <MyData />
+
+          <SettingsFold
+            id="informations-legales"
+            title="Informations légales"
+            hint="Confidentialité, conditions, mentions"
+          >
+            <LegalSettingsLinks />
+          </SettingsFold>
         </section>
       </div>
     </>

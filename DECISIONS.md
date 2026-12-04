@@ -638,10 +638,148 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Affichage** : « dont +N XP grâce à ton village » et une ligne « Bonus de ton village (+X %) » en fin de séance ; ce que rapporte chaque bâtiment et le total sur la page du village ; « XP en jeu » inclut le bonus pendant la séance.
 - **Effet sur l'économie de D-65** : modeste par construction. Pour 5 séances de 45 min par semaine : +5 XP (cabane), +20 (cabane et atelier), +35, +55 (tout construit), sur 475 XP sans bonus, soit au plus environ +12 % de l'XP de la semaine. À réévaluer après usage.
 
-### D-69 — Retrait des maquettes et des réglages superflus (demandé par Stan le 03/12/2026)
+### D-68 — « Focus engagé » : dans l'appli seulement, sans blocage du téléphone (validé par Charles à l'étape 0 de « Mon village », option C avec le guide A ; aucune dépense)
 
-- **Retiré** : les écrans `/apercu` ; les éléments « Bientôt » ou d'exemple de Notes (période, rythmes, envoi depuis le téléphone, quiz), de Focus (formulaire de séance) et de l'Agenda (ENT, binôme, XP et suggestion) ; la maquette des Rappels ; l'exemple de profil d'ami ; la note « Ma classe ».
+- **Ce que fait Revio** : pendant une séance, garder l'écran allumé quand le navigateur le permet (API _Screen Wake Lock_, redemandée au retour sur l'onglet) et le dire (« Écran maintenu allumé pendant la séance. ») ; au retour après avoir quitté l'appli ou l'onglet plus de 5 secondes, un message calme avec la durée (« Tu as quitté Revio pendant 1 min 20. Reviens vite, ta séance continue ! »). Le plein écran de D-33/D-58 existait déjà.
+- **Ce que Revio ne fait pas, et le dit** : un site ne peut ni bloquer les autres applis ni couper les notifications. La page `/focus/concentration` l'explique et guide pas à pas l'activation de « Ne pas déranger » / « Concentration » sur iPhone et Android (les noms varient selon la marque et la version). Le lien est dans « Options » de l'écran de lancement.
+- **Aucune pénalité** pour être parti : l'XP ne baisse pas, la séance continue. Le seul prix d'un arrêt reste celui de D-66.
+- **Aucune donnée** : rien n'est envoyé ni stocké (pas de journal d'absences) ; tout reste dans l'appareil le temps de la séance. Aucune table, aucune migration, aucune librairie.
+- **Natif non fait** : iOS (Screen Time / FamilyControls, accord spécial d'Apple, compte payant) et Android restent une décision séparée, avec l'accord explicite des deux fondateurs pour la dépense.
+
+### D-69 — « Ma forêt » remplace « Mon village » : on plante des arbres avec l'XP (demandé par Charles, validé avec lui ; à relire par Stan : le bonus et la ligue sont touchés)
+
+- **Remplace D-65 et D-67.** Plus de bâtiments : des arbres, tous différents mais toujours des arbres. L'XP reste la monnaie ; chaque arbre planté coûte de l'XP ; le but est une forêt.
+- **Huit espèces** (convention Revio, prix décidés par la base) : sapin 40, bouleau 60, chêne 90, érable 120, cerisier 150, pin parasol 200, séquoia 300, arbre doré 500. Plusieurs arbres de la même espèce possibles. **Clairière de 25 places** (5 × 5) : au-delà, « ta clairière est pleine ».
+- **Bonus d'XP** : **+1 % de l'XP de durée de chaque séance terminée par tranche de 100 XP plantés, 25 % au plus**. Les espèces sont cosmétiques : 1 000 XP plantés donnent +10 % quelle que soit la composition (on ne gagne rien à n'acheter que des sapins). Arrondi à l'XP entier le plus proche ; rien sans séance terminée ; rien pour une séance abandonnée. Le plafond de 300 XP de durée par jour s'applique avant le bonus. Même place dans le journal d'XP qu'avant : une ligne `forest_bonus` (clé `session-bonus:<uuid>`), comptée pour le niveau, les trophées et le solde, **pas pour la ligue ni le classement de la semaine**.
+- **Écriture côté base uniquement** : `forest_buy` (SQL `security definer`) décide le prix, vérifie le solde et la place, écrit l'arbre de façon atomique (verrou consultatif par personne), avec la clé d'idempotence `purchase:<uuid>`. Le journal d'XP n'est jamais débité ; solde = XP gagnée − prix des arbres plantés.
+- **Nouvelle migration `20261204100000_forest.sql`** (les migrations fusionnées ne sont pas modifiées) : nouvelle table `forest_trees` (propriétaire seulement, aucune écriture cliente), reprise de ce que le village avait vendu (cabane → chêne, atelier → cerisier, bibliothèque → pin parasol, fontaine → séquoia, au prix payé : le solde ne bouge pas), suppression des tables et fonctions du village, raison du journal `village_bonus` renommée `forest_bonus`, `finish_study_session` et les deux fonctions de classement réécrites. Elle fonctionne que les migrations du village aient été appliquées ou non.
+- **Cosmétique, sans effet sur l'XP** (PR suivantes) : la scène isométrique de la forêt (rivière, fleurs, oiseaux, lucioles la nuit), et la croissance d'un arbre sur 3 jours selon sa date de plantation.
+- **Nom** : « Ma forêt » (`/profil/foret`) ; l'ancienne adresse `/profil/village` redirige.
+
+### D-70 — La forêt devient automatique : chaque séance terminée plante un arbre (demandée par Stan le 03/12/2026, remplace la boutique et le bonus de D-69)
+
+- **Règle** (convention Revio) : pousse dès 10 min révisées, arbre dès 25, grand arbre dès 45 ; dans la dernière minute d'une séance planifiée, la durée prévue compte. Une séance planifiée arrêtée avant la fin (D-66) ne plante rien : seul l'arbre en cours meurt, la forêt existante ne perd rien.
+- **Série** : le premier arbre du jour où la série atteint 3 jours est un cerisier, 7 un érable rouge, 21 un séquoia. Aucun multiplicateur.
+- **La forêt se calcule** à partir des séances terminées, anciennes comprises : aucune nouvelle table. Supprimer une séance retire son arbre ; changer de fuseau peut déplacer un arbre rare. Pas de limite de places.
+- **Boutique et bonus retirés** : nouvelle migration `20261204110000_automatic_forest.sql` (`finish_study_session` sans bonus, fonctions d'achat supprimées). La table `forest_trees` et les lignes `forest_bonus` du journal sont conservées ; le classement de la semaine continue d'ignorer ces lignes. L'XP n'ayant jamais été débitée, personne ne perd d'XP ni de niveau. Les arbres achetés ne sont plus affichés.
+- **Privée** : rien de nouveau n'est visible par les amis.
+
+### D-71 — « Réviser » sans choix de matière, avec la forêt sur la page (demandée par Stan le 03/12/2026, remplace le choix de matière de D-63/D-64 sur cet écran)
+
+- **Lancement** : aucune matière n'est demandée ; les cinq durées (25, 45, 60, 90 min, chrono libre) sont visibles d'un coup, 45 min présélectionnée.
+- **Sous le bouton** : le principe de la forêt, puis « Ma forêt » (niveau, XP, arbres, série, temps, séances, clairière).
+- **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
+- La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
+
+### D-72 — Console d'administration `/admin` et pages vues (demandée par Stan le 04/12/2026)
+
+- **Console** `/admin` hors de l'app (pas de barre de navigation de l'app) : Vue d'ensemble, Audience, Utilisateurs
+  (niveau, XP, série, temps de révision, séances, pages vues, dernière activité, fiche par compte), Activité
+  (inscriptions, séances terminées, XP gagnée), Comptes (D-38). Accès : un compte Revio connecté **et** présent dans
+  `public.app_admins` (Stan et Charles) ; les autres reçoivent une 404, les visiteurs sont envoyés à la connexion.
+  Disponible sur Vercel comme le reste du site, sans clé secrète : tout passe par des fonctions `admin_*`
+  (security definer) qui refusent les non-admins.
+- **Pages vues** : table `page_views` (chemin, heure, compte si connecté), remplie par `track_page_view()` depuis
+  le navigateur. Pas de cookie, d'IP, de navigateur ni de service tiers ; identifiants des adresses masqués
+  (`:id`, `:code`) ; pages `/admin` et visites des admins non comptées ; effacement après 13 mois. Pas de
+  visiteurs uniques pour les non-connectés (rien pour les reconnaître). La politique de confidentialité le dit.
+- **Limites** : les chiffres commencent à la mise en ligne (rien avant) ; un tiers peut gonfler les vues
+  « visiteurs » en appelant la fonction (pas de limitation de débit) ; la console est en lecture seule.
+
+### D-73 — Une seule navigation : la barre en bas, sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace D-29 et la disposition au choix)
+
+- **Partout la même barre** : téléphone, tablette et ordinateur ont la barre flottante Violet profond en bas, centrée, 560 px au plus. Plus de barre latérale, plus de barre en haut, plus de réglage « Disposition du menu ».
+- **Cinq cibles à égale distance** : Accueil, Notes, **Réviser** (bouton en relief au milieu, Focus), Social, Forêt (`/profil/foret`). Chaque onglet montre son icône et son nom ; le badge des notifications non lues reste sur Social.
+- **En-tête** : logo, avatar (profil), thème, déconnexion. Les sous-pages de Notes se joignent depuis la page Notes ; la carte « En ce moment » du menu latéral disparaît avec lui.
+- **Base** : la colonne `user_settings.nav_layout` reste en place, inutilisée (une migration fusionnée ne se modifie pas, et la supprimer n'apporte rien).
+
+### D-74 — « Mes notes » : la page du téléphone sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace la mise en page web de D-50)
+
+- **Une seule mise en page** : moyenne générale, « Quelle note viser ? », deux tuiles (Matières et notes, Examens à venir), objectif de moyenne. Plus de grandes cartes de matières ni de frise sur la page sur ordinateur.
+- **Retirés** : « À réviser en priorité » (tuile, section, page `/notes/priorites`, et son « Réviser N min ce soir »), la bascule Trimestre / Année, « Envoyer depuis mon téléphone ». Les conseils de révision reviendront dans le planning (suggestions Revio).
+- **Importer un relevé** devient le bouton principal ; « Ajouter une matière » le second. Sur `/notes/importer`, un seul panneau à la fois (`#importer` ou `#ajouter-matiere`) ; le panneau caché garde ce qui a été tapé.
+- **La carte de la moyenne** mène à « Matières et notes », qui liste toutes les matières (plus de liste « Toutes mes matières (N) ») et rappelle la convention de calcul Revio.
+- Module `academic` (Stan) touché, avec son accord.
+
+### D-75 — Accueil : les carrés forment une bande violet → bleu (choisie par Charles le 04/12/2026 parmi trois propositions, variante B ; accord des deux fondateurs)
+
+- Les quatre carrés (niveau, série, séances, amis) prennent chacun leur part d'un même dégradé `#7B2FF7` → `#2563EB`, de gauche à droite : côte à côte, ils se lisent comme un seul ruban. Texte blanc (5,2:1 au moins), barre de niveau blanche.
+- Les anciennes teintes (citron, rose, lilas, violet profond) des carrés disparaissent. Calcul de la bande : `src/components/revio/band-gradient.ts`, testé.
+- Accueil (Stan) touché, avec son accord ; les cartes des carrés sont dans `gamification`, `focus` et `social` (Charles).
+
+### D-76 — Pastilles de catégories en « feuille » (choisie par Charles le 04/12/2026 parmi trois propositions, variante 3 ; accord des deux fondateurs)
+
+- Forme de feuille (deux coins arrondis, deux pointus), liseré violet → bleu ; choisie, la feuille se remplit du dégradé et son texte passe en blanc ; elle penche un peu au survol (pas avec les animations réduites).
+- Classes communes `leaf-chip` (pastille cliquable) et `leaf-chip-tag` (étiquette en lecture seule) dans `src/app/globals.css`.
+- Appliquée aux choix « Ajouter un examen » (type, matière, jour proche), aux idées de matières d'une fiche (Social) et à l'étiquette de type d'une matière (Spé, tronc commun, option). L'agenda n'est pas repeint (il sera retiré par la PR planning) ; les cartes de matières du simulateur seront revues avec lui.
+
+### D-77 — Boutons : petite levée au survol et onde au clic (mission UI/UX du 04/12/2026, accord des deux fondateurs)
+
+- Au niveau du `Button` shadcn (donc partout, `ChunkyButton` compris) : les boutons pleins montent de 2 px avec un halo violet doux au survol, sur une courbe « ressort » ; au clic, ils rétrécissent un peu et une onde de la couleur du texte part du centre puis s'efface.
+- L'onde vit dans `::after` (`src/app/globals.css`), sans rien découper. Avec les animations réduites (préférence du système ou réglage Revio), rien ne bouge et l'onde disparaît.
+
+### D-78 — Célébrations : une même animation légère pour chaque étape accomplie (accord des deux fondateurs, 04/12/2026)
+
+- **Quand** : séance terminée (au-dessus du minimum), passage de niveau (plus fort), objectif de moyenne atteint (une fois par appareil et par objectif), note ajoutée, examen ajouté, coffre des quêtes du jour, encouragement envoyé.
+- **Quoi** : quelques confettis aux couleurs de la charte (`canvas-confetti`, déjà présent) partant de l'élément, et une courte pulsation lumineuse sur lui (0,9 s). Rien ne bouge en continu.
+- **Désactivable** : jamais avec `prefers-reduced-motion` ni avec « Réduire les animations » ; nouveau réglage « Célébrations » dans Profil > Apparence (sur l'appareil, `localStorage`, rien sur le compte).
+- **Code** : règles pures et tailles dans `src/components/revio/celebration.ts` (tests Vitest), `celebrate()` dans `confetti.ts`, `<CelebrateOnMount>` pour ce qui s'affiche une fois accompli. Aucune donnée ni table nouvelle ; l'XP reste calculée par la base. Modules `academic` (Stan) et `focus`/`gamification` (Charles) touchés.
+
+### D-79 — « Réviser » allégé, carte de niveau enrichie, arbre en 4 stades (accord des deux fondateurs, 04/12/2026)
+
+- **Lancement** : l'en-tête « Nouvelle session de focus » est retiré ; restent « Prêt à réviser ? » et « Combien de temps ? ». Dans « Options », seul « Avec un ami » (Bientôt, avec son aperçu) reste. La case « Partager avec mes amis » disparaît : chaque séance suit le réglage « Partager mes séances par défaut », rappelé dans « Options » avec un lien vers les réglages. Le guide « Ne pas être dérangé·e » est proposé pendant la séance (plein écran et panneau).
+- **Carte de niveau** : barre dégradée violet → bleu qui se remplit à l'apparition, reflet lumineux qui la parcourt (coupés avec le mouvement réduit), XP dans le niveau / taille du niveau, XP restante et pourcentage.
+- **Arbre de la séance** : 4 stades visibles — Graine, Pousse, Arbuste, Arbre — aux seuils de D-70 inchangés (0, 10, 25, 45 min). Les tailles sont renommées partout (« Arbre » → « Arbuste », « Grand arbre » → « Arbre ») ; aucune donnée ne change. L'XP affichée pendant la séance reste une estimation, le total officiel est calculé par la base.
+- Modules `focus`, `gamification`, `forest` (Charles) et `profile` (textes des réglages) touchés.
+
+### D-80 — « Ma forêt » suit l'heure de l'appareil (accord des deux fondateurs, 04/12/2026)
+
+- Le ciel de la scène ne dépend plus du thème clair/sombre mais de l'heure locale de l'appareil : aube 6 h–8 h, jour 8 h–19 h, crépuscule 19 h–21 h, nuit 21 h–6 h (convention Revio, `src/modules/forest/domain/sky.ts`, testée). Étoiles au crépuscule et la nuit ; lune et lucioles la nuit. Vérifié chaque minute.
+- Avant que la page connaisse l'heure (premier rendu serveur), le thème décide comme avant (clair = jour, sombre = nuit).
+- Lecture seule : aucune donnée, aucun effet sur l'XP ou les arbres. Le mouvement s'arrête toujours avec le mouvement réduit.
+
+### D-81 — « Ajouter un examen » pas à pas (accord des deux fondateurs, 04/12/2026)
+
+- Une question à la fois : « Quel examen ? » → « Quelle matière ? » → « Quel jour ? » → « Quelle heure ? ». Chaque question apparaît quand la précédente a une réponse (glissement court, coupé avec le mouvement réduit) ; le focus passe à la nouvelle question.
+- Retour possible : bouton « Retour » et réponses déjà données affichées en petits boutons pour revenir à n'importe quelle question, sans perdre les autres réponses.
+- Au doigt ou à la souris, choisir passe à la suite ; au clavier, les flèches choisissent seulement et « Continuer » passe à la suite (pas de saut involontaire).
+- La carte récapitulative et « Ajouter l'examen » restent en bas, actifs dès qu'un type et un jour sont choisis (matière et heure facultatives). Même action serveur `addExam` qu'avant ; rien ne change en base. Module `academic` (Stan) touché.
+
+### D-82 — Simulateur et scénarios plus lisibles, comparaison A/B (accord des deux fondateurs, 04/12/2026)
+
+- **Couleurs** : chaque matière garde sa couleur (sinon une couleur de la palette selon sa place), chaque scénario enregistré une couleur de la palette (carte, point sur la piste). La comparaison utilise violet pour A et rose pour B. Décoratif : chaque valeur reste écrite.
+- **Sections** : Simulateur, « Quelle note me faut-il ? », Scénarios, puis « Comparer deux scénarios ».
+- **Résultats animés** : chaque moyenne recalculée apparaît avec un léger zoom et l'écart avec aujourd'hui (+/−) ; les nouvelles cartes et les points de la piste glissent en place. Tout est coupé avec le mouvement réduit.
+- **A/B** : deux listes (« Aujourd'hui » ou un scénario enregistré), moyenne générale et mention de chaque côté, le meilleur des deux signalé, l'écart en points, puis un tableau matière par matière (A, B, écart). Calcul pur `compareScenarios` dans `src/modules/academic/domain/scenario-compare.ts` (tests Vitest) ; les calculs existants (`projectScenario`, `projectAverage`) ne changent pas.
+- Indicatif, convention Revio. Aucune donnée nouvelle ; module `academic` (Stan) touché.
+
+### D-83 — Groupes : « Mes groupes » / « Créer un groupe » plus vivants (accord des deux fondateurs, 04/12/2026)
+
+- Deux grands choix en haut de l'onglet Groupes : « Mes groupes (n) » et « Créer un groupe » (ouvert d'office quand on n'a encore aucun groupe ; après une création, on revient sur « Mes groupes »).
+- Cartes : entrée en cascade, légère élévation au survol, avatars colorés (une couleur par membre, la même que son segment de barre), barre commune qui se remplit à l'apparition, pourcentage de l'objectif et liste des membres avec leurs minutes.
+- Liste vide illustrée (dessin en code) avec « Créer mon premier groupe ». Formulaire : idées de nom, objectif en pastilles (5, 10, 15, 20 h) ou nombre libre, aperçu en direct.
+- Ce que le serveur ne sait pas encore faire (photo/emoji du groupe, discussion, défis entre groupes) est affiché avec `<NotImplemented />`. Aucun changement de modèle de données ni d'action serveur. Tout mouvement s'arrête avec le mouvement réduit.
+
+### D-84 — Le calendrier est retiré ; le planning devient des conseils Revio sur 3 jours (demandé par Charles, avec l'accord des deux fondateurs pour ce lot)
+
+- **Retiré** : la page `/agenda` (vues jour, semaine, mois, ajout rapide, saisie détaillée, validation des cours, légende, éléments « bientôt »), la carte « Prochains événements » de l'Accueil, le lien « Planifier mes révisions » de Réviser, « Placer dans mon emploi du temps » et « Voir ma semaine » de « Répartir mon temps », l'ancien générateur de séances (S-17) avec Accepter / Verrouiller. `/agenda` répond 404.
+- **Remplacé par** la carte « Conseils Revio pour 3 jours » (Accueil et Réviser) : pour aujourd'hui, demain et après-demain, une ou deux matières, une durée suggérée et la raison (examen proche, objectif à rattraper, premier tour, garder le niveau). « Lancer » (aujourd'hui) ouvre Réviser avec la matière choisie. Affiché comme des suggestions Revio, convention Revio et pas une méthode officielle.
+- **Calcul** : `src/modules/planning/domain/advice.ts` (`adviseNextDays`, pur, testé) et `advice-inputs.ts` (depuis le tableau de bord de Notes). Budget = objectif quotidien des Réglages ; poids = score de priorité de Notes, renforcé par un examen à 7 jours ou moins ; variété d'un jour à l'autre. Rien n'est enregistré.
+- **Données** : aucune table supprimée, aucune migration. `calendar_events` et `event_checks` restent (lus par « Répartir mon temps » et l'événement en cours ; dans l'export et la suppression du compte), sans écran pour les modifier.
+- « Répartir mon temps » garde son aperçu de la semaine, comme suggestion seulement.
+
+### D-85 — Modifier l'XP d'un compte depuis la console (demandée par Stan le 04/12/2026)
+
+- Sur la fiche `/admin/utilisateurs/<id>` : ajouter / retirer de l'XP, ou fixer le total, avec un motif facultatif.
+- Seule voie : `admin_adjust_xp()` (security definer, admins uniquement). Elle ajoute une ligne `adjustment` au journal
+  (rien n'est modifié ni effacé), recalcule `user_stats.total_xp` et note l'auteur dans `admin_xp_adjustments`.
+  Clé `admin:<uuid>` : une demande répétée ne compte qu'une fois. Total jamais négatif, 10 000 XP d'écart au maximum.
+- Une correction change le total et le niveau, **pas** le classement ni la ligue de la semaine ; les trophées obtenus
+  restent.
+
+### D-86 — Retrait des maquettes et des réglages superflus (demandé par Stan le 03/12/2026)
+
+- **Retiré** : les écrans `/apercu` ; les 3 rythmes de révision et « Appliquer le scénario réaliste » (Scénarios) ; « Avec un ami » (Bientôt) dans les options de Focus ; la maquette des Rappels ; l'exemple de profil d'ami (`/social/amis/[id]`) ; les autres éléments d'exemple encore liés à ces écrans.
 - **Choix de langue** retiré : les réglages sont en français. Le cookie de langue n'est plus lu.
-- **Choix du menu** retiré : la barre en haut pour tout le monde. Le menu latéral emportait la pastille des notifications, la carte « En ce moment » et les sous-pages de Notes dans le menu. La colonne `user_settings.nav_layout` reste en base, aucune migration.
-- **Restent marqués « Bientôt »** : le joker de série (légende du mois) et des lignes du bilan de séance.
-- Modules de Charles touchés : Focus et Social.
+- **Restent marqués « Bientôt »** : des lignes du bilan de séance.
+- Aucune migration. Modules de Charles touchés : Focus et Social.

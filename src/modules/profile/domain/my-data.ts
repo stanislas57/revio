@@ -19,7 +19,8 @@ export const MY_DATA: readonly DataItem[] = [
   {
     id: "email",
     label: "Ton adresse e-mail",
-    detail: "Sert à te connecter. Elle n'est jamais affichée aux autres.",
+    detail:
+      "Sert à te connecter. Les autres utilisateurs ne la voient pas ; les administrateurs de Revio, si.",
     audience: "me",
   },
   {
@@ -63,7 +64,7 @@ export const MY_DATA: readonly DataItem[] = [
     id: "education",
     label: "Tes informations : école, niveau d'études et, si tu l'as indiqué, ton sexe",
     detail:
-      "Facultatives, modifiables ou effaçables dans « Mes informations ». Jamais visibles par tes amis.",
+      "Facultatives, modifiables ou effaçables dans « Mes informations ». Jamais visibles par tes amis. Les administrateurs de Revio voient l'école et le niveau.",
     audience: "me",
   },
   {

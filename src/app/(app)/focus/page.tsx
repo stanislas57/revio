@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronDown, Timer } from "lucide-react";
+import { ChevronDown, Timer } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { ActiveSessionPanel } from "@/modules/focus/components/active-session";
 import { RecentSessions } from "@/modules/focus/components/recent-sessions";
 import { StartSessionForm } from "@/modules/focus/components/start-session-form";
-import { buildDashboard } from "@/modules/academic/domain/dashboard";
-import { getAcademicSnapshot } from "@/modules/academic/server/queries";
 import { getMySettings } from "@/modules/profile/server/queries";
-import { getMyVillageBonusPct } from "@/modules/village/server/queries";
 import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/focus/server/queries";
+import { ForestPrinciple } from "@/modules/forest/components/forest-principle";
+import { MyForestSection } from "@/modules/forest/components/my-forest-section";
+import { getMyForest } from "@/modules/forest/server/queries";
+import { AdviceCard } from "@/modules/planning/components/advice-card";
+import { getMyAdvice } from "@/modules/planning/server/queries";
+import { getMyGamification } from "@/modules/gamification/server/queries";
 
-export const metadata: Metadata = { title: "Focus" };
+export const metadata: Metadata = { title: "Réviser" };
 
 export default async function FocusPage({
   searchParams,
@@ -22,38 +25,42 @@ export default async function FocusPage({
 }) {
   const raw = await searchParams;
   const wanted = Array.isArray(raw.matiere) ? raw.matiere[0] : raw.matiere;
-  const [active, recent, subjects, settings, snapshot, villageBonusPct] = await Promise.all([
+  const [active, recent, subjects, settings, trees, progress, advice] = await Promise.all([
     getActiveSession(),
     getRecentSessions(),
     listMySubjects(),
     getMySettings(),
-    getAcademicSnapshot(),
-    getMyVillageBonusPct(),
+    // The forest is below the fold: if it cannot be read, a session can still be started.
+    getMyForest().catch(() => null),
+    getMyGamification()
+      .then((g) => ({
+        level: g.level,
+        streakDays: g.streak.currentDays,
+        totalMinutes: g.totalMinutes,
+        sessionsCount: g.sessionsCount,
+      }))
+      .catch(() => null),
+    // The advice is a help: if it cannot be computed, a session can still be started.
+    getMyAdvice().catch(() => null),
   ]);
-  // The subject of the next exam is suggested (the person still chooses): « contrôle dans 2 jours ».
-  const next = buildDashboard(snapshot).upcomingExams.find(
-    (e) => e.subjectId !== null && subjects.some((s) => s.id === e.subjectId),
-  );
-  const suggestion = next
-    ? {
-        subjectId: next.subjectId!,
-        text: `${next.title}, ${next.inDays === 0 ? "aujourd'hui" : next.inDays === 1 ? "demain" : `dans ${next.inDays} jours`}`,
-      }
-    : null;
   return (
     <>
-      <PageHeader title="Focus" description="Lance une séance de révision chronométrée et gagne de l'XP." />
+      <PageHeader
+        title="Réviser"
+        description="Lance une séance chronométrée, gagne de l'XP et fais pousser ta forêt."
+      />
       <div className="space-y-6">
         {active ? (
-          <ActiveSessionPanel session={active} villageBonusPct={villageBonusPct} />
+          <ActiveSessionPanel session={active} />
         ) : (
           <StartSessionForm
-            subjects={subjects}
             defaultShare={settings.shareSessionsByDefault}
-            suggestion={suggestion}
-            initialSubjectId={subjects.some((x) => x.id === wanted) ? (wanted ?? "") : ""}
+            subject={subjects.find((x) => x.id === wanted) ?? null}
           />
         )}
+        {advice && <AdviceCard days={advice.days} hasSubjects={advice.hasSubjects} />}
+        <ForestPrinciple />
+        <MyForestSection trees={trees} progress={progress} />
         {/* The past sessions are one tap away (D-63): the screen is for starting. */}
         <details className="group space-y-3 [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
@@ -78,12 +85,6 @@ export default async function FocusPage({
             )}
           </div>
         </details>
-        <Link
-          href="/agenda"
-          className="mx-auto flex min-h-11 w-fit items-center gap-2 rounded-full px-5 text-sm font-bold text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          <CalendarDays className="size-4" aria-hidden /> Planifier mes révisions
-        </Link>
       </div>
     </>
   );

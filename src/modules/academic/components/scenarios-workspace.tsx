@@ -5,7 +5,6 @@ import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { formatAverage1 } from "../domain/format";
 import { MENTIONS } from "../domain/overview";
 import { projectScenario } from "../domain/scenario";
@@ -16,17 +15,11 @@ import type { SavedScenario } from "../server/scenarios";
 import { buildProposals } from "../domain/proposals";
 import { ProposalCards } from "./proposal-cards";
 import { ScenarioSimulator } from "./scenario-simulator";
+import { scenarioTint, softBg } from "./tints";
 
 const MIN = 10;
 const MAX = 18;
 const pos = (v: number) => `${Math.min(100, Math.max(0, ((v - MIN) / (MAX - MIN)) * 100))}%`;
-
-/** The look of the n-th saved scenario: lilac, Deep Violet, blush (the design's three). */
-const LOOKS = [
-  { card: "bg-brand-soft", dot: "bg-revio-lilac", sub: "text-revio-text-readable" },
-  { card: "bg-revio-deep text-white", dot: "bg-white", sub: "text-revio-deep-text" },
-  { card: "bg-revio-blush", dot: "bg-revio-social-text", sub: "text-revio-text-readable" },
-] as const;
 
 function mentionOf(average: number | null): string {
   if (average === null) return "";
@@ -124,12 +117,8 @@ export function ScenariosWorkspace({
             after === null ? null : (
               <span
                 key={s.id}
-                className={cn(
-                  "absolute top-[62px] size-[22px] -translate-x-1/2 rounded-full border-[3px] border-card",
-                  LOOKS[i % 3]!.dot,
-                  i % 3 === 1 && "bg-revio-deep",
-                )}
-                style={{ left: pos(after) }}
+                className="absolute top-[62px] size-[22px] -translate-x-1/2 animate-in rounded-full border-[3px] border-card duration-500 zoom-in-50 fade-in motion-reduce:animate-none motion-reduce:transition-none"
+                style={{ left: pos(after), backgroundColor: scenarioTint(i) }}
               />
             ),
           )}
@@ -179,23 +168,25 @@ export function ScenariosWorkspace({
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {projected.map(({ s, after }, i) => {
-              const look = LOOKS[i % 3]!;
+              const tint = scenarioTint(i);
               const mention = mentionOf(after);
               return (
                 <li
                   key={s.id}
-                  className={cn(
-                    "flex flex-col gap-3 [border-radius:26px_22px_28px_24px/22px_28px_22px_26px] p-4 text-left",
-                    look.card,
-                  )}
+                  className="flex animate-in flex-col gap-3 [border-radius:26px_22px_28px_24px/22px_28px_22px_26px] border-l-[6px] p-4 text-left duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none motion-reduce:transition-none"
+                  style={{ borderLeftColor: tint, backgroundColor: softBg(tint) }}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <strong className="block font-heading text-base leading-tight font-bold break-words">
-                        <span aria-hidden className={cn("mr-2 inline-block size-3 rounded-full", look.dot)} />
+                        <span
+                          aria-hidden
+                          className="mr-2 inline-block size-3 rounded-full"
+                          style={{ backgroundColor: tint }}
+                        />
                         {s.name}
                       </strong>
-                      <span className={cn("mt-1 block text-xs", look.sub)}>
+                      <span className="mt-1 block text-xs text-revio-text-readable">
                         {`${s.hypotheses.length} note${s.hypotheses.length > 1 ? "s" : ""} : ${s.hypotheses
                           .slice(0, 3)
                           .map(
@@ -209,7 +200,7 @@ export function ScenariosWorkspace({
                       <strong className="block font-heading text-[26px] leading-none font-bold tabular-nums">
                         {after === null ? "—" : formatAverage1(after)}
                       </strong>
-                      <span className={cn("text-xs", look.sub)}>{mention}</span>
+                      <span className="text-xs text-revio-text-readable">{mention}</span>
                     </div>
                   </div>
                   <div className="mt-auto flex gap-1.5">

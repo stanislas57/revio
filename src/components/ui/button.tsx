@@ -5,14 +5,17 @@ import { Slot } from "radix-ui"
 
 // Revio buttons, as in the design (D-33): flat, with the irregular "organic" corners of the design (a pill for the
 // round icon buttons), Inter 600 for the usual size and Space Grotesk 600 for the big call to action. Pressing one
-// only shrinks it a little. (They were "chunky" 3D buttons before D-33.)
-const press = "active:scale-[0.98] disabled:active:scale-100 motion-reduce:active:scale-100"
+// only shrinks it a little. (They were "chunky" 3D buttons before D-33.) Since D-77 the filled ones lift a little with a
+// soft glow under the pointer (a springy ease), and every button sends a small ripple when pressed (globals.css,
+// `[data-slot="button"]::after`); nothing moves with reduced motion.
+const press =
+  "hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-8px_color-mix(in_oklab,var(--primary)_60%,transparent)] active:translate-y-0 active:scale-[0.97] disabled:active:scale-100 motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
 
 /** The irregular corners of the design's buttons and fields. */
 const organic = "[border-radius:26px_18px_24px_20px/20px_26px_18px_24px]"
 
 const buttonVariants = cva(
-  `inline-flex shrink-0 items-center justify-center gap-2 text-sm font-semibold whitespace-nowrap transition-[transform,background-color,color,border-color] duration-100 motion-reduce:transition-none outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 ${organic}`,
+  `inline-flex shrink-0 items-center justify-center gap-2 text-sm font-semibold whitespace-nowrap transition-[translate,scale,background-color,color,border-color,box-shadow,filter] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 ${organic}`,
   {
     variants: {
       variant: {

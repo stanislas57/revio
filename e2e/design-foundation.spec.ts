@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { newAccount } from "./support/new-account";
 
-// The foundations of the design (D-33): its colours and its typography. No account needed.
+// The foundations of the design (D-33): its colours, its typography, its menu. The first test needs no account.
 
 const rgb = (r: number, g: number, b: number) => `rgb(${r}, ${g}, ${b})`;
 
@@ -33,4 +34,39 @@ test("the colours and the fonts are the design's: violet button, dark violet-bla
   expect(style.bg).toBe(rgb(123, 47, 247));
   expect(style.shadow).toBe("none");
   expect(style.tl).not.toBe(style.tr); // irregular corners, not a uniform radius
+});
+
+test.describe("the menu (connected)", () => {
+  test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
+
+  test("the bar is a floating Deep Violet pill, the page title is left-aligned in Space Grotesk", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await newAccount(page, "dsx");
+    await page.goto("/social");
+
+    const dock = page.getByRole("navigation", { name: "Navigation principale" });
+    await expect(dock).toBeVisible();
+    // Deep Violet #332A8F, not black, with corners that are not all the same.
+    expect(await dock.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(rgb(51, 42, 143));
+    const radii = await dock.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [
+        s.borderTopLeftRadius,
+        s.borderTopRightRadius,
+        s.borderBottomRightRadius,
+        s.borderBottomLeftRadius,
+      ];
+    });
+    expect(new Set(radii).size).toBeGreaterThan(1);
+
+    // The title is on the left of the page column, in Space Grotesk.
+    const title = page.getByRole("heading", { level: 1, name: "Social" });
+    const titleBox = (await title.boundingBox())!;
+    expect(titleBox.x).toBeLessThan((1440 - 1152) / 2 + 80);
+    expect(await title.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(
+      /Space_Grotesk|Space Grotesk/,
+    );
+  });
 });

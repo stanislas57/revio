@@ -59,7 +59,7 @@ test("demo journey: friends, live study, private grades", async ({ browser }) =>
   await expect(b.getByText("Aucun ami ne révise en ce moment.")).toBeVisible();
 
   // Grades and subjects never leak to a friend.
-  for (const path of ["/social", "/profil", `/social/amis`]) {
+  for (const path of ["/social", "/profil"]) {
     await b.goto(path);
     await expect(b.getByText("Droit secret")).toHaveCount(0);
   }

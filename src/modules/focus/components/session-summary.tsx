@@ -1,6 +1,9 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Clock, Flame, Gauge, Sparkles, Target } from "lucide-react";
 import { SoonBadge } from "@/components/states/not-implemented";
+import { CelebrateOnMount } from "@/components/revio/celebrate-on-mount";
+import { sessionCelebrationKind } from "@/components/revio/celebration";
 import { cn } from "@/lib/utils";
 import { ProgressBar } from "@/modules/gamification/components/progress-bar";
 import type { SessionResult } from "../contracts";
@@ -25,39 +28,48 @@ const TILE_RADII = [
 export function SessionSummary({
   result,
   showActions = true,
+  tree,
 }: {
   result: SessionResult;
   /** False on public pages: both links need an account. */
   showActions?: boolean;
+  /** The tree planted by this session (D-70). */
+  tree?: ReactNode;
 }) {
   const { level, streak } = result;
   const percent = Math.floor(level.progress * 100);
-  // « dont +N XP grâce à ton village » (D-67): the bonus line of the official summary.
-  const villageBonus = result.xpBreakdown.find((i) => i.reason === "village_bonus")?.xp ?? 0;
+  // Only the owner celebrates their own session (D-78); a level up gets the bigger burst.
+  const celebration = showActions ? sessionCelebrationKind(result) : null;
+  const blob = (
+    <div className="relative grid w-full max-w-sm place-items-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-[image:var(--revio-cta-gradient)] px-8 py-10 text-white">
+      <h1 className="font-heading text-4xl font-extrabold">
+        {result.belowMinimum ? "Séance enregistrée" : "Bien joué !"}
+      </h1>
+      <p className="mt-1 text-sm text-white/90">
+        {formatMinutes(result.durationMinutes)} de <span>{result.subjectName ?? "révision"}</span>
+      </p>
+      {!result.belowMinimum && (
+        <p className="mt-3 rounded-full bg-revio-lime px-4 py-1 font-heading text-lg font-extrabold text-revio-midnight">
+          +<CountUp value={result.earnedXp} /> XP
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <div className={cn("flex flex-col items-center gap-3 text-center", appear)}>
-        <div className="relative grid w-full max-w-sm place-items-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-[image:var(--revio-cta-gradient)] px-8 py-10 text-white">
-          <h1 className="font-heading text-4xl font-extrabold">
-            {result.belowMinimum ? "Séance enregistrée" : "Bien joué !"}
-          </h1>
-          <p className="mt-1 text-sm text-white/90">
-            {formatMinutes(result.durationMinutes)} de <span>{result.subjectName ?? "révision"}</span>
-          </p>
-          {!result.belowMinimum && (
-            <p className="mt-3 rounded-full bg-revio-lime px-4 py-1 font-heading text-lg font-extrabold text-revio-midnight">
-              +<CountUp value={result.earnedXp} /> XP
-            </p>
-          )}
-        </div>
-        {villageBonus > 0 && !result.belowMinimum && (
-          <p className="text-sm font-semibold text-revio-text-readable">
-            dont +{villageBonus} XP grâce à ton village
-          </p>
+        {celebration ? (
+          <CelebrateOnMount kind={celebration} onceKey={result.sessionId} className="w-full max-w-sm">
+            {blob}
+          </CelebrateOnMount>
+        ) : (
+          blob
         )}
         <p className="sr-only">Séance terminée</p>
       </div>
+
+      {tree}
 
       <div className={cn("space-y-1 text-center text-sm text-revio-text-readable delay-150", appear)}>
         {result.belowMinimum ? (

@@ -22,7 +22,9 @@ describe("isEarlyStop", () => {
     expect(isEarlyStop(45, null)).toBe(false);
   });
   it("tells the person what is lost, and what is not", () => {
-    expect(ABANDON_WARNING).toBe("Tu perds l'XP de cette séance, pas le reste.");
+    expect(ABANDON_WARNING).toBe(
+      "Ton arbre en cours va mourir et tu perds l'XP de cette séance. Ta forêt reste.",
+    );
   });
   it("uses the same grace as the database function", () => {
     const sql = readFileSync("supabase/migrations/20261203110000_stop_early_session.sql", "utf8");

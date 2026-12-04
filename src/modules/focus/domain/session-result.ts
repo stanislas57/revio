@@ -10,10 +10,10 @@ import type { XpBreakdownItem } from "@/modules/gamification/contracts";
 import type { SessionResult } from "../contracts";
 
 const breakdownItem = z.object({
-  reason: z.enum(["study_duration", "daily_goal", "streak_milestone", "planned_session", "village_bonus"]),
+  reason: z.enum(["study_duration", "daily_goal", "streak_milestone", "planned_session", "forest_bonus"]),
   xp: z.number().int().positive(),
   days: z.number().int().optional(),
-  /** Percent of the village bonus (reason village_bonus). */
+  /** Percent of the forest bonus (reason forest_bonus). */
   pct: z.number().int().optional(),
 });
 
@@ -50,8 +50,8 @@ function label(item: z.infer<typeof breakdownItem>, countedMinutes: number): str
       return `Streak de ${item.days ?? "?"} jours`;
     case "planned_session":
       return "Séance planifiée terminée";
-    case "village_bonus":
-      return `Bonus de ton village (+${item.pct ?? "?"} %)`;
+    case "forest_bonus":
+      return `Bonus de ta forêt (+${item.pct ?? "?"} %)`;
   }
 }
 

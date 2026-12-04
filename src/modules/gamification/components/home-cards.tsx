@@ -14,7 +14,6 @@ export function HomeLevelCard({ level }: { level: LevelProgress }) {
       icon={Zap}
       title={`Niveau ${level.current.number} · ${level.current.name}`}
       value={`${nf.format(level.totalXp)} XP`}
-      tone="lime"
       n={0}
       bar={{ percent, label: level.next ? `Progression vers ${level.next.name}` : "Niveau maximum" }}
       hint={
@@ -36,7 +35,6 @@ export function HomeStreakCard({ streak }: { streak: StreakSummary }) {
       icon={Flame}
       title="Série"
       value={`${days} jour${days > 1 ? "s" : ""}`}
-      tone="blush"
       n={1}
       hint={`${streak.todayValidated ? "Aujourd'hui est validé." : "Révise 10 min pour valider aujourd'hui."} Record : ${streak.recordDays} jour${streak.recordDays > 1 ? "s" : ""}.`}
     />

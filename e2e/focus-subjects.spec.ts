@@ -1,41 +1,39 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
-import { addSubject } from "./support/notes";
+import { addSubject, openSubject } from "./support/notes";
 import { chooseFreeTimer } from "./support/focus";
 
-// « Réviser »: the subject of a session is chosen among small squares. Connected scenario: see docs/E2E.md.
+// « Réviser » (D-71): durations, the principle of the forest, then « Ma forêt ». Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
-test("the subjects are small squares: none by default, one chosen, the session carries it", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 900 });
+test("no subject is asked for: preset durations, the forest explained, then my forest", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await newAccount(page, "fsq");
   await addSubject(page, "Maths", "4");
-  await addSubject(page, "Sciences de la vie et de la Terre", "2");
   await page.goto("/focus");
 
-  const group = page.getByRole("group", { name: "Matière" });
-  const radios = group.getByRole("radio");
-  await expect(radios).toHaveCount(3); // no subject, and the two subjects
-  await expect(group.getByRole("radio", { name: "Aucune matière" })).toBeChecked();
-
-  // Every square is small (80 px) so that all of them are seen at once, and nothing overflows on a phone.
-  for (const box of await group
-    .locator("label")
-    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))) {
-    expect(Math.round(box)).toBe(80);
-  }
+  await expect(page.getByRole("group", { name: "Matière" })).toHaveCount(0);
+  const durations = page.getByRole("group", { name: "Combien de temps ?" });
+  await expect(durations.getByRole("radio")).toHaveCount(5);
+  await expect(durations.getByRole("radio", { name: "45 min" })).toBeChecked();
+  await expect(page.getByRole("region", { name: "Le principe de la forêt" })).toContainText("dès 45 min");
+  const forest = page.getByRole("region", { name: "Ma forêt" });
+  await expect(forest).toContainText("0 XP");
+  await expect(forest).toContainText("Ta clairière attend son premier arbre");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
+});
 
-  // One subject at a time, chosen as before (the form still sends `subjectId`).
-  await group.getByRole("radio", { name: /^Maths/ }).check({ force: true });
-  await expect(group.getByRole("radio", { name: "Aucune matière" })).not.toBeChecked();
+test("a session opened from a subject carries it", async ({ page }) => {
+  await newAccount(page, "fsq2");
+  await addSubject(page, "Maths", "4");
+  await openSubject(page, "Maths");
+  const subjectId = page.url().split("/").pop();
+  await page.goto(`/focus?matiere=${subjectId}`);
+  await expect(page.getByText("Séance pour Maths")).toBeVisible();
   await chooseFreeTimer(page);
   await page.getByRole("button", { name: /^Lancer/ }).click();
-  // The session opens full screen; ending it shows the summary, which names the subject that was chosen.
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Terminer" }).click();

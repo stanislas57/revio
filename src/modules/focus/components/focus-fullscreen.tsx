@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Pause, Play, Square, X } from "lucide-react";
 import { AnimatedNumber } from "@/components/revio/animated-number";
 import { Button } from "@/components/ui/button";
 import { XP_RULES } from "@/modules/gamification/domain/xp";
 import { AbandonConfirm } from "./abandon-confirm";
+import { FocusGuardNotice } from "./focus-guard-notice";
 
 type Props = {
   /** Text of the big timer, already formatted ("12:34", or "--:--" before the first tick). */
@@ -15,8 +16,6 @@ type Props = {
   timerLabel: string;
   /** XP of the session so far, estimated with the real rules (`liveXpEstimate`). */
   xp: number;
-  /** Part of `xp` that comes from the village bonus (D-67), shown apart. */
-  villageXp?: number;
   paused: boolean;
   busy: boolean;
   onPause: () => void;
@@ -26,13 +25,17 @@ type Props = {
   /** A planned session stopped now would earn nothing (D-66): the button says « Arrêter » and asks first. */
   earlyStop: boolean;
   onAbandon: () => void;
+  /** « Focus engagé » (D-68): screen kept on, away message. */
+  guard: { screenKeptOn: boolean; awayMessage: string | null; dismiss: () => void };
+  /** The tree growing with this session (D-70). */
+  tree?: ReactNode;
 };
 
-const FOCUSABLE = "button:not([disabled])";
+const FOCUSABLE = "a[href], button:not([disabled])";
 const noopSubscribe = () => () => {};
 
 /** The XP counter: lime pill (midnight text), the number slides, and a "+N XP" floats up when it grows. */
-function XpCounter({ xp, atStake, villageXp }: { xp: number; atStake: boolean; villageXp: number }) {
+function XpCounter({ xp, atStake }: { xp: number; atStake: boolean }) {
   const [seen, setSeen] = useState(xp);
   const [gain, setGain] = useState<{ n: number; key: number } | null>(null);
   // Derived during render (no effect): a growth of the estimate starts one floating "+N XP".
@@ -55,9 +58,6 @@ function XpCounter({ xp, atStake, villageXp }: { xp: number; atStake: boolean; v
             ? `L'XP commence à la ${XP_RULES.minSessionMinutes}e minute.`
             : "XP de la séance, estimée : le total officiel arrive à la fin."}
       </p>
-      {villageXp > 0 && (
-        <p className="text-sm font-semibold text-white">dont +{villageXp} grâce à ton village</p>
-      )}
       {gain && (
         <span
           key={gain.key}
@@ -85,7 +85,6 @@ export function FocusFullscreen({
   time,
   timerLabel,
   xp,
-  villageXp = 0,
   paused,
   busy,
   onPause,
@@ -94,6 +93,8 @@ export function FocusFullscreen({
   onClose,
   earlyStop,
   onAbandon,
+  guard,
+  tree,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
   // Escape first closes the question, then the full screen (the key handler lives in an effect: it reads a ref).
@@ -161,7 +162,7 @@ export function FocusFullscreen({
       aria-modal="true"
       aria-label="Séance en plein écran"
       style={{ backgroundImage: "var(--revio-focus-gradient)" }}
-      className="focus-enter revio-gradient-drift fixed inset-0 z-[100] flex flex-col items-center justify-center gap-12 px-4 text-center text-white"
+      className="focus-enter revio-gradient-drift fixed inset-0 z-[100] flex flex-col items-center justify-center-safe gap-6 overflow-y-auto px-4 py-6 text-center text-white sm:gap-10"
     >
       <Button
         type="button"
@@ -182,11 +183,20 @@ export function FocusFullscreen({
         {time}
       </p>
 
-      <XpCounter xp={xp} atStake={earlyStop} villageXp={villageXp} />
+      {tree}
+
+      <XpCounter xp={xp} atStake={earlyStop} />
 
       <p role="status" className="sr-only">
         {paused ? "Séance en pause" : "Séance en cours"}
       </p>
+
+      <FocusGuardNotice
+        tone="dark"
+        screenKeptOn={guard.screenKeptOn}
+        awayMessage={guard.awayMessage}
+        onDismiss={guard.dismiss}
+      />
 
       {confirming ? (
         <AbandonConfirm

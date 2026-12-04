@@ -30,7 +30,7 @@ export type StreakSummary = {
 };
 
 export type XpReason =
-  "study_duration" | "daily_goal" | "streak_milestone" | "planned_session" | "village_bonus";
+  "study_duration" | "daily_goal" | "streak_milestone" | "planned_session" | "forest_bonus";
 
 export type XpBreakdownItem = { reason: XpReason; xp: number; label: string };
 

@@ -1,33 +1,43 @@
-"use client";
-
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { BrandMark } from "@/components/revio/brand-mark";
 import { PageBlobs } from "@/components/revio/page-blobs";
-import { ShellTopNav, type ShellProfile } from "./main-nav";
+import { ShellDock, type ShellProfile } from "./main-nav";
 
 /**
- * One horizontal bar at the top of the page on every size (it scrolls sideways on mobile), and the page under it:
- * white with the two soft shapes of the design, the content in a 1440 px column.
+ * One layout on every screen (D-73): a light header (the logo, then the avatar, the theme and sign out) and the
+ * bottom bar, floating, centred and at most 560 px wide. No sidebar and no bar at the top. The page sits in a 1152 px
+ * column. The room that keeps the bar from hiding the end is under the legal footer, last on the page
+ * (globals.css).
  */
 export function ShellFrame({
   profile,
-  headerActions,
+  actions,
   children,
 }: {
   profile: ShellProfile;
-  /** Profile, theme and sign out, in the top bar. */
-  headerActions: ReactNode;
+  /** The avatar, the theme and sign out, on the right of the header. */
+  actions: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="relative min-h-dvh overflow-x-clip">
+    <div data-app-shell className="app-column relative min-h-dvh overflow-x-clip">
       <PageBlobs />
-      <div className="relative mx-auto flex min-h-dvh max-w-[1440px] flex-col">
-        <div className="app-column flex min-w-0 flex-1 flex-col">
-          <ShellTopNav profile={profile} actions={headerActions} />
-          <main className="relative mx-auto w-full max-w-6xl px-4 py-4 text-left md:px-6 md:py-6">
-            {children}
-          </main>
-        </div>
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-6xl min-w-0 flex-col">
+        <header className="flex h-16 items-center justify-between px-4 md:px-6">
+          <Link
+            href="/accueil"
+            className="-mx-1 flex min-h-11 items-center rounded-2xl px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <BrandMark />
+          </Link>
+          <div className="flex items-center gap-1">{actions}</div>
+        </header>
+        <main className="relative w-full px-4 pt-2 pb-4 text-left md:px-6">{children}</main>
+      </div>
+
+      <div className="fixed inset-x-4 bottom-5 z-40 mx-auto max-w-[560px] pb-[env(safe-area-inset-bottom)]">
+        <ShellDock unread={profile.unread} />
       </div>
     </div>
   );

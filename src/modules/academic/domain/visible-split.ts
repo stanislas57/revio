@@ -1,5 +1,4 @@
-/** How many subjects, and how many grades of a subject, are shown before the dropdown (D-64). */
-export const VISIBLE_SUBJECTS = 3;
+/** How many grades of a subject are shown before the dropdown (D-64; every subject is listed since D-74). */
 export const VISIBLE_GRADES = 3;
 
 /**

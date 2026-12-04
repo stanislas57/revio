@@ -51,8 +51,7 @@ export const SETTINGS_MESSAGES: SettingsMessages = {
   shareSubjectHelp:
     "Désactivé par défaut : tes amis ne voient jamais ta matière sans ton accord. Tes notes ne sont jamais partagées.",
   shareByDefaultTitle: "Partager mes séances par défaut",
-  shareByDefaultHelp:
-    "À chaque nouvelle séance, la case « Partager avec mes amis » est cochée. Tu peux la décocher séance par séance.",
+  shareByDefaultHelp: "Tes nouvelles séances apparaissent dans le fil de tes amis. Jamais tes notes.",
   liveStatusTitle: "Montrer « en révision » à mes amis",
   liveStatusHelp:
     "Désactivé : tes amis ne voient pas que tu révises en ce moment. Ils voient seulement les séances terminées que tu as partagées.",

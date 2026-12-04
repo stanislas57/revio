@@ -1,28 +1,30 @@
 import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { ShellProfile } from "./main-nav";
 import { PROFILE_HREF } from "./nav-items";
 import { ShellFrame } from "./shell-frame";
 import { ThemeToggle } from "./theme-toggle";
 
-function SignOutButton() {
+function SignOutButton({ compact = false }: { compact?: boolean }) {
   return (
     <form action="/auth/deconnexion" method="post">
       <Button
         type="submit"
         variant="ghost"
-        size="icon"
+        size={compact ? "icon" : "sm"}
         aria-label="Se déconnecter"
-        className="size-11 min-h-11"
+        className={cn("min-h-11", compact && "size-11")}
       >
         <LogOut className="size-4" aria-hidden />
+        {!compact && "Se déconnecter"}
       </Button>
     </form>
   );
 }
 
-/** The avatar of the header: the profile has no entry in the menu, this is the way to it on a small screen. */
+/** The avatar of the headers: the profile has no entry in the menu, this is the way to it on a small screen. */
 function ProfileLink({ profile }: { profile: ShellProfile }) {
   return (
     <Link
@@ -40,16 +42,16 @@ function ProfileLink({ profile }: { profile: ShellProfile }) {
   );
 }
 
-/** Responsive shell of the charter: the navigation is a horizontal bar at the top. The page sits on Cloud White. */
+/** The shell of the app: the same header and bottom bar on every screen (D-73). The page sits on Cloud White. */
 export function AppShell({ profile, children }: { profile: ShellProfile; children: React.ReactNode }) {
   return (
     <ShellFrame
       profile={profile}
-      headerActions={
+      actions={
         <>
           <ProfileLink profile={profile} />
           <ThemeToggle />
-          <SignOutButton />
+          <SignOutButton compact />
         </>
       }
     >

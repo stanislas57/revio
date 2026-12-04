@@ -23,8 +23,9 @@ Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Déta
   bac 12 / 14 / 16, indicatif), prochain examen, liens, tableau des matières (barre d'objectif = moyenne ÷ objectif de la
   matière, à défaut l'objectif général), « à travailler » = la moyenne la plus basse sous l'objectif (`focus-subject.ts`).
   Les priorités affichent des **minutes suggérées pour aujourd'hui** : l'objectif quotidien réparti selon les priorités
-  (`allocateStudyTime`). Sur téléphone : six tuiles, une par écran (`/notes/matieres`, `priorites`, `examens`, `simulateur`,
-  `scenarios`, `temps`).
+  (`allocateStudyTime`). **Depuis D-74**, la même page sur tous les écrans : moyenne (la carte mène à `/notes/matieres`, qui
+  liste toutes les matières), « Quelle note viser ? », deux tuiles (Matières et notes, Examens à venir) ; plus de
+  « À réviser en priorité » ni de tableau web.
 - **Matière** : colonne `subjects.kind` (spécialité, tronc commun, option ; migration `20261129110000_subject_kind.sql`,
   informatif, aucun calcul), couleur `subjects.color` (une des quatre du design) utilisée par l'**agenda** pour peindre les cours.
 - **Simulateur** : glisser la note du prochain contrôle (coefficient 1, sur 20) ; moyennes de la matière et générale, mention
@@ -39,7 +40,8 @@ Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Déta
 - **Importer · ajouter** : zone de dépôt, « Prendre une photo », tableau de vérification (Lu / À vérifier) ; la logique de lecture
   (D-34, D-35) n'a pas changé. Le formulaire d'ajout crée aussi le prochain examen s'il est donné.
 
-« Réviser N min ce soir » est réel (il ouvre Focus). Les maquettes « Bientôt » ont été retirées (D-69).
+**Retirés faute de fond** : « Appliquer le scénario réaliste » et les 3 rythmes de révision (D-86, voir
+`docs/SOON-BACKEND.md`), la bascule Trimestre / Année, « Envoyer depuis mon téléphone » et « À réviser en priorité » (D-74).
 
 ## Import de relevés (D-34, D-35, D-41)
 
@@ -52,7 +54,7 @@ Module à Stan : revu et modifié par Charles à sa demande.
 ## Simulateur et scénarios (D-42)
 
 Matières du simulateur en grille de tuiles (boutons radio natifs). Scénarios : cartes de **propositions** (`domain/proposals.ts`, `components/proposal-cards.tsx`) : la
-note à obtenir pour l'objectif et trois « et si » pour la matière prioritaire, puis les scénarios enregistrés en cartes, puis les exemples (rythmes, marqués).
+note à obtenir pour l'objectif et trois « et si » pour la matière prioritaire, puis les scénarios enregistrés en cartes, puis rien d'autre : aucun exemple.
 Rien n'est prévu sur ce que la révision rapportera. `?matiere=<id>&note=<n>` préremplit le simulateur.
 
 **« Prêt à X % » (D-60)** : convention Revio de temps révisé / temps conseillé (`domain/exam-readiness.ts`, `server/readiness.ts`).

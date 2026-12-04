@@ -1,35 +1,31 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import type { NavItem as RevioNavItem } from "@/components/revio/mobile-dock";
-import { TopNav } from "@/components/revio/top-nav";
-import { Zap } from "lucide-react";
-import { activeNavHref, NAV_ITEMS } from "./nav-items";
+import { MobileDock, type NavItem as RevioNavItem } from "@/components/revio/mobile-dock";
+import { activeNavHref, NAV_ITEMS, REVISE_HREF } from "./nav-items";
 
 export type ShellProfile = {
   name: string;
-  levelNumber: number;
-  levelName: string;
+  subtitle: string;
+  initials: string;
+  level: number;
+  xp: number;
+  xpMax: number;
+  /** Unread notifications: the badge of the « Social » tab. */
+  unread?: number;
 };
 
-/** The entries of the menu, then Focus (« Réviser »). */
-const TOP_ITEMS: RevioNavItem[] = [
-  ...NAV_ITEMS.map(({ href, label, icon, children }) => ({ href, label, Icon: icon, children })),
-  { href: "/focus", label: "Réviser", Icon: Zap },
-];
+const DOCK_ITEMS: RevioNavItem[] = NAV_ITEMS.map(({ href, label, icon }) => ({ href, label, Icon: icon }));
 
-/** Every entry (Focus included) in one bar, scrolling sideways on mobile. */
-export function ShellTopNav({ profile, actions }: { profile: ShellProfile; actions: ReactNode }) {
+/** The bottom bar, on every screen: four tabs and the raised « Réviser » button (Focus) in the middle (D-73). */
+export function ShellDock({ unread = 0 }: { unread?: number }) {
   const pathname = usePathname();
   return (
-    <TopNav
-      items={TOP_ITEMS}
-      activeHref={activeNavHref(pathname, TOP_ITEMS)}
-      homeHref="/accueil"
-      level={{ number: profile.levelNumber, name: profile.levelName }}
-      actions={actions}
-      className="sticky top-0 z-40"
+    <MobileDock
+      items={DOCK_ITEMS.map((i) => (i.href === "/social" && unread > 0 ? { ...i, badge: unread } : i))}
+      activeHref={activeNavHref(pathname, DOCK_ITEMS)}
+      reviseHref={REVISE_HREF}
+      reviseActive={activeNavHref(pathname, [{ href: REVISE_HREF }]) === REVISE_HREF}
     />
   );
 }
