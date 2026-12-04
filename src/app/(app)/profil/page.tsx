@@ -8,6 +8,7 @@ import { LinkCard } from "@/components/revio/link-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
+import { LegalSettingsLinks } from "@/modules/legal/components/legal-settings-links";
 import { LevelCard } from "@/modules/gamification/components/level-card";
 import { LevelLadder } from "@/modules/gamification/components/level-ladder";
 import { StreakPanel } from "@/modules/gamification/components/streak-panel";
@@ -157,6 +158,14 @@ export default async function ProfilPage() {
 
           <RemindersMock />
           <MyData />
+
+          <SettingsFold
+            id="informations-legales"
+            title="Informations légales"
+            hint="Confidentialité, conditions, mentions"
+          >
+            <LegalSettingsLinks />
+          </SettingsFold>
         </section>
       </div>
     </>

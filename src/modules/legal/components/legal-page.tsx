@@ -3,7 +3,6 @@ import Link from "next/link";
 import { RevioLogo } from "@/components/revio/logo";
 import { Button } from "@/components/ui/button";
 import { isLegalDraft, LEGAL_UPDATED_ON, PUBLISHER } from "../domain/publisher";
-import { LegalLinks } from "./legal-links";
 
 export function legalMetadata(title: string, description: string, path: string): Metadata {
   return {
@@ -45,10 +44,6 @@ export function LegalPage({ title, children }: { title: string; children: React.
         </div>
         {children}
       </main>
-
-      <footer className="border-t py-4">
-        <LegalLinks className="mx-auto max-w-3xl px-4" />
-      </footer>
     </div>
   );
 }

@@ -7,7 +7,8 @@ import { ShellDock, type ShellProfile } from "./main-nav";
 /**
  * One layout on every screen (D-73): a light header (the logo, then the avatar, the theme and sign out) and the
  * bottom bar, floating, centred and at most 560 px wide. No sidebar and no bar at the top. The page sits in a 1152 px
- * column and keeps room at the bottom so the bar never hides its end.
+ * column. The room that keeps the bar from hiding the end is under the legal footer, last on the page
+ * (globals.css).
  */
 export function ShellFrame({
   profile,
@@ -32,7 +33,7 @@ export function ShellFrame({
           </Link>
           <div className="flex items-center gap-1">{actions}</div>
         </header>
-        <main className="relative w-full px-4 pt-2 pb-36 text-left md:px-6">{children}</main>
+        <main className="relative w-full px-4 pt-2 pb-4 text-left md:px-6">{children}</main>
       </div>
 
       <div className="fixed inset-x-4 bottom-5 z-40 mx-auto max-w-[560px] pb-[env(safe-area-inset-bottom)]">

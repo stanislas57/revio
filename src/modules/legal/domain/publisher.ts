@@ -46,7 +46,7 @@ export function shownAddress({ nonProfessional, address }: Publisher): string {
 export const LEGAL_UPDATED_ON = "4 décembre 2026";
 
 export const LEGAL_PAGES = [
-  { href: "/confidentialite", label: "Confidentialité" },
+  { href: "/confidentialite", label: "Politique de confidentialité" },
   { href: "/conditions", label: "Conditions d'utilisation" },
   { href: "/mentions-legales", label: "Mentions légales" },
 ] as const;
