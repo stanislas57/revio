@@ -33,8 +33,8 @@ test("a finished session plants a tree that shows in the forest", async ({ page 
   const full = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(full.getByRole("img", { name: "Ton arbre : graine en terre" })).toBeVisible();
   await advance(page, me, 30);
-  await expect(full.getByRole("img", { name: "Ton arbre : arbre" })).toBeVisible();
-  await expect(full.getByText("Grand arbre dans 15 min")).toBeVisible();
+  await expect(full.getByRole("img", { name: "Ton arbre : arbuste" })).toBeVisible();
+  await expect(full.getByText("Arbre dans 15 min")).toBeVisible();
   await full.getByRole("button", { name: "Terminer" }).click();
 
   await expect(page).toHaveURL(/\/focus\/seance\//);

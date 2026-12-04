@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BellOff, ChevronDown, Lightbulb, Users, Volume2, Zap } from "lucide-react";
+import { ChevronDown, Users, Zap } from "lucide-react";
 import { WavyUnderline } from "@/components/revio/wavy-underline";
 import { SoonBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
@@ -55,14 +55,14 @@ function DurationPill({
 
 /**
  * The start of a Focus session (D-71): pick one of the preset durations and press « Lancer ». No subject is asked for; a
- * session opened from a subject (« Lancer un focus ») keeps it, and says so. Sharing and what does not exist yet (with a
- * friend, in a room, goals, do not disturb, ambiance) are in « Options », closed.
+ * session opened from a subject (« Lancer un focus ») keeps it, and says so. « Options », closed, keeps only « Avec un
+ * ami » (not built yet, with its preview); sharing follows the user's setting, said there with a link to change it.
  */
 export function StartSessionForm({
   defaultShare = true,
   subject = null,
 }: {
-  /** Initial state of the sharing box (the user's default visibility). */
+  /** Whether the session is shared with friends: the user's setting « Partager mes séances par défaut ». */
   defaultShare?: boolean;
   /** The subject chosen before arriving here (a link from the home or from Notes). */
   subject?: SubjectRef | null;
@@ -78,7 +78,6 @@ export function StartSessionForm({
   return (
     <section id="nouvelle-seance" aria-labelledby="start-title" className="scroll-mt-20 space-y-6">
       <header className="space-y-3">
-        <p className="text-sm font-semibold text-revio-text-secondary">Nouvelle session de focus</p>
         <h2
           id="start-title"
           className="font-heading text-3xl leading-tight font-extrabold tracking-[-0.03em] sm:text-4xl"
@@ -92,12 +91,11 @@ export function StartSessionForm({
         className="space-y-6"
         onSubmit={(e) => {
           e.preventDefault();
-          const form = new FormData(e.currentTarget);
           startTransition(async () => {
             const res = await startSession({
               mode: planned ? "countdown" : "free",
               plannedMinutes: planned ? Number(planned) : undefined,
-              visibility: form.get("share") === "on" ? "friends" : "private",
+              visibility: defaultShare ? "friends" : "private",
               subjectId: subject?.id,
             });
             setError(res.ok ? null : res.error.message);
@@ -156,52 +154,26 @@ export function StartSessionForm({
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
           <div className="space-y-4 border-t border-revio-lilac-line p-4 text-sm text-revio-text-readable">
-            <label className="flex min-h-11 items-start gap-3">
-              <input
-                type="checkbox"
-                name="share"
-                defaultChecked={defaultShare}
-                className="mt-0.5 size-5 accent-primary"
-              />
-              <span>
-                <span className="font-heading font-bold text-foreground">Partager avec mes amis</span>
-                <span className="block text-xs">
-                  Ils te verront « en révision » puis la séance apparaîtra dans leur fil. Jamais tes notes.
-                </span>
-              </span>
-            </label>
-            <div role="group" aria-label="Bientôt" className="space-y-2">
-              <p className="flex flex-wrap items-center gap-2">
-                <Users className="size-4" aria-hidden /> Avec un ami ou en salle <SoonBadge />{" "}
-                <Link
-                  href="/apercu/focus"
-                  className="font-semibold text-brand-text underline underline-offset-4"
-                >
-                  Voir l&apos;aperçu
-                </Link>
-              </p>
-              <p className="flex flex-wrap items-center gap-2">
-                <Lightbulb className="size-4" aria-hidden /> Objectifs de la session <SoonBadge />
-              </p>
-              <p className="flex flex-wrap items-center gap-2">
-                <BellOff className="size-4" aria-hidden /> Ne pas déranger :{" "}
-                <Link
-                  href="/focus/concentration"
-                  className="font-semibold text-brand-text underline underline-offset-4"
-                >
-                  prépare ton téléphone
-                </Link>
-              </p>
-              <p className="flex flex-wrap items-center gap-2">
-                <Volume2 className="size-4" aria-hidden /> Son d&apos;ambiance <SoonBadge />{" "}
-                <Link
-                  href="/apercu/focus-ambiance"
-                  className="font-semibold text-brand-text underline underline-offset-4"
-                >
-                  Voir l&apos;aperçu
-                </Link>
-              </p>
-            </div>
+            <p className="flex flex-wrap items-center gap-2">
+              <Users className="size-4" aria-hidden />
+              <span className="font-heading font-bold text-foreground">Avec un ami</span> <SoonBadge />{" "}
+              <Link
+                href="/apercu/focus"
+                className="font-semibold text-brand-text underline underline-offset-4"
+              >
+                Voir l&apos;aperçu
+              </Link>
+            </p>
+            <p className="text-xs">
+              Partage avec tes amis : {defaultShare ? "activé" : "désactivé"} dans{" "}
+              <Link
+                href="/profil#reglages"
+                className="font-semibold text-brand-text underline underline-offset-4"
+              >
+                tes réglages
+              </Link>
+              .
+            </p>
           </div>
         </details>
       </form>

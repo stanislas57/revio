@@ -15,37 +15,31 @@ const TINTS = [
     row: "bg-revio-lilac",
     chip: "bg-background text-foreground",
     track: "bg-background",
-    tag: "bg-background",
   },
   {
     row: "border-[1.5px] border-revio-lilac-line bg-card",
     chip: "bg-brand-soft",
     track: "bg-revio-band",
-    tag: "bg-brand-soft",
   },
   {
     row: "bg-revio-lilac",
     chip: "bg-background text-foreground",
     track: "bg-background",
-    tag: "bg-background",
   },
   {
     row: "border-[1.5px] border-revio-lilac-line bg-card",
     chip: "bg-brand-soft",
     track: "bg-revio-band",
-    tag: "bg-brand-soft",
   },
   {
     row: "bg-revio-blush",
     chip: "bg-background text-foreground",
     track: "bg-background",
-    tag: "bg-background",
   },
   {
     row: "border-[1.5px] border-revio-lilac-line bg-card",
     chip: "bg-brand-soft",
     track: "bg-revio-band",
-    tag: "bg-brand-soft",
   },
 ] as const;
 
@@ -103,12 +97,7 @@ export function SubjectsTable({
                   <strong className="font-heading text-[15px] font-bold break-words">
                     {s.name}
                     {s.kind && (
-                      <span
-                        className={cn(
-                          "ml-1.5 rounded-full px-[7px] py-0.5 align-middle text-[11px] font-semibold text-brand-text",
-                          work ? "bg-revio-social-soft" : t.tag,
-                        )}
-                      >
+                      <span className="leaf-chip-tag ml-1.5 inline-block px-[7px] py-0.5 align-middle text-[11px] font-semibold">
                         <span className="sr-only">{`, ${SUBJECT_KIND_TAGS[s.kind] === "Spé" ? "spécialité" : s.kind === "core" ? "tronc commun" : "option"} `}</span>
                         <span aria-hidden>{SUBJECT_KIND_TAGS[s.kind]}</span>
                       </span>

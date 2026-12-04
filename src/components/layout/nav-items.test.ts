@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { activeNavHref, NAV_ITEMS, PROFILE_HREF } from "./nav-items";
+import { activeNavHref, NAV_ITEMS, PROFILE_HREF, REVISE_HREF } from "./nav-items";
 
 describe("the menu", () => {
-  it("has three entries, in order, Notes first after the home (with Réviser, four targets on a phone)", () => {
+  it("has four tabs, in order, Notes right after the home and the forest after Social (with Réviser, five targets)", () => {
     expect(NAV_ITEMS.map((i) => [i.label, i.href])).toEqual([
       ["Accueil", "/accueil"],
       ["Notes", "/notes"],
       ["Social", "/social"],
+      ["Forêt", "/profil/foret"],
     ]);
+    expect(REVISE_HREF).toBe("/focus");
   });
 
   it("has no entry for the agenda: the calendar was removed (D-84), the Revio advice lives on the home and Réviser", () => {
@@ -15,17 +17,7 @@ describe("the menu", () => {
     expect(activeNavHref("/agenda", NAV_ITEMS)).toBe("");
   });
 
-  it("gives Notes its four sub-pages, the first one being « Mes notes » itself", () => {
-    const notes = NAV_ITEMS.find((i) => i.href === "/notes");
-    expect(notes?.children?.map((c) => c.href)).toEqual([
-      "/notes",
-      "/notes/simulateur",
-      "/notes/temps",
-      "/notes/importer",
-    ]);
-  });
-
-  it("leads to the profile from the sidebar card and the avatar, not from an entry", () => {
+  it("leads to the profile from the avatar of the header, not from a tab", () => {
     expect(PROFILE_HREF).toBe("/profil");
     expect(NAV_ITEMS.some((i) => i.href === PROFILE_HREF)).toBe(false);
   });
@@ -43,11 +35,8 @@ describe("activeNavHref", () => {
     expect(activeNavHref("/social/amis/42", NAV_ITEMS)).toBe("/social");
   });
 
-  it("finds the current sub-page of an entry by the longest route", () => {
-    const children = NAV_ITEMS.find((i) => i.href === "/notes")!.children!;
-    expect(activeNavHref("/notes", children)).toBe("/notes");
-    expect(activeNavHref("/notes/temps", children)).toBe("/notes/temps");
-    expect(activeNavHref("/notes/importer", children)).toBe("/notes/importer");
+  it("keeps the forest on its tab, not on the profile", () => {
+    expect(activeNavHref("/profil/foret", NAV_ITEMS)).toBe("/profil/foret");
   });
 
   it("marks no entry on the pages that have none (profile, statistics, Focus)", () => {

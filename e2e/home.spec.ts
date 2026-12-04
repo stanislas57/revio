@@ -78,6 +78,25 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
   const setWidth = (page: import("@playwright/test").Page) =>
     strip(page).evaluate((el) => (el.querySelector("ul") as HTMLElement).offsetWidth);
 
+  test("the squares read as one violet-to-blue band: violet first, blue last, white text (D-75)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await newAccount(page, "band");
+    await page.goto("/accueil");
+    const bg = (name: string) =>
+      page.getByRole("link", { name, exact: true }).evaluate((a) => {
+        // The link is laid over the square: the painted block is its previous sibling.
+        const el = a.previousElementSibling as HTMLElement;
+        return [getComputedStyle(el).backgroundImage, getComputedStyle(el).color];
+      });
+    const [levelBg, levelText] = await bg("Voir tous les niveaux");
+    const [friendsBg] = await bg("Voir mes amis");
+    expect(levelBg).toContain("rgb(123, 47, 247)"); // #7B2FF7 starts the band
+    expect(friendsBg).toContain("rgb(37, 99, 235)"); // #2563EB ends it
+    expect(levelText).toBe("rgb(255, 255, 255)");
+  });
+
   test("four small squares, real links, and they slide by themselves for good (no pause button)", async ({
     page,
   }) => {
@@ -120,6 +139,8 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
     await page.setViewportSize({ width: 1280, height: 900 });
     await newAccount(page, "strip2");
     await page.goto("/accueil");
+    // The bottom bar floats over the end of the screen (D-73): the strip is brought to the middle first.
+    await strip(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
     const box = (await strip(page).boundingBox())!;
     const y = box.y + box.height / 2;
     const x = box.x + box.width / 2;

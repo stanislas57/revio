@@ -5,7 +5,8 @@ import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { BackToNotes } from "@/modules/academic/components/back-to-notes";
-import { ConventionNote } from "@/modules/academic/components/priorities";
+import { ConventionNote } from "@/modules/academic/components/convention-note";
+import { ScenarioCompare } from "@/modules/academic/components/scenario-compare";
 import { ScenariosWorkspace } from "@/modules/academic/components/scenarios-workspace";
 import { loadNotesOverview } from "@/modules/academic/server/overview";
 import { deleteScenario, saveScenario } from "@/modules/academic/server/scenario-actions";
@@ -31,13 +32,16 @@ export default async function ScenariosPage() {
           </Button>
         </EmptyState>
       ) : (
-        <ScenariosWorkspace
-          subjects={dashboard.activeSubjects}
-          saved={scenarios}
-          onSave={saveScenario}
-          onDelete={deleteScenario}
-          overallTarget={snapshot.targetAverage}
-        />
+        <>
+          <ScenariosWorkspace
+            subjects={dashboard.activeSubjects}
+            saved={scenarios}
+            onSave={saveScenario}
+            onDelete={deleteScenario}
+            overallTarget={snapshot.targetAverage}
+          />
+          <ScenarioCompare subjects={dashboard.activeSubjects} saved={scenarios} />
+        </>
       )}
       <ConventionNote />
     </div>
