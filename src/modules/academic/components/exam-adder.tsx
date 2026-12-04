@@ -78,7 +78,7 @@ export function ExamAdder({
         endTime: noHours ? "" : asTime(range.end),
       });
       if (res.ok) {
-        void celebrate({ particleCount: 30 });
+        void celebrate({ kind: "exam" });
         onDone();
       } else setMessage(res.error.message);
     });

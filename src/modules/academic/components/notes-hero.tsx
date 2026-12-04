@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Clock, GitBranch, SlidersHorizontal } from "lucide-react";
+import { CelebrateOnMount } from "@/components/revio/celebrate-on-mount";
 import { cn } from "@/lib/utils";
 import type { Dashboard } from "../domain/dashboard";
 import type { ExamReadiness } from "../domain/exam-readiness";
@@ -56,14 +57,21 @@ export function AverageCard({ dashboard, trend }: { dashboard: Dashboard; trend:
             <span>{gradeCount} notes prises en compte</span>
           )}
         </span>
-        {target !== null && (
-          <span className="text-[13px] text-revio-deep-text">
-            {gap === null
-              ? `Objectif ${formatAverage(target)}`
-              : gap >= 0
-                ? `Objectif ${formatAverage1(target)} atteint`
+        {target !== null && gap !== null && gap >= 0 ? (
+          // A reached goal is celebrated once per device and per target (D-77).
+          <CelebrateOnMount kind="goal" onceKey={String(target)} remember="device" className="self-start">
+            <span className="text-[13px] font-semibold text-white">
+              Objectif {formatAverage1(target)} atteint
+            </span>
+          </CelebrateOnMount>
+        ) : (
+          target !== null && (
+            <span className="text-[13px] text-revio-deep-text">
+              {gap === null
+                ? `Objectif ${formatAverage(target)}`
                 : `Objectif ${formatAverage1(target)} : il manque ${formatAverage1(-gap)} pt`}
-          </span>
+            </span>
+          )
         )}
         <Link
           href="#target"

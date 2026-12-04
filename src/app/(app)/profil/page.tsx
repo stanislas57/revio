@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Sprout } from "lucide-react";
 import { BarChart3, Trophy, TreePine } from "lucide-react";
+import { CelebrationToggle } from "@/components/layout/celebration-preference";
 import { MotionToggle } from "@/components/layout/motion-preference";
 import { NavLayoutSwitcher } from "@/components/layout/nav-layout-switcher";
 import { LinkCard } from "@/components/revio/link-card";
@@ -148,6 +149,7 @@ export default async function ProfilPage() {
             <div className="space-y-8">
               <NavLayoutSwitcher />
               <MotionToggle />
+              <CelebrationToggle />
             </div>
           </SettingsFold>
 

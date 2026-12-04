@@ -425,6 +425,30 @@ input:where([type="file"]) {
 }
 
 /*
+ * Célébration (D-77): a short pulse and glow on what was just accomplished, alongside the confetti. Played only
+ * without reduced motion; the JS (`celebrate`) also skips it when « Célébrations » is off.
+ */
+@keyframes celebrate-pulse {
+  0% {
+    scale: 1;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  35% {
+    scale: 1.04;
+    filter: drop-shadow(0 0 18px color-mix(in oklab, var(--primary) 55%, transparent));
+  }
+  100% {
+    scale: 1;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .celebrate-pulse {
+    animation: celebrate-pulse 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+/*
  * DUEL « battle » (D-54): the two fighters slide in and meet, the « VS » pops, sparks flash, the winner bobs. Everything is
  * inside « no-preference » and « not data-motion=reduce »: with `prefers-reduced-motion` or the « Réduire les animations »
  * setting the screen is simply static (the elements are all there, nothing moves).
