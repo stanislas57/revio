@@ -685,3 +685,10 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   visiteurs uniques pour les non-connectés (rien pour les reconnaître). La politique de confidentialité le dit.
 - **Limites** : les chiffres commencent à la mise en ligne (rien avant) ; un tiers peut gonfler les vues
   « visiteurs » en appelant la fonction (pas de limitation de débit) ; la console est en lecture seule.
+
+### D-73 — Une seule navigation : la barre en bas, sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace D-29 et la disposition au choix)
+
+- **Partout la même barre** : téléphone, tablette et ordinateur ont la barre flottante Violet profond en bas, centrée, 560 px au plus. Plus de barre latérale, plus de barre en haut, plus de réglage « Disposition du menu ».
+- **Cinq cibles à égale distance** : Accueil, Notes, **Réviser** (bouton en relief au milieu, Focus), Social, Forêt (`/profil/foret`). Chaque onglet montre son icône et son nom ; le badge des notifications non lues reste sur Social.
+- **En-tête** : logo, avatar (profil), thème, déconnexion. Les sous-pages de Notes se joignent depuis la page Notes ; la carte « En ce moment » du menu latéral disparaît avec lui.
+- **Base** : la colonne `user_settings.nav_layout` reste en place, inutilisée (une migration fusionnée ne se modifie pas, et la supprimer n'apporte rien).
