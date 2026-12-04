@@ -11,7 +11,6 @@ export function HomeSessionsCard({ sessions, totalMinutes }: { sessions: number;
       icon={Timer}
       title="Séances"
       value={String(sessions)}
-      tone="lilac"
       n={2}
       hint={
         sessions === 0

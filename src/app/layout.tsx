@@ -4,6 +4,7 @@ import { MOTION_INIT_SCRIPT } from "@/components/layout/motion-script";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { siteUrl } from "@/lib/site";
+import { PageViewTracker } from "@/modules/admin/components/page-view-tracker";
 import "./globals.css";
 
 // Inter for the running text (variable font, SIL OFL) and, since D-33, Space Grotesk for the titles, the figures
@@ -48,6 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           {children}
           <Toaster />
+          {/* Founders' audience figures (/admin/audience): page path only, no cookie, no third party. */}
+          <PageViewTracker />
         </ThemeProvider>
       </body>
     </html>

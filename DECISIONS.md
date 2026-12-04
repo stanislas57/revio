@@ -671,6 +671,48 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
 
+### D-72 — Console d'administration `/admin` et pages vues (demandée par Stan le 04/12/2026)
+
+- **Console** `/admin` hors de l'app (pas de barre de navigation de l'app) : Vue d'ensemble, Audience, Utilisateurs
+  (niveau, XP, série, temps de révision, séances, pages vues, dernière activité, fiche par compte), Activité
+  (inscriptions, séances terminées, XP gagnée), Comptes (D-38). Accès : un compte Revio connecté **et** présent dans
+  `public.app_admins` (Stan et Charles) ; les autres reçoivent une 404, les visiteurs sont envoyés à la connexion.
+  Disponible sur Vercel comme le reste du site, sans clé secrète : tout passe par des fonctions `admin_*`
+  (security definer) qui refusent les non-admins.
+- **Pages vues** : table `page_views` (chemin, heure, compte si connecté), remplie par `track_page_view()` depuis
+  le navigateur. Pas de cookie, d'IP, de navigateur ni de service tiers ; identifiants des adresses masqués
+  (`:id`, `:code`) ; pages `/admin` et visites des admins non comptées ; effacement après 13 mois. Pas de
+  visiteurs uniques pour les non-connectés (rien pour les reconnaître). La politique de confidentialité le dit.
+- **Limites** : les chiffres commencent à la mise en ligne (rien avant) ; un tiers peut gonfler les vues
+  « visiteurs » en appelant la fonction (pas de limitation de débit) ; la console est en lecture seule.
+
+### D-73 — Une seule navigation : la barre en bas, sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace D-29 et la disposition au choix)
+
+- **Partout la même barre** : téléphone, tablette et ordinateur ont la barre flottante Violet profond en bas, centrée, 560 px au plus. Plus de barre latérale, plus de barre en haut, plus de réglage « Disposition du menu ».
+- **Cinq cibles à égale distance** : Accueil, Notes, **Réviser** (bouton en relief au milieu, Focus), Social, Forêt (`/profil/foret`). Chaque onglet montre son icône et son nom ; le badge des notifications non lues reste sur Social.
+- **En-tête** : logo, avatar (profil), thème, déconnexion. Les sous-pages de Notes se joignent depuis la page Notes ; la carte « En ce moment » du menu latéral disparaît avec lui.
+- **Base** : la colonne `user_settings.nav_layout` reste en place, inutilisée (une migration fusionnée ne se modifie pas, et la supprimer n'apporte rien).
+
+### D-74 — « Mes notes » : la page du téléphone sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace la mise en page web de D-50)
+
+- **Une seule mise en page** : moyenne générale, « Quelle note viser ? », deux tuiles (Matières et notes, Examens à venir), objectif de moyenne. Plus de grandes cartes de matières ni de frise sur la page sur ordinateur.
+- **Retirés** : « À réviser en priorité » (tuile, section, page `/notes/priorites`, et son « Réviser N min ce soir »), la bascule Trimestre / Année, « Envoyer depuis mon téléphone ». Les conseils de révision reviendront dans le planning (suggestions Revio).
+- **Importer un relevé** devient le bouton principal ; « Ajouter une matière » le second. Sur `/notes/importer`, un seul panneau à la fois (`#importer` ou `#ajouter-matiere`) ; le panneau caché garde ce qui a été tapé.
+- **La carte de la moyenne** mène à « Matières et notes », qui liste toutes les matières (plus de liste « Toutes mes matières (N) ») et rappelle la convention de calcul Revio.
+- Module `academic` (Stan) touché, avec son accord.
+
+### D-75 — Accueil : les carrés forment une bande violet → bleu (choisie par Charles le 04/12/2026 parmi trois propositions, variante B ; accord des deux fondateurs)
+
+- Les quatre carrés (niveau, série, séances, amis) prennent chacun leur part d'un même dégradé `#7B2FF7` → `#2563EB`, de gauche à droite : côte à côte, ils se lisent comme un seul ruban. Texte blanc (5,2:1 au moins), barre de niveau blanche.
+- Les anciennes teintes (citron, rose, lilas, violet profond) des carrés disparaissent. Calcul de la bande : `src/components/revio/band-gradient.ts`, testé.
+- Accueil (Stan) touché, avec son accord ; les cartes des carrés sont dans `gamification`, `focus` et `social` (Charles).
+
+### D-76 — Pastilles de catégories en « feuille » (choisie par Charles le 04/12/2026 parmi trois propositions, variante 3 ; accord des deux fondateurs)
+
+- Forme de feuille (deux coins arrondis, deux pointus), liseré violet → bleu ; choisie, la feuille se remplit du dégradé et son texte passe en blanc ; elle penche un peu au survol (pas avec les animations réduites).
+- Classes communes `leaf-chip` (pastille cliquable) et `leaf-chip-tag` (étiquette en lecture seule) dans `src/app/globals.css`.
+- Appliquée aux choix « Ajouter un examen » (type, matière, jour proche), aux idées de matières d'une fiche (Social) et à l'étiquette de type d'une matière (Spé, tronc commun, option). L'agenda n'est pas repeint (il sera retiré par la PR planning) ; les cartes de matières du simulateur seront revues avec lui.
+
 ### D-77 — Boutons : petite levée au survol et onde au clic (mission UI/UX du 04/12/2026, accord des deux fondateurs)
 
 - Au niveau du `Button` shadcn (donc partout, `ChunkyButton` compris) : les boutons pleins montent de 2 px avec un halo violet doux au survol, sur une courbe « ressort » ; au clic, ils rétrécissent un peu et une onde de la couleur du texte part du centre puis s'efface.

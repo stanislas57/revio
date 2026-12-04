@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import { ConventionNote } from "@/modules/academic/components/priorities";
+import { ConventionNote } from "@/modules/academic/components/convention-note";
 import { SubjectCard } from "@/modules/academic/components/subject-card";
 import { idSchema } from "@/modules/academic/schemas";
 import { getAcademicSnapshot } from "@/modules/academic/server/queries";
