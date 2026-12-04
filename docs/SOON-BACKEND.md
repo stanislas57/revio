@@ -10,7 +10,7 @@ n'est jamais écrite par le client (fonction `security definer`, `idempotency_ke
 
 ## Agenda
 
-L'écran Agenda et ses éléments « bientôt » (ENT, XP des créneaux, joker, binôme, flashcards suggérées) ont été retirés avec le calendrier (D-83).
+L'écran Agenda et ses éléments « bientôt » (ENT, XP des créneaux, joker, binôme, flashcards suggérées) ont été retirés avec le calendrier (D-84).
 
 ## Notes
 

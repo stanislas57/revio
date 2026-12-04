@@ -57,7 +57,7 @@ test("simulator: the slider gives the new averages, and the hypothesis can be ke
   await expect(saved).toContainText("13,0");
 });
 
-test("time split: the week is laid out, as a suggestion (no calendar to place it in any more, D-83)", async ({
+test("time split: the week is laid out, as a suggestion (no calendar to place it in any more, D-84)", async ({
   page,
 }) => {
   await newAccount(page, "ntps");

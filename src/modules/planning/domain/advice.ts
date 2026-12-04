@@ -1,5 +1,5 @@
 /**
- * Revio advice for the next three days (D-83): for today, tomorrow and the day after, one or two subjects, a suggested
+ * Revio advice for the next three days (D-84): for today, tomorrow and the day after, one or two subjects, a suggested
  * duration and why. Deterministic and explainable, no AI. A Revio convention, not an official method:
  *
  *  - every day shares the daily goal of the person (Réglages, 30 min by default; 15 min at least);

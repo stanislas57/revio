@@ -1,4 +1,4 @@
-# Module `planning` — Conseils Revio sur 3 jours (D-83)
+# Module `planning` — Conseils Revio sur 3 jours (D-84)
 
 Plus de calendrier : le planning se résume à des **conseils pour aujourd'hui, demain et après-demain** (une ou deux matières
 par jour, une durée suggérée, la raison), affichés sur l'Accueil et sur Réviser. Suggestions calculées selon une convention

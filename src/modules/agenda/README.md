@@ -1,4 +1,4 @@
-# Module `agenda` — données seulement (le calendrier est retiré, D-83)
+# Module `agenda` — données seulement (le calendrier est retiré, D-84)
 
 L'écran Agenda (`/agenda`, vues jour / semaine / mois, ajout rapide, validation des cours) a été supprimé. Le module ne garde
 que ce que d'autres écrans lisent encore :

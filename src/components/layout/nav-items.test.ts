@@ -10,7 +10,7 @@ describe("the menu", () => {
     ]);
   });
 
-  it("has no entry for the agenda: the calendar was removed (D-83), the Revio advice lives on the home and Réviser", () => {
+  it("has no entry for the agenda: the calendar was removed (D-84), the Revio advice lives on the home and Réviser", () => {
     expect(NAV_ITEMS.some((i) => i.href === "/agenda")).toBe(false);
     expect(activeNavHref("/agenda", NAV_ITEMS)).toBe("");
   });

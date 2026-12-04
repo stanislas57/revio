@@ -11,7 +11,7 @@ export type NavItem = {
 /**
  * The three entries of the menu (Accueil, Notes, Social), each on an existing route (D-63): with the raised "Réviser" button
  * (Focus) they are the four targets of the mobile bar, the most a teenager has to choose from. Notes comes right after the
- * home: the average and the grade to aim for are the first use of the app (D-31). There is no agenda any more (D-83): the
+ * home: the average and the grade to aim for are the first use of the app (D-31). There is no agenda any more (D-84): the
  * calendar was removed, the Revio advice for three days is a card of the home and of « Réviser ». The profile, the statistics and the ranking have no entry either: the profile is the card of the
  * sidebar (and the avatar of the header), the statistics a link of the profile, the ranking a link of Social.
  */

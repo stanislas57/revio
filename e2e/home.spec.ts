@@ -45,7 +45,7 @@ test("home: the landing's title, then organic cards that lead to their pages", a
   );
 });
 
-test("home: the Revio advice for three days, with « Lancer » for today (D-83)", async ({ page }) => {
+test("home: the Revio advice for three days, with « Lancer » for today (D-84)", async ({ page }) => {
   await newAccount(page, "homeadvice");
   await addSubject(page, "Chimie", "2");
 

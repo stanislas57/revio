@@ -35,7 +35,7 @@ const DAY_RADII = [
 ];
 
 /**
- * Revio advice for today, tomorrow and the day after (D-83): for each day one or two subjects, a suggested duration and
+ * Revio advice for today, tomorrow and the day after (D-84): for each day one or two subjects, a suggested duration and
  * why, from the goals, the averages and the exams of Notes. Suggestions computed by a Revio convention, never an
  * official method; only today's advice has a « Lancer » link (Réviser with the subject chosen).
  */

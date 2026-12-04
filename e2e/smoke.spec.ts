@@ -33,7 +33,7 @@ test("public demo shows sample screens without Supabase", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Quelle note viser ?" })).toBeVisible();
 });
 
-test("the calendar is gone (D-83): /agenda is not a page any more", async ({ page }) => {
+test("the calendar is gone (D-84): /agenda is not a page any more", async ({ page }) => {
   const res = await page.goto("/agenda");
   expect(res?.status()).toBe(404);
 });

@@ -671,7 +671,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
 
-### D-83 — Le calendrier est retiré ; le planning devient des conseils Revio sur 3 jours (demandé par Charles, avec l'accord des deux fondateurs pour ce lot)
+### D-84 — Le calendrier est retiré ; le planning devient des conseils Revio sur 3 jours (demandé par Charles, avec l'accord des deux fondateurs pour ce lot)
 
 - **Retiré** : la page `/agenda` (vues jour, semaine, mois, ajout rapide, saisie détaillée, validation des cours, légende, éléments « bientôt »), la carte « Prochains événements » de l'Accueil, le lien « Planifier mes révisions » de Réviser, « Placer dans mon emploi du temps » et « Voir ma semaine » de « Répartir mon temps », l'ancien générateur de séances (S-17) avec Accepter / Verrouiller. `/agenda` répond 404.
 - **Remplacé par** la carte « Conseils Revio pour 3 jours » (Accueil et Réviser) : pour aujourd'hui, demain et après-demain, une ou deux matières, une durée suggérée et la raison (examen proche, objectif à rattraper, premier tour, garder le niveau). « Lancer » (aujourd'hui) ouvre Réviser avec la matière choisie. Affiché comme des suggestions Revio, convention Revio et pas une méthode officielle.
