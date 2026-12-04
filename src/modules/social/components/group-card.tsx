@@ -19,7 +19,7 @@ export const MEMBER_COLORS = [
 ];
 
 /**
- * A study group with its shared weekly goal (D-82): coloured avatars, one segment of the bar per member (the bar fills
+ * A study group with its shared weekly goal (D-83): coloured avatars, one segment of the bar per member (the bar fills
  * in when it appears), the share of the goal reached. The card lifts a little under the pointer; every movement stops
  * with reduced motion. `style` lets the list stagger the cards.
  */

@@ -671,7 +671,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
 
-### D-82 — Groupes : « Mes groupes » / « Créer un groupe » plus vivants (accord des deux fondateurs, 04/12/2026)
+### D-83 — Groupes : « Mes groupes » / « Créer un groupe » plus vivants (accord des deux fondateurs, 04/12/2026)
 
 - Deux grands choix en haut de l'onglet Groupes : « Mes groupes (n) » et « Créer un groupe » (ouvert d'office quand on n'a encore aucun groupe ; après une création, on revient sur « Mes groupes »).
 - Cartes : entrée en cascade, légère élévation au survol, avatars colorés (une couleur par membre, la même que son segment de barre), barre commune qui se remplit à l'apparition, pourcentage de l'objectif et liste des membres avec leurs minutes.

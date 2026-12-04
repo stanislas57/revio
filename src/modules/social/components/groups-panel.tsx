@@ -314,7 +314,7 @@ function CreateGroupForm({ onCreated }: { onCreated: () => void }) {
 }
 
 /**
- * The « Groupes » tab (D-82): « Mes groupes » and « Créer un groupe » side by side as two big choices; the cards come
+ * The « Groupes » tab (D-83): « Mes groupes » and « Créer un groupe » side by side as two big choices; the cards come
  * in one after the other, an illustration greets an empty list. What groups cannot do yet is marked as such.
  */
 export function GroupsPanel({ groups, friends }: { groups: StudyGroup[]; friends: PublicUser[] }) {

@@ -425,7 +425,7 @@ input:where([type="file"]) {
 }
 
 /*
- * Groupes (D-82): the shared bar fills in when the card appears; the figures of the empty state bob gently. Both stop
+ * Groupes (D-83): the shared bar fills in when the card appears; the figures of the empty state bob gently. Both stop
  * with reduced motion (system or « Réduire les animations »).
  */
 @keyframes group-grow {
