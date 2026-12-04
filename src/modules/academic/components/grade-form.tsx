@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Label } from "@/components/ui/label";
+import { celebrate } from "@/components/revio/confetti";
 import { GRADE_KINDS, GRADE_KIND_LABELS, type Grade } from "../domain/types";
 import { formatCoefficient, parseDecimal } from "../domain/format";
 import { addGrade, updateGrade } from "../server/actions";
@@ -51,7 +52,10 @@ export function GradeForm({
           if (res.ok) {
             setErrors({});
             setMessage(null);
-            if (!grade) form.reset();
+            if (!grade) {
+              void celebrate({ kind: "grade", element: form.closest("[data-slot=card]") ?? form });
+              form.reset();
+            }
             onDone?.();
           } else {
             setErrors(res.error.fields ?? {});
