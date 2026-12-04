@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronDown, Timer } from "lucide-react";
+import { ChevronDown, Timer } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/f
 import { ForestPrinciple } from "@/modules/forest/components/forest-principle";
 import { MyForestSection } from "@/modules/forest/components/my-forest-section";
 import { getMyForest } from "@/modules/forest/server/queries";
+import { AdviceCard } from "@/modules/planning/components/advice-card";
+import { getMyAdvice } from "@/modules/planning/server/queries";
 import { getMyGamification } from "@/modules/gamification/server/queries";
 
 export const metadata: Metadata = { title: "Réviser" };
@@ -23,7 +25,7 @@ export default async function FocusPage({
 }) {
   const raw = await searchParams;
   const wanted = Array.isArray(raw.matiere) ? raw.matiere[0] : raw.matiere;
-  const [active, recent, subjects, settings, trees, progress] = await Promise.all([
+  const [active, recent, subjects, settings, trees, progress, advice] = await Promise.all([
     getActiveSession(),
     getRecentSessions(),
     listMySubjects(),
@@ -38,6 +40,8 @@ export default async function FocusPage({
         sessionsCount: g.sessionsCount,
       }))
       .catch(() => null),
+    // The advice is a help: if it cannot be computed, a session can still be started.
+    getMyAdvice().catch(() => null),
   ]);
   return (
     <>
@@ -54,6 +58,7 @@ export default async function FocusPage({
             subject={subjects.find((x) => x.id === wanted) ?? null}
           />
         )}
+        {advice && <AdviceCard days={advice.days} hasSubjects={advice.hasSubjects} />}
         <ForestPrinciple />
         <MyForestSection trees={trees} progress={progress} />
         {/* The past sessions are one tap away (D-63): the screen is for starting. */}
@@ -80,12 +85,6 @@ export default async function FocusPage({
             )}
           </div>
         </details>
-        <Link
-          href="/agenda"
-          className="mx-auto flex min-h-11 w-fit items-center gap-2 rounded-full px-5 text-sm font-bold text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          <CalendarDays className="size-4" aria-hidden /> Planifier mes révisions
-        </Link>
       </div>
     </>
   );

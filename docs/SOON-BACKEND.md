@@ -1,7 +1,7 @@
-# Agenda et Notes : les éléments « bientôt » et leur fond à coder
+# Notes : les éléments « bientôt » et leur fond à coder
 
 Ces éléments du design sont **affichés avec la mention « Bientôt » ou « Données d'exemple »**, boutons éteints, sans rien lire
-ni écrire (`src/modules/agenda/components/soon.tsx`, `src/modules/academic/components/soon.tsx`, et `SoonBadge` dans
+ni écrire (`src/modules/academic/components/soon.tsx`, et `SoonBadge` dans
 `src/components/states/not-implemented.tsx`). Quand le fond existe, on garde le balisage et on remplace l'exemple par les vraies
 données. Les éléments de Social sont dans `docs/SOCIAL-BACKEND.md`. Tout ce qui suit est une **proposition** : Stan décide du
 schéma. Règles de `CLAUDE.md` : nouvelle table = RLS + policies `to authenticated` + cas dans `scripts/test-rls.mjs` ; l'XP
@@ -10,15 +10,7 @@ n'est jamais écrite par le client (fonction `security definer`, `idempotency_ke
 
 ## Agenda
 
-| Élément (où)                                                                                                    | Fond à coder                                                                                                                                                                                                                                                                                     |
-| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Synchroniser mon ENT** (rangée sous la semaine ; « Cours synchronisés avec ton ENT · mis à jour il y a 2 h ») | Intégration externe avec les établissements : **hors périmètre décidé** par les fondateurs tant que ce n'est pas rediscuté. Si oui : un import de calendrier (fichier `.ics` ou lien d'agenda de l'ENT), une table `calendar_sources` (url chiffrée, dernière synchro) et un job de mise à jour. |
-| **+30 XP chacun** (créneaux suggérés, journée)                                                                  | Définir la règle (convention Revio) : XP d'une révision planifiée puis réalisée. Fonction `security definer`, `idempotency_key = slot:<date>:<start>`, plafond par jour. Ne jamais l'écrire côté client ; l'afficher seulement quand la règle existe.                                            |
-| **Joker utilisé** (légende du mois)                                                                             | Table `streak_jokers` (user_id, used_on, unique) ; règle à décider avec Charles (nombre de jokers par mois, un joker protège un jour sans séance). Calcul de la série (`user_stats`) à adapter côté serveur ; les jours joker apparaissent en pointillé dans le mois.                            |
-| **Binôme** (4ᵉ carte du résumé, « Révision avec Sarah »)                                                        | Voir `docs/SOCIAL-BACKEND.md` §6 (table `buddies`, série à deux). Dans l'agenda : une séance planifiée à deux = un événement partagé (copie liée dans l'agenda de l'autre, avec son accord).                                                                                                     |
-| **Suggéré par Revio · Flashcards** (journée)                                                                    | Dépend des fiches de révision (Social §1). Sinon : suggestion « révision libre » sans XP (déjà possible avec les créneaux libres).                                                                                                                                                               |
-
-La flèche de retour de la vue Jour et de la vue Mois est **réelle** (retour à la semaine), elle ne demande rien.
+L'écran Agenda et ses éléments « bientôt » (ENT, XP des créneaux, joker, binôme, flashcards suggérées) ont été retirés avec le calendrier (D-84).
 
 ## Notes
 

@@ -11,7 +11,8 @@ export type NavItem = {
  * « Réviser » button (Focus), Social and Forêt after it, five targets in all. Notes comes right after the home: the
  * average and the grade to aim for are the first use of the app (D-31). The forest (`/profil/foret`) follows Social: it
  * is what the sessions grow (D-70). The profile, the statistics and the ranking have no tab: the profile is the avatar
- * of the header, the statistics a link of the profile, the ranking a link of Social.
+ * of the header, the statistics a link of the profile, the ranking a link of Social. There is no agenda any more (D-84): the calendar was removed, the Revio advice for three days is a
+ * card of the home and of « Réviser ».
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/accueil", label: "Accueil", icon: Home },

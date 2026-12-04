@@ -12,7 +12,7 @@ describe("the menu", () => {
     expect(REVISE_HREF).toBe("/focus");
   });
 
-  it("has no entry for the agenda any more: it stays at /agenda, reached from the home, Réviser and the tests of Notes", () => {
+  it("has no entry for the agenda: the calendar was removed (D-84), the Revio advice lives on the home and Réviser", () => {
     expect(NAV_ITEMS.some((i) => i.href === "/agenda")).toBe(false);
     expect(activeNavHref("/agenda", NAV_ITEMS)).toBe("");
   });
