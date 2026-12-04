@@ -153,6 +153,8 @@ test("a photo of a transcript is read in the browser and proposed for review", a
   await page.goto("/notes/importer");
   const elsewhere: string[] = [];
   page.on("request", (r) => {
+    // The page-view counter (path only, D-72) is not the picture.
+    if (r.url().endsWith("/rest/v1/rpc/track_page_view")) return;
     if (!r.url().startsWith(new URL(page.url()).origin)) elsewhere.push(r.url());
   });
   await page

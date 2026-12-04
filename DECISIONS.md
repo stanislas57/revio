@@ -671,6 +671,21 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
 
+### D-72 — Console d'administration `/admin` et pages vues (demandée par Stan le 04/12/2026)
+
+- **Console** `/admin` hors de l'app (pas de barre de navigation de l'app) : Vue d'ensemble, Audience, Utilisateurs
+  (niveau, XP, série, temps de révision, séances, pages vues, dernière activité, fiche par compte), Activité
+  (inscriptions, séances terminées, XP gagnée), Comptes (D-38). Accès : un compte Revio connecté **et** présent dans
+  `public.app_admins` (Stan et Charles) ; les autres reçoivent une 404, les visiteurs sont envoyés à la connexion.
+  Disponible sur Vercel comme le reste du site, sans clé secrète : tout passe par des fonctions `admin_*`
+  (security definer) qui refusent les non-admins.
+- **Pages vues** : table `page_views` (chemin, heure, compte si connecté), remplie par `track_page_view()` depuis
+  le navigateur. Pas de cookie, d'IP, de navigateur ni de service tiers ; identifiants des adresses masqués
+  (`:id`, `:code`) ; pages `/admin` et visites des admins non comptées ; effacement après 13 mois. Pas de
+  visiteurs uniques pour les non-connectés (rien pour les reconnaître). La politique de confidentialité le dit.
+- **Limites** : les chiffres commencent à la mise en ligne (rien avant) ; un tiers peut gonfler les vues
+  « visiteurs » en appelant la fonction (pas de limitation de débit) ; la console est en lecture seule.
+
 ### D-73 — Une seule navigation : la barre en bas, sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace D-29 et la disposition au choix)
 
 - **Partout la même barre** : téléphone, tablette et ordinateur ont la barre flottante Violet profond en bas, centrée, 560 px au plus. Plus de barre latérale, plus de barre en haut, plus de réglage « Disposition du menu ».
