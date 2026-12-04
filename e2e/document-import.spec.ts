@@ -52,7 +52,7 @@ test("a transcript PDF is read, checked by the user, then imported without being
   await page.getByRole("button", { name: /^Ajouter (la matière|les \d+ matières)$/ }).click();
   await expect(page.getByText("2 matières et 2 notes ajoutées.")).toBeVisible();
 
-  await page.goto("/notes");
+  await page.goto("/notes/matieres");
   await expect(page.getByText("Mathématiques").first()).toBeVisible();
   await expect(page.getByText("Anglais").first()).toBeVisible();
 });
