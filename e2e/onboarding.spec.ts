@@ -33,7 +33,9 @@ test.describe("onboarding after sign-up", () => {
 
     // Right after sign-up: the username screen replaces the app, whatever the tab.
     await expect(page.getByRole("heading", { name: "Choisis ton pseudo" })).toBeVisible();
-    await expect(page.getByRole("navigation")).toHaveCount(0);
+    // No menu of the app: the only navigation left is the legal footer of every page.
+    await expect(page.getByRole("navigation")).toHaveCount(1);
+    await expect(page.getByRole("navigation", { name: "Informations légales" })).toBeVisible();
     for (const path of PROTECTED) {
       await page.goto(path);
       await expect(page.getByRole("heading", { name: "Choisis ton pseudo" })).toBeVisible();
