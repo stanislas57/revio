@@ -2,15 +2,12 @@ import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { NowItem } from "@/modules/agenda/domain/types";
 import type { ShellProfile } from "./main-nav";
-import type { NavLayout } from "./nav-layout";
 import { PROFILE_HREF } from "./nav-items";
-import { NavLayoutProvider } from "./nav-layout-provider";
 import { ShellFrame } from "./shell-frame";
 import { ThemeToggle } from "./theme-toggle";
 
-function SignOutButton({ compact = false, onDark = false }: { compact?: boolean; onDark?: boolean }) {
+function SignOutButton({ compact = false }: { compact?: boolean }) {
   return (
     <form action="/auth/deconnexion" method="post">
       <Button
@@ -18,11 +15,7 @@ function SignOutButton({ compact = false, onDark = false }: { compact?: boolean;
         variant="ghost"
         size={compact ? "icon" : "sm"}
         aria-label="Se déconnecter"
-        className={cn(
-          "min-h-11",
-          compact && "size-11",
-          onDark && "text-white hover:bg-white/10 hover:text-white",
-        )}
+        className={cn("min-h-11", compact && "size-11")}
       >
         <LogOut className="size-4" aria-hidden />
         {!compact && "Se déconnecter"}
@@ -49,57 +42,20 @@ function ProfileLink({ profile }: { profile: ShellProfile }) {
   );
 }
 
-/**
- * Responsive shell of the charter. The navigation sits on the left (white sidebar, bottom bar on mobile) or at
- * the top (horizontal bar), as the user chose in Réglages > Apparence. The page sits on Cloud White.
- */
-export function AppShell({
-  email,
-  profile,
-  navLayout,
-  nowItem,
-  children,
-}: {
-  email: string;
-  profile: ShellProfile;
-  /** Saved choice (null = never chosen: the sidebar). */
-  navLayout: NavLayout | null;
-  nowItem?: NowItem | null;
-  children: React.ReactNode;
-}) {
+/** The shell of the app: the same header and bottom bar on every screen (D-72). The page sits on Cloud White. */
+export function AppShell({ profile, children }: { profile: ShellProfile; children: React.ReactNode }) {
   return (
-    <NavLayoutProvider initial={navLayout}>
-      <ShellFrame
-        profile={profile}
-        nowItem={nowItem}
-        sidebarFooter={
-          <div className="space-y-1">
-            <p className="truncate px-2 text-xs text-revio-deep-text" title={email}>
-              {email}
-            </p>
-            <div className="flex items-center justify-between">
-              <SignOutButton onDark />
-              <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />
-            </div>
-          </div>
-        }
-        headerActions={
-          <>
-            <ProfileLink profile={profile} />
-            <ThemeToggle />
-            <SignOutButton compact />
-          </>
-        }
-        mobileActions={
-          <>
-            <ProfileLink profile={profile} />
-            <ThemeToggle />
-            <SignOutButton compact />
-          </>
-        }
-      >
-        {children}
-      </ShellFrame>
-    </NavLayoutProvider>
+    <ShellFrame
+      profile={profile}
+      actions={
+        <>
+          <ProfileLink profile={profile} />
+          <ThemeToggle />
+          <SignOutButton compact />
+        </>
+      }
+    >
+      {children}
+    </ShellFrame>
   );
 }

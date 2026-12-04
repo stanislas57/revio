@@ -5,22 +5,19 @@ import Link from "next/link";
 import { Zap, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** A sub-page shown under its entry in the desktop sidebar while the entry is the current one. */
-export type NavChild = { href: string; label: string };
-
 export type NavItem = {
   href: string;
   label: string;
   Icon: LucideIcon;
+  /** A count read with the label (« 3 nouveaux »), shown as a small pill on the icon. */
   badge?: number;
-  children?: NavChild[];
 };
 
 /**
- * The bottom bar of the design (mobile): a floating Deep Violet pill with the irregular corners of the design, three
- * entries around the raised violet-to-magenta "Réviser" blob (Focus): four targets in all (D-63). The current entry shows its label
- * on a lighter violet; the others are icons (their name is still read). Shown under 768 px; the caller places it
- * (`fixed` at the bottom in the app shell).
+ * The bottom bar of the design, the only menu of the app on every screen (D-72): a floating Deep Violet pill with the
+ * irregular corners of the design, the tabs shared evenly on both sides of the raised violet-to-magenta « Réviser » blob
+ * (Focus). Every tab shows its icon and its name; the current one sits on a lighter violet. The caller places it
+ * (`fixed` at the bottom in the app shell, centred and at most 560 px wide on a large screen).
  */
 export function MobileDock({
   items,
@@ -29,30 +26,38 @@ export function MobileDock({
   reviseActive = false,
   className,
 }: {
-  /** Exactly three items: two before the central button, one after it. */
-  items: [NavItem, NavItem, NavItem];
+  /** An even number of tabs: the first half before the central button, the second half after it. */
+  items: readonly NavItem[];
   activeHref: string;
   reviseHref: string;
   /** The revise button leads to the current page: marks it `aria-current`. */
   reviseActive?: boolean;
   className?: string;
 }) {
+  const half = Math.ceil(items.length / 2);
   const tab = (item: NavItem) => {
     const active = item.href === activeHref;
     return (
-      <li key={item.href}>
+      <li key={item.href} className="flex min-w-0 justify-center">
         <Link
           href={item.href}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex h-12 items-center justify-center text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-white/70",
+            "relative flex min-h-12 w-full max-w-[84px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] leading-tight transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-white/70 motion-reduce:transition-none",
+            "[border-radius:20px_15px_19px_17px]",
             active
-              ? "gap-2 [border-radius:22px_16px_20px_18px] bg-revio-deep-soft px-3.5 font-semibold text-white"
-              : "w-12 rounded-2xl text-revio-deep-text hover:bg-white/10",
+              ? "bg-revio-deep-soft font-semibold text-white"
+              : "font-medium text-revio-deep-text hover:bg-white/10 hover:text-white",
           )}
         >
-          <item.Icon className="size-5" aria-hidden />
-          {active ? item.label : <span className="sr-only">{item.label}</span>}
+          <item.Icon className="size-5 shrink-0" aria-hidden />
+          <span className="max-w-full truncate">{item.label}</span>
+          {item.badge ? (
+            <span className="absolute top-0.5 right-[calc(50%-20px)] min-w-4 rounded-pill bg-revio-social-text px-1 text-center text-[10px] leading-4 font-bold text-white">
+              {item.badge}
+              <span className="sr-only"> nouveau{item.badge > 1 ? "x" : ""}</span>
+            </span>
+          ) : null}
         </Link>
       </li>
     );
@@ -61,30 +66,34 @@ export function MobileDock({
     <nav
       aria-label="Navigation principale"
       className={cn(
-        "[border-radius:30px_24px_28px_26px/26px_30px_24px_28px] bg-revio-deep px-3 py-2.5 shadow-[0_12px_30px_rgba(26,16,48,0.3)]",
+        "[border-radius:30px_24px_28px_26px/26px_30px_24px_28px] bg-revio-deep px-2 pt-1.5 pb-2 shadow-[0_12px_30px_rgba(26,16,48,0.3)] sm:px-4",
         className,
       )}
     >
-      <ul className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
-        <li className="flex items-center justify-start gap-1">
-          <ul className="flex items-center gap-1">
-            {tab(items[0])}
-            {tab(items[1])}
-          </ul>
-        </li>
-        <li>
+      <ul
+        className="grid items-end gap-1 sm:gap-3"
+        style={{ gridTemplateColumns: `repeat(${items.length + 1}, minmax(0, 1fr))` }}
+      >
+        {items.slice(0, half).map(tab)}
+        <li className="flex justify-center">
           <Link
             href={reviseHref}
             aria-current={reviseActive ? "page" : undefined}
-            className="-mt-7 grid size-[60px] place-items-center [border-radius:55%_45%_52%_48%/48%_54%_46%_52%] bg-[image:var(--revio-cta-gradient)] shadow-[0_10px_22px_rgba(225,29,143,0.4)] outline-none focus-visible:ring-[3px] focus-visible:ring-white/70"
+            className="group flex min-h-12 flex-col items-center gap-0.5 rounded-2xl text-[11px] leading-tight font-semibold text-white outline-none focus-visible:ring-[3px] focus-visible:ring-white/70"
           >
-            <Zap className="size-[26px] text-white" strokeWidth={2.4} aria-hidden />
-            <span className="sr-only">Réviser</span>
+            <span
+              aria-hidden
+              className={cn(
+                "-mt-7 grid size-[58px] place-items-center [border-radius:55%_45%_52%_48%/48%_54%_46%_52%] bg-[image:var(--revio-cta-gradient)] shadow-[0_10px_22px_rgba(225,29,143,0.4)] transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0",
+                reviseActive && "ring-[3px] ring-white/80",
+              )}
+            >
+              <Zap className="size-[26px] text-white" strokeWidth={2.4} />
+            </span>
+            Réviser
           </Link>
         </li>
-        <li className="flex items-center justify-center">
-          <ul className="flex items-center">{tab(items[2])}</ul>
-        </li>
+        {items.slice(half).map(tab)}
       </ul>
     </nav>
   );

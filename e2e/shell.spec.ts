@@ -1,132 +1,47 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 
-// The "sidebar" layout (not the default): the white sidebar from 768 px, the bottom bar below.
-// Connected scenario: `npm run test:e2e:connected`.
+// One menu on every screen (D-72): the bottom bar, four tabs around the raised « Réviser » button, no sidebar and
+// no bar at the top. Connected scenario: `npm run test:e2e:connected`.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
-// The top bar is the default: these tests choose the sidebar (a device choice, saved on the account at first load).
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("revio-nav-layout", "sidebar"));
-});
+const SIZES = [
+  { name: "phone", width: 390, height: 844 },
+  { name: "tablet", width: 820, height: 1180 },
+  { name: "desktop", width: 1440, height: 900 },
+];
 
-test.describe("desktop sidebar", () => {
-  test("lists the three entries, marks the current one, and shows the real profile card", async ({
+const dock = (page: Page) => page.getByRole("navigation", { name: "Navigation principale" });
+
+for (const size of SIZES) {
+  test(`${size.name}: the bottom bar is the only menu, centred, its five targets evenly spaced`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    const username = await newAccount(page, "shell");
-    await page.goto("/social");
-    const nav = page.getByRole("navigation", { name: "Navigation principale" });
-    await expect(nav).toBeVisible();
-    await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Social"]);
-    await expect(nav.locator('a[aria-current="page"]')).toHaveText("Social");
-    // A sub-page belongs to its entry.
-    await page.goto("/social/classement");
-    await expect(nav.locator('a[aria-current="page"]')).toHaveText("Social");
-    await page.goto("/social");
-
-    // The profile card is the user's own: username and level 1 (a new account), with the XP bar.
-    const aside = page.getByRole("complementary");
-    await expect(aside.getByText(username)).toBeVisible();
-    await expect(aside.getByText("Niv. 1")).toBeVisible();
-    await expect(aside.getByRole("progressbar", { name: /Niveau 1/ })).toBeVisible();
-    // The profile has no entry of its own: the card leads to it.
-    await aside.getByRole("link", { name: /Mon profil/ }).click();
-    await expect(page).toHaveURL(/\/profil$/);
-    await page.goto("/social");
-
-    // Every control of the sidebar is at least 44 px high.
-    const small = await aside.locator("a, button").evaluateAll((els) =>
-      els
-        .map((e) => ({
-          name: (e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 30),
-          h: Math.round(e.getBoundingClientRect().height),
-        }))
-        .filter((x) => x.h < 43.5),
-    );
-    expect(small).toEqual([]);
-  });
-
-  test("the revise button leads to Focus and is marked as the current page there", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await newAccount(page, "shell");
-    await page.goto("/profil");
-    await page.getByRole("link", { name: "Réviser maintenant" }).click();
-    await expect(page).toHaveURL(/\/focus$/);
-    await expect(page.getByRole("link", { name: "Réviser maintenant" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    // Focus has no entry in the menu: the revise button is the one marked.
-    await expect(
-      page.getByRole("navigation", { name: "Navigation principale" }).locator('a[aria-current="page"]'),
-    ).toHaveCount(0);
-  });
-
-  test("Notes shows its sub-pages while it is the current entry, and marks the current one", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await newAccount(page, "shell");
-    await page.goto("/accueil");
-    const nav = page.getByRole("navigation", { name: "Navigation principale" });
-    await expect(nav.getByRole("link", { name: "Répartir mon temps" })).toHaveCount(0);
-
-    await page.goto("/notes/temps");
-    await expect(nav.getByRole("link")).toHaveText([
-      "Accueil",
-      "Notes",
-      "Mes notes",
-      "Simulateur & scénarios",
-      "Répartir mon temps",
-      "Importer · ajouter",
-      "Social",
-    ]);
-    await expect(nav.locator('a[aria-current="page"]')).toHaveText(["Notes", "Répartir mon temps"]);
-    await nav.getByRole("link", { name: "Simulateur & scénarios" }).click();
-    await expect(page).toHaveURL(/\/notes\/simulateur$/);
-    await expect(page.getByRole("heading", { name: "Simulateur" })).toBeVisible();
-  });
-
-  test("sign out and the theme switch are in the sidebar", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await newAccount(page, "shell");
-    await page.goto("/accueil");
-    const aside = page.getByRole("complementary");
-    await aside.getByRole("button", { name: /mode sombre/ }).click();
-    await expect(page.locator("html")).toHaveClass(/dark/);
-    await aside.getByRole("button", { name: "Se déconnecter" }).click();
-    await expect(page).toHaveURL(/\/(connexion|$)/);
-  });
-
-  test("the sidebar can be used with the keyboard", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await newAccount(page, "shell");
-    await page.goto("/accueil");
-    const link = page
-      .getByRole("navigation", { name: "Navigation principale" })
-      .getByRole("link", { name: "Notes", exact: true });
-    await link.focus();
-    await expect(link).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/notes$/);
-  });
-});
-
-test.describe("mobile dock", () => {
-  test("the bottom bar shows the four entries and the raised Réviser button, no sidebar, the right tab marked", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 800 });
+    await page.setViewportSize({ width: size.width, height: size.height });
     await newAccount(page, "dock");
     await page.goto("/social");
-    await expect(page.getByRole("complementary")).toBeHidden();
-    const dock = page.getByRole("navigation", { name: "Navigation principale" });
-    await expect(dock).toBeVisible();
-    await expect(dock.getByRole("link")).toHaveText(["Accueil", "Notes", "Réviser", "Social"]);
-    await expect(dock.locator('a[aria-current="page"]')).toHaveText("Social");
-    const small = await dock
+    await expect(dock(page)).toHaveCount(1);
+    await expect(page.getByRole("complementary")).toHaveCount(0);
+    const nav = dock(page);
+    await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Réviser", "Social", "Forêt"]);
+    await expect(nav.locator('a[aria-current="page"]')).toHaveText("Social");
+
+    const box = (await nav.boundingBox())!;
+    // At the bottom, floating, centred, never wider than 560 px.
+    expect(box.y + box.height).toBeLessThanOrEqual(size.height - 12);
+    expect(box.y + box.height).toBeGreaterThan(size.height - 120);
+    expect(box.width).toBeLessThanOrEqual(560);
+    expect(Math.abs(box.x + box.width / 2 - size.width / 2)).toBeLessThanOrEqual(2);
+    // The five targets are spread evenly: the gaps between their centres differ by 2 px at most.
+    const centres = await nav
+      .locator(":scope > ul > li")
+      .evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect().x + e.getBoundingClientRect().width / 2),
+      );
+    const gaps = centres.slice(1).map((c, i) => c - centres[i]!);
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(2);
+    // Every target is at least 44 px high, and the Réviser blob goes up above the bar.
+    const small = await nav
       .locator("a")
       .evaluateAll((els) =>
         els
@@ -134,45 +49,90 @@ test.describe("mobile dock", () => {
           .filter((x) => x.h < 43.5),
       );
     expect(small).toEqual([]);
+    const bolt = (await nav.getByRole("link", { name: "Réviser" }).locator("span").first().boundingBox())!;
+    expect(bolt.y).toBeLessThan(box.y);
+    expect(bolt.width).toBeGreaterThanOrEqual(56);
+    // No horizontal scroll.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBe(0);
   });
+}
 
-  test("a tab navigates, Réviser opens Focus and is marked there", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 800 });
-    await newAccount(page, "dock");
-    await page.goto("/accueil");
-    const dock = page.getByRole("navigation", { name: "Navigation principale" });
-    await dock.getByRole("link", { name: "Notes" }).click();
-    await expect(page).toHaveURL(/\/notes$/);
-    await dock.getByRole("link", { name: "Réviser" }).click();
-    await expect(page).toHaveURL(/\/focus$/);
-    await expect(
-      page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Réviser" }),
-    ).toHaveAttribute("aria-current", "page");
-  });
+test("a tab navigates, Réviser opens Focus and the forest has its own tab", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await newAccount(page, "dock");
+  await page.goto("/accueil");
+  await dock(page).getByRole("link", { name: "Notes" }).click();
+  await expect(page).toHaveURL(/\/notes$/);
+  // A sub-page belongs to its tab.
+  await page.goto("/notes/temps");
+  await expect(dock(page).locator('a[aria-current="page"]')).toHaveText("Notes");
+  await dock(page).getByRole("link", { name: "Réviser" }).click();
+  await expect(page).toHaveURL(/\/focus$/);
+  await expect(dock(page).getByRole("link", { name: "Réviser" })).toHaveAttribute("aria-current", "page");
+  await dock(page).getByRole("link", { name: "Forêt" }).click();
+  await expect(page).toHaveURL(/\/profil\/foret$/);
+  await expect(dock(page).locator('a[aria-current="page"]')).toHaveText("Forêt");
+});
 
-  test("the header avatar leads to the profile, which has no tab", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 800 });
-    await newAccount(page, "dock");
-    await page.goto("/accueil");
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: /Mon profil/ })
-      .click();
-    await expect(page).toHaveURL(/\/profil$/);
-  });
+test("the header holds the avatar (profile), the theme and sign out", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await newAccount(page, "dock");
+  await page.goto("/accueil");
+  const header = page.getByRole("banner");
+  await header.getByRole("link", { name: /Mon profil/ }).click();
+  await expect(page).toHaveURL(/\/profil$/);
+  // The profile has no tab: none is marked.
+  await expect(dock(page).locator('a[aria-current="page"]')).toHaveCount(0);
+  // Nothing left to choose about the menu.
+  await expect(page.getByRole("group", { name: "Disposition du menu" })).toHaveCount(0);
+  await header.getByRole("button", { name: /mode sombre/ }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await header.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(page).toHaveURL(/\/(connexion|$)/);
+});
 
-  test("the dock never hides the end of a page", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 800 });
+test("the bar can be used with the keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await newAccount(page, "dock");
+  await page.goto("/accueil");
+  const link = dock(page).getByRole("link", { name: "Notes", exact: true });
+  await link.focus();
+  await expect(link).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/notes$/);
+});
+
+for (const size of [SIZES[0]!, SIZES[2]!]) {
+  test(`${size.name}: the bar never hides the end of a page`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
     await newAccount(page, "dock");
     await page.goto("/profil");
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const dockTop = await page
-      .getByRole("navigation", { name: "Navigation principale" })
-      .evaluate((n) => n.getBoundingClientRect().top);
+    const dockTop = await dock(page).evaluate((n) => n.getBoundingClientRect().top);
     const lastBottom = await page
       .locator("main > *")
       .last()
       .evaluate((n) => n.getBoundingClientRect().bottom);
     expect(lastBottom).toBeLessThanOrEqual(dockTop + 1);
   });
+}
+
+test("a friend request shows on the Social tab as a badge", async ({ browser }) => {
+  const a = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  const b = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  await newAccount(a, "bga");
+  const bob = await newAccount(b, "bgb");
+
+  await a.goto("/social");
+  await a.getByLabel("Pseudo de ton ami").fill(bob);
+  await a.getByRole("button", { name: "Rechercher" }).click();
+  await a.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(a.getByRole("button", { name: "Ajouter", exact: true })).toHaveCount(0);
+
+  await b.goto("/accueil");
+  const social = dock(b).getByRole("link", { name: /Social/ });
+  await expect(social).toContainText("1");
+  await expect(social).toContainText("nouveau");
 });
