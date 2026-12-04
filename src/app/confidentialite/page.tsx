@@ -24,7 +24,9 @@ export default function PrivacyPage() {
 
       <LegalSection title="Qui est responsable de tes données">
         <p>
-          {shown(PUBLISHER.name)}, {shown(PUBLISHER.address)}. Contact : {shown(PUBLISHER.contactEmail)}.
+          {shown(PUBLISHER.name)}
+          {PUBLISHER.nonProfessional ? ", éditeur non professionnel" : `, ${shown(PUBLISHER.address)}`}.
+          Contact : {shown(PUBLISHER.contactEmail)}.
         </p>
       </LegalSection>
 
