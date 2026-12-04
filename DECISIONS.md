@@ -670,3 +670,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Sous le bouton** : le principe de la forêt, puis « Ma forêt » (niveau, XP, arbres, série, temps, séances, clairière).
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
+
+### D-81 — Simulateur et scénarios plus lisibles, comparaison A/B (accord des deux fondateurs, 04/12/2026)
+
+- **Couleurs** : chaque matière garde sa couleur (sinon une couleur de la palette selon sa place), chaque scénario enregistré une couleur de la palette (carte, point sur la piste). La comparaison utilise violet pour A et rose pour B. Décoratif : chaque valeur reste écrite.
+- **Sections** : Simulateur, « Quelle note me faut-il ? », Scénarios, puis « Comparer deux scénarios ».
+- **Résultats animés** : chaque moyenne recalculée apparaît avec un léger zoom et l'écart avec aujourd'hui (+/−) ; les nouvelles cartes et les points de la piste glissent en place. Tout est coupé avec le mouvement réduit.
+- **A/B** : deux listes (« Aujourd'hui » ou un scénario enregistré), moyenne générale et mention de chaque côté, le meilleur des deux signalé, l'écart en points, puis un tableau matière par matière (A, B, écart). Calcul pur `compareScenarios` dans `src/modules/academic/domain/scenario-compare.ts` (tests Vitest) ; les calculs existants (`projectScenario`, `projectAverage`) ne changent pas.
+- Indicatif, convention Revio. Aucune donnée nouvelle ; module `academic` (Stan) touché.

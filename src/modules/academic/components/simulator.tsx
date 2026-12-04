@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Award } from "lucide-react";
+import { Award, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { projectAverage } from "../domain/simulator";
 import type { Subject } from "../domain/types";
 import { overallAverage, weightedAverage } from "../domain/weighted-average";
 import type { ScenarioInput } from "../schemas";
+import { ResultPop } from "./result-pop";
+import { softBg, subjectTint } from "./tints";
 
 /**
  * « Et si j'avais… ? » as in the design: pick a subject, slide the grade of the next test, and read the new averages
@@ -37,6 +39,8 @@ export function Simulator({
   );
   const [pending, start] = useTransition();
   const subject = subjects.find((s) => s.id === subjectId);
+  const subjectIndex = subjects.findIndex((s) => s.id === subjectId);
+  const tint = subjectIndex >= 0 ? subjectTint(subjects[subjectIndex]!, subjectIndex) : "#7b2ff7";
 
   const figures = useMemo(() => {
     const inputs = subjects.map((s) => ({ id: s.id, coefficient: s.coefficient, grades: s.grades }));
@@ -57,19 +61,28 @@ export function Simulator({
       aria-labelledby="sim-titre"
       className="flex min-w-0 flex-col gap-4 [border-radius:44px_34px_48px_38px/38px_46px_34px_44px] border bg-card p-6 shadow-[0_18px_44px_rgba(123,47,247,0.07)]"
     >
-      <div>
-        <h2 id="sim-titre" className="font-heading text-[22px] font-bold">
-          Simulateur
-        </h2>
-        <p className="text-sm text-revio-text-readable">Et si j&apos;avais… au prochain contrôle ?</p>
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden
+          className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7b2ff7,#2563eb)] text-white"
+        >
+          <SlidersHorizontal className="size-5" />
+        </span>
+        <div>
+          <h2 id="sim-titre" className="font-heading text-[22px] font-bold">
+            Simulateur
+          </h2>
+          <p className="text-sm text-revio-text-readable">Et si j&apos;avais… au prochain contrôle ?</p>
+        </div>
       </div>
 
       <fieldset className="min-w-0">
         <legend className="mb-2 text-sm font-semibold">Matière du prochain contrôle</legend>
         {/* A tidy grid of equal tiles (name, average), the same on every screen, instead of chips that wrap raggedly. */}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {subjects.map((s) => {
+          {subjects.map((s, i) => {
             const avg = weightedAverage(s.grades);
+            const tint = subjectTint(s, i);
             return (
               <label key={s.id} className="relative block cursor-pointer">
                 <input
@@ -80,7 +93,12 @@ export function Simulator({
                   onChange={() => setSubjectId(s.id)}
                   className="peer sr-only"
                 />
-                <span className="flex min-h-14 flex-col justify-center gap-0.5 rounded-2xl border-[1.5px] border-revio-lilac-line bg-card px-3 py-2 text-left transition-colors peer-checked:border-transparent peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
+                <span className="flex min-h-14 flex-col justify-center gap-0.5 rounded-2xl border-[1.5px] border-revio-lilac-line bg-card px-3 py-2 text-left transition-[background-color,border-color,translate] duration-200 peer-checked:-translate-y-0.5 peer-checked:border-transparent peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:peer-checked:translate-y-0">
+                  <span
+                    aria-hidden
+                    className="mb-0.5 h-1.5 w-8 rounded-full"
+                    style={{ backgroundColor: tint }}
+                  />
                   <span className="line-clamp-2 font-heading text-sm leading-tight font-bold">{s.name}</span>
                   <span className="text-xs tabular-nums opacity-80">
                     {avg === null ? "pas de note" : `moy. ${formatAverage1(avg)}`} · coef.{" "}
@@ -96,7 +114,8 @@ export function Simulator({
       <div className="grid items-center gap-5 sm:grid-cols-[auto_1fr]">
         <div
           aria-hidden
-          className="grid size-[150px] place-items-center justify-self-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-revio-lilac"
+          className="grid size-[150px] place-items-center justify-self-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] transition-colors duration-300"
+          style={{ backgroundColor: softBg(tint) }}
         >
           <span className="font-heading text-[64px] leading-none font-bold tabular-nums">
             {shown}
@@ -131,18 +150,14 @@ export function Simulator({
           <span className="text-[13px] text-revio-text-readable">
             Moyenne de {subject?.name ?? "la matière"}
           </span>
-          <strong className="font-heading text-[28px] leading-tight font-bold tabular-nums">
-            {figures.subjectAfter === null ? "—" : formatAverage1(figures.subjectAfter)}
-          </strong>
+          <ResultPop value={figures.subjectAfter} before={figures.subjectNow} className="text-[28px]" />
           <span className="text-xs text-revio-text-readable">
             aujourd&apos;hui {figures.subjectNow === null ? "—" : formatAverage1(figures.subjectNow)}
           </span>
         </div>
         <div className="flex flex-col gap-0.5 [border-radius:18px_24px_20px_22px/22px_18px_24px_20px] bg-revio-deep px-4 py-3.5 text-white">
           <span className="text-[13px] text-revio-deep-text">Moyenne générale</span>
-          <strong className="font-heading text-[28px] leading-tight font-bold tabular-nums">
-            {figures.overallAfter === null ? "—" : formatAverage1(figures.overallAfter)}
-          </strong>
+          <ResultPop value={figures.overallAfter} before={figures.overallNow} className="text-[28px]" />
           <span className="text-xs text-revio-deep-text">
             aujourd&apos;hui {figures.overallNow === null ? "—" : formatAverage1(figures.overallNow)}
           </span>
