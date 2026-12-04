@@ -745,7 +745,22 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Au doigt ou à la souris, choisir passe à la suite ; au clavier, les flèches choisissent seulement et « Continuer » passe à la suite (pas de saut involontaire).
 - La carte récapitulative et « Ajouter l'examen » restent en bas, actifs dès qu'un type et un jour sont choisis (matière et heure facultatives). Même action serveur `addExam` qu'avant ; rien ne change en base. Module `academic` (Stan) touché.
 
-### D-82 — Modifier l'XP d'un compte depuis la console (demandée par Stan le 04/12/2026)
+### D-82 — Simulateur et scénarios plus lisibles, comparaison A/B (accord des deux fondateurs, 04/12/2026)
+
+- **Couleurs** : chaque matière garde sa couleur (sinon une couleur de la palette selon sa place), chaque scénario enregistré une couleur de la palette (carte, point sur la piste). La comparaison utilise violet pour A et rose pour B. Décoratif : chaque valeur reste écrite.
+- **Sections** : Simulateur, « Quelle note me faut-il ? », Scénarios, puis « Comparer deux scénarios ».
+- **Résultats animés** : chaque moyenne recalculée apparaît avec un léger zoom et l'écart avec aujourd'hui (+/−) ; les nouvelles cartes et les points de la piste glissent en place. Tout est coupé avec le mouvement réduit.
+- **A/B** : deux listes (« Aujourd'hui » ou un scénario enregistré), moyenne générale et mention de chaque côté, le meilleur des deux signalé, l'écart en points, puis un tableau matière par matière (A, B, écart). Calcul pur `compareScenarios` dans `src/modules/academic/domain/scenario-compare.ts` (tests Vitest) ; les calculs existants (`projectScenario`, `projectAverage`) ne changent pas.
+- Indicatif, convention Revio. Aucune donnée nouvelle ; module `academic` (Stan) touché.
+
+### D-83 — Groupes : « Mes groupes » / « Créer un groupe » plus vivants (accord des deux fondateurs, 04/12/2026)
+
+- Deux grands choix en haut de l'onglet Groupes : « Mes groupes (n) » et « Créer un groupe » (ouvert d'office quand on n'a encore aucun groupe ; après une création, on revient sur « Mes groupes »).
+- Cartes : entrée en cascade, légère élévation au survol, avatars colorés (une couleur par membre, la même que son segment de barre), barre commune qui se remplit à l'apparition, pourcentage de l'objectif et liste des membres avec leurs minutes.
+- Liste vide illustrée (dessin en code) avec « Créer mon premier groupe ». Formulaire : idées de nom, objectif en pastilles (5, 10, 15, 20 h) ou nombre libre, aperçu en direct.
+- Ce que le serveur ne sait pas encore faire (photo/emoji du groupe, discussion, défis entre groupes) est affiché avec `<NotImplemented />`. Aucun changement de modèle de données ni d'action serveur. Tout mouvement s'arrête avec le mouvement réduit.
+
+### D-84 — Modifier l'XP d'un compte depuis la console (demandée par Stan le 04/12/2026)
 
 - Sur la fiche `/admin/utilisateurs/<id>` : ajouter / retirer de l'XP, ou fixer le total, avec un motif facultatif.
 - Seule voie : `admin_adjust_xp()` (security definer, admins uniquement). Elle ajoute une ligne `adjustment` au journal

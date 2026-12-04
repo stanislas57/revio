@@ -485,6 +485,33 @@ input:where([type="file"]) {
 }
 
 /*
+ * Groupes (D-83): the shared bar fills in when the card appears; the figures of the empty state bob gently. Both stop
+ * with reduced motion (system or « Réduire les animations »).
+ */
+@keyframes group-grow {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes groups-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .group-fill {
+    animation: group-grow 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+  html:not([data-motion="reduce"]) .groups-bob {
+    animation: groups-bob 2.4s ease-in-out infinite;
+  }
+}
+
+/*
  * DUEL « battle » (D-54): the two fighters slide in and meet, the « VS » pops, sparks flash, the winner bobs. Everything is
  * inside « no-preference » and « not data-motion=reduce »: with `prefers-reduced-motion` or the « Réduire les animations »
  * setting the screen is simply static (the elements are all there, nothing moves).

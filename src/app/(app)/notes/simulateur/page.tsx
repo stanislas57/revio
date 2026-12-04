@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BackToNotes } from "@/modules/academic/components/back-to-notes";
 import { ConventionNote } from "@/modules/academic/components/convention-note";
 import { RequiredGrade } from "@/modules/academic/components/required-grade";
+import { ScenarioCompare } from "@/modules/academic/components/scenario-compare";
 import { ScenariosWorkspace } from "@/modules/academic/components/scenarios-workspace";
 import { Simulator } from "@/modules/academic/components/simulator";
 import { formatAverage1 } from "@/modules/academic/domain/format";
@@ -76,6 +77,7 @@ export default async function SimulatorPage({
               overallTarget={snapshot.targetAverage}
             />
           </div>
+          <ScenarioCompare subjects={subjects} saved={scenarios} />
         </>
       )}
       <ConventionNote />

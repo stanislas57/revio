@@ -1,4 +1,4 @@
--- Founders' console: correcting a member's XP (D-82).
+-- Founders' console: correcting a member's XP (D-84).
 -- * `admin_adjust_xp()` is the only way: security definer, refuses every non-admin. It appends an 'adjustment' line to
 --   the XP ledger (nothing is edited or deleted) and recomputes user_stats.total_xp from the ledger.
 -- * Every correction is logged in `admin_xp_adjustments` (who, whom, how much, why). The table has no grant: it is

@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Plus, Users } from "lucide-react";
 import { toast } from "sonner";
 import type { ActionResult, PublicUser } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { NotImplemented } from "@/components/states/not-implemented";
+import { cn } from "@/lib/utils";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import type { StudyGroup } from "../contracts";
 import { GROUP_NAME_MAX, GROUP_SIZE_MAX } from "../domain/groups";
@@ -35,7 +38,7 @@ function useRun() {
 function Invitation({ group }: { group: StudyGroup }) {
   const { pending, run } = useRun();
   return (
-    <li className="space-y-2 rounded-3xl border bg-card p-4">
+    <li className="animate-in space-y-2 rounded-3xl border-[1.5px] border-revio-social/40 bg-card p-4 duration-500 fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
       <p className="text-sm">
         {group.invitedBy ? userLabel(group.invitedBy) : "Quelqu'un"} t&apos;invite dans{" "}
         <strong>{group.name}</strong>. Les membres verront ton pseudo et tes minutes publiées dans la semaine.
@@ -179,26 +182,60 @@ function Manage({ group, friends }: { group: StudyGroup; friends: PublicUser[] }
   );
 }
 
-function CreateGroupForm() {
+const NAME_IDEAS = ["Prépa bac", "Révisions maths", "Team langues", "Brevet 2027"] as const;
+const GOALS = [5, 10, 15, 20] as const;
+
+/** The empty state: three little friends around a growing tree, drawn in code (decorative). */
+function GroupsIllustration() {
+  return (
+    <svg viewBox="0 0 220 120" aria-hidden className="mx-auto h-28 w-auto">
+      <ellipse cx="110" cy="104" rx="96" ry="12" fill="var(--revio-lilac)" />
+      <rect x="106" y="58" width="8" height="40" rx="3" fill="#8a5a3b" />
+      <circle cx="110" cy="48" r="26" fill="#3fae5a" />
+      <circle cx="96" cy="40" r="14" fill="#5cc46f" />
+      <circle cx="124" cy="38" r="12" fill="#5cc46f" />
+      <g className="groups-bob">
+        <circle cx="44" cy="66" r="13" fill="#7b2ff7" />
+        <rect x="31" y="80" width="26" height="22" rx="11" fill="#7b2ff7" />
+      </g>
+      <g className="groups-bob [animation-delay:-0.6s]">
+        <circle cx="176" cy="64" r="13" fill="#e0457b" />
+        <rect x="163" y="78" width="26" height="24" rx="11" fill="#e0457b" />
+      </g>
+      <g className="groups-bob [animation-delay:-1.2s]">
+        <circle cx="150" cy="86" r="10" fill="#2563eb" />
+        <rect x="140" y="96" width="20" height="10" rx="5" fill="#2563eb" />
+      </g>
+      <path d="M70 30l3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#f5c542" />
+      <path d="M160 20l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill="#f5c542" />
+    </svg>
+  );
+}
+
+function CreateGroupForm({ onCreated }: { onCreated: () => void }) {
   const { pending, run } = useRun();
   const [name, setName] = useState("");
   const [goal, setGoal] = useState("10");
+  const custom = !GOALS.some((g) => String(g) === goal);
   return (
     <form
       aria-labelledby="create-group-title"
-      className="space-y-3 rounded-3xl border bg-card p-4"
+      className="space-y-4 [border-radius:34px_26px_36px_28px/28px_34px_26px_36px] border-[1.5px] border-revio-lilac-line bg-card p-5"
       onSubmit={(e) => {
         e.preventDefault();
         run(
           () => createGroup({ name, goalHours: goal.trim() === "" ? Number.NaN : Number(goal) }),
-          () => setName(""),
+          () => {
+            setName("");
+            onCreated();
+          },
         );
       }}
     >
       <h2 id="create-group-title" className="font-heading text-lg font-bold">
         Créer un groupe
       </h2>
-      <div className="space-y-1">
+      <div className="space-y-2">
         <Label htmlFor="group-name">Nom du groupe</Label>
         <Input
           id="group-name"
@@ -208,20 +245,67 @@ function CreateGroupForm() {
           placeholder="Ex. Prépa bac SES"
           className="min-h-11"
         />
+        <div role="group" aria-label="Idées de nom" className="flex flex-wrap gap-2">
+          {NAME_IDEAS.map((idea) => (
+            <button
+              key={idea}
+              type="button"
+              onClick={() => setName(idea)}
+              className="min-h-11 rounded-full border-[1.5px] border-dashed border-primary px-3.5 text-sm font-semibold text-brand-text transition-[translate,background-color] duration-200 outline-none hover:-translate-y-0.5 hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            >
+              {idea}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="space-y-1">
-        <Label htmlFor="group-goal">Objectif commun par semaine (heures)</Label>
-        <Input
-          id="group-goal"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={100}
-          value={goal}
-          onChange={(e) => setGoal(e.target.value)}
-          className="min-h-11 w-32"
-        />
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">Objectif commun par semaine</legend>
+        <div className="flex flex-wrap items-center gap-2">
+          {GOALS.map((g) => (
+            <label key={g} className="relative">
+              <input
+                type="radio"
+                name="group-goal-choice"
+                className="peer sr-only"
+                checked={goal === String(g)}
+                onChange={() => setGoal(String(g))}
+              />
+              <span className="flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] border-revio-lilac-line bg-card px-4 font-heading text-sm font-bold transition-colors peer-checked:border-transparent peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
+                {g} h
+              </span>
+            </label>
+          ))}
+          <Label htmlFor="group-goal" className="sr-only">
+            Objectif commun par semaine (heures)
+          </Label>
+          <Input
+            id="group-goal"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={100}
+            value={goal}
+            onChange={(e) => setGoal(e.target.value)}
+            aria-describedby="group-goal-hint"
+            className={cn("min-h-11 w-24", custom && "border-primary")}
+          />
+          <span id="group-goal-hint" className="text-sm text-revio-text-readable">
+            heures
+          </span>
+        </div>
+      </fieldset>
+
+      {/* A live preview of the card the group will have. */}
+      <div
+        aria-hidden
+        className="flex items-center justify-between gap-3 [border-radius:22px_18px_24px_20px] bg-brand-soft px-4 py-3"
+      >
+        <span className="min-w-0 truncate font-heading font-bold">{name.trim() || "Ton groupe"}</span>
+        <span className="shrink-0 text-sm text-revio-text-readable tabular-nums">
+          0 min / {goal.trim() === "" ? "?" : goal} h
+        </span>
       </div>
+
       <Button type="submit" className="min-h-11" disabled={pending || name.trim().length < 3}>
         Créer le groupe
       </Button>
@@ -229,36 +313,85 @@ function CreateGroupForm() {
   );
 }
 
-/** The « Groupes » tab: invitations, my groups and their members, and the form to create one. */
+/**
+ * The « Groupes » tab (D-83): « Mes groupes » and « Créer un groupe » side by side as two big choices; the cards come
+ * in one after the other, an illustration greets an empty list. What groups cannot do yet is marked as such.
+ */
 export function GroupsPanel({ groups, friends }: { groups: StudyGroup[]; friends: PublicUser[] }) {
   const invitations = groups.filter((g) => g.status === "invited");
   const mine = groups.filter((g) => g.status === "member");
+  const [view, setView] = useState<"mine" | "create">(
+    mine.length > 0 || invitations.length > 0 ? "mine" : "create",
+  );
+  const choices = [
+    { key: "mine" as const, label: `Mes groupes (${mine.length})`, icon: Users },
+    { key: "create" as const, label: "Créer un groupe", icon: Plus },
+  ];
   return (
     <div className="mx-auto max-w-xl space-y-5">
-      {invitations.length > 0 && (
-        <section aria-labelledby="group-invites-title" className="space-y-2">
-          <h2 id="group-invites-title" className="font-heading text-xl font-bold">
-            Invitations ({invitations.length})
-          </h2>
-          <ul className="space-y-2">
-            {invitations.map((g) => (
-              <Invitation key={g.id} group={g} />
-            ))}
-          </ul>
-        </section>
+      <div role="group" aria-label="Groupes" className="grid grid-cols-2 gap-2.5">
+        {choices.map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={view === key}
+            onClick={() => setView(key)}
+            className={cn(
+              "flex min-h-14 items-center justify-center gap-2 [border-radius:22px_16px_20px_18px/18px_22px_16px_20px] border-[1.5px] px-3 font-heading text-sm font-bold transition-[translate,background-color,color,box-shadow] duration-200 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.98] motion-reduce:transition-none sm:text-base",
+              view === key
+                ? "border-transparent bg-[linear-gradient(135deg,#7b2ff7,#2563eb)] text-white shadow-[0_10px_24px_rgba(37,99,235,0.25)]"
+                : "border-revio-lilac-line bg-card hover:-translate-y-0.5",
+            )}
+          >
+            <Icon aria-hidden className="size-5" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === "mine" ? (
+        <div className="space-y-4">
+          {invitations.length > 0 && (
+            <section aria-labelledby="group-invites-title" className="space-y-2">
+              <h2 id="group-invites-title" className="font-heading text-xl font-bold">
+                Invitations ({invitations.length})
+              </h2>
+              <ul className="space-y-2">
+                {invitations.map((g) => (
+                  <Invitation key={g.id} group={g} />
+                ))}
+              </ul>
+            </section>
+          )}
+          {mine.map((g, i) => (
+            <GroupCard
+              key={g.id}
+              group={g}
+              className="animate-in duration-500 fill-mode-both fade-in slide-in-from-bottom-3 motion-reduce:animate-none"
+              style={{ animationDelay: `${i * 90}ms` }}
+            >
+              <Manage group={g} friends={friends} />
+            </GroupCard>
+          ))}
+          {mine.length === 0 && invitations.length === 0 && (
+            <div className="space-y-3 [border-radius:34px_26px_36px_28px/28px_34px_26px_36px] border-[1.5px] border-dashed border-revio-lilac-line p-6 text-center">
+              <GroupsIllustration />
+              <p className="font-heading text-lg font-bold">Pas encore de groupe</p>
+              <p className="text-sm text-revio-text-readable">
+                Crée-en un et invite tes amis : vos séances publiées dans la semaine s&apos;additionnent.
+              </p>
+              <Button type="button" className="min-h-11" onClick={() => setView("create")}>
+                <Plus aria-hidden /> Créer mon premier groupe
+              </Button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="animate-in space-y-4 duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
+          <CreateGroupForm onCreated={() => setView("mine")} />
+          <NotImplemented feature="Photo ou emoji du groupe, discussion de groupe et défis entre groupes : pas encore construits côté serveur." />
+        </div>
       )}
-      {mine.map((g) => (
-        <GroupCard key={g.id} group={g}>
-          <Manage group={g} friends={friends} />
-        </GroupCard>
-      ))}
-      {mine.length === 0 && invitations.length === 0 && (
-        <p className="text-center text-sm text-revio-text-readable">
-          Pas encore de groupe. Crée-en un et invite tes amis : vos séances publiées dans la semaine
-          s&apos;additionnent.
-        </p>
-      )}
-      <CreateGroupForm />
       <p className="text-xs text-revio-text-readable">
         Seules les séances publiées dans le fil comptent. Jamais une note ni une séance privée. Au plus{" "}
         {GROUP_SIZE_MAX} personnes par groupe et 5 groupes par personne.
