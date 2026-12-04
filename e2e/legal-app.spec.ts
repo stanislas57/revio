@@ -21,6 +21,12 @@ test("the app pages end with the legal links, above the bottom bar on a phone", 
     await last.click({ trial: true });
   }
 
-  await page.getByRole("link", { name: "Politique de confidentialité" }).click();
+  // The same three pages are listed in the settings of the profile.
+  await page.goto("/profil#informations-legales");
+  const settings = page.locator("#informations-legales");
+  for (const name of ["Politique de confidentialité", "Conditions d'utilisation", "Mentions légales"]) {
+    await expect(settings.getByRole("link", { name })).toBeVisible();
+  }
+  await settings.getByRole("link", { name: "Politique de confidentialité" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Politique de confidentialité" })).toBeVisible();
 });
