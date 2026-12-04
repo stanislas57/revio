@@ -1,5 +1,5 @@
 /**
- * A/B comparison of two scenarios (D-81) — indicative only, Revio convention (weighted averages, see
+ * A/B comparison of two scenarios (D-82) — indicative only, Revio convention (weighted averages, see
  * weighted-average.ts). Each side is a list of hypothetical grades added to the real ones; an empty list is « today ».
  * Pure: the page only displays what this returns.
  */

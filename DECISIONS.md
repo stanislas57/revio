@@ -671,7 +671,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
 
-### D-81 — Simulateur et scénarios plus lisibles, comparaison A/B (accord des deux fondateurs, 04/12/2026)
+### D-82 — Simulateur et scénarios plus lisibles, comparaison A/B (accord des deux fondateurs, 04/12/2026)
 
 - **Couleurs** : chaque matière garde sa couleur (sinon une couleur de la palette selon sa place), chaque scénario enregistré une couleur de la palette (carte, point sur la piste). La comparaison utilise violet pour A et rose pour B. Décoratif : chaque valeur reste écrite.
 - **Sections** : Simulateur, « Quelle note me faut-il ? », Scénarios, puis « Comparer deux scénarios ».

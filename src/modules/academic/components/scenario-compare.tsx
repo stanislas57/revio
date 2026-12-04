@@ -35,7 +35,7 @@ function Bar({ value, color }: { value: number | null; color: string }) {
 }
 
 /**
- * « Comparer deux scénarios » (D-81): A in violet, B in pink, side by side — the overall average each gives, the mention,
+ * « Comparer deux scénarios » (D-82): A in violet, B in pink, side by side — the overall average each gives, the mention,
  * the gap, then subject by subject. « Aujourd'hui » (no added grade) can be either side. Computed by `compareScenarios`
  * (domain, tested); indicative, Revio convention.
  */

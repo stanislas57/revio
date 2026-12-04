@@ -1,5 +1,5 @@
 /**
- * Colours of the simulator and scenarios (D-81): each subject keeps its own colour (or one of the palette, by its place),
+ * Colours of the simulator and scenarios (D-82): each subject keeps its own colour (or one of the palette, by its place),
  * each scenario one of the palette, and the A/B comparison uses violet (A) and pink (B). Decorative only: every value
  * is also written.
  */

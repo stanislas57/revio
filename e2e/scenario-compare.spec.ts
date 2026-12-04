@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject, openSubject } from "./support/notes";
 
-// « Comparer deux scénarios » (D-81): A and B side by side, the gap, then subject by subject.
+// « Comparer deux scénarios » (D-82): A and B side by side, the gap, then subject by subject.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 test("a saved scenario is compared with today, then with another one", async ({ page }) => {
