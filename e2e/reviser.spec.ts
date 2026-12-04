@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { chooseFreeTimer } from "./support/focus";
 import { newAccount } from "./support/new-account";
 
-// « Réviser » allégé (D-78): one heading, the durations, « Options » with « Avec un ami » only; the level card with its
+// « Réviser » allégé (D-79): one heading, the durations, « Options » with « Avec un ami » only; the level card with its
 // figures; the session tree with its four stages.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 

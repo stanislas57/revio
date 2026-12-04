@@ -4,7 +4,7 @@ import type { LevelProgress } from "../contracts";
 const nf = new Intl.NumberFormat("fr-FR");
 
 /**
- * Current level, total XP and progress to the next level. The bar goes from violet to blue (the home band, D-74),
+ * Current level, total XP and progress to the next level. The bar goes from violet to blue (the home band, D-75),
  * fills in when it appears and a soft light runs along it; both stop with reduced motion. The figures say where the
  * user is in the level: XP earned in it, XP still needed and the next level.
  */
