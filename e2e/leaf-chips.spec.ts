@@ -26,6 +26,8 @@ test("exam kinds and subjects are leaf chips; the chosen one is filled, with whi
   expect(before.bg).toContain("linear-gradient");
   expect(before.color).not.toBe("rgb(255, 255, 255)");
   await ds.click();
+  // A tap moves on to the next question (D-81): back to the first one, DS is the filled leaf.
+  await form.getByRole("button", { name: "Quel examen ? DS. Modifier" }).click();
   await expect.poll(async () => (await look()).color).toBe("rgb(255, 255, 255)");
   // The subject kind tag in « Matières et notes » is a small leaf too.
   await page.goto("/notes/matieres");

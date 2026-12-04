@@ -737,3 +737,10 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Le ciel de la scène ne dépend plus du thème clair/sombre mais de l'heure locale de l'appareil : aube 6 h–8 h, jour 8 h–19 h, crépuscule 19 h–21 h, nuit 21 h–6 h (convention Revio, `src/modules/forest/domain/sky.ts`, testée). Étoiles au crépuscule et la nuit ; lune et lucioles la nuit. Vérifié chaque minute.
 - Avant que la page connaisse l'heure (premier rendu serveur), le thème décide comme avant (clair = jour, sombre = nuit).
 - Lecture seule : aucune donnée, aucun effet sur l'XP ou les arbres. Le mouvement s'arrête toujours avec le mouvement réduit.
+
+### D-81 — « Ajouter un examen » pas à pas (accord des deux fondateurs, 04/12/2026)
+
+- Une question à la fois : « Quel examen ? » → « Quelle matière ? » → « Quel jour ? » → « Quelle heure ? ». Chaque question apparaît quand la précédente a une réponse (glissement court, coupé avec le mouvement réduit) ; le focus passe à la nouvelle question.
+- Retour possible : bouton « Retour » et réponses déjà données affichées en petits boutons pour revenir à n'importe quelle question, sans perdre les autres réponses.
+- Au doigt ou à la souris, choisir passe à la suite ; au clavier, les flèches choisissent seulement et « Continuer » passe à la suite (pas de saut involontaire).
+- La carte récapitulative et « Ajouter l'examen » restent en bas, actifs dès qu'un type et un jour sont choisis (matière et heure facultatives). Même action serveur `addExam` qu'avant ; rien ne change en base. Module `academic` (Stan) touché.
