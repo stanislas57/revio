@@ -64,3 +64,33 @@ test("the account directory is hidden from users and shown to admins", async ({ 
   await expect(row).toContainText("Admin");
   await expect(page.getByText(/mots de passe ne sont jamais visibles/)).toBeVisible();
 });
+
+test("the admin console counts page views and lists users with their level", async ({ page }) => {
+  const member = await newAccount(page, "vue");
+  // The member opens a few pages: each one is recorded by the tracker.
+  await page.goto("/notes");
+  await page.goto("/focus");
+
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vue d'ensemble" })).toHaveCount(0);
+
+  const res = await fetch(`${FAKE_URL}/__test/make-admin`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ username: member }),
+  });
+  expect(res.ok).toBe(true);
+
+  await page.goto("/admin/audience?jours=7");
+  await expect(page.getByRole("heading", { name: "Audience" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "/notes", exact: true })).toHaveCount(1);
+
+  await page.goto("/admin/utilisateurs");
+  await page.getByLabel("Rechercher").fill(member);
+  const row = page.getByRole("row").filter({ hasText: `@${member}` });
+  await expect(row).toContainText("Novice");
+  await row.getByRole("link", { name: `@${member}` }).click();
+  await expect(page.getByRole("heading", { name: `@${member}` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pages les plus visitées" })).toBeVisible();
+});
