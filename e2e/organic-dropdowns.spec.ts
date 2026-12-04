@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject, openSubject } from "./support/notes";
 
-// The organic dropdown (D-64) « Voir toutes les notes (N) » in Notes; every subject is listed since D-73. Connected scenario: see docs/E2E.md.
+// The organic dropdown (D-64) « Voir toutes les notes (N) » in Notes; every subject is listed since D-74. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 async function addGrade(page: Page, subject: string, value: string) {
@@ -35,7 +35,7 @@ test.describe("Notes", () => {
     await expect(page.getByText("Pas encore de note : ajoute la première !")).toBeVisible();
   });
 
-  test("four subjects: « Matières et notes » lists them all, no dropdown (D-73)", async ({ page }) => {
+  test("four subjects: « Matières et notes » lists them all, no dropdown (D-74)", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     await newAccount(page, "odn1");
     for (const name of ["Maths", "Histoire", "Anglais", "Philo"]) await addSubject(page, name, "2");

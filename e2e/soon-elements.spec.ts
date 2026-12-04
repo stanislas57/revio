@@ -37,7 +37,7 @@ test("notes: the unbuilt elements are marked and off", async ({ page }) => {
   await newAccount(page, "soon2");
   await addSubject(page, "Maths", "4");
 
-  // The period switch and « Envoyer depuis mon téléphone » are gone (D-73).
+  // The period switch and « Envoyer depuis mon téléphone » are gone (D-74).
   await page.goto("/notes");
   await expect(page.getByRole("group", { name: "Période (bientôt)" })).toHaveCount(0);
   await page.goto("/notes/importer");

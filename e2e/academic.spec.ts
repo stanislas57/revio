@@ -70,7 +70,7 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
     .click();
   await expect(page.getByText(/Objectif 14,0 : il manque 2,0 pt/)).toBeVisible();
 
-  // Exam (on « Examens à venir »: Mes notes is the same short page on every screen, D-73).
+  // Exam (on « Examens à venir »: Mes notes is the same short page on every screen, D-74).
   await page.goto("/notes/examens");
   await page.getByRole("button", { name: "Ajouter un examen" }).click();
   // Nothing is typed: a kind, a subject and a day are picked (D-51).

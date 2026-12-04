@@ -33,7 +33,7 @@ const TINTS = [
 ] as const;
 
 /**
- * The subjects as big cards, every one of them (D-73: « Matières et notes » lists them all), each with its average and
+ * The subjects as big cards, every one of them (D-74: « Matières et notes » lists them all), each with its average and
  * its last three grades.
  */
 export function SubjectCardList({

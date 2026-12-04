@@ -107,7 +107,7 @@ test("Mes notes: the average, the two tiles and the way to the other pages", asy
   await expect(average).toContainText("13,8");
   await expect(average).toContainText("Mention Bien à 0,2 pt");
   await expect(average).toContainText("Convention de calcul Revio");
-  // The two tiles of the phone, on a computer too (D-73): no « À réviser en priorité », no period switch.
+  // The two tiles of the phone, on a computer too (D-74): no « À réviser en priorité », no period switch.
   const hub = page.getByRole("list", { name: "Mes notes" });
   await expect(hub.getByRole("link")).toHaveCount(2);
   await expect(hub.getByRole("link", { name: /Matières et notes 4 matières/ })).toBeVisible();
@@ -216,7 +216,7 @@ test("mobile: the Notes tab, no horizontal scroll, 44 px targets", async ({ page
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
-  // The page is the average, one big button and two tiles (on every screen, D-73).
+  // The page is the average, one big button and two tiles (on every screen, D-74).
   const tiles = page.getByRole("list", { name: "Mes notes" }).getByRole("link");
   await expect(tiles).toHaveCount(2);
   const small = await tiles.evaluateAll(

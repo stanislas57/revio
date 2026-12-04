@@ -671,7 +671,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
 
-### D-73 — « Mes notes » : la page du téléphone sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace la mise en page web de D-50)
+### D-74 — « Mes notes » : la page du téléphone sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace la mise en page web de D-50)
 
 - **Une seule mise en page** : moyenne générale, « Quelle note viser ? », deux tuiles (Matières et notes, Examens à venir), objectif de moyenne. Plus de grandes cartes de matières ni de frise sur la page sur ordinateur.
 - **Retirés** : « À réviser en priorité » (tuile, section, page `/notes/priorites`, et son « Réviser N min ce soir »), la bascule Trimestre / Année, « Envoyer depuis mon téléphone ». Les conseils de révision reviendront dans le planning (suggestions Revio).

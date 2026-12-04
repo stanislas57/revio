@@ -34,7 +34,7 @@ export default async function NotesPage() {
     .filter(Boolean)
     .join(" · ");
 
-  // One layout on every screen (D-73): the phone's « Mes notes » (the average, the big button, two tiles).
+  // One layout on every screen (D-74): the phone's « Mes notes » (the average, the big button, two tiles).
   return (
     <div className="space-y-6">
       <PageHeader

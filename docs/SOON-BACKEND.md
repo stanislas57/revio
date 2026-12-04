@@ -26,7 +26,7 @@ La flèche de retour de la vue Jour et de la vue Mois est **réelle** (retour à
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **3 rythmes de révision** et **Appliquer le scénario réaliste** (Scénarios) | Un modèle de prévision : Revio ne sait pas combien de points une heure de travail fait gagner (`time-allocation.ts`). À décider : ne rien promettre (garder des exemples) ou une convention affichée comme telle. « Appliquer » = créer les révisions dans l'agenda (existe : `placeStudyBlocks`). |
 
-La bascule Trimestre / Année, « Envoyer depuis mon téléphone » et « À réviser en priorité » (avec « Réviser N min ce soir » et « Dérivées : 3 erreurs au dernier quiz ») sont retirés de Notes (D-73).
+La bascule Trimestre / Année, « Envoyer depuis mon téléphone » et « À réviser en priorité » (avec « Réviser N min ce soir » et « Dérivées : 3 erreurs au dernier quiz ») sont retirés de Notes (D-74).
 
 ## Ordre conseillé
 

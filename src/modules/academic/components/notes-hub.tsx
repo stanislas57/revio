@@ -6,7 +6,7 @@ import type { NotesOverview } from "../server/overview";
 
 type Tile = { href: string; Icon: LucideIcon; title: string; hint: string; tone: string; radius: string };
 
-/** « Mes notes »: two tiles, the subjects and the tests, on every screen (D-73). */
+/** « Mes notes »: two tiles, the subjects and the tests, on every screen (D-74). */
 export function NotesHub({ data }: { data: NotesOverview }) {
   const { dashboard } = data;
   const subjects = dashboard.activeSubjects.length;

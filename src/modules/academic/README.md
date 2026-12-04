@@ -23,7 +23,7 @@ Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Déta
   bac 12 / 14 / 16, indicatif), prochain examen, liens, tableau des matières (barre d'objectif = moyenne ÷ objectif de la
   matière, à défaut l'objectif général), « à travailler » = la moyenne la plus basse sous l'objectif (`focus-subject.ts`).
   Les priorités affichent des **minutes suggérées pour aujourd'hui** : l'objectif quotidien réparti selon les priorités
-  (`allocateStudyTime`). **Depuis D-73**, la même page sur tous les écrans : moyenne (la carte mène à `/notes/matieres`, qui
+  (`allocateStudyTime`). **Depuis D-74**, la même page sur tous les écrans : moyenne (la carte mène à `/notes/matieres`, qui
   liste toutes les matières), « Quelle note viser ? », deux tuiles (Matières et notes, Examens à venir) ; plus de
   « À réviser en priorité » ni de tableau web.
 - **Matière** : colonne `subjects.kind` (spécialité, tronc commun, option ; migration `20261129110000_subject_kind.sql`,
@@ -43,7 +43,7 @@ Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Déta
 **Affichés « Bientôt » ou avec des exemples, sans fond** (`components/soon.tsx`, boutons éteints) :
 « Appliquer le scénario réaliste » et les 3 rythmes de révision. Le fond est décrit dans `docs/SOON-BACKEND.md`. La bascule
 Trimestre / Année, « Envoyer depuis mon téléphone » et « À réviser en priorité » (avec « Réviser N min ce soir ») sont retirés
-(D-73).
+(D-74).
 
 ## Import de relevés (D-34, D-35, D-41)
 
