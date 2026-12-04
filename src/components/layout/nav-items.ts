@@ -7,7 +7,7 @@ export type NavItem = {
 };
 
 /**
- * The four tabs of the bottom bar, the only menu of the app on every screen (D-72): Accueil and Notes before the raised
+ * The four tabs of the bottom bar, the only menu of the app on every screen (D-73): Accueil and Notes before the raised
  * « Réviser » button (Focus), Social and Forêt after it, five targets in all. Notes comes right after the home: the
  * average and the grade to aim for are the first use of the app (D-31). The forest (`/profil/foret`) follows Social: it
  * is what the sessions grow (D-70). The profile, the statistics and the ranking have no tab: the profile is the avatar

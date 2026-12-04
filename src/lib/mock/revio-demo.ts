@@ -139,7 +139,7 @@ export const DEMO_NAV: NavItem[] = [
   { href: "/design-system#binome", label: "Salles d'étude", Icon: Layers },
   { href: "/design-system#xp", label: "Progression", Icon: Award },
 ];
-/** The bottom bar has four tabs around the raised « Réviser » button (D-72). */
+/** The bottom bar has four tabs around the raised « Réviser » button (D-73). */
 export const DEMO_DOCK = DEMO_NAV.filter((i) =>
   ["Accueil", "Fil social", "Mes fiches", "Progression"].includes(i.label),
 );

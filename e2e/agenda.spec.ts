@@ -39,7 +39,7 @@ test("agenda: add, repeat, conflict, edit, views, delete", async ({ page }) => {
   // A valid, weekly slot: appears on that Monday and the next one. The date is the one of the page: the first Monday.
   await page.getByLabel("Fin", { exact: true }).fill("1140"); // 19 h
   await expect(readout).toContainText(`lundi ${monday1.number} ${week.month}`);
-  // The bottom bar floats over the end of the screen (D-72): the hidden radios are brought to the middle first.
+  // The bottom bar floats over the end of the screen (D-73): the hidden radios are brought to the middle first.
   for (const name of ["Toutes les semaines", "4 semaines"]) {
     const radio = page.getByRole("radio", { name });
     await radio.evaluate((el) => el.scrollIntoView({ block: "center" }));

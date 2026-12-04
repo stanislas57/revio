@@ -42,7 +42,7 @@ function ProfileLink({ profile }: { profile: ShellProfile }) {
   );
 }
 
-/** The shell of the app: the same header and bottom bar on every screen (D-72). The page sits on Cloud White. */
+/** The shell of the app: the same header and bottom bar on every screen (D-73). The page sits on Cloud White. */
 export function AppShell({ profile, children }: { profile: ShellProfile; children: React.ReactNode }) {
   return (
     <ShellFrame

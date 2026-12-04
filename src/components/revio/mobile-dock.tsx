@@ -14,7 +14,7 @@ export type NavItem = {
 };
 
 /**
- * The bottom bar of the design, the only menu of the app on every screen (D-72): a floating Deep Violet pill with the
+ * The bottom bar of the design, the only menu of the app on every screen (D-73): a floating Deep Violet pill with the
  * irregular corners of the design, the tabs shared evenly on both sides of the raised violet-to-magenta « Réviser » blob
  * (Focus). Every tab shows its icon and its name; the current one sits on a lighter violet. The caller places it
  * (`fixed` at the bottom in the app shell, centred and at most 560 px wide on a large screen).

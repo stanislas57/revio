@@ -671,7 +671,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
 
-### D-72 — Une seule navigation : la barre en bas, sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace D-29 et la disposition au choix)
+### D-73 — Une seule navigation : la barre en bas, sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace D-29 et la disposition au choix)
 
 - **Partout la même barre** : téléphone, tablette et ordinateur ont la barre flottante Violet profond en bas, centrée, 560 px au plus. Plus de barre latérale, plus de barre en haut, plus de réglage « Disposition du menu ».
 - **Cinq cibles à égale distance** : Accueil, Notes, **Réviser** (bouton en relief au milieu, Focus), Social, Forêt (`/profil/foret`). Chaque onglet montre son icône et son nom ; le badge des notifications non lues reste sur Social.

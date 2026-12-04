@@ -5,7 +5,7 @@ import { PageBlobs } from "@/components/revio/page-blobs";
 import { ShellDock, type ShellProfile } from "./main-nav";
 
 /**
- * One layout on every screen (D-72): a light header (the logo, then the avatar, the theme and sign out) and the
+ * One layout on every screen (D-73): a light header (the logo, then the avatar, the theme and sign out) and the
  * bottom bar, floating, centred and at most 560 px wide. No sidebar and no bar at the top. The page sits in a 1152 px
  * column and keeps room at the bottom so the bar never hides its end.
  */

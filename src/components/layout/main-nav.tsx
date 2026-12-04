@@ -17,7 +17,7 @@ export type ShellProfile = {
 
 const DOCK_ITEMS: RevioNavItem[] = NAV_ITEMS.map(({ href, label, icon }) => ({ href, label, Icon: icon }));
 
-/** The bottom bar, on every screen: four tabs and the raised « Réviser » button (Focus) in the middle (D-72). */
+/** The bottom bar, on every screen: four tabs and the raised « Réviser » button (Focus) in the middle (D-73). */
 export function ShellDock({ unread = 0 }: { unread?: number }) {
   const pathname = usePathname();
   return (

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 
-// One menu on every screen (D-72): the bottom bar, four tabs around the raised « Réviser » button, no sidebar and
+// One menu on every screen (D-73): the bottom bar, four tabs around the raised « Réviser » button, no sidebar and
 // no bar at the top. Connected scenario: `npm run test:e2e:connected`.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 

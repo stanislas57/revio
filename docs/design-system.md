@@ -63,7 +63,7 @@ fond qui porte du texte blanc) utilise `--revio-social-text`. Le texte sur citro
 - Champs : 48 px de haut, texte aligné à gauche, 15 px.
 - Ombres légères. Mouvement : 150 ms (`--dur-micro`) à 250 ms (`--dur-base`) ; tout est coupé avec `prefers-reduced-motion`.
 - Icônes Lucide (contour, 2 px).
-- **Menu** (D-72) : sur tous les écrans, une barre flottante Violet profond en bas, centrée (560 px au plus), avec
+- **Menu** (D-73) : sur tous les écrans, une barre flottante Violet profond en bas, centrée (560 px au plus), avec
   Accueil, Notes, le bouton éclair « Réviser » en relief au milieu, Social, Forêt ; chaque onglet montre son icône et son
   nom. Plus de barre latérale ni de menu en haut, plus de choix de disposition.
 
@@ -150,7 +150,7 @@ icônes Lucide uniquement, `prefers-reduced-motion` respecté (fondu au lieu du 
 | `FlashcardStack`                | pile : tap pour retourner, glisser, **toujours deux boutons équivalents**                        |
 | `FocusTimer`                    | carte blanche, anneau violet, bandeau citron « +XP », libellé « Focus » / « Pause »              |
 | `RevioSubjectCard`, `BadgeCard` | matière (anneau, fiches, échéance) ; badge en trois raretés écrites                              |
-| `MobileDock`                    | navigation (barre du bas sur tous les écrans, D-72) ; `aria-current`                             |
+| `MobileDock`                    | navigation (barre du bas sur tous les écrans, D-73) ; `aria-current`                             |
 | `RevioLogo`, `StatCard`         | logo « revio. » (texte, point violet ou citron en sombre) ; chiffre + libellé du tableau de bord |
 
 Les noms `RevioStreakCard` et `RevioSubjectCard` évitent la collision avec les composants `StreakCard` (gamification)
@@ -160,7 +160,7 @@ et `SubjectCard` (academic). La logique pure (géométrie des anneaux, classemen
 ## Dans l'application
 
 - **Coque** (`src/components/layout/app-shell.tsx`, `shell-frame.tsx`, `main-nav.tsx`, `nav-items.ts`) : en-tête léger
-  (logo, avatar, thème, déconnexion) et `MobileDock` en bas sur tous les écrans (D-72). L'onglet actif est sur le violet
+  (logo, avatar, thème, déconnexion) et `MobileDock` en bas sur tous les écrans (D-73). L'onglet actif est sur le violet
   clair ; une sous-page appartient à l'onglet le plus précis (`activeNavHref`, testé).
 - **Écrans réels restylés, données inchangées** : Profil (carte de niveau violette avec barre citron, carte de série
   blanche à flamme orange, `StatCard`), Statistiques (`StatCard`), Social (« Bravo » en Social Pink, présence en violet

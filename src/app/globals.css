@@ -246,7 +246,7 @@
 }
 
 @layer base {
-  /* Inside the app the bottom bar floats over the page (D-72): a focused or scrolled-to element stops above it. */
+  /* Inside the app the bottom bar floats over the page (D-73): a focused or scrolled-to element stops above it. */
   html:has([data-app-shell]) {
     scroll-padding-bottom: 8rem;
   }

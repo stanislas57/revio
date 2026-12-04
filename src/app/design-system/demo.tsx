@@ -405,7 +405,7 @@ export function DesignSystemDemo() {
       <Showcase
         id="navigation"
         title="MobileDock"
-        note="La seule navigation de l'app, en bas sur tous les écrans (D-72)."
+        note="La seule navigation de l'app, en bas sur tous les écrans (D-73)."
       >
         <div className="mx-auto flex w-full max-w-[560px] items-end pt-10">
           <MobileDock
