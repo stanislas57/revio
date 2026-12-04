@@ -670,3 +670,9 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Sous le bouton** : le principe de la forêt, puis « Ma forêt » (niveau, XP, arbres, série, temps, séances, clairière).
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
+
+### D-74 — Accueil : les carrés forment une bande violet → bleu (choisie par Charles le 04/12/2026 parmi trois propositions, variante B ; accord des deux fondateurs)
+
+- Les quatre carrés (niveau, série, séances, amis) prennent chacun leur part d'un même dégradé `#7B2FF7` → `#2563EB`, de gauche à droite : côte à côte, ils se lisent comme un seul ruban. Texte blanc (5,2:1 au moins), barre de niveau blanche.
+- Les anciennes teintes (citron, rose, lilas, violet profond) des carrés disparaissent. Calcul de la bande : `src/components/revio/band-gradient.ts`, testé.
+- Accueil (Stan) touché, avec son accord ; les cartes des carrés sont dans `gamification`, `focus` et `social` (Charles).
