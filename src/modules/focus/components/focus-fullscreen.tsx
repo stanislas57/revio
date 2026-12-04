@@ -31,7 +31,7 @@ type Props = {
   tree?: ReactNode;
 };
 
-const FOCUSABLE = "button:not([disabled])";
+const FOCUSABLE = "a[href], button:not([disabled])";
 const noopSubscribe = () => () => {};
 
 /** The XP counter: lime pill (midnight text), the number slides, and a "+N XP" floats up when it grows. */

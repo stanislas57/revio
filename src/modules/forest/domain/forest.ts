@@ -25,7 +25,13 @@ export const RARE_SPECIES: readonly { streakDays: number; species: Species }[] =
   { streakDays: 21, species: "sequoia" },
 ];
 
-export const SIZE_NAMES: Record<TreeSize, string> = { sprout: "Pousse", tree: "Arbre", big: "Grand arbre" };
+export const SIZE_NAMES: Record<TreeSize, string> = { sprout: "Pousse", tree: "Arbuste", big: "Arbre" };
+
+/** The four stages seen while a session runs: the seed, then the three sizes (same thresholds). */
+export const GROWTH_STAGES: readonly { size: TreeSize | null; name: string; minutes: number }[] = [
+  { size: null, name: "Graine", minutes: 0 },
+  ...TREE_TIERS.map((t) => ({ size: t.size, name: SIZE_NAMES[t.size], minutes: t.minutes })),
+];
 export const SPECIES_NAMES: Record<Species, string> = {
   oak: "Chêne",
   cherry: "Cerisier",
@@ -50,6 +56,23 @@ export function treeSize(seconds: number, plannedMinutes: number | null = null):
 export function nextTier(seconds: number): { size: TreeSize; minutesLeft: number } | null {
   const next = TREE_TIERS.find((t) => seconds < t.minutes * 60);
   return next ? { size: next.size, minutesLeft: Math.ceil((next.minutes * 60 - seconds) / 60) } : null;
+}
+
+/**
+ * Where the running session is among the four stages: the index of the current stage (0 = seed) and how far it is
+ * towards the next one (0 to 1), null once the last stage is reached.
+ */
+export function growthProgress(
+  seconds: number,
+  plannedMinutes: number | null = null,
+): { stage: number; toNext: number | null } {
+  const size = treeSize(seconds, plannedMinutes);
+  const stage = GROWTH_STAGES.findIndex((s) => s.size === size);
+  const next = GROWTH_STAGES[stage + 1];
+  if (!next) return { stage, toNext: null };
+  const from = GROWTH_STAGES[stage].minutes * 60;
+  const toNext = Math.min(1, Math.max(0, (seconds - from) / (next.minutes * 60 - from)));
+  return { stage, toNext };
 }
 
 export type ForestSession = {

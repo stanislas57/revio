@@ -41,8 +41,8 @@ test.describe("first run", () => {
     await expect(page.getByText("Aucune séance pour l'instant")).toBeVisible();
     await page.getByRole("link", { name: "Lance ta première séance" }).click();
     await expect(page).toHaveURL(/\/focus#nouvelle-seance$/);
-    await expect(page.locator("#nouvelle-seance")).toContainText("Nouvelle session de focus");
-    await expect(page.getByText("Nouvelle session de focus", { exact: true })).toBeInViewport();
+    await expect(page.locator("#nouvelle-seance")).toContainText("Prêt à réviser ?");
+    await expect(page.getByRole("heading", { name: "Prêt à réviser ?" })).toBeInViewport();
     await expect(page.getByRole("button", { name: /^Lancer/ })).toBeVisible();
   });
 
