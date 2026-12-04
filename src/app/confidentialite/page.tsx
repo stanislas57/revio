@@ -87,7 +87,8 @@ export default function PrivacyPage() {
             <strong>Les administrateurs de Revio</strong> ont une liste des comptes : adresse e-mail, dates
             d&apos;inscription et de dernière connexion, pseudo, nom affiché, établissement et niveau. Ils
             voient aussi, pour chaque compte, les données de jeu (XP, niveau, série, temps de révision, nombre
-            de séances) et les pages visitées. Jamais tes notes ni tes matières.
+            de séances) et les pages visitées. Ils peuvent corriger ton total d&apos;XP ; chaque correction
+            est enregistrée. Jamais tes notes ni tes matières.
           </li>
           <li>
             Les personnes qui développent Revio peuvent techniquement accéder à la base de données, par

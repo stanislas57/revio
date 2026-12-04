@@ -93,4 +93,15 @@ test("the admin console counts page views and lists users with their level", asy
   await row.getByRole("link", { name: `@${member}` }).click();
   await expect(page.getByRole("heading", { name: `@${member}` })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Pages les plus visitées" })).toBeVisible();
+
+  // XP correction: set the total, then a removal below zero is refused.
+  await page.getByLabel("Action").selectOption("set");
+  await page.getByLabel("XP", { exact: true }).fill("600");
+  await page.getByRole("button", { name: "Modifier l'XP" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "total 600 XP" })).toBeVisible();
+  await expect(page.getByText("2 · Apprenti")).toBeVisible();
+  await page.getByLabel("Action").selectOption("add");
+  await page.getByLabel("XP", { exact: true }).fill("-700");
+  await page.getByRole("button", { name: "Modifier l'XP" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "sous 0" })).toBeVisible();
 });

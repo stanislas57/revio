@@ -767,3 +767,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Calcul** : `src/modules/planning/domain/advice.ts` (`adviseNextDays`, pur, testé) et `advice-inputs.ts` (depuis le tableau de bord de Notes). Budget = objectif quotidien des Réglages ; poids = score de priorité de Notes, renforcé par un examen à 7 jours ou moins ; variété d'un jour à l'autre. Rien n'est enregistré.
 - **Données** : aucune table supprimée, aucune migration. `calendar_events` et `event_checks` restent (lus par « Répartir mon temps » et l'événement en cours ; dans l'export et la suppression du compte), sans écran pour les modifier.
 - « Répartir mon temps » garde son aperçu de la semaine, comme suggestion seulement.
+
+### D-85 — Modifier l'XP d'un compte depuis la console (demandée par Stan le 04/12/2026)
+
+- Sur la fiche `/admin/utilisateurs/<id>` : ajouter / retirer de l'XP, ou fixer le total, avec un motif facultatif.
+- Seule voie : `admin_adjust_xp()` (security definer, admins uniquement). Elle ajoute une ligne `adjustment` au journal
+  (rien n'est modifié ni effacé), recalcule `user_stats.total_xp` et note l'auteur dans `admin_xp_adjustments`.
+  Clé `admin:<uuid>` : une demande répétée ne compte qu'une fois. Total jamais négatif, 10 000 XP d'écart au maximum.
+- Une correction change le total et le niveau, **pas** le classement ni la ligue de la semaine ; les trophées obtenus
+  restent.

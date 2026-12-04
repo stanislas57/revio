@@ -63,6 +63,17 @@ const activitySchema = z.array(
 
 const userPagesSchema = z.array(z.object({ path: z.string(), viewed_at: z.string() }));
 
+const adjustmentsSchema = z.array(
+  z.object({
+    created_at: z.string(),
+    amount: int,
+    total_before: int,
+    total_after: int,
+    note: z.string(),
+    admin_username: z.string().nullable(),
+  }),
+);
+
 export type AdminTrafficDay = z.infer<typeof trafficSchema>[number];
 export type AdminTopPage = z.infer<typeof topPagesSchema>[number];
 export type AdminUserStats = z.infer<typeof userStatsSchema>[number];
@@ -108,4 +119,13 @@ export async function loadUserPageViews(userId: string, limit = 200): Promise<Ad
   const { data, error } = await supabase.rpc("admin_user_page_views", { p_user: id.data, p_limit: limit });
   if (error) failed("admin_user_page_views", error.code);
   return userPagesSchema.parse(data);
+}
+
+export async function loadXpAdjustments(userId: string) {
+  const id = z.uuid().safeParse(userId);
+  if (!id.success) notFound();
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.rpc("admin_user_xp_adjustments", { p_user: id.data });
+  if (error) failed("admin_user_xp_adjustments", error.code);
+  return adjustmentsSchema.parse(data);
 }
