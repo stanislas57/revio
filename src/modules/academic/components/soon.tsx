@@ -1,4 +1,3 @@
-import { Smartphone } from "lucide-react";
 import { MockBadge, SoonBadge } from "@/components/states/not-implemented";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -8,55 +7,6 @@ import { cn } from "@/lib/utils";
  * « Données d'exemple », every control off. Nothing here reads or writes anything. The backend is described in
  * docs/SOON-BACKEND.md.
  */
-
-/** « Trimestre 1 / Année »: the period of the average (off; the average always covers every grade for now). */
-export function PeriodToggleMock() {
-  return (
-    <div className="flex items-center gap-2">
-      <div
-        role="group"
-        aria-label="Période (bientôt)"
-        className="flex [border-radius:26px_20px_24px_22px] bg-brand-soft p-1"
-      >
-        <button
-          type="button"
-          disabled
-          aria-pressed={false}
-          className="min-h-11 [border-radius:22px_16px_20px_18px/18px_22px_16px_20px] px-4 text-sm font-semibold text-revio-text-readable"
-        >
-          Trimestre 1
-        </button>
-        <button
-          type="button"
-          disabled
-          aria-pressed
-          className="min-h-11 rounded-full bg-revio-deep px-4 text-sm font-semibold text-white"
-        >
-          Année
-        </button>
-      </div>
-      <SoonBadge />
-    </div>
-  );
-}
-
-/** « Envoyer depuis mon téléphone » next to the file choice. */
-export function PhoneUploadMock() {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        disabled
-        aria-label="Envoyer depuis mon téléphone (bientôt)"
-        className="pointer-events-none min-h-11 [border-radius:22px_16px_20px_18px] bg-card"
-      >
-        <Smartphone aria-hidden /> Envoyer depuis mon téléphone
-      </Button>
-      <SoonBadge />
-    </span>
-  );
-}
 
 const RHYTHMS = [
   {

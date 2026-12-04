@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject, openSubject } from "./support/notes";
 
-// The organic dropdowns (D-64): « Toutes mes matières (N) » and « Voir toutes les notes (N) » in Notes. Connected scenario: see docs/E2E.md.
+// The organic dropdown (D-64) « Voir toutes les notes (N) » in Notes; every subject is listed since D-74. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 async function addGrade(page: Page, subject: string, value: string) {
@@ -35,39 +35,14 @@ test.describe("Notes", () => {
     await expect(page.getByText("Pas encore de note : ajoute la première !")).toBeVisible();
   });
 
-  test("four subjects: three shown, the others behind « Toutes mes matières (4) », which opens, closes and works with the keyboard", async ({
-    page,
-  }) => {
+  test("four subjects: « Matières et notes » lists them all, no dropdown (D-74)", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     await newAccount(page, "odn1");
     for (const name of ["Maths", "Histoire", "Anglais", "Philo"]) await addSubject(page, name, "2");
 
     await page.goto("/notes/matieres");
-    const shown = page.getByRole("list", { name: "Mes matières" }).getByRole("listitem");
-    await expect(shown).toHaveCount(3);
-
-    const button = page.getByRole("button", { name: "Toutes mes matières (4)" });
-    const panelId = await button.getAttribute("aria-controls");
-    expect(panelId).toBeTruthy();
-    await expect(button).toHaveAttribute("aria-expanded", "false");
-    expect((await button.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
-    const others = page.getByRole("list", { name: "Les autres matières" });
-    // Closed: nothing inside can be seen or reached.
-    await expect(others).toBeHidden();
-
-    // Opens with the keyboard (Enter), the other subject is there with the same card.
-    await button.focus();
-    await page.keyboard.press("Enter");
-    await expect(button).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator(`#${panelId}`)).toBeVisible();
-    await expect(others.getByRole("listitem")).toHaveCount(1);
-    await expect(others.getByRole("link", { name: /^(Maths|Histoire|Anglais|Philo)/ })).toBeVisible();
-
-    // Closes with Space.
-    await page.keyboard.press("Space");
-    await expect(button).toHaveAttribute("aria-expanded", "false");
-    await expect(others).toBeHidden();
-
+    await expect(page.getByRole("list", { name: "Mes matières" }).getByRole("listitem")).toHaveCount(4);
+    await expect(page.getByRole("button", { name: /Toutes mes matières/ })).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBe(0);
@@ -97,11 +72,12 @@ test.describe("Notes", () => {
   test("the animation is cut with « Réduire les animations »", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     await newAccount(page, "odn3");
-    for (const name of ["Maths", "Histoire", "Anglais", "Philo"]) await addSubject(page, name, "2");
+    await addSubject(page, "Maths", "4");
+    for (const v of ["8", "10", "12", "14"]) await addGrade(page, "Maths", v);
     await page.goto("/notes/matieres");
     await page.evaluate(() => document.documentElement.setAttribute("data-motion", "reduce"));
     const panel = page
-      .getByRole("button", { name: "Toutes mes matières (4)" })
+      .getByRole("button", { name: "Voir toutes les notes (4)" })
       .locator("xpath=following-sibling::*[1]");
     // With the setting, there is no transition at all.
     expect(await panel.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe("none");
@@ -110,17 +86,5 @@ test.describe("Notes", () => {
     expect(await panel.evaluate((el) => getComputedStyle(el).transitionProperty)).not.toBe("none");
     await page.emulateMedia({ reducedMotion: "reduce" });
     expect(await panel.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe("none");
-  });
-
-  test("on a computer, the same dropdown sits under the big cards", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await newAccount(page, "odn4");
-    for (const name of ["Maths", "Histoire", "Anglais", "Philo", "SVT"]) await addSubject(page, name, "2");
-    await page.goto("/notes");
-    await expect(page.getByRole("list", { name: "Mes matières" }).getByRole("listitem")).toHaveCount(3);
-    await page.getByRole("button", { name: "Toutes mes matières (5)" }).click();
-    await expect(page.getByRole("list", { name: "Les autres matières" }).getByRole("listitem")).toHaveCount(
-      2,
-    );
   });
 });
