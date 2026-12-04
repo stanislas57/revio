@@ -16,6 +16,7 @@ import {
   quickDates,
   type ExamKind,
 } from "../domain/exam-picker";
+import { canContinue, canGoBack, examReady, givenAnswers, STEP_TITLES } from "../domain/exam-steps";
 import type { Subject } from "../domain/types";
 import { addExam } from "../server/actions";
 import { FormMessage } from "./fields";
@@ -34,8 +35,6 @@ const cap = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 const dayName = (iso: string) => longDay.format(new Date(`${iso}T00:00:00Z`));
 
 /** The tint of the n-th subject pill: lilac, blush, outlined. */
-
-const STEP_TITLES = ["Quel examen ?", "Quelle matière ?", "Quel jour ?", "Quelle heure ?"] as const;
 
 /** One question of the stepper: it slides in when it appears (off with reduced motion). */
 function Step({
@@ -114,13 +113,12 @@ export function ExamAdder({
     if (pointer.current) goTo(next);
     pointer.current = false;
   };
-  const answered = step === 0 ? kind !== null : step === 2 ? day !== null : step === 1;
-
   const subject = subjects.find((s) => s.id === subjectId) ?? null;
+  const answers = { kind, subjectName: subject?.name ?? null, dayLabel: day ? cap(dayName(day)) : null };
   const title = kind ? examTitle(kind, subject?.name ?? null) : null;
   const rows = calendarWeeks(today, weeks);
   const inDays = day ? Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000) : null;
-  const ready = kind !== null && day !== null;
+  const ready = examReady(answers);
 
   function save() {
     if (!title || !day) return;
@@ -166,26 +164,21 @@ export function ExamAdder({
         </span>
       </div>
 
-      {step > 0 && (
+      {canGoBack(step) && (
         <div className="flex flex-wrap items-center gap-2" aria-label="Tes réponses" role="group">
-          {[kind ?? "Examen", subject?.name ?? "Sans matière", day ? cap(dayName(day)) : null]
-            .slice(0, step)
-            .map(
-              (answer, i) =>
-                answer && (
-                  <button
-                    key={STEP_TITLES[i]}
-                    type="button"
-                    onClick={() => goTo(i)}
-                    aria-label={`${STEP_TITLES[i]} ${answer}. Modifier`}
-                    style={chipRadius(i)}
-                    className="inline-flex min-h-11 items-center gap-1.5 bg-background px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  >
-                    {answer}
-                    <Pencil aria-hidden className="size-3.5 text-brand-text" />
-                  </button>
-                ),
-            )}
+          {givenAnswers(step, answers).map(({ index: i, title: question, answer }) => (
+            <button
+              key={question}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`${question} ${answer}. Modifier`}
+              style={chipRadius(i)}
+              className="inline-flex min-h-11 items-center gap-1.5 bg-background px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {answer}
+              <Pencil aria-hidden className="size-3.5 text-brand-text" />
+            </button>
+          ))}
         </div>
       )}
 
@@ -316,7 +309,7 @@ export function ExamAdder({
       </Step>
 
       <div className="flex flex-wrap items-center gap-2">
-        {step > 0 && (
+        {canGoBack(step) && (
           <button
             type="button"
             onClick={() => goTo(step - 1)}
@@ -325,7 +318,7 @@ export function ExamAdder({
             <ArrowLeft aria-hidden className="size-4" /> Retour
           </button>
         )}
-        {step < 3 && answered && (
+        {canContinue(step, answers) && (
           <button
             type="button"
             onClick={() => goTo(step + 1)}
