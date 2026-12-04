@@ -11,7 +11,6 @@ export const PROTECTED_PREFIXES = [
   "/social",
   "/profil",
   "/notes",
-  "/apercu",
   "/admin",
 ] as const;
 

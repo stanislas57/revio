@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { formatLongDate, formatWeekRange } from "../domain/dates";
 import { shiftDate } from "../domain/range";
 import { VIEWS, type View } from "../domain/types";
-import { BackToWeek } from "./soon";
+import { BackToWeek } from "./back-to-week";
 
 const VIEW_LABEL: Record<View, string> = { jour: "Jour", semaine: "Semaine", mois: "Mois" };
 

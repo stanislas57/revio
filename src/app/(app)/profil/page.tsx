@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Sprout } from "lucide-react";
 import { BarChart3, House, Trophy } from "lucide-react";
 import { MotionToggle } from "@/components/layout/motion-preference";
-import { NavLayoutSwitcher } from "@/components/layout/nav-layout-switcher";
 import { LinkCard } from "@/components/revio/link-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
@@ -12,17 +11,14 @@ import { LevelCard } from "@/modules/gamification/components/level-card";
 import { LevelLadder } from "@/modules/gamification/components/level-ladder";
 import { StreakPanel } from "@/modules/gamification/components/streak-panel";
 import { getMyGamification } from "@/modules/gamification/server/queries";
-import { RemindersMock } from "@/modules/profile/components/reminders-mock";
 import { MyData } from "@/modules/profile/components/my-data";
 import { ProfileForm } from "@/modules/profile/components/profile-form";
-import { LanguageSelector } from "@/modules/profile/components/language-selector";
 import { EducationDetailsForm } from "@/modules/profile/components/education-details-form";
 import { SchoolPicker } from "@/modules/profile/components/school-picker";
 import { loadMyEducation } from "@/modules/profile/server/school";
 import { requireUser } from "@/lib/auth";
 import { SettingsForm } from "@/modules/profile/components/settings-form";
 import { SETTINGS_MESSAGES } from "@/modules/profile/domain/settings-messages";
-import { getLocale } from "@/modules/profile/server/locale";
 import { getMyProfile, getMySettings } from "@/modules/profile/server/queries";
 import { SettingsFold } from "@/modules/profile/components/settings-fold";
 import { IslandCard } from "@/modules/village/components/island-card";
@@ -33,15 +29,13 @@ export const metadata: Metadata = { title: "Profil" };
 
 export default async function ProfilPage() {
   const { supabase, user } = await requireUser();
-  const [profile, stats, settings, locale, education, village] = await Promise.all([
+  const [profile, stats, settings, education, village] = await Promise.all([
     getMyProfile(),
     getMyGamification(),
     getMySettings(),
-    getLocale(),
     loadMyEducation(supabase, user.id),
     getMyVillageOrNull(),
   ]);
-  const m = SETTINGS_MESSAGES[locale];
 
   return (
     <>
@@ -139,23 +133,17 @@ export default async function ProfilPage() {
             )}
           </SettingsFold>
 
-          <SettingsFold id="apparence" title="Apparence" hint="Menu et animations">
+          <SettingsFold id="apparence" title="Apparence" hint="Animations">
             <p className="text-sm text-revio-text-readable">
-              Où se trouve le menu (enregistré sur ton compte), et les animations de l&apos;interface (sur cet
-              appareil).
+              Les animations de l&apos;interface (réglage de cet appareil).
             </p>
-            <div className="space-y-8">
-              <NavLayoutSwitcher />
-              <MotionToggle />
-            </div>
+            <MotionToggle />
           </SettingsFold>
 
-          <SettingsFold id="reglages" lang={locale} title={m.title} hint={m.description}>
-            <LanguageSelector locale={locale} />
-            <SettingsForm settings={settings} locale={locale} />
+          <SettingsFold id="reglages" title={SETTINGS_MESSAGES.title} hint={SETTINGS_MESSAGES.description}>
+            <SettingsForm settings={settings} />
           </SettingsFold>
 
-          <RemindersMock />
           <MyData />
         </section>
       </div>

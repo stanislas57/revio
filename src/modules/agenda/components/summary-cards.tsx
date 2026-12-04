@@ -4,7 +4,6 @@ import { countdownLabel, formatDuration, percentOf, type FreeSlot } from "../dom
 import { formatHours } from "@/modules/academic/domain/format";
 import type { ExamItem } from "../domain/types";
 import { PlanSlots } from "./slot-button";
-import { BuddyCardMock, SlotXpChipMock } from "./soon";
 
 const shortDay = new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "UTC" });
 const slotLabel = (s: FreeSlot) => {
@@ -136,7 +135,6 @@ export function SummaryCards({
             </strong>
             <span className="text-[13px] text-revio-text-readable">{slots.map(slotLabel).join(" · ")}</span>
             <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <SlotXpChipMock />
               <PlanSlots
                 slots={slots}
                 label={`Tout planifier : ${slots.length} révision${slots.length > 1 ? "s" : ""} de 45 minutes`}
@@ -148,7 +146,6 @@ export function SummaryCards({
           </>
         )}
       </div>
-      <BuddyCardMock />
     </section>
   );
 }

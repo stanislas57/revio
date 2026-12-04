@@ -5,7 +5,6 @@ import type { Dashboard } from "../domain/dashboard";
 import { formatAverage1, formatCoefficient } from "../domain/format";
 import type { Subject } from "../domain/types";
 import { weightedAverage } from "../domain/weighted-average";
-import { QuizHintMock } from "./soon";
 
 /** The look of the n-th priority: the gradient for the first, a magenta ring for the second, then lilac and outlined. */
 const RANKS = [
@@ -162,9 +161,6 @@ export function Priorities({
                         Réviser {mins} min ce soir
                       </Link>
                     )}
-                    <span className="text-revio-text-readable">
-                      <QuizHintMock />
-                    </span>
                   </div>
                 )}
               </li>

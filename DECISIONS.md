@@ -637,3 +637,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **`finish_study_session`** est réécrite (nouvelle migration `20261203120000_village_bonus.sql`) : règle d'arrêt anticipé de D-66, moteur d'XP inchangé, puis bonus. Le récapitulatif stocké et la publication du fil contiennent le bonus.
 - **Affichage** : « dont +N XP grâce à ton village » et une ligne « Bonus de ton village (+X %) » en fin de séance ; ce que rapporte chaque bâtiment et le total sur la page du village ; « XP en jeu » inclut le bonus pendant la séance.
 - **Effet sur l'économie de D-65** : modeste par construction. Pour 5 séances de 45 min par semaine : +5 XP (cabane), +20 (cabane et atelier), +35, +55 (tout construit), sur 475 XP sans bonus, soit au plus environ +12 % de l'XP de la semaine. À réévaluer après usage.
+
+### D-69 — Retrait des maquettes et des réglages superflus (demandé par Stan le 03/12/2026)
+
+- **Retiré** : les écrans `/apercu` ; les éléments « Bientôt » ou d'exemple de Notes (période, rythmes, envoi depuis le téléphone, quiz), de Focus (formulaire de séance) et de l'Agenda (ENT, binôme, XP et suggestion) ; la maquette des Rappels ; l'exemple de profil d'ami ; la note « Ma classe ».
+- **Choix de langue** retiré : les réglages sont en français. Le cookie de langue n'est plus lu.
+- **Choix du menu** retiré : la barre en haut pour tout le monde. Le menu latéral emportait la pastille des notifications, la carte « En ce moment » et les sous-pages de Notes dans le menu. La colonne `user_settings.nav_layout` reste en base, aucune migration.
+- **Restent marqués « Bientôt »** : le joker de série (légende du mois) et des lignes du bilan de séance.
+- Modules de Charles touchés : Focus et Social.

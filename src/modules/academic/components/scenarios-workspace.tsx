@@ -16,7 +16,6 @@ import type { SavedScenario } from "../server/scenarios";
 import { buildProposals } from "../domain/proposals";
 import { ProposalCards } from "./proposal-cards";
 import { ScenarioSimulator } from "./scenario-simulator";
-import { RhythmsMock } from "./soon";
 
 const MIN = 10;
 const MAX = 18;
@@ -248,8 +247,6 @@ export function ScenariosWorkspace({
           </ul>
         )}
       </section>
-
-      <RhythmsMock />
 
       {open && (
         <div id="nouveau-scenario" className="scroll-mt-20">

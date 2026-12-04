@@ -39,8 +39,7 @@ fond pointillé, cartes décalées.
   d'étude consécutifs (**série**, au moins 10 min de séances réelles sur 30 jours), « 17 jours de série · record 23 » (vrai
   `user_stats`), légende, « À venir ».
 - **Lieu** : colonne `calendar_events.location` (migration `20261129100000_event_location.sql`, 1 à 60 caractères,
-  facultatif, mêmes règles RLS que l'événement), champ « Lieu » du formulaire, affiché sur la carte et dans « En ce moment »
-  (menu latéral, `getNowItem`).
+  facultatif, mêmes règles RLS que l'événement), champ « Lieu » du formulaire, affiché sur la carte.
 - Logique pure et testée : `domain/timetable.ts` (placement, durées, « maintenant », `findFreeSlots`, `lunchBreak`,
   `revisedInWeek`, `percentOf`). La page est un instantané : « aujourd'hui » et « maintenant » sont lus à chaque chargement.
 
@@ -49,10 +48,9 @@ si les statistiques (30 jours) ne couvrent pas la semaine, il affiche la révisi
 sont calculés à partir de l'agenda (45 min, 8 h–21 h, jamais avant maintenant, 3 h de révision par jour au plus) : convention
 Revio, pas une règle d'établissement.
 
-**Affichés « Bientôt » ou avec des exemples, sans fond** (`components/soon.tsx`, boutons éteints) : synchronisation ENT, carte
-« binôme » (Sarah), « +30 XP » sur les créneaux, jokers de série, révision
-avec un binôme et suggestion de Revio dans la journée. Le fond est décrit dans `docs/SOON-BACKEND.md`. La flèche de retour des
-vues Jour et Mois est réelle (retour à la semaine).
+Les maquettes (synchronisation ENT, binôme, XP et suggestion d'exemple) ont été retirées (D-69) ; il reste le joker de
+série, marqué « Bientôt » dans la légende du mois (`docs/SOON-BACKEND.md`). La flèche de retour des vues Jour et Mois
+ramène à la semaine.
 
 ## Téléphone et titres des cartes (D-43)
 

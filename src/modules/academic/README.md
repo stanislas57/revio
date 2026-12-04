@@ -39,10 +39,7 @@ Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Déta
 - **Importer · ajouter** : zone de dépôt, « Prendre une photo », tableau de vérification (Lu / À vérifier) ; la logique de lecture
   (D-34, D-35) n'a pas changé. Le formulaire d'ajout crée aussi le prochain examen s'il est donné.
 
-**Affichés « Bientôt » ou avec des exemples, sans fond** (`components/soon.tsx`, boutons éteints) :
-bascule Trimestre / Année, « Envoyer depuis mon téléphone », « Appliquer le scénario réaliste » et les 3 rythmes de révision,
-« Dérivées : 3 erreurs au dernier quiz ». Le fond est décrit dans `docs/SOON-BACKEND.md`. « Réviser N min ce soir » est réel (il
-ouvre Focus).
+« Réviser N min ce soir » est réel (il ouvre Focus). Les maquettes « Bientôt » ont été retirées (D-69).
 
 ## Import de relevés (D-34, D-35, D-41)
 

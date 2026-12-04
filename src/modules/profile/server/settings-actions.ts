@@ -4,9 +4,8 @@ import { refresh } from "next/cache";
 import { fail, succeed, toActionError } from "@/lib/action-errors";
 import type { ActionResult } from "@/lib/contracts";
 import { requireUser } from "@/lib/auth";
-import { settingsSchemaFor, type UpdateSettingsInput, type UserSettings } from "../domain/settings";
+import { settingsSchema, type UpdateSettingsInput, type UserSettings } from "../domain/settings";
 import { SETTINGS_MESSAGES } from "../domain/settings-messages";
-import { getLocale } from "./locale";
 import { SETTINGS_COLUMNS, toUserSettings } from "./queries";
 import { z } from "zod";
 
@@ -26,9 +25,8 @@ const resultSchema = z.object({
  * only lets a user write their own row. No migration: `user_settings` already exists.
  */
 export async function updateSettings(input: UpdateSettingsInput): Promise<ActionResult<UserSettings>> {
-  const locale = await getLocale();
-  const m = SETTINGS_MESSAGES[locale].errors;
-  const parsed = settingsSchemaFor(locale).safeParse(input);
+  const m = SETTINGS_MESSAGES.errors;
+  const parsed = settingsSchema.safeParse(input);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     return fail({

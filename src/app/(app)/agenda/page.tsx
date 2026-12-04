@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AgendaDay } from "@/modules/agenda/components/agenda-day";
 import { AgendaHeader } from "@/modules/agenda/components/agenda-header";
-import { AgendaSoonRow, DayCardsMock } from "@/modules/agenda/components/soon";
 import { DayStrip } from "@/modules/agenda/components/day-strip";
 import { EventForm } from "@/modules/agenda/components/event-form";
 import { QuickAdd } from "@/modules/agenda/components/quick-add";
@@ -120,10 +119,6 @@ export default async function AgendaPage({
                   <CheckCheck aria-hidden /> Valider mes cours
                 </Link>
               </Button>
-              {/* The « Bientôt » rows (samples, nothing saved) are left out on a phone: less to read (D-63). */}
-              <div className="max-sm:hidden">
-                <AgendaSoonRow />
-              </div>
             </div>
           </div>
         )}
@@ -159,11 +154,6 @@ export default async function AgendaPage({
               subjects={data.subjects}
               checks={checks}
             />
-            {date >= today && (
-              <div className="max-sm:hidden">
-                <DayCardsMock />
-              </div>
-            )}
           </div>
         )}
 

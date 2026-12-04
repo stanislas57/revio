@@ -12,13 +12,11 @@ export function SettingsFold({
   id,
   title,
   hint,
-  lang,
   children,
 }: {
   id: string;
   title: ReactNode;
   hint?: string;
-  lang?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
@@ -43,7 +41,6 @@ export function SettingsFold({
     <details
       ref={ref}
       id={id}
-      lang={lang}
       className="group scroll-mt-20 [border-radius:26px_22px_28px_24px/24px_28px_22px_26px] border bg-card"
     >
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">

@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, Bell, BookOpen, Medal, Swords, UserPlus, UserRound, Users } from "lucide-react";
+import { Activity, Bell, BookOpen, Medal, Swords, UserPlus, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
-import { NotImplemented } from "@/components/states/not-implemented";
 import { Button } from "@/components/ui/button";
-import { FIXTURE_PROFILE_FRIEND } from "@/modules/social/fixtures-profiles";
 import { getMyProfile } from "@/modules/profile/server/queries";
 import { BlockedList } from "@/modules/social/components/blocked-list";
 import { AutoRefresh } from "@/modules/social/components/auto-refresh";
@@ -52,8 +50,7 @@ export default async function SocialPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const raw = await searchParams;
-  const tab: SocialTab =
-    first(raw.onglet) === "classe" ? "classe" : first(raw.onglet) === "groupes" ? "groupes" : "amis";
+  const tab: SocialTab = first(raw.onglet) === "groupes" ? "groupes" : "amis";
   const q = (first(raw.q) ?? "").trim().slice(0, 24);
 
   const [profile, feed, live, friends, requests, unread, league, blocked, groups, buddy, duels] =
@@ -99,20 +96,6 @@ export default async function SocialPage({
       />
       {tab === "groupes" ? (
         <GroupsPanel groups={groups} friends={friends.map((f) => f.user)} />
-      ) : tab === "classe" ? (
-        <div className="mx-auto max-w-xl space-y-4">
-          <NotImplemented
-            feature="Ma classe : retrouver ses camarades et leur classement commun. Rien n'est enregistré pour l'instant."
-            owner="Charles"
-          />
-          <p className="text-center text-sm text-revio-text-readable">
-            En attendant, tes amis, leurs séances et le classement de la semaine sont dans{" "}
-            <Link href="/social" className="font-semibold text-brand-text underline underline-offset-4">
-              Amis
-            </Link>
-            .
-          </p>
-        </div>
       ) : (
         <div className="space-y-8">
           {profile.username && <ShareInvite username={profile.username} />}
@@ -230,7 +213,7 @@ export default async function SocialPage({
               {league && <LeagueCard league={league} />}
               <SectionLinks
                 single
-                label="Notifications, classement et exemple de profil"
+                label="Notifications, duels et classement"
                 links={[
                   {
                     href: "/social/notifications",
@@ -278,21 +261,13 @@ export default async function SocialPage({
                   />
                   <SectionLinks
                     single
-                    label="Fiches et exemple de profil"
+                    label="Fiches"
                     links={[
                       {
                         href: "/social/fiches",
                         title: "Fiches",
                         description: "Écrire une fiche et réviser celles de tes amis.",
                         icon: BookOpen,
-                      },
-                      {
-                        // Real friends cannot be linked yet: getSocialProfile does not exist (S-09), so only the sample ids resolve.
-                        href: `/social/amis/${FIXTURE_PROFILE_FRIEND.id}`,
-                        title: "Exemple de profil d'ami",
-                        description: "Ce qu'un ami voit de toi : niveau, série, séances partagées.",
-                        icon: UserRound,
-                        mock: true,
                       },
                     ]}
                   />

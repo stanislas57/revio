@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, BellOff, ChevronDown, Lightbulb, Search, Users, Volume2, Zap } from "lucide-react";
+import { Ban, ChevronDown, Search, Zap } from "lucide-react";
 import { OrganicDropdown } from "@/components/revio/organic-dropdown";
 import { WavyUnderline } from "@/components/revio/wavy-underline";
-import { SoonBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
 import type { SubjectRef } from "../domain/session-row";
 import { filterSubjects, withChosen } from "../domain/subject-search";
@@ -451,32 +450,6 @@ export function StartSessionForm({
                 </span>
               </span>
             </label>
-            <div role="group" aria-label="Bientôt" className="space-y-2">
-              <p className="flex flex-wrap items-center gap-2">
-                <Users className="size-4" aria-hidden /> Avec un ami ou en salle <SoonBadge />{" "}
-                <Link
-                  href="/apercu/focus"
-                  className="font-semibold text-brand-text underline underline-offset-4"
-                >
-                  Voir l&apos;aperçu
-                </Link>
-              </p>
-              <p className="flex flex-wrap items-center gap-2">
-                <Lightbulb className="size-4" aria-hidden /> Objectifs de la session <SoonBadge />
-              </p>
-              <p className="flex flex-wrap items-center gap-2">
-                <BellOff className="size-4" aria-hidden /> Ne pas déranger <SoonBadge />
-              </p>
-              <p className="flex flex-wrap items-center gap-2">
-                <Volume2 className="size-4" aria-hidden /> Son d&apos;ambiance <SoonBadge />{" "}
-                <Link
-                  href="/apercu/focus-ambiance"
-                  className="font-semibold text-brand-text underline underline-offset-4"
-                >
-                  Voir l&apos;aperçu
-                </Link>
-              </p>
-            </div>
           </div>
         </details>
       </form>

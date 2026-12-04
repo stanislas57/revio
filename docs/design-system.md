@@ -173,7 +173,6 @@ et `SubjectCard` (academic). La logique pure (géométrie des anneaux, classemen
 - **Landing** : fond crème, hero de la charte (« Moins de stress. Plus de progrès. »), boutons « Rejoindre la bêta »
   (inscription) et « Explorer la démo » (`/demo`), bandeau « Planifie ✦ Révise ✦ Gagne de l'XP ✦ Recommence ».
   Le titre vient de la charte : ce n'est pas un slogan validé pour une mise en ligne publique.
-- **Aperçu** (`/apercu`, derrière la connexion) : les mêmes écrans de démonstration, aux couleurs de la charte.
 
 ## Licences
 
