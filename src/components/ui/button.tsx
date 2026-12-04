@@ -5,7 +5,7 @@ import { Slot } from "radix-ui"
 
 // Revio buttons, as in the design (D-33): flat, with the irregular "organic" corners of the design (a pill for the
 // round icon buttons), Inter 600 for the usual size and Space Grotesk 600 for the big call to action. Pressing one
-// only shrinks it a little. (They were "chunky" 3D buttons before D-33.) Since D-76 the filled ones lift a little with a
+// only shrinks it a little. (They were "chunky" 3D buttons before D-33.) Since D-77 the filled ones lift a little with a
 // soft glow under the pointer (a springy ease), and every button sends a small ripple when pressed (globals.css,
 // `[data-slot="button"]::after`); nothing moves with reduced motion.
 const press =

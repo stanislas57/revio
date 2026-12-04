@@ -502,7 +502,7 @@ input:where([type="file"]) {
 }
 
 /*
- * Buttons (D-76): a small ripple when one is pressed, in the colour of its text, fading out after the release. It lives
+ * Buttons (D-77): a small ripple when one is pressed, in the colour of its text, fading out after the release. It lives
  * in `::after` (over the whole button, its own corners), so nothing has to clip it. Off with reduced motion, and the
  * hover lift and press shrink are cancelled too.
  */

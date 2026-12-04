@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Hover exists only with a pointer: the phone project has none.
 test.skip(({ isMobile }) => isMobile, "no hover on a touch screen");
 
-// Buttons (D-76): a filled one lifts a little with a glow under the pointer, every one sends a ripple when pressed,
+// Buttons (D-77): a filled one lifts a little with a glow under the pointer, every one sends a ripple when pressed,
 // and nothing moves with reduced motion (the system preference or Revio's own setting).
 
 test("a filled button lifts with a glow on hover and ripples when pressed", async ({ page }) => {
