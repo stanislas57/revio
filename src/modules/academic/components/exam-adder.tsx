@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { CalendarPlus } from "lucide-react";
-import { blobRadius, cardRadius, chipRadius } from "@/components/revio/organic-radius";
+import { blobRadius, cardRadius } from "@/components/revio/organic-radius";
 import { celebrate } from "@/components/revio/confetti";
 import { ChunkyButton } from "@/components/revio/chunky-button";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,6 @@ const cap = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 const dayName = (iso: string) => longDay.format(new Date(`${iso}T00:00:00Z`));
 
 /** The tint of the n-th subject pill: lilac, blush, outlined. */
-const PILL = ["bg-revio-lilac", "bg-revio-blush", "border-[1.5px] border-revio-lilac-line bg-card"] as const;
 
 /**
  * « Ajouter un examen » without typing (D-51): pills for the kind (DS, Contrôle, Oral…), pills for the subject (or none),
@@ -78,7 +77,7 @@ export function ExamAdder({
         endTime: noHours ? "" : asTime(range.end),
       });
       if (res.ok) {
-        void celebrate({ particleCount: 30 });
+        void celebrate({ kind: "exam" });
         onDone();
       } else setMessage(res.error.message);
     });
@@ -92,7 +91,7 @@ export function ExamAdder({
       <fieldset className="space-y-3">
         <legend className="font-heading text-lg font-bold">1. Quel examen ?</legend>
         <div className="flex flex-wrap gap-2.5">
-          {EXAM_KINDS.map((k, i) => (
+          {EXAM_KINDS.map((k) => (
             <label key={k} className="relative">
               <input
                 type="radio"
@@ -101,10 +100,7 @@ export function ExamAdder({
                 checked={kind === k}
                 onChange={() => setKind(k)}
               />
-              <span
-                style={chipRadius(i)}
-                className="flex min-h-11 cursor-pointer items-center bg-background px-5 font-heading font-bold peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
-              >
+              <span className="leaf-chip flex min-h-11 items-center px-5 font-heading font-bold peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
                 {k}
               </span>
             </label>
@@ -118,7 +114,7 @@ export function ExamAdder({
           <span className="text-sm font-normal text-revio-text-readable">(facultatif)</span>
         </legend>
         <div className="flex flex-wrap gap-2.5">
-          {[{ id: "", name: "Aucune" }, ...subjects].map((s, i) => (
+          {[{ id: "", name: "Aucune" }, ...subjects].map((s) => (
             <label key={s.id || "none"} className="relative">
               <input
                 type="radio"
@@ -127,15 +123,7 @@ export function ExamAdder({
                 checked={subjectId === s.id}
                 onChange={() => setSubjectId(s.id)}
               />
-              <span
-                style={chipRadius(i + 2)}
-                className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-2 px-5 font-heading font-bold text-foreground peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50",
-                  s.id === ""
-                    ? "border-[1.5px] border-dashed border-primary bg-background"
-                    : PILL[i % PILL.length],
-                )}
-              >
+              <span className="leaf-chip flex min-h-11 items-center gap-2 px-5 font-heading font-bold peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
                 {s.id !== "" && "color" in s && s.color && (
                   <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: s.color }} />
                 )}
@@ -149,7 +137,7 @@ export function ExamAdder({
       <fieldset className="space-y-3">
         <legend className="font-heading text-lg font-bold">3. Quel jour ?</legend>
         <div className="flex flex-wrap gap-2.5">
-          {quickDates(today).map((q, i) => (
+          {quickDates(today).map((q) => (
             <label key={q.iso} className="relative">
               <input
                 type="radio"
@@ -158,10 +146,7 @@ export function ExamAdder({
                 checked={day === q.iso}
                 onChange={() => setDay(q.iso)}
               />
-              <span
-                style={chipRadius(i + 1)}
-                className="flex min-h-11 cursor-pointer items-center border-2 border-dashed border-primary bg-background px-4 text-sm font-semibold text-brand-text peer-checked:border-solid peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
-              >
+              <span className="leaf-chip flex min-h-11 items-center px-4 text-sm font-semibold peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
                 {q.label}
               </span>
             </label>

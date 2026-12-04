@@ -10,7 +10,6 @@ export function HomeFriendsCard({ friends, studyingNow }: { friends: number; stu
       icon={Users}
       title="Amis"
       value={String(friends)}
-      tone="deep"
       n={3}
       hint={
         <>
