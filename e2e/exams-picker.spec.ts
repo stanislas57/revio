@@ -38,7 +38,7 @@ test("exams: pick a kind, a subject and a day on the calendar, nothing is typed"
     await expect(page.getByRole("radio", { name: new RegExp(`^${long(yesterday)}`) })).toBeDisabled();
   }
   const in5 = new Date(`${parisDatePlus(5)}T00:00:00Z`);
-  // Picking a day moves on to the hour (D-80): the calendar leaves, so a click (not `check`, which re-reads the box).
+  // Picking a day moves on to the hour (D-81): the calendar leaves, so a click (not `check`, which re-reads the box).
   await page.getByRole("radio", { name: new RegExp(`^${long(in5)}, dans 5 jours`) }).click({ force: true });
   await expect(page.getByRole("status").filter({ hasText: "Oral d'Anglais" })).toContainText("dans 5 jours");
 

@@ -69,7 +69,7 @@ function Step({
 }
 
 /**
- * « Ajouter un examen » without typing (D-51), one question at a time (D-80): the kind, then the subject, the day and
+ * « Ajouter un examen » without typing (D-51), one question at a time (D-81): the kind, then the subject, the day and
  * the hour, each appearing once the previous one is answered. The answers stay above as small buttons to go back to a
  * question, and « Retour » goes back one step. The live card and « Ajouter l'examen » stay at the bottom; the button
  * works as soon as a kind and a day are chosen (the hour is optional).: pills for the kind (DS, Contrôle, Oral…), pills for the subject (or none),
