@@ -24,13 +24,9 @@ La flèche de retour de la vue Jour et de la vue Mois est **réelle** (retour à
 
 | Élément (où)                                                                | Fond à coder                                                                                                                                                                                                                                                                                       |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Trimestre / Année** (en-tête de Mes notes)                                | Les trimestres varient selon l'établissement : stocker les dates de début de trimestre (`academic_settings.terms`, 3 dates) ou une convention Revio affichée. Filtrer les notes par `graded_on` ; moyenne, courbe et priorités à recalculer sur la période.                                        |
-| **Envoyer depuis mon téléphone** (Importer)                                 | Un lien ou un QR à usage unique qui ouvre sur le téléphone une page d'envoi (jeton court, expirant en 10 min, lié au compte) ; le texte lu arrive sur l'ordinateur. Table `upload_tokens` (token haché, user_id, expires_at). Rien n'est conservé après l'analyse (comme aujourd'hui).             |
 | **3 rythmes de révision** et **Appliquer le scénario réaliste** (Scénarios) | Un modèle de prévision : Revio ne sait pas combien de points une heure de travail fait gagner (`time-allocation.ts`). À décider : ne rien promettre (garder des exemples) ou une convention affichée comme telle. « Appliquer » = créer les révisions dans l'agenda (existe : `placeStudyBlocks`). |
-| **Dérivées : 3 erreurs au dernier quiz** (première priorité)                | Suppose des quiz (flashcards, Social §1/§4) qui enregistrent des erreurs par notion. Table `quiz_results` (user_id, subject_id, topic, correct, at) ; visible de la personne seule.                                                                                                                |
 
-Le bouton « Réviser N min ce soir » de la première priorité est **réel** (il ouvre Focus) ; la durée vient du partage de l'objectif
-quotidien.
+La bascule Trimestre / Année, « Envoyer depuis mon téléphone » et « À réviser en priorité » (avec « Réviser N min ce soir » et « Dérivées : 3 erreurs au dernier quiz ») sont retirés de Notes (D-74).
 
 ## Ordre conseillé
 
