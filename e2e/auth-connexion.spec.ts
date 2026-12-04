@@ -84,7 +84,7 @@ test("the admin console counts page views and lists users with their level", asy
 
   await page.goto("/admin/audience?jours=7");
   await expect(page.getByRole("heading", { name: "Audience" })).toBeVisible();
-  await expect(page.getByRole("row").filter({ hasText: "/notes" })).toHaveCount(1);
+  await expect(page.getByRole("cell", { name: "/notes", exact: true })).toHaveCount(1);
 
   await page.goto("/admin/utilisateurs");
   await page.getByLabel("Rechercher").fill(member);
