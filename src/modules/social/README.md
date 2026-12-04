@@ -39,17 +39,15 @@ express, ligue, groupes, « Ma classe », fiches partagées. Rien n'est simulé 
 ## Social exact du design (D-39)
 
 Apparence de l'archive « Social » (web et téléphone), couleurs de D-33. En-tête : « N amis en ligne · M nouveautés » (amis en
-séance partagée, notifications non lues), onglets **Amis / Ma classe / Groupes** (`?onglet=`), recherche d'un ami (les premières
+séance partagée, notifications non lues), onglets **Amis / Groupes** (`?onglet=`), recherche d'un ami (les premières
 lettres du pseudo, réponse dans « Ajouter un ami » : `?q=`, lue côté serveur avec `searchUsers`). « En révision maintenant » : une
 carte par ami avec l'anneau d'une heure, le prénom, la matière **seulement si l'ami la partage** et les minutes ; une colonne
 d'avatars sur téléphone. Fil : carte blanche (initiales, « a terminé 30 min de … », il y a 2 h, « +80 XP » en pastille lime, la
 séance sur un panneau pointillé, « Bravo ») ; palier de série = carte Violet profond à confettis qui invite à un bravo.
 À côté du fil, la « Ligue » (voir plus bas).
 
-**Onglets Ma classe et Groupes** : ils s'ouvrent sur une carte « Pas encore disponible » (`NotImplemented`), rien n'est enregistré.
-
-**Fond** : les éléments d'abord montrés avec des exemples sont tous branchés (sections ci-dessous, `docs/SOCIAL-BACKEND.md`).
-Seule « Ma classe » reste « Pas encore disponible ».
+**Fond** : les éléments d'abord montrés avec des exemples sont tous branchés (sections ci-dessous,
+`docs/SOCIAL-BACKEND.md`). « Ma classe » et l'exemple de profil d'ami ont été retirés (D-86).
 
 ## Réactions, commentaires et modération (migration `20261129130000_social_reactions_comments.sql`)
 

@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Users, Zap } from "lucide-react";
+import { ChevronDown, Zap } from "lucide-react";
 import { WavyUnderline } from "@/components/revio/wavy-underline";
-import { SoonBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
 import type { SubjectRef } from "../domain/session-row";
 import { startSession } from "../server/actions";
@@ -154,16 +153,6 @@ export function StartSessionForm({
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
           <div className="space-y-4 border-t border-revio-lilac-line p-4 text-sm text-revio-text-readable">
-            <p className="flex flex-wrap items-center gap-2">
-              <Users className="size-4" aria-hidden />
-              <span className="font-heading font-bold text-foreground">Avec un ami</span> <SoonBadge />{" "}
-              <Link
-                href="/apercu/focus"
-                className="font-semibold text-brand-text underline underline-offset-4"
-              >
-                Voir l&apos;aperçu
-              </Link>
-            </p>
             <p className="text-xs">
               Partage avec tes amis : {defaultShare ? "activé" : "désactivé"} dans{" "}
               <Link

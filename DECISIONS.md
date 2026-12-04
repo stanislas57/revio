@@ -776,3 +776,10 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   Clé `admin:<uuid>` : une demande répétée ne compte qu'une fois. Total jamais négatif, 10 000 XP d'écart au maximum.
 - Une correction change le total et le niveau, **pas** le classement ni la ligue de la semaine ; les trophées obtenus
   restent.
+
+### D-86 — Retrait des maquettes et des réglages superflus (demandé par Stan le 03/12/2026)
+
+- **Retiré** : les écrans `/apercu` ; les 3 rythmes de révision et « Appliquer le scénario réaliste » (Scénarios) ; « Avec un ami » (Bientôt) dans les options de Focus ; la maquette des Rappels ; l'exemple de profil d'ami (`/social/amis/[id]`) ; les autres éléments d'exemple encore liés à ces écrans.
+- **Choix de langue** retiré : les réglages sont en français. Le cookie de langue n'est plus lu.
+- **Restent marqués « Bientôt »** : des lignes du bilan de séance.
+- Aucune migration. Modules de Charles touchés : Focus et Social.

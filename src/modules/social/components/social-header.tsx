@@ -6,8 +6,7 @@ export const SOCIAL_TABS = [
   { id: "amis", label: "Amis" },
   { id: "groupes", label: "Groupes" },
 ] as const;
-/** « Ma classe » is not a tab any more (D-63): it is not available yet, so it is no longer offered; ?onglet=classe still opens its note. */
-export type SocialTab = (typeof SOCIAL_TABS)[number]["id"] | "classe";
+export type SocialTab = (typeof SOCIAL_TABS)[number]["id"];
 
 /** Amis / Groupes, as in the design: the current one is Deep Violet. */
 export function SocialTabs({ current }: { current: SocialTab }) {

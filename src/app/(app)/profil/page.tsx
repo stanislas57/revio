@@ -13,17 +13,14 @@ import { LevelCard } from "@/modules/gamification/components/level-card";
 import { LevelLadder } from "@/modules/gamification/components/level-ladder";
 import { StreakPanel } from "@/modules/gamification/components/streak-panel";
 import { getMyGamification } from "@/modules/gamification/server/queries";
-import { RemindersMock } from "@/modules/profile/components/reminders-mock";
 import { MyData } from "@/modules/profile/components/my-data";
 import { ProfileForm } from "@/modules/profile/components/profile-form";
-import { LanguageSelector } from "@/modules/profile/components/language-selector";
 import { EducationDetailsForm } from "@/modules/profile/components/education-details-form";
 import { SchoolPicker } from "@/modules/profile/components/school-picker";
 import { loadMyEducation } from "@/modules/profile/server/school";
 import { requireUser } from "@/lib/auth";
 import { SettingsForm } from "@/modules/profile/components/settings-form";
 import { SETTINGS_MESSAGES } from "@/modules/profile/domain/settings-messages";
-import { getLocale } from "@/modules/profile/server/locale";
 import { getMyProfile, getMySettings } from "@/modules/profile/server/queries";
 import { SettingsFold } from "@/modules/profile/components/settings-fold";
 import { ForestCard } from "@/modules/forest/components/forest-card";
@@ -34,16 +31,14 @@ export const metadata: Metadata = { title: "Profil" };
 
 export default async function ProfilPage() {
   const { supabase, user } = await requireUser();
-  const [profile, stats, settings, locale, education, forest] = await Promise.all([
+  const [profile, stats, settings, education, forest] = await Promise.all([
     getMyProfile(),
     getMyGamification(),
     getMySettings(),
-    getLocale(),
     loadMyEducation(supabase, user.id),
     // The forest is an extra of the profile: if it cannot be read, the rest of the page still opens.
     getMyForest().catch(() => null),
   ]);
-  const m = SETTINGS_MESSAGES[locale];
 
   return (
     <>
@@ -151,12 +146,10 @@ export default async function ProfilPage() {
             </div>
           </SettingsFold>
 
-          <SettingsFold id="reglages" lang={locale} title={m.title} hint={m.description}>
-            <LanguageSelector locale={locale} />
-            <SettingsForm settings={settings} locale={locale} />
+          <SettingsFold id="reglages" title={SETTINGS_MESSAGES.title} hint={SETTINGS_MESSAGES.description}>
+            <SettingsForm settings={settings} />
           </SettingsFold>
 
-          <RemindersMock />
           <MyData />
 
           <SettingsFold

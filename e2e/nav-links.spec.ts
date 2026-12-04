@@ -1,12 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { skipOnboarding } from "./support/new-account";
 
-const PAGES = [
-  "/profil/trophees",
-  "/profil/statistiques",
-  "/social/classement",
-  "/social/amis/00000000-0000-4000-8000-000000000002",
-];
+const PAGES = ["/profil/trophees", "/profil/statistiques", "/social/classement"];
 
 test.describe("anonymous visitor", () => {
   for (const path of PAGES) {
@@ -36,7 +31,7 @@ test.describe("links between the screens", () => {
     await skipOnboarding(page);
   }
 
-  // Trophées, Statistiques and Classement read real data (Stan's PRs #48 to #50); the friend profile is still a sample.
+  // Trophées, Statistiques and Classement read real data (Stan's PRs #48 to #50).
   const CASES = [
     {
       from: "/profil",
@@ -44,7 +39,6 @@ test.describe("links between the screens", () => {
       link: /^Trophées/,
       to: /\/profil\/trophees$/,
       title: "Trophées",
-      mock: false,
     },
     {
       from: "/profil",
@@ -52,23 +46,13 @@ test.describe("links between the screens", () => {
       link: /^Statistiques/,
       to: /\/profil\/statistiques$/,
       title: "Statistiques",
-      mock: false,
     },
     {
       from: "/social",
-      nav: "Notifications, classement et exemple de profil",
+      nav: "Notifications, duels et classement",
       link: /^Classement/,
       to: /\/social\/classement$/,
       title: "Classement",
-      mock: false,
-    },
-    {
-      from: "/social",
-      nav: "Fiches et exemple de profil",
-      link: /^Exemple de profil d'ami/,
-      to: /\/social\/amis\//,
-      title: "Profil d'un ami",
-      mock: true,
     },
   ];
 
@@ -76,14 +60,8 @@ test.describe("links between the screens", () => {
     await signUpWithUsername(page);
     for (const c of CASES) {
       await page.goto(c.from);
-      // Secondary tools of Social sit in the fold « Plus » (D-63).
-      if (c.from === "/social" && c.nav === "Fiches et exemple de profil")
-        await page.getByText("Plus : groupes, binôme, fiches").click();
       const link = page.getByRole("navigation", { name: c.nav }).getByRole("link", { name: c.link });
       await expect(link).toBeVisible();
-      // Only a destination that still shows sample data is labelled so, before the link is followed.
-      if (c.mock) await expect(link).toContainText("Données d'exemple");
-      else await expect(link).not.toContainText("Données d'exemple");
       const box = await link.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
       await link.click();

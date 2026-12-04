@@ -7,7 +7,6 @@
  */
 
 import { z } from "zod";
-import { DEFAULT_LOCALE, type Locale } from "./locale";
 import { SETTINGS_MESSAGES } from "./settings-messages";
 
 export const GOAL_MIN_MINUTES = 10;
@@ -61,41 +60,36 @@ export function normalizeTimeZone(value: string): string | null {
   return LISTED_ZONES.find((zone) => zone.toLowerCase() === value.toLowerCase()) ?? value;
 }
 
-/**
- * Input of the update action, with its error messages in the given language. The server validates
- * everything again; the database also checks the time zone against pg_timezone_names (trigger)
- * and the goal range.
- */
-export function settingsSchemaFor(locale: Locale) {
-  const m = SETTINGS_MESSAGES[locale].errors;
-  return z.object({
-    timezone: z
-      .string()
-      .trim()
-      .max(64, { error: m.timezoneInvalid })
-      .transform((value, ctx) => {
-        const zone = normalizeTimeZone(value);
-        if (!zone) {
-          ctx.addIssue({ code: "custom", message: m.timezoneUnknown });
-          return z.NEVER;
-        }
-        return zone;
-      }),
-    dailyGoalMinutes: z
-      .number({ error: m.goalNumber })
-      .int({ error: m.goalInteger })
-      .min(GOAL_MIN_MINUTES, { error: m.goalMin(GOAL_MIN_MINUTES) })
-      .max(GOAL_MAX_MINUTES, { error: m.goalMax(GOAL_MAX_MINUTES) }),
-    autoPost: z.boolean().default(DEFAULT_SETTINGS.autoPost),
-    shareSubjectInFeed: z.boolean().default(DEFAULT_SETTINGS.shareSubjectInFeed),
-    showLiveStatus: z.boolean().default(DEFAULT_SETTINGS.showLiveStatus),
-    allowJoin: z.boolean().default(DEFAULT_SETTINGS.allowJoin),
-    shareSessionsByDefault: z.boolean().default(DEFAULT_SETTINGS.shareSessionsByDefault),
-  });
-}
+const m = SETTINGS_MESSAGES.errors;
 
-/** The schema in the default language (French). */
-export const settingsSchema = settingsSchemaFor(DEFAULT_LOCALE);
+/**
+ * Input of the update action. The server validates everything again; the database also checks the time zone
+ * against pg_timezone_names (trigger) and the goal range.
+ */
+export const settingsSchema = z.object({
+  timezone: z
+    .string()
+    .trim()
+    .max(64, { error: m.timezoneInvalid })
+    .transform((value, ctx) => {
+      const zone = normalizeTimeZone(value);
+      if (!zone) {
+        ctx.addIssue({ code: "custom", message: m.timezoneUnknown });
+        return z.NEVER;
+      }
+      return zone;
+    }),
+  dailyGoalMinutes: z
+    .number({ error: m.goalNumber })
+    .int({ error: m.goalInteger })
+    .min(GOAL_MIN_MINUTES, { error: m.goalMin(GOAL_MIN_MINUTES) })
+    .max(GOAL_MAX_MINUTES, { error: m.goalMax(GOAL_MAX_MINUTES) }),
+  autoPost: z.boolean().default(DEFAULT_SETTINGS.autoPost),
+  shareSubjectInFeed: z.boolean().default(DEFAULT_SETTINGS.shareSubjectInFeed),
+  showLiveStatus: z.boolean().default(DEFAULT_SETTINGS.showLiveStatus),
+  allowJoin: z.boolean().default(DEFAULT_SETTINGS.allowJoin),
+  shareSessionsByDefault: z.boolean().default(DEFAULT_SETTINGS.shareSessionsByDefault),
+});
 
 export type UpdateSettingsInput = z.input<typeof settingsSchema>;
 
@@ -115,13 +109,8 @@ export const TIMEZONE_OPTIONS: readonly { value: string; label: string }[] = [
   { value: "UTC", label: "Temps universel (UTC)" },
 ];
 
-/** The options in the given language, plus the user's current zone when it is not one of them. */
-export function timezoneChoices(
-  current: string,
-  locale: Locale = DEFAULT_LOCALE,
-): { value: string; label: string }[] {
-  const labels = SETTINGS_MESSAGES[locale].zones;
-  const options = TIMEZONE_OPTIONS.map((o) => ({ value: o.value, label: labels[o.value] ?? o.label }));
-  const known = options.some((o) => o.value === current);
-  return known ? options : [{ value: current, label: current }, ...options];
+/** The offered options, plus the user's current zone when it is not one of them. */
+export function timezoneChoices(current: string): { value: string; label: string }[] {
+  const known = TIMEZONE_OPTIONS.some((o) => o.value === current);
+  return known ? [...TIMEZONE_OPTIONS] : [{ value: current, label: current }, ...TIMEZONE_OPTIONS];
 }

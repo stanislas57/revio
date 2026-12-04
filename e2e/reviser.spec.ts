@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { chooseFreeTimer } from "./support/focus";
 import { newAccount } from "./support/new-account";
 
-// « Réviser » allégé (D-79): one heading, the durations, « Options » with « Avec un ami » only; the level card with its
-// figures; the session tree with its four stages.
+// « Réviser » allégé (D-79, D-86): one heading, the durations, « Options » with the sharing state only; the level card
+// with its figures; the session tree with its four stages.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 test("the start screen keeps only what is needed, and the level card gives clear figures", async ({
@@ -17,8 +17,13 @@ test("the start screen keeps only what is needed, and the level card gives clear
   await expect(start).not.toContainText("Nouvelle session de focus");
 
   await start.getByText("Options", { exact: true }).click();
-  await expect(start.getByText("Avec un ami", { exact: true })).toBeVisible();
-  for (const gone of ["Objectifs de la session", "Son d'ambiance", "Partager avec mes amis", "en salle"]) {
+  for (const gone of [
+    "Objectifs de la session",
+    "Son d'ambiance",
+    "Partager avec mes amis",
+    "Avec un ami",
+    "en salle",
+  ]) {
     await expect(start).not.toContainText(gone);
   }
   await expect(start.getByText("Partage avec tes amis : activé")).toBeVisible();

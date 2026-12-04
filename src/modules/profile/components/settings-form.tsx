@@ -5,15 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import { DEFAULT_LOCALE, type Locale } from "../domain/locale";
 import { GOAL_MAX_MINUTES, GOAL_MIN_MINUTES, timezoneChoices, type UserSettings } from "../domain/settings";
 import { SETTINGS_MESSAGES } from "../domain/settings-messages";
 import { updateSettings } from "../server/settings-actions";
 
 type Props = {
   settings: UserSettings;
-  /** Language of the screen; French by default. */
-  locale?: Locale;
   /** Replaceable in tests and demos; defaults to the real Server Action. */
   onSave?: typeof updateSettings;
 };
@@ -51,15 +48,14 @@ function Toggle({
   );
 }
 
-export function SettingsForm({ settings, locale = DEFAULT_LOCALE, onSave = updateSettings }: Props) {
-  const m = SETTINGS_MESSAGES[locale];
+export function SettingsForm({ settings, onSave = updateSettings }: Props) {
+  const m = SETTINGS_MESSAGES;
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
-  const zones = timezoneChoices(settings.timezone, locale);
+  const zones = timezoneChoices(settings.timezone);
 
   return (
     <form
-      lang={locale}
       className="space-y-6"
       noValidate
       onSubmit={(e) => {

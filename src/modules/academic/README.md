@@ -40,10 +40,8 @@ Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Déta
 - **Importer · ajouter** : zone de dépôt, « Prendre une photo », tableau de vérification (Lu / À vérifier) ; la logique de lecture
   (D-34, D-35) n'a pas changé. Le formulaire d'ajout crée aussi le prochain examen s'il est donné.
 
-**Affichés « Bientôt » ou avec des exemples, sans fond** (`components/soon.tsx`, boutons éteints) :
-« Appliquer le scénario réaliste » et les 3 rythmes de révision. Le fond est décrit dans `docs/SOON-BACKEND.md`. La bascule
-Trimestre / Année, « Envoyer depuis mon téléphone » et « À réviser en priorité » (avec « Réviser N min ce soir ») sont retirés
-(D-74).
+**Retirés faute de fond** : « Appliquer le scénario réaliste » et les 3 rythmes de révision (D-86, voir
+`docs/SOON-BACKEND.md`), la bascule Trimestre / Année, « Envoyer depuis mon téléphone » et « À réviser en priorité » (D-74).
 
 ## Import de relevés (D-34, D-35, D-41)
 
@@ -56,7 +54,7 @@ Module à Stan : revu et modifié par Charles à sa demande.
 ## Simulateur et scénarios (D-42)
 
 Matières du simulateur en grille de tuiles (boutons radio natifs). Scénarios : cartes de **propositions** (`domain/proposals.ts`, `components/proposal-cards.tsx`) : la
-note à obtenir pour l'objectif et trois « et si » pour la matière prioritaire, puis les scénarios enregistrés en cartes, puis les exemples (rythmes, marqués).
+note à obtenir pour l'objectif et trois « et si » pour la matière prioritaire, puis les scénarios enregistrés en cartes, puis rien d'autre : aucun exemple.
 Rien n'est prévu sur ce que la révision rapportera. `?matiere=<id>&note=<n>` préremplit le simulateur.
 
 **« Prêt à X % » (D-60)** : convention Revio de temps révisé / temps conseillé (`domain/exam-readiness.ts`, `server/readiness.ts`).

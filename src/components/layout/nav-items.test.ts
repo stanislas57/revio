@@ -40,7 +40,7 @@ describe("activeNavHref", () => {
   });
 
   it("marks no entry on the pages that have none (profile, statistics, Focus)", () => {
-    for (const path of ["/profil", "/profil/statistiques", "/profil/trophees", "/focus", "/apercu"]) {
+    for (const path of ["/profil", "/profil/statistiques", "/profil/trophees", "/focus"]) {
       expect(activeNavHref(path, NAV_ITEMS)).toBe("");
     }
   });

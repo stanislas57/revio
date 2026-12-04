@@ -1,12 +1,10 @@
-# Notes : les éléments « bientôt » et leur fond à coder
+# Notes : les éléments à coder
 
-Ces éléments du design sont **affichés avec la mention « Bientôt » ou « Données d'exemple »**, boutons éteints, sans rien lire
-ni écrire (`src/modules/academic/components/soon.tsx`, et `SoonBadge` dans
-`src/components/states/not-implemented.tsx`). Quand le fond existe, on garde le balisage et on remplace l'exemple par les vraies
-données. Les éléments de Social sont dans `docs/SOCIAL-BACKEND.md`. Tout ce qui suit est une **proposition** : Stan décide du
-schéma. Règles de `CLAUDE.md` : nouvelle table = RLS + policies `to authenticated` + cas dans `scripts/test-rls.mjs` ; l'XP
-n'est jamais écrite par le client (fonction `security definer`, `idempotency_key` déterministe) ; entrées validées avec Zod ;
-`requireUser()` partout ; notes et matières jamais visibles d'un autre utilisateur ; utilisateurs potentiellement mineurs.
+Les éléments « Bientôt » et d'exemple de Notes sont retirés des écrans (D-86). Ce document garde ce qu'il faudrait coder
+pour les rétablir avec de vraies données. Tout ce qui suit est une **proposition** : Stan décide du schéma. Règles de
+`CLAUDE.md` : nouvelle table = RLS + policies `to authenticated` + cas dans `scripts/test-rls.mjs` ; l'XP n'est jamais écrite
+par le client ; entrées validées avec Zod ; `requireUser()` partout ; notes et matières jamais visibles d'un autre
+utilisateur ; utilisateurs potentiellement mineurs.
 
 ## Agenda
 
