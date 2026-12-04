@@ -731,3 +731,9 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Carte de niveau** : barre dégradée violet → bleu qui se remplit à l'apparition, reflet lumineux qui la parcourt (coupés avec le mouvement réduit), XP dans le niveau / taille du niveau, XP restante et pourcentage.
 - **Arbre de la séance** : 4 stades visibles — Graine, Pousse, Arbuste, Arbre — aux seuils de D-70 inchangés (0, 10, 25, 45 min). Les tailles sont renommées partout (« Arbre » → « Arbuste », « Grand arbre » → « Arbre ») ; aucune donnée ne change. L'XP affichée pendant la séance reste une estimation, le total officiel est calculé par la base.
 - Modules `focus`, `gamification`, `forest` (Charles) et `profile` (textes des réglages) touchés.
+
+### D-80 — « Ma forêt » suit l'heure de l'appareil (accord des deux fondateurs, 04/12/2026)
+
+- Le ciel de la scène ne dépend plus du thème clair/sombre mais de l'heure locale de l'appareil : aube 6 h–8 h, jour 8 h–19 h, crépuscule 19 h–21 h, nuit 21 h–6 h (convention Revio, `src/modules/forest/domain/sky.ts`, testée). Étoiles au crépuscule et la nuit ; lune et lucioles la nuit. Vérifié chaque minute.
+- Avant que la page connaisse l'heure (premier rendu serveur), le thème décide comme avant (clair = jour, sombre = nuit).
+- Lecture seule : aucune donnée, aucun effet sur l'XP ou les arbres. Le mouvement s'arrête toujours avec le mouvement réduit.
