@@ -724,3 +724,10 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Quoi** : quelques confettis aux couleurs de la charte (`canvas-confetti`, déjà présent) partant de l'élément, et une courte pulsation lumineuse sur lui (0,9 s). Rien ne bouge en continu.
 - **Désactivable** : jamais avec `prefers-reduced-motion` ni avec « Réduire les animations » ; nouveau réglage « Célébrations » dans Profil > Apparence (sur l'appareil, `localStorage`, rien sur le compte).
 - **Code** : règles pures et tailles dans `src/components/revio/celebration.ts` (tests Vitest), `celebrate()` dans `confetti.ts`, `<CelebrateOnMount>` pour ce qui s'affiche une fois accompli. Aucune donnée ni table nouvelle ; l'XP reste calculée par la base. Modules `academic` (Stan) et `focus`/`gamification` (Charles) touchés.
+
+### D-79 — « Réviser » allégé, carte de niveau enrichie, arbre en 4 stades (accord des deux fondateurs, 04/12/2026)
+
+- **Lancement** : l'en-tête « Nouvelle session de focus » est retiré ; restent « Prêt à réviser ? » et « Combien de temps ? ». Dans « Options », seul « Avec un ami » (Bientôt, avec son aperçu) reste. La case « Partager avec mes amis » disparaît : chaque séance suit le réglage « Partager mes séances par défaut », rappelé dans « Options » avec un lien vers les réglages. Le guide « Ne pas être dérangé·e » est proposé pendant la séance (plein écran et panneau).
+- **Carte de niveau** : barre dégradée violet → bleu qui se remplit à l'apparition, reflet lumineux qui la parcourt (coupés avec le mouvement réduit), XP dans le niveau / taille du niveau, XP restante et pourcentage.
+- **Arbre de la séance** : 4 stades visibles — Graine, Pousse, Arbuste, Arbre — aux seuils de D-70 inchangés (0, 10, 25, 45 min). Les tailles sont renommées partout (« Arbre » → « Arbuste », « Grand arbre » → « Arbre ») ; aucune donnée ne change. L'XP affichée pendant la séance reste une estimation, le total officiel est calculé par la base.
+- Modules `focus`, `gamification`, `forest` (Charles) et `profile` (textes des réglages) touchés.

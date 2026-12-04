@@ -23,7 +23,8 @@ async function signUp(page: import("@playwright/test").Page, tag: string) {
 test("privacy settings: sharing by default and live status are saved and applied", async ({ page }) => {
   await signUp(page, "priv15");
   await page.goto("/focus");
-  await expect(page.getByLabel(/Partager avec mes amis/)).toBeChecked();
+  await page.getByText("Options", { exact: true }).click();
+  await expect(page.getByText("Partage avec tes amis : activé")).toBeVisible();
 
   await page.goto("/profil#reglages");
   await page.getByLabel("Partager mes séances par défaut").uncheck();
@@ -35,9 +36,10 @@ test("privacy settings: sharing by default and live status are saved and applied
   await expect(page.getByLabel("Partager mes séances par défaut")).not.toBeChecked();
   await expect(page.getByLabel("Montrer « en révision » à mes amis")).not.toBeChecked();
 
-  // The Focus start form follows the default: not shared unless the user ticks the box.
+  // The Focus start screen follows the setting and says so.
   await page.goto("/focus");
-  await expect(page.getByLabel(/Partager avec mes amis/)).not.toBeChecked();
+  await page.getByText("Options", { exact: true }).click();
+  await expect(page.getByText("Partage avec tes amis : désactivé")).toBeVisible();
 });
 
 test("export contains only my data, then deleting the account removes it", async ({ page }) => {

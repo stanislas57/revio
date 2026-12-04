@@ -454,6 +454,37 @@ input:where([type="file"]) {
 }
 
 /*
+ * Level card: the violet-to-blue bar fills in when it appears and a soft light runs along it. Without motion, the
+ * bar is simply full to its value and the light is hidden.
+ */
+.level-sheen {
+  display: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+}
+@keyframes level-grow {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes level-sheen {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 120%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .level-fill {
+    animation: level-grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html:not([data-motion="reduce"]) .level-sheen {
+    display: block;
+    animation: level-sheen 2.8s ease-in-out 1.1s infinite;
+  }
+}
+
+/*
  * DUEL « battle » (D-54): the two fighters slide in and meet, the « VS » pops, sparks flash, the winner bobs. Everything is
  * inside « no-preference » and « not data-motion=reduce »: with `prefers-reduced-motion` or the « Réduire les animations »
  * setting the screen is simply static (the elements are all there, nothing moves).

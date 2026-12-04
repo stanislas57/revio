@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildForest, groupByMonth, nextTier, treeSize, type ForestSession } from "./forest";
+import {
+  buildForest,
+  GROWTH_STAGES,
+  groupByMonth,
+  growthProgress,
+  nextTier,
+  treeSize,
+  type ForestSession,
+} from "./forest";
 
 const TZ = "Europe/Paris";
 
@@ -91,5 +99,37 @@ describe("groupByMonth", () => {
       ["2026-06", 2],
       ["2026-05", 1],
     ]);
+  });
+});
+
+describe("growthProgress", () => {
+  it("has four stages, from the seed to the tree, on the D-70 thresholds", () => {
+    expect(GROWTH_STAGES.map((s) => [s.name, s.minutes])).toEqual([
+      ["Graine", 0],
+      ["Pousse", 10],
+      ["Arbuste", 25],
+      ["Arbre", 45],
+    ]);
+  });
+
+  it("starts as a seed and moves towards the sprout", () => {
+    expect(growthProgress(0)).toEqual({ stage: 0, toNext: 0 });
+    expect(growthProgress(5 * 60)).toEqual({ stage: 0, toNext: 0.5 });
+  });
+
+  it("changes stage on each threshold", () => {
+    expect(growthProgress(10 * 60)).toEqual({ stage: 1, toNext: 0 });
+    expect(growthProgress(25 * 60).stage).toBe(2);
+    expect(growthProgress(35 * 60)).toEqual({ stage: 2, toNext: 0.5 });
+  });
+
+  it("is complete at the last stage", () => {
+    expect(growthProgress(45 * 60)).toEqual({ stage: 3, toNext: null });
+    expect(growthProgress(120 * 60)).toEqual({ stage: 3, toNext: null });
+  });
+
+  it("counts the planned time in the last minute, like the planted tree", () => {
+    expect(growthProgress(44 * 60 + 30, 45).stage).toBe(3);
+    expect(growthProgress(44 * 60 + 30, null).stage).toBe(2);
   });
 });
