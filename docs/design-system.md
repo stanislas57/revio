@@ -63,10 +63,9 @@ fond qui porte du texte blanc) utilise `--revio-social-text`. Le texte sur citro
 - Champs : 48 px de haut, texte aligné à gauche, 15 px.
 - Ombres légères. Mouvement : 150 ms (`--dur-micro`) à 250 ms (`--dur-base`) ; tout est coupé avec `prefers-reduced-motion`.
 - Icônes Lucide (contour, 2 px).
-- **Menu** : sur ordinateur, panneau flottant Violet profond à gauche (logo à anneau, entrées, sous-pages de Notes sur une
-  ligne verticale, bouton « Réviser maintenant » en dégradé, puis le profil, la barre d'XP et les actions du compte) ; sur
-  mobile, barre flottante Violet profond avec le bouton éclair en relief au milieu. Le menu **en haut** reste le choix par
-  défaut (D-29) et l'ordre est Accueil, Notes, Social (D-31, Agenda retiré de la barre par D-63) ; la barre latérale se choisit dans Profil > Apparence.
+- **Menu** (D-73) : sur tous les écrans, une barre flottante Violet profond en bas, centrée (560 px au plus), avec
+  Accueil, Notes, le bouton éclair « Réviser » en relief au milieu, Social, Forêt ; chaque onglet montre son icône et son
+  nom. Plus de barre latérale ni de menu en haut, plus de choix de disposition.
 
 ## Mode sombre
 
@@ -151,7 +150,7 @@ icônes Lucide uniquement, `prefers-reduced-motion` respecté (fondu au lieu du 
 | `FlashcardStack`                | pile : tap pour retourner, glisser, **toujours deux boutons équivalents**                        |
 | `FocusTimer`                    | carte blanche, anneau violet, bandeau citron « +XP », libellé « Focus » / « Pause »              |
 | `RevioSubjectCard`, `BadgeCard` | matière (anneau, fiches, échéance) ; badge en trois raretés écrites                              |
-| `MobileDock`, `DesktopSidebar`  | navigation (barre du bas sous 768 px, barre latérale blanche au-dessus) ; `aria-current`         |
+| `MobileDock`                    | navigation (barre du bas sur tous les écrans, D-73) ; `aria-current`                             |
 | `RevioLogo`, `StatCard`         | logo « revio. » (texte, point violet ou citron en sombre) ; chiffre + libellé du tableau de bord |
 
 Les noms `RevioStreakCard` et `RevioSubjectCard` évitent la collision avec les composants `StreakCard` (gamification)
@@ -160,13 +159,9 @@ et `SubjectCard` (academic). La logique pure (géométrie des anneaux, classemen
 
 ## Dans l'application
 
-- **Coque** (`src/components/layout/app-shell.tsx`, `main-nav.tsx`, `nav-items.ts`) : `DesktopSidebar` blanche dès 768 px,
-  avec les entrées de la charte sur des routes qui existent déjà : Accueil, Mon agenda, Focus, Statistiques
-  (`/profil/statistiques`), Mes amis (`/social`), Classement (`/social/classement`), Mon profil. L'entrée active est sur
-  Soft Purple ; une sous-page appartient à l'entrée la plus précise (`activeNavHref`, testé). En dessous de 768 px :
-  en-tête avec le logo et `MobileDock` en barre inférieure (Accueil, Agenda, « Réviser » au milieu, Amis, Profil).
-  **Écart assumé** : la charte écrit « Ma ligue » ; la page existante est un classement hebdomadaire entre amis,
-  d'où le libellé « Classement ». Les ligues (divisions, podium) n'existent pas dans le produit.
+- **Coque** (`src/components/layout/app-shell.tsx`, `shell-frame.tsx`, `main-nav.tsx`, `nav-items.ts`) : en-tête léger
+  (logo, avatar, thème, déconnexion) et `MobileDock` en bas sur tous les écrans (D-73). L'onglet actif est sur le violet
+  clair ; une sous-page appartient à l'onglet le plus précis (`activeNavHref`, testé).
 - **Écrans réels restylés, données inchangées** : Profil (carte de niveau violette avec barre citron, carte de série
   blanche à flamme orange, `StatCard`), Statistiques (`StatCard`), Social (« Bravo » en Social Pink, présence en violet
   avec point vert), Focus (séance sur carte blanche, anneau violet, boutons de la charte).
