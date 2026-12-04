@@ -1013,6 +1013,82 @@ ok(
   await db.exec(`delete from public.app_admins`);
 }
 
+// admin console: page views and admin-only statistics
+{
+  const track = (uid, path) => as(uid, `select public.track_page_view($1)`, [path]);
+  const count = async () => (await db.query(`select count(*)::int n from public.page_views`)).rows[0].n;
+  ok("anon can record a page view", !(await track(null, "/")).error);
+  ok("member can record a page view", !(await track(B, "/accueil")).error);
+  ok(
+    "a quick reload of the same page counts once",
+    !(await track(B, "/accueil")).error && (await count()) === 2,
+  );
+  ok(
+    "anon view has no account",
+    (await db.query(`select user_id from page_views where path='/'`)).rows[0]?.user_id === null,
+  );
+  ok(
+    "member view is tied to the caller",
+    (await db.query(`select user_id from page_views where path='/accueil'`)).rows[0]?.user_id === B,
+  );
+  ok("an invalid path is refused", !!(await track(B, "https://evil.example")).error);
+  ok("a path with a query string is refused", !!(await track(B, "/x?email=a@b.fr")).error);
+  ok("an overlong path is refused", !!(await track(B, `/${"a".repeat(250)}`)).error);
+  await track(B, "/admin/audience");
+  ok("console pages are not recorded", (await count()) === 2);
+  ok("anon cannot read page views", !!(await as(null, `select * from public.page_views`)).error);
+  ok("member cannot read page views", !!(await as(B, `select * from public.page_views`)).error);
+  ok(
+    "member cannot insert page views directly",
+    !!(await as(B, `insert into public.page_views (path) values ('/x')`)).error,
+  );
+  ok("member cannot delete page views", !!(await as(B, `delete from public.page_views`)).error);
+
+  const adminCalls = [
+    `select * from public.admin_traffic(30)`,
+    `select * from public.admin_top_pages(30, 20)`,
+    `select * from public.admin_user_stats()`,
+    `select * from public.admin_recent_activity(50)`,
+    `select * from public.admin_user_page_views('${B}', 50)`,
+  ];
+  for (const sql of adminCalls) {
+    ok(`non-admin refused: ${sql.slice(21, 50)}`, !!(await as(B, sql)).error);
+    ok(`anon refused: ${sql.slice(21, 50)}`, !!(await as(null, sql)).error);
+  }
+
+  await db.exec(`insert into public.app_admins (user_id) values ('${C}')`);
+  await track(C, "/accueil");
+  ok("admins' own visits are not recorded", (await count()) === 2);
+  const traffic = (await as(C, adminCalls[0])).rows ?? [];
+  ok("traffic has one row per day", traffic.length === 30);
+  const today = traffic.at(-1);
+  ok(
+    "today's views are counted",
+    today?.views === 2 && today?.member_views === 1 && today?.visitor_views === 1,
+  );
+  ok("today's active members are counted", today?.active_members === 1);
+  ok("traffic range is checked", !!(await as(C, `select * from public.admin_traffic(0)`)).error);
+  ok("top pages lists both pages", (await as(C, adminCalls[1])).rows?.length === 2);
+  const stats = (await as(C, adminCalls[2])).rows ?? [];
+  ok("user stats lists every account", stats.length === 3);
+  ok(
+    "user stats never expose grades, subjects, gender or passwords",
+    stats.length > 0 && !Object.keys(stats[0]).some((k) => /password|gender|grade|subject/.test(k)),
+  );
+  ok("user stats count views", stats.find((r) => r.id === B)?.views_30d === 1);
+  const activity = (await as(C, adminCalls[3])).rows ?? [];
+  ok(
+    "recent activity includes sign-ups",
+    activity.some((r) => r.kind === "signup"),
+  );
+  ok(
+    "recent activity never exposes a session's subject",
+    activity.length > 0 && !Object.keys(activity[0]).some((k) => /subject/.test(k)),
+  );
+  ok("admin reads a member's pages", (await as(C, adminCalls[4])).rows?.length === 1);
+  await db.exec(`delete from public.app_admins; delete from public.page_views;`);
+}
+
 // Social: reaction kinds, comments, reports and blocks. F is friends with G and H; G and H are not friends.
 {
   const F = "00000000-0000-0000-0000-0000000000f1";
