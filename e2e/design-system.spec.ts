@@ -204,9 +204,9 @@ test.describe("design system page", () => {
   test("navigation: the active tab is marked and the revise button leads to Focus", async ({ page }) => {
     await page.goto("/design-system");
     const nav = page.locator("#navigation");
-    await expect(nav.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(2);
-    await expect(nav.locator('a[aria-current="page"]')).toHaveCount(2); // one in the sidebar, one in the dock
-    await expect(nav.getByRole("link", { name: /Réviser/ })).toHaveCount(2);
+    await expect(nav.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(1);
+    await expect(nav.locator('a[aria-current="page"]')).toHaveCount(1);
+    await expect(nav.getByRole("link", { name: /Réviser/ })).toHaveCount(1);
     await expect(nav.getByRole("link", { name: "Fil social 3 nouveaux" })).toBeVisible(); // the badge is read, not only seen
   });
 

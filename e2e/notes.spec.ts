@@ -97,7 +97,7 @@ async function accountWithNotes(page: Page) {
   await expect(page).toHaveURL(/\/accueil/);
 }
 
-test("Mes notes: the average, the next exam and the way to the other pages", async ({ page }) => {
+test("Mes notes: the average, the two tiles and the way to the other pages", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await accountWithNotes(page);
   await page.goto("/notes");
@@ -106,14 +106,14 @@ test("Mes notes: the average, the next exam and the way to the other pages", asy
   const average = page.getByRole("group", { name: "Moyenne générale" });
   await expect(average).toContainText("13,8");
   await expect(average).toContainText("Mention Bien à 0,2 pt");
-  const exam = page.getByRole("group", { name: "Prochain examen" });
-  await expect(exam).toContainText("DS de Maths");
-  await expect(exam).toContainText("Dans 2 jours");
-
-  // Four subjects, one row each; the averages are Revio's convention, and it says so.
-  await expect(
-    page.getByRole("region", { name: "Matières et notes" }).locator("ul > li strong"),
-  ).toContainText(["Maths", "Philosophie", "SVT", "Histoire-Géo"]);
+  await expect(average).toContainText("Convention de calcul Revio");
+  // The two tiles of the phone, on a computer too (D-74): no « À réviser en priorité », no period switch.
+  const hub = page.getByRole("list", { name: "Mes notes" });
+  await expect(hub.getByRole("link")).toHaveCount(2);
+  await expect(hub.getByRole("link", { name: /Matières et notes 4 matières/ })).toBeVisible();
+  await expect(hub.getByRole("link", { name: /Examens à venir Dans 2 jours/ })).toBeVisible();
+  await expect(page.getByText("À réviser en priorité")).toHaveCount(0);
+  await expect(page.getByText("Trimestre 1")).toHaveCount(0);
   await expect(page.getByText(/convention Revio/).first()).toBeVisible();
 
   // The links lead to the sub-pages.
@@ -131,34 +131,48 @@ test("Mes notes: the average, the next exam and the way to the other pages", asy
   await expect(page.getByRole("heading", { name: "Importer ou ajouter des matières" })).toBeVisible();
 });
 
-test("Mes notes on a computer: big subject cards side by side, « À réviser en priorité » right under them", async ({
-  page,
-}) => {
+for (const width of [390, 1440]) {
+  test(`${width} px: the average card leads to « Matières et notes », every subject listed`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await accountWithNotes(page);
+    await page.goto("/notes");
+    await page.getByRole("link", { name: "Voir mes matières et notes" }).click();
+    await expect(page).toHaveURL(/\/notes\/matieres$/);
+    await expect(page.getByText("convention de calcul Revio").first()).toBeVisible();
+    await expect(page.getByRole("list", { name: "Mes matières" }).getByRole("listitem")).toHaveCount(4);
+    // « Modifier mon objectif » is still a link of its own.
+    await page.goto("/notes");
+    await page.getByRole("link", { name: "Modifier mon objectif" }).click();
+    await expect(page).toHaveURL(/\/notes#target$/);
+  });
+}
+
+test("Importer and Ajouter: one panel at a time, switching keeps what was typed", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await accountWithNotes(page);
-  await page.goto("/notes");
+  await newAccount(page, "panels");
+  await page.goto("/notes/importer#importer");
+  const choices = page.getByRole("group", { name: "Que veux-tu faire ?" });
+  await expect(page.getByRole("heading", { name: "Importer un relevé" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ajouter une matière" })).toBeHidden();
+  await expect(page.getByRole("button", { name: /Envoyer depuis mon téléphone/ })).toHaveCount(0);
 
-  const subjects = page.getByRole("region", { name: "Matières et notes" });
-  // The card is the list item (the link of the name is stretched over it). Three subjects at once (D-64).
-  const cards = subjects.getByRole("list", { name: "Mes matières" }).getByRole("listitem");
-  await expect(cards).toHaveCount(3);
-  const maths = await cards.nth(0).boundingBox();
-  const philo = await cards.nth(1).boundingBox();
-  const svt = await cards.nth(2).boundingBox();
-  // Two subjects on the same line, the next one on the line below; each card is big.
-  expect(Math.abs(maths!.y - philo!.y)).toBeLessThan(2);
-  expect(philo!.x).toBeGreaterThan(maths!.x + maths!.width - 1);
-  expect(svt!.y).toBeGreaterThan(maths!.y + maths!.height);
-  expect(maths!.height).toBeGreaterThan(180);
-  expect(maths!.width).toBeGreaterThan(400);
+  await choices.getByRole("button", { name: "Ajouter une matière" }).click();
+  await expect(page).toHaveURL(/#ajouter-matiere$/);
+  await expect(page.getByRole("heading", { name: "Ajouter une matière" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Importer un relevé" })).toBeHidden();
+  await page.getByLabel("Nom de la matière").fill("Physique");
 
-  // « À réviser en priorité » comes right under the subjects, then the exams.
-  const subjectsBox = (await subjects.boundingBox())!;
-  const priorities = page.getByRole("region", { name: "À réviser en priorité" });
-  const prioBox = (await priorities.boundingBox())!;
-  expect(prioBox.y).toBeGreaterThanOrEqual(subjectsBox.y + subjectsBox.height - 1);
-  const exams = (await page.getByRole("region", { name: /Examens à venir/ }).boundingBox())!;
-  expect(exams.y).toBeGreaterThanOrEqual(prioBox.y + prioBox.height - 1);
+  await choices.getByRole("button", { name: "Importer un relevé" }).click();
+  await expect(page.getByRole("heading", { name: "Importer un relevé" })).toBeVisible();
+  await expect(page.getByLabel("Nom de la matière")).toBeHidden();
+  await choices.getByRole("button", { name: "Ajouter une matière" }).click();
+  await expect(page.getByLabel("Nom de la matière")).toHaveValue("Physique");
+  await expect(choices.getByRole("button", { name: "Ajouter une matière" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("Accueil: the notes card shows the average and leads to Notes", async ({ page }) => {
@@ -202,9 +216,9 @@ test("mobile: the Notes tab, no horizontal scroll, 44 px targets", async ({ page
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
-  // On a phone the page is the average, one big button and three tiles (the web page shows them all at once).
+  // The page is the average, one big button and two tiles (on every screen, D-74).
   const tiles = page.getByRole("list", { name: "Mes notes" }).getByRole("link");
-  await expect(tiles).toHaveCount(3);
+  await expect(tiles).toHaveCount(2);
   const small = await tiles.evaluateAll(
     (els) => els.filter((e) => e.getBoundingClientRect().height < 44).length,
   );

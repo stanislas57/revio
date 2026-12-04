@@ -40,8 +40,13 @@ test("the guide explains how to not be disturbed, and says what a site cannot do
   await page.setViewportSize({ width: 390, height: 900 });
   await newAccount(page, "eng0");
   await page.goto("/focus");
-  await page.getByText("Options", { exact: true }).click();
-  await page.getByRole("link", { name: "prépare ton téléphone" }).click();
+  // The guide is offered during the session (the start options keep only « Avec un ami »).
+  await chooseFreeTimer(page);
+  await page.getByRole("button", { name: "Lancer le chrono libre" }).click();
+  await page
+    .getByRole("dialog", { name: "Séance en plein écran" })
+    .getByRole("link", { name: /prépare ton téléphone/ })
+    .click();
   await expect(page).toHaveURL(/\/focus\/concentration$/);
   await expect(page.getByRole("heading", { name: "Ne pas être dérangé·e", level: 1 })).toBeVisible();
   await expect(page.getByText(/un site ne peut pas bloquer tes autres applis/)).toBeVisible();
