@@ -125,6 +125,8 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
     await page.setViewportSize({ width: 1280, height: 900 });
     await newAccount(page, "strip2");
     await page.goto("/accueil");
+    // The bottom bar floats over the end of the screen (D-73): the strip is brought to the middle first.
+    await strip(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
     const box = (await strip(page).boundingBox())!;
     const y = box.y + box.height / 2;
     const x = box.x + box.width / 2;

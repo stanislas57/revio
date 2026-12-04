@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { BackToNotes } from "@/modules/academic/components/back-to-notes";
-import { ConventionNote } from "@/modules/academic/components/priorities";
+import { ConventionNote } from "@/modules/academic/components/convention-note";
 import { TimeSplit } from "@/modules/academic/components/time-split";
 import { allocationInputs } from "@/modules/academic/domain/dashboard";
 import { formatAverage1, formatCoefficient } from "@/modules/academic/domain/format";
