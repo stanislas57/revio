@@ -46,7 +46,7 @@ pages protégées restent inaccessibles.
    minuscules, majuscules, chiffres et symboles (mêmes règles que le formulaire, D-38).
 7. Mot de passe oublié : voir la section « Mot de passe oublié » ci-dessous (SMTP obligatoire, désactivé
    par défaut).
-8. Répertoire des comptes (`/admin/comptes`) : donner l'accès depuis le _SQL Editor_ avec
+8. Console d'administration (`/admin`, D-72, dont le répertoire des comptes `/admin/comptes`) : donner l'accès depuis le _SQL Editor_ avec
    `insert into public.app_admins (user_id) select id from auth.users where email = '<e-mail>';`
 
 ### Mot de passe oublié (désactivé par défaut)
