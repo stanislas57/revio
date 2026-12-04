@@ -1,5 +1,5 @@
 /**
- * Revio celebrations (D-77): one short, light burst when a step is accomplished. This module is pure: it says
+ * Revio celebrations (D-78): one short, light burst when a step is accomplished. This module is pure: it says
  * whether a celebration may play and how big it is, so the rules can be tested without a browser.
  */
 

@@ -58,7 +58,7 @@ export function AverageCard({ dashboard, trend }: { dashboard: Dashboard; trend:
           )}
         </span>
         {target !== null && gap !== null && gap >= 0 ? (
-          // A reached goal is celebrated once per device and per target (D-77).
+          // A reached goal is celebrated once per device and per target (D-78).
           <CelebrateOnMount kind="goal" onceKey={String(target)} remember="device" className="self-start">
             <span className="text-[13px] font-semibold text-white">
               Objectif {formatAverage1(target)} atteint

@@ -425,7 +425,7 @@ input:where([type="file"]) {
 }
 
 /*
- * Célébration (D-77): a short pulse and glow on what was just accomplished, alongside the confetti. Played only
+ * Célébration (D-78): a short pulse and glow on what was just accomplished, alongside the confetti. Played only
  * without reduced motion; the JS (`celebrate`) also skips it when « Célébrations » is off.
  */
 @keyframes celebrate-pulse {

@@ -671,7 +671,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
 
-### D-77 — Célébrations : une même animation légère pour chaque étape accomplie (accord des deux fondateurs, 04/12/2026)
+### D-78 — Célébrations : une même animation légère pour chaque étape accomplie (accord des deux fondateurs, 04/12/2026)
 
 - **Quand** : séance terminée (au-dessus du minimum), passage de niveau (plus fort), objectif de moyenne atteint (une fois par appareil et par objectif), note ajoutée, examen ajouté, coffre des quêtes du jour, encouragement envoyé.
 - **Quoi** : quelques confettis aux couleurs de la charte (`canvas-confetti`, déjà présent) partant de l'élément, et une courte pulsation lumineuse sur lui (0,9 s). Rien ne bouge en continu.

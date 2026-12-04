@@ -21,7 +21,7 @@ function storedSetting(): string | null {
   }
 }
 
-/** Whether a celebration may play on this device right now (D-77). Always false on the server. */
+/** Whether a celebration may play on this device right now (D-78). Always false on the server. */
 export function celebrationsEnabled(): boolean {
   if (typeof window === "undefined") return false;
   return celebrationAllowed({

@@ -3,7 +3,7 @@ import { chooseFreeTimer } from "./support/focus";
 import { newAccount } from "./support/new-account";
 import { addSubject, openSubject } from "./support/notes";
 
-// Célébrations (D-77): a light burst of confetti (canvas-confetti draws on a canvas added to <body>) and a short
+// Célébrations (D-78): a light burst of confetti (canvas-confetti draws on a canvas added to <body>) and a short
 // pulse on what was accomplished; off with reduced motion or with Profil > Apparence > « Célébrations ».
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 

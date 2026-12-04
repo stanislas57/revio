@@ -20,7 +20,7 @@ function firstTime(storage: "session" | "device", key: string): boolean {
 }
 
 /**
- * Celebrates once when it appears (D-77): wraps what was accomplished (a session recap, a reached goal) and plays
+ * Celebrates once when it appears (D-78): wraps what was accomplished (a session recap, a reached goal) and plays
  * the burst from it, with a short pulse and glow. `onceKey` stops a reload from celebrating the same thing again:
  * per tab by default, per device with `remember="device"` (a goal reached is celebrated once).
  */

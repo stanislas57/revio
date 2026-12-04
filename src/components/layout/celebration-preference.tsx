@@ -5,7 +5,7 @@ import { CELEBRATIONS_STORAGE_KEY } from "@/components/revio/celebration";
 import { cn } from "@/lib/utils";
 
 /**
- * « Célébrations » (D-77): a device preference (localStorage) that turns off the confetti, pulse and glow played when
+ * « Célébrations » (D-78): a device preference (localStorage) that turns off the confetti, pulse and glow played when
  * a step is accomplished. Reduced motion (system or « Réduire les animations ») already turns them off.
  */
 

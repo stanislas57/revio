@@ -38,7 +38,7 @@ export function SessionSummary({
 }) {
   const { level, streak } = result;
   const percent = Math.floor(level.progress * 100);
-  // Only the owner celebrates their own session (D-77); a level up gets the bigger burst.
+  // Only the owner celebrates their own session (D-78); a level up gets the bigger burst.
   const celebration = showActions ? sessionCelebrationKind(result) : null;
   const blob = (
     <div className="relative grid w-full max-w-sm place-items-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-[image:var(--revio-cta-gradient)] px-8 py-10 text-white">
