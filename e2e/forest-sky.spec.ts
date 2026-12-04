@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 
-// « Ma forêt » follows the time of the device (D-79): dawn, day, dusk, night. Read-only decoration.
+// « Ma forêt » follows the time of the device (D-80): dawn, day, dusk, night. Read-only decoration.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 test.use({ timezoneId: "Europe/Paris" });
 

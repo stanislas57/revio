@@ -12,7 +12,7 @@ import { TreeArt, treeLabel } from "./tree-art";
 import { TreeShape } from "./tree-shape";
 
 /**
- * The sky follows the time of the device (D-79): dawn, day, dusk or night (`skyPhase`). Until the page knows the time
+ * The sky follows the time of the device (D-80): dawn, day, dusk or night (`skyPhase`). Until the page knows the time
  * (first render on the server), light mode shows the day and dark mode the night, as before. Each phase only changes
  * colour variables; stars appear at dusk and night, fireflies and the moon at night. The movement is gentle and stops
  * with `prefers-reduced-motion` and with `html[data-motion="reduce"]`.

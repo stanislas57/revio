@@ -1,5 +1,5 @@
 /**
- * The sky of « Ma forêt » follows the time of the device (D-79): dawn, day, dusk or night. Read-only decoration: it
+ * The sky of « Ma forêt » follows the time of the device (D-80): dawn, day, dusk or night. Read-only decoration: it
  * changes nothing in the forest. Pure, so it can be tested without a clock.
  */
 
