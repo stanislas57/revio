@@ -706,3 +706,9 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Les quatre carrés (niveau, série, séances, amis) prennent chacun leur part d'un même dégradé `#7B2FF7` → `#2563EB`, de gauche à droite : côte à côte, ils se lisent comme un seul ruban. Texte blanc (5,2:1 au moins), barre de niveau blanche.
 - Les anciennes teintes (citron, rose, lilas, violet profond) des carrés disparaissent. Calcul de la bande : `src/components/revio/band-gradient.ts`, testé.
 - Accueil (Stan) touché, avec son accord ; les cartes des carrés sont dans `gamification`, `focus` et `social` (Charles).
+
+### D-76 — Pastilles de catégories en « feuille » (choisie par Charles le 04/12/2026 parmi trois propositions, variante 3 ; accord des deux fondateurs)
+
+- Forme de feuille (deux coins arrondis, deux pointus), liseré violet → bleu ; choisie, la feuille se remplit du dégradé et son texte passe en blanc ; elle penche un peu au survol (pas avec les animations réduites).
+- Classes communes `leaf-chip` (pastille cliquable) et `leaf-chip-tag` (étiquette en lecture seule) dans `src/app/globals.css`.
+- Appliquée aux choix « Ajouter un examen » (type, matière, jour proche), aux idées de matières d'une fiche (Social) et à l'étiquette de type d'une matière (Spé, tronc commun, option). L'agenda n'est pas repeint (il sera retiré par la PR planning) ; les cartes de matières du simulateur seront revues avec lui.

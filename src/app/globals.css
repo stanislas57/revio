@@ -505,3 +505,56 @@ input:where([type="file"]) {
     animation: duel-bob 1.6s 1.4s ease-in-out infinite;
   }
 }
+
+/*
+ * The category chips (D-76, « Feuille »): a leaf shape (two round corners, two sharp ones) with a violet-to-blue
+ * outline; chosen, the leaf fills with the gradient and its text turns white. It leans a little under the pointer
+ * (not with reduced motion). Used on a chip itself (`aria-pressed`), or on the span right after a hidden radio
+ * (`.peer:checked + .leaf-chip`). `leaf-chip-tag` is the small read-only version (a subject's kind).
+ */
+@layer components {
+  .leaf-chip,
+  .leaf-chip-tag {
+    border: 2px solid transparent;
+    border-radius: 18px 4px 18px 4px;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      linear-gradient(135deg, #7b2ff7, #2563eb) border-box;
+    color: var(--brand-text);
+  }
+  .leaf-chip {
+    cursor: pointer;
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease;
+  }
+  .leaf-chip-tag {
+    border-width: 1.5px;
+    border-radius: 12px 3px 12px 3px;
+  }
+  .leaf-chip:hover,
+  label:hover > .leaf-chip {
+    transform: rotate(-2deg);
+  }
+  .leaf-chip[aria-pressed="true"],
+  .peer:checked + .leaf-chip {
+    background: linear-gradient(135deg, #7b2ff7, #2563eb) border-box;
+    color: #fff;
+  }
+  html[data-motion="reduce"] .leaf-chip {
+    transition: none;
+  }
+  html[data-motion="reduce"] .leaf-chip:hover,
+  html[data-motion="reduce"] label:hover > .leaf-chip {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leaf-chip {
+      transition: none;
+    }
+    .leaf-chip:hover,
+    label:hover > .leaf-chip {
+      transform: none;
+    }
+  }
+}
