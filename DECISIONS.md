@@ -671,7 +671,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
 
-### D-75 — Pastilles de catégories en « feuille » (choisie par Charles le 04/12/2026 parmi trois propositions, variante 3 ; accord des deux fondateurs)
+### D-76 — Pastilles de catégories en « feuille » (choisie par Charles le 04/12/2026 parmi trois propositions, variante 3 ; accord des deux fondateurs)
 
 - Forme de feuille (deux coins arrondis, deux pointus), liseré violet → bleu ; choisie, la feuille se remplit du dégradé et son texte passe en blanc ; elle penche un peu au survol (pas avec les animations réduites).
 - Classes communes `leaf-chip` (pastille cliquable) et `leaf-chip-tag` (étiquette en lecture seule) dans `src/app/globals.css`.

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject } from "./support/notes";
 
-// The category chips are leaves (D-75): two round corners, two sharp ones, a violet-to-blue outline; the chosen one
+// The category chips are leaves (D-76): two round corners, two sharp ones, a violet-to-blue outline; the chosen one
 // fills with the gradient and its text turns white. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 

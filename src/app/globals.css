@@ -502,7 +502,7 @@ input:where([type="file"]) {
 }
 
 /*
- * The category chips (D-75, « Feuille »): a leaf shape (two round corners, two sharp ones) with a violet-to-blue
+ * The category chips (D-76, « Feuille »): a leaf shape (two round corners, two sharp ones) with a violet-to-blue
  * outline; chosen, the leaf fills with the gradient and its text turns white. It leans a little under the pointer
  * (not with reduced motion). Used on a chip itself (`aria-pressed`), or on the span right after a hidden radio
  * (`.peer:checked + .leaf-chip`). `leaf-chip-tag` is the small read-only version (a subject's kind).
