@@ -246,6 +246,11 @@
 }
 
 @layer base {
+  /* Inside the app the bottom bar floats over the page (D-73): a focused or scrolled-to element stops above it. */
+  html:has([data-app-shell]) {
+    scroll-padding-bottom: 8rem;
+  }
+
   /* Titles and figures: Space Grotesk bold, tight (the design: h1 -0.03em, the others -0.02em). */
   h1,
   h2,
@@ -387,7 +392,7 @@ input:where([type="file"]) {
 
 /*
  * The home page takes the landing's first gradient (same values) as its background, over the whole page height.
- * Set on the app column when the page carries `data-page-background="landing"`.
+ * Set on the shell (the whole screen) when the page carries `data-page-background="landing"`.
  */
 .app-column:has([data-page-background="landing"]) {
   background: var(--revio-hero-gradient);
@@ -522,5 +527,104 @@ input:where([type="file"]) {
   }
   html:not([data-motion="reduce"]) .duel-winner {
     animation: duel-bob 1.6s 1.4s ease-in-out infinite;
+  }
+}
+
+/*
+ * The category chips (D-76, « Feuille »): a leaf shape (two round corners, two sharp ones) with a violet-to-blue
+ * outline; chosen, the leaf fills with the gradient and its text turns white. It leans a little under the pointer
+ * (not with reduced motion). Used on a chip itself (`aria-pressed`), or on the span right after a hidden radio
+ * (`.peer:checked + .leaf-chip`). `leaf-chip-tag` is the small read-only version (a subject's kind).
+ */
+@layer components {
+  .leaf-chip,
+  .leaf-chip-tag {
+    border: 2px solid transparent;
+    border-radius: 18px 4px 18px 4px;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      linear-gradient(135deg, #7b2ff7, #2563eb) border-box;
+    color: var(--brand-text);
+  }
+  .leaf-chip {
+    cursor: pointer;
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease;
+  }
+  .leaf-chip-tag {
+    border-width: 1.5px;
+    border-radius: 12px 3px 12px 3px;
+  }
+  .leaf-chip:hover,
+  label:hover > .leaf-chip {
+    transform: rotate(-2deg);
+  }
+  .leaf-chip[aria-pressed="true"],
+  .peer:checked + .leaf-chip {
+    background: linear-gradient(135deg, #7b2ff7, #2563eb) border-box;
+    color: #fff;
+  }
+  html[data-motion="reduce"] .leaf-chip {
+    transition: none;
+  }
+  html[data-motion="reduce"] .leaf-chip:hover,
+  html[data-motion="reduce"] label:hover > .leaf-chip {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leaf-chip {
+      transition: none;
+    }
+    .leaf-chip:hover,
+    label:hover > .leaf-chip {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * Buttons (D-77): a small ripple when one is pressed, in the colour of its text, fading out after the release. It lives
+ * in `::after` (over the whole button, its own corners), so nothing has to clip it. Off with reduced motion, and the
+ * hover lift and press shrink are cancelled too.
+ */
+[data-slot="button"] {
+  isolation: isolate;
+}
+[data-slot="button"]:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+[data-slot="button"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    color-mix(in oklab, currentColor 28%, transparent) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.5s ease-out,
+    scale 0.5s ease-out;
+}
+[data-slot="button"]:active:not(:disabled)::after {
+  opacity: 1;
+  scale: 1.15;
+  transition: none;
+}
+html[data-motion="reduce"] [data-slot="button"] {
+  translate: none !important;
+  scale: none !important;
+}
+html[data-motion="reduce"] [data-slot="button"]::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"]::after {
+    display: none;
   }
 }
