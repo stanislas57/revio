@@ -685,3 +685,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   visiteurs uniques pour les non-connectés (rien pour les reconnaître). La politique de confidentialité le dit.
 - **Limites** : les chiffres commencent à la mise en ligne (rien avant) ; un tiers peut gonfler les vues
   « visiteurs » en appelant la fonction (pas de limitation de débit) ; la console est en lecture seule.
+
+### D-73 — Modifier l'XP d'un compte depuis la console (demandée par Stan le 04/12/2026)
+
+- Sur la fiche `/admin/utilisateurs/<id>` : ajouter / retirer de l'XP, ou fixer le total, avec un motif facultatif.
+- Seule voie : `admin_adjust_xp()` (security definer, admins uniquement). Elle ajoute une ligne `adjustment` au journal
+  (rien n'est modifié ni effacé), recalcule `user_stats.total_xp` et note l'auteur dans `admin_xp_adjustments`.
+  Clé `admin:<uuid>` : une demande répétée ne compte qu'une fois. Total jamais négatif, 10 000 XP d'écart au maximum.
+- Une correction change le total et le niveau, **pas** le classement ni la ligue de la semaine ; les trophées obtenus
+  restent.

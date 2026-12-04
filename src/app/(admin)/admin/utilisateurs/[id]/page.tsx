@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { formatDateTime, nf, Section, SimpleTable, StatGrid } from "@/modules/admin/components/admin-ui";
+import { XpForm } from "@/modules/admin/components/xp-form";
 import { pageLabel } from "@/modules/admin/domain/page-path";
 import { countPages, formatStudyTime, lastActivity, xpReasonLabel } from "@/modules/admin/domain/stats";
 import {
   loadRecentActivity,
   loadUserPageViews,
   loadUserStats,
+  loadXpAdjustments,
   requireAdmin,
 } from "@/modules/admin/server/queries";
 import { levelProgress } from "@/modules/gamification/domain/levels";
@@ -18,10 +20,11 @@ export const metadata: Metadata = { title: "Utilisateur" };
 export default async function AdminUserPage({ params }: PageProps<"/admin/utilisateurs/[id]">) {
   await requireAdmin();
   const { id } = await params;
-  const [users, views, activity] = await Promise.all([
+  const [users, views, activity, corrections] = await Promise.all([
     loadUserStats(),
     loadUserPageViews(id, 500),
     loadRecentActivity(200),
+    loadXpAdjustments(id),
   ]);
   const user = users.find((u) => u.id === id);
   if (!user) notFound();
@@ -65,6 +68,22 @@ export default async function AdminUserPage({ params }: PageProps<"/admin/utilis
           { label: "Dernière activité", value: formatDateTime(lastActivity(user)) },
         ]}
       />
+
+      <Section title="Modifier l'XP">
+        <XpForm userId={user.id} />
+        <SimpleTable
+          caption="Modifications d'XP faites depuis la console"
+          headers={["Quand", "Écart", "Total", "Motif", "Par"]}
+          rows={corrections.map((c) => [
+            formatDateTime(c.created_at),
+            `${c.amount > 0 ? "+" : ""}${nf.format(c.amount)}`,
+            `${nf.format(c.total_before)} → ${nf.format(c.total_after)}`,
+            c.note || "—",
+            c.admin_username ? `@${c.admin_username}` : "—",
+          ])}
+          empty="Aucune modification pour ce compte."
+        />
+      </Section>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <Section title="Pages les plus visitées">

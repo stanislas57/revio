@@ -1086,6 +1086,56 @@ ok(
     activity.length > 0 && !Object.keys(activity[0]).some((k) => /subject/.test(k)),
   );
   ok("admin reads a member's pages", (await as(C, adminCalls[4])).rows?.length === 1);
+  // XP corrections
+  const key = (n) => `admin:00000000-0000-0000-0000-00000000000${n}`;
+  const adjust = (uid, target, mode, value, k) =>
+    as(uid, `select public.admin_adjust_xp($1, $2, $3, 'test', $4) r`, [target, mode, value, k]);
+  const total = async () =>
+    (await db.query(`select coalesce(sum(amount),0)::int n from xp_transactions where user_id='${B}'`))
+      .rows[0].n;
+  const start = await total();
+  ok("non-admin cannot adjust XP", !!(await adjust(B, B, "add", 50, key(1))).error);
+  ok("anon cannot adjust XP", !!(await adjust(null, B, "add", 50, key(1))).error);
+  ok("admin adds XP", (await adjust(C, B, "add", 50, key(1))).rows?.[0]?.r.outcome === "adjusted");
+  ok(
+    "the same request is applied once",
+    (await adjust(C, B, "add", 50, key(1))).rows?.[0]?.r.outcome === "already" &&
+      (await total()) === start + 50,
+  );
+  ok(
+    "admin sets the total",
+    (await adjust(C, B, "set", 20, key(2))).rows?.[0]?.r.total === 20 && (await total()) === 20,
+  );
+  ok(
+    "user_stats follows the ledger",
+    (await db.query(`select total_xp from user_stats where user_id='${B}'`)).rows[0]?.total_xp === 20,
+  );
+  ok(
+    "XP never goes below zero",
+    (await adjust(C, B, "add", -21, key(3))).rows?.[0]?.r.outcome === "negative",
+  );
+  ok(
+    "a huge correction is refused",
+    (await adjust(C, B, "add", 10001, key(3))).rows?.[0]?.r.outcome === "too_large",
+  );
+  ok("an invalid key is refused", !!(await adjust(C, B, "add", 5, "session:x")).error);
+  const board = (await as(B, `select * from public.weekly_leaderboard()`)).rows ?? [];
+  const mine = board.find((r) => r.is_me);
+  const earned = (
+    await db.query(
+      `select coalesce(sum(amount),0)::int n from xp_transactions where user_id='${B}' and reason not in ('adjustment','forest_bonus') and created_at >= date_trunc('week', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'`,
+    )
+  ).rows[0].n;
+  ok("a correction does not count in the weekly ranking", mine?.weekly_xp === earned);
+  const log = (await as(C, `select * from public.admin_user_xp_adjustments('${B}')`)).rows ?? [];
+  ok("corrections are logged with their author", log.length === 2);
+  ok(
+    "non-admin cannot read the log",
+    !!(await as(B, `select * from public.admin_user_xp_adjustments('${B}')`)).error,
+  );
+  ok("the log table is closed", !!(await as(C, `select * from public.admin_xp_adjustments`)).error);
+  await db.exec(`delete from admin_xp_adjustments; delete from xp_transactions where reason='adjustment';
+    update user_stats set total_xp=(select coalesce(sum(amount),0) from xp_transactions where user_id='${B}') where user_id='${B}';`);
   await db.exec(`delete from public.app_admins; delete from public.page_views;`);
 }
 
@@ -1951,7 +2001,7 @@ ok(
   const give = (uid, amount, when, key) =>
     db.query(
       `insert into xp_transactions (user_id, amount, reason, idempotency_key, created_at)
-       values ($1, $2, 'adjustment', $3, (date_trunc('week', now() at time zone 'Europe/Paris') ${when}) at time zone 'Europe/Paris')`,
+       values ($1, $2, 'challenge', $3, (date_trunc('week', now() at time zone 'Europe/Paris') ${when}) at time zone 'Europe/Paris')`,
       [uid, amount, key],
     );
   await give(J1, 100, "- interval '3 days'", "p1");
