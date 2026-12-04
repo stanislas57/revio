@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Sprout } from "lucide-react";
 import { BarChart3, Trophy, TreePine } from "lucide-react";
+import { CelebrationToggle } from "@/components/layout/celebration-preference";
 import { MotionToggle } from "@/components/layout/motion-preference";
 import { LinkCard } from "@/components/revio/link-card";
 import { PageHeader } from "@/components/layout/page-header";
@@ -141,9 +142,12 @@ export default async function ProfilPage() {
 
           <SettingsFold id="apparence" title="Apparence" hint="Animations">
             <p className="text-sm text-revio-text-readable">
-              Les animations de l&apos;interface (enregistrées sur cet appareil).
+              Les animations et les célébrations de l&apos;interface (enregistrées sur cet appareil).
             </p>
-            <MotionToggle />
+            <div className="space-y-8">
+              <MotionToggle />
+              <CelebrationToggle />
+            </div>
           </SettingsFold>
 
           <SettingsFold id="reglages" lang={locale} title={m.title} hint={m.description}>

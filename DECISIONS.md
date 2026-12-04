@@ -717,3 +717,10 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 
 - Au niveau du `Button` shadcn (donc partout, `ChunkyButton` compris) : les boutons pleins montent de 2 px avec un halo violet doux au survol, sur une courbe « ressort » ; au clic, ils rétrécissent un peu et une onde de la couleur du texte part du centre puis s'efface.
 - L'onde vit dans `::after` (`src/app/globals.css`), sans rien découper. Avec les animations réduites (préférence du système ou réglage Revio), rien ne bouge et l'onde disparaît.
+
+### D-78 — Célébrations : une même animation légère pour chaque étape accomplie (accord des deux fondateurs, 04/12/2026)
+
+- **Quand** : séance terminée (au-dessus du minimum), passage de niveau (plus fort), objectif de moyenne atteint (une fois par appareil et par objectif), note ajoutée, examen ajouté, coffre des quêtes du jour, encouragement envoyé.
+- **Quoi** : quelques confettis aux couleurs de la charte (`canvas-confetti`, déjà présent) partant de l'élément, et une courte pulsation lumineuse sur lui (0,9 s). Rien ne bouge en continu.
+- **Désactivable** : jamais avec `prefers-reduced-motion` ni avec « Réduire les animations » ; nouveau réglage « Célébrations » dans Profil > Apparence (sur l'appareil, `localStorage`, rien sur le compte).
+- **Code** : règles pures et tailles dans `src/components/revio/celebration.ts` (tests Vitest), `celebrate()` dans `confetti.ts`, `<CelebrateOnMount>` pour ce qui s'affiche une fois accompli. Aucune donnée ni table nouvelle ; l'XP reste calculée par la base. Modules `academic` (Stan) et `focus`/`gamification` (Charles) touchés.
