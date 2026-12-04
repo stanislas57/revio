@@ -6,7 +6,7 @@ import { blobRadius, cardRadius, chipRadius } from "@/components/revio/organic-r
 import { celebrate } from "@/components/revio/confetti";
 import { ChunkyButton } from "@/components/revio/chunky-button";
 import { cn } from "@/lib/utils";
-import { TimeSlider } from "@/modules/agenda/components/event-pickers";
+import { TimeSlider } from "./time-slider";
 import { asTime, hourLabel, type TimeRange } from "@/modules/agenda/domain/event-picker";
 import {
   calendarWeeks,

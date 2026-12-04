@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { parisDatePlus } from "./support/dates";
 import { newAccount } from "./support/new-account";
+import { addSubject } from "./support/notes";
 
 // Connected scenario (fake Supabase server): `npm run test:e2e:connected`.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -24,7 +25,6 @@ test("home: the landing's title, then organic cards that lead to their pages", a
     ["Voir ma série", /\/profil$/],
     ["Voir mes statistiques", /\/profil\/statistiques$/],
     ["Voir mes amis", /\/social$/],
-    ["Voir mon agenda", /\/agenda$/],
   ] as const) {
     await page.goto("/accueil");
     await page.getByRole("link", { name, exact: true }).click();
@@ -36,25 +36,39 @@ test("home: the landing's title, then organic cards that lead to their pages", a
   await expect(page.getByText("Niveau 1 · Novice").first()).toBeVisible();
   await expect(page.getByText("Lance ta première séance Focus.").first()).toBeVisible();
   await expect(page.getByText("Ajoute ton premier ami.").first()).toBeVisible();
-  await expect(page.getByText("Rien de prévu dans les deux semaines.")).toBeVisible();
+  // No subject yet: the Revio advice asks for one first.
+  const advice = page.getByRole("region", { name: "Conseils Revio pour 3 jours" });
+  await expect(advice).toContainText("Ajoute tes matières et ton objectif");
+  await expect(advice.getByRole("link", { name: "Ajouter une matière" })).toHaveAttribute(
+    "href",
+    "/notes/ajouter",
+  );
 });
 
-test("home: the next agenda item appears in « Prochains événements »", async ({ page }) => {
-  await newAccount(page, "homeagenda");
-  // Open the week of that date: on a Sunday, tomorrow is not in the current week.
-  await page.goto(`/agenda?date=${parisDatePlus(1)}`);
-  await page.getByText("Saisie détaillée").click();
-  // The page is opened on tomorrow, so the day is already chosen; 18 h to 19 h is the starting range.
-  await page.getByLabel("Nom", { exact: false }).first().fill("Révision de chimie");
-  await expect(page.locator("output").first()).toContainText("18 h");
-  await expect(page.locator("output").first()).toContainText("19 h");
-  await page.getByRole("button", { name: "Ajouter à l'agenda" }).click();
-  await expect(page.getByText("Révision de chimie").first()).toBeVisible();
+test("home: the Revio advice for three days, with « Lancer » for today (D-83)", async ({ page }) => {
+  await newAccount(page, "homeadvice");
+  await addSubject(page, "Chimie", "2");
 
   await page.goto("/accueil");
-  const upcoming = page.getByRole("heading", { name: "Prochains événements" }).locator("..");
-  await expect(upcoming).toContainText("Révision de chimie");
-  await expect(upcoming).toContainText("Demain · 18 h 00 · Révision");
+  const advice = page.getByRole("region", { name: "Conseils Revio pour 3 jours" });
+  await expect(advice).toContainText("Des suggestions Revio");
+  await expect(advice).toContainText("pas une méthode officielle");
+  const days = advice.getByRole("list", { name: "Les trois prochains jours" }).locator(":scope > li");
+  await expect(days).toHaveCount(3);
+  await expect(days.nth(0)).toContainText("Aujourd'hui");
+  await expect(days.nth(1)).toContainText("Demain");
+  await expect(days.nth(2)).toContainText("Après-demain");
+  await expect(days.nth(0)).toHaveAttribute("data-advice-day", parisDatePlus(0));
+
+  // Without a grade, a first round of the subject, the whole daily goal (30 min by default).
+  await expect(days.nth(0)).toContainText("Chimie");
+  await expect(days.nth(0)).toContainText("30 min");
+  await expect(days.nth(0)).toContainText("Premier tour");
+  // Only today can be started; it opens Réviser with the subject chosen.
+  await expect(advice.getByRole("link", { name: /^Lancer/ })).toHaveCount(1);
+  await advice.getByRole("link", { name: "Lancer 30 min : Chimie" }).click();
+  await expect(page).toHaveURL(/\/focus\?matiere=[0-9a-f-]+#nouvelle-seance$/);
+  await expect(page.getByRole("region", { name: "Conseils Revio pour 3 jours" })).toBeVisible();
 });
 
 test.describe("home: the squares slide slowly by themselves and can be taken by hand (D-56)", () => {

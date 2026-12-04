@@ -670,3 +670,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Sous le bouton** : le principe de la forêt, puis « Ma forêt » (niveau, XP, arbres, série, temps, séances, clairière).
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
+
+### D-83 — Le calendrier est retiré ; le planning devient des conseils Revio sur 3 jours (demandé par Charles, avec l'accord des deux fondateurs pour ce lot)
+
+- **Retiré** : la page `/agenda` (vues jour, semaine, mois, ajout rapide, saisie détaillée, validation des cours, légende, éléments « bientôt »), la carte « Prochains événements » de l'Accueil, le lien « Planifier mes révisions » de Réviser, « Placer dans mon emploi du temps » et « Voir ma semaine » de « Répartir mon temps », l'ancien générateur de séances (S-17) avec Accepter / Verrouiller. `/agenda` répond 404.
+- **Remplacé par** la carte « Conseils Revio pour 3 jours » (Accueil et Réviser) : pour aujourd'hui, demain et après-demain, une ou deux matières, une durée suggérée et la raison (examen proche, objectif à rattraper, premier tour, garder le niveau). « Lancer » (aujourd'hui) ouvre Réviser avec la matière choisie. Affiché comme des suggestions Revio, convention Revio et pas une méthode officielle.
+- **Calcul** : `src/modules/planning/domain/advice.ts` (`adviseNextDays`, pur, testé) et `advice-inputs.ts` (depuis le tableau de bord de Notes). Budget = objectif quotidien des Réglages ; poids = score de priorité de Notes, renforcé par un examen à 7 jours ou moins ; variété d'un jour à l'autre. Rien n'est enregistré.
+- **Données** : aucune table supprimée, aucune migration. `calendar_events` et `event_checks` restent (lus par « Répartir mon temps » et l'événement en cours ; dans l'export et la suppression du compte), sans écran pour les modifier.
+- « Répartir mon temps » garde son aperçu de la semaine, comme suggestion seulement.

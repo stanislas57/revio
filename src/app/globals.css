@@ -500,3 +500,20 @@ input:where([type="file"]) {
     animation: duel-bob 1.6s 1.4s ease-in-out infinite;
   }
 }
+
+/* Revio advice (D-83): the three days come in one after the other. */
+@keyframes advice-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .advice-day {
+    animation: advice-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  }
+}

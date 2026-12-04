@@ -3,7 +3,7 @@ import { newAccount } from "./support/new-account";
 import { addSubject, openSubject } from "./support/notes";
 
 // The Notes screens as designed: the subject form (type, colour, goal, next exam), the simulator, the saved
-// scenarios and the time split placed in the agenda. Connected scenario: see docs/E2E.md.
+// scenarios and the time split. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 test("a subject added with its type, goal and next exam shows them", async ({ page }) => {
@@ -57,7 +57,9 @@ test("simulator: the slider gives the new averages, and the hypothesis can be ke
   await expect(saved).toContainText("13,0");
 });
 
-test("time split: the week is laid out, then placed in the agenda", async ({ page }) => {
+test("time split: the week is laid out, as a suggestion (no calendar to place it in any more, D-83)", async ({
+  page,
+}) => {
   await newAccount(page, "ntps");
   await addSubject(page, "Maths", "4");
   await addSubject(page, "Anglais", "2");
@@ -72,12 +74,6 @@ test("time split: the week is laid out, then placed in the agenda", async ({ pag
   await expect(maths).not.toHaveText(before ?? "");
 
   await expect(page.getByRole("heading", { name: "Aperçu de la semaine" })).toBeVisible();
-  await page.getByRole("button", { name: "Placer dans mon emploi du temps" }).click();
-  await expect(page.getByRole("link", { name: "Voir ma semaine" })).toBeVisible();
-  // Pressing again adds nothing (the button is off once placed) and the revisions are in the agenda.
-  await expect(page.getByRole("button", { name: "Placer dans mon emploi du temps" })).toBeDisabled();
-  await page.getByRole("link", { name: "Voir ma semaine" }).click();
-  await expect(page).toHaveURL(/\/agenda\?vue=semaine/);
-  // The card writes « Maths » (a revision is a Deep Violet card, labelled « Révision » for screen readers).
-  await expect(page.getByRole("link", { name: /Maths.*Révision/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Placer dans mon emploi du temps" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Voir ma semaine" })).toHaveCount(0);
 });

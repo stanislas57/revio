@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: { default: "Revio", template: "%s · Revio" },
   description:
-    "Calcule ta moyenne et la note à viser au prochain contrôle. Et aussi : sessions Focus, agenda et amis.",
+    "Calcule ta moyenne et la note à viser au prochain contrôle. Et aussi : sessions Focus, conseils de révision et amis.",
 };
 
 export const viewport: Viewport = {

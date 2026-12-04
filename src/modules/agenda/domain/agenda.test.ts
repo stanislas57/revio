@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, addMonths, daysBetween, startOfWeek, weekdayIndex } from "./dates";
 import { expandRange, findConflicts } from "./occurrences";
-import { shiftDate, viewRange } from "./range";
 import type { CalendarEvent } from "./types";
 
 const base: CalendarEvent = {
@@ -34,22 +33,6 @@ describe("dates", () => {
   });
   it("rejects invalid dates", () => {
     expect(() => addDays("2026-02-30", 1)).toThrow();
-  });
-});
-
-describe("view ranges", () => {
-  it("day and week", () => {
-    expect(viewRange("jour", "2026-12-02")).toEqual({ from: "2026-12-02", to: "2026-12-02" });
-    expect(viewRange("semaine", "2026-12-02")).toEqual({ from: "2026-11-30", to: "2026-12-06" });
-  });
-  it("month covers whole weeks", () => {
-    // December 2026: starts on a Tuesday, ends on a Thursday.
-    expect(viewRange("mois", "2026-12-15")).toEqual({ from: "2026-11-30", to: "2027-01-03" });
-  });
-  it("shifts by the view's unit", () => {
-    expect(shiftDate("jour", "2026-12-02", 1)).toBe("2026-12-03");
-    expect(shiftDate("semaine", "2026-12-02", -1)).toBe("2026-11-25");
-    expect(shiftDate("mois", "2026-12-15", 1)).toBe("2027-01-01");
   });
 });
 

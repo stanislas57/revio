@@ -33,8 +33,8 @@ export const PILLARS: readonly Pillar[] = [
     id: "organiser",
     icon: CalendarDays,
     title: "S'organiser",
-    text: "Un agenda pour tes examens et un planning de révision qui s'adapte à ton emploi du temps.",
-    points: ["Agenda et examens", "Planning de révision", "Replanification quand tu rates une séance"],
+    text: "Tes examens en un geste et des conseils Revio pour savoir quoi réviser, et combien de temps, les trois prochains jours.",
+    points: ["Examens à venir", "Conseils sur 3 jours", "Durées calées sur ton objectif"],
     status: "soon",
   },
   {
