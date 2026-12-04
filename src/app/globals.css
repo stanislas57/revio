@@ -500,3 +500,49 @@ input:where([type="file"]) {
     animation: duel-bob 1.6s 1.4s ease-in-out infinite;
   }
 }
+
+/*
+ * Buttons (D-76): a small ripple when one is pressed, in the colour of its text, fading out after the release. It lives
+ * in `::after` (over the whole button, its own corners), so nothing has to clip it. Off with reduced motion, and the
+ * hover lift and press shrink are cancelled too.
+ */
+[data-slot="button"] {
+  isolation: isolate;
+}
+[data-slot="button"]:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+[data-slot="button"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    color-mix(in oklab, currentColor 28%, transparent) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.5s ease-out,
+    scale 0.5s ease-out;
+}
+[data-slot="button"]:active:not(:disabled)::after {
+  opacity: 1;
+  scale: 1.15;
+  transition: none;
+}
+html[data-motion="reduce"] [data-slot="button"] {
+  translate: none !important;
+  scale: none !important;
+}
+html[data-motion="reduce"] [data-slot="button"]::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"]::after {
+    display: none;
+  }
+}

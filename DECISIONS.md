@@ -670,3 +670,8 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Sous le bouton** : le principe de la forêt, puis « Ma forêt » (niveau, XP, arbres, série, temps, séances, clairière).
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
+
+### D-76 — Boutons : petite levée au survol et onde au clic (mission UI/UX du 04/12/2026, accord des deux fondateurs)
+
+- Au niveau du `Button` shadcn (donc partout, `ChunkyButton` compris) : les boutons pleins montent de 2 px avec un halo violet doux au survol, sur une courbe « ressort » ; au clic, ils rétrécissent un peu et une onde de la couleur du texte part du centre puis s'efface.
+- L'onde vit dans `::after` (`src/app/globals.css`), sans rien découper. Avec les animations réduites (préférence du système ou réglage Revio), rien ne bouge et l'onde disparaît.
