@@ -14,7 +14,6 @@ test("landing page links to login", async ({ page }) => {
 
 for (const path of [
   "/accueil",
-  "/agenda",
   "/focus",
   "/focus/seance/00000000-0000-0000-0000-000000000000",
   "/social",
@@ -32,4 +31,9 @@ test("public demo shows sample screens without Supabase", async ({ page }) => {
   await expect(page.getByText("Pas encore disponible")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Social" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Quelle note viser ?" })).toBeVisible();
+});
+
+test("the calendar is gone (D-84): /agenda is not a page any more", async ({ page }) => {
+  const res = await page.goto("/agenda");
+  expect(res?.status()).toBe(404);
 });

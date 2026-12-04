@@ -106,21 +106,3 @@ export const scenarioSchema = z.object({
     .max(20, { error: "20 notes hypothétiques au maximum." }),
 });
 export type ScenarioInput = z.input<typeof scenarioSchema>;
-
-const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: "Heure invalide." });
-
-/** The revision blocks of « Répartir mon temps » that the person places in the agenda. */
-export const planBlocksSchema = z
-  .array(
-    z
-      .object({
-        subjectId: z.uuid({ error: "Matière invalide." }),
-        date: isoDate,
-        startTime: hhmm,
-        endTime: hhmm,
-      })
-      .refine((b) => b.startTime < b.endTime, { error: "Un créneau finit après son début." }),
-  )
-  .min(1, { error: "Rien à placer." })
-  .max(40, { error: "40 créneaux au maximum." });
-export type PlanBlocksInput = z.input<typeof planBlocksSchema>;

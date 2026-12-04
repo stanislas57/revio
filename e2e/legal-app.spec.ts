@@ -5,14 +5,12 @@ import { newAccount } from "./support/new-account";
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 test("the app pages end with the legal links, above the bottom bar on a phone", async ({ page }) => {
-  // The layout with the bottom bar (the default is the bar at the top).
-  await page.addInitScript(() => localStorage.setItem("revio-nav-layout", "sidebar"));
   await page.setViewportSize({ width: 390, height: 844 });
   await newAccount(page, "legal");
 
   for (const path of ["/accueil", "/focus", "/profil"]) {
     await page.goto(path);
-    await expect(page.locator('[data-nav-layout="sidebar"]')).toBeVisible();
+    await expect(page.locator("[data-app-shell]")).toBeVisible();
     const links = page.getByRole("navigation", { name: "Informations légales" });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const last = links.getByRole("link", { name: "Mentions légales" });

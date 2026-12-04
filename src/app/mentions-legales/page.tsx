@@ -1,5 +1,5 @@
 import { LegalPage, LegalSection, legalMetadata } from "@/modules/legal/components/legal-page";
-import { PUBLISHER, shown } from "@/modules/legal/domain/publisher";
+import { PUBLISHER, shown, shownAddress } from "@/modules/legal/domain/publisher";
 
 export const metadata = legalMetadata("Mentions légales", "Qui édite et héberge Revio.", "/mentions-legales");
 
@@ -9,10 +9,17 @@ export default function LegalNoticePage() {
       <LegalSection title="Éditeur">
         <ul>
           <li>Nom : {shown(PUBLISHER.name)}</li>
-          <li>Adresse : {shown(PUBLISHER.address)}</li>
+          <li>Adresse : {shownAddress(PUBLISHER)}</li>
           <li>Contact : {shown(PUBLISHER.contactEmail)}</li>
           <li>Directeur de la publication : {shown(PUBLISHER.director)}</li>
         </ul>
+        {PUBLISHER.nonProfessional && (
+          <p>
+            Revio est édité à titre non professionnel par un particulier. Comme le permet la loi pour la
+            confiance dans l&apos;économie numérique, son adresse n&apos;est pas publiée : ses coordonnées ont
+            été communiquées à l&apos;hébergeur.
+          </p>
+        )}
       </LegalSection>
 
       <LegalSection title="Hébergement">

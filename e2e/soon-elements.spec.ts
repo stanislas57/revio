@@ -2,53 +2,20 @@ import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject } from "./support/notes";
 
-// The elements of the design that have no backend yet: shown « Bientôt » or as samples, every control off; and the two that
-// are real (the back arrow, « Réviser N min ce soir »). Connected scenario: see docs/E2E.md.
+// The elements of the design that have no backend yet: shown « Bientôt » or as samples, every control off; and the back
+// arrow, which is real. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
-test("agenda: the unbuilt elements are marked and off, the back arrow is real", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 1000 });
-  await newAccount(page, "soon");
-
-  await page.goto("/agenda?vue=semaine");
-  const row = page.getByRole("region", { name: "Bientôt dans l'emploi du temps" });
-  await expect(row).toContainText("Bientôt");
-  for (const name of [/Synchroniser mon ENT/, /Réviser avec un binôme/]) {
-    await expect(row.getByRole("button", { name })).toBeDisabled();
-  }
-  await expect(page.getByRole("group", { name: /Binôme \(exemple/ })).toContainText("Données d'exemple");
-
-  // Day and month: a round arrow leads back to the week.
-  await page.goto("/agenda?vue=jour");
-  await expect(page.getByRole("region", { name: /Bientôt dans ta journée/ })).toContainText(
-    "Données d'exemple",
-  );
-  await expect(page.getByRole("button", { name: "Ajouter (bientôt)" })).toBeDisabled();
-  await page.getByRole("link", { name: "Retour à la semaine" }).click();
-  await expect(page).toHaveURL(/vue=semaine/);
-  await page.goto("/agenda?vue=mois");
-  await expect(page.getByRole("list", { name: "Légende" })).toContainText("Joker utilisé");
-  await page.getByRole("link", { name: "Retour à la semaine" }).click();
-  await expect(page).toHaveURL(/vue=semaine/);
-});
-
-test("notes: the unbuilt elements are marked and off, « Réviser N min ce soir » opens Focus", async ({
-  page,
-}) => {
+test("notes: the unbuilt elements are marked and off", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await newAccount(page, "soon2");
   await addSubject(page, "Maths", "4");
 
+  // The period switch and « Envoyer depuis mon téléphone » are gone (D-74).
   await page.goto("/notes");
-  const period = page.getByRole("group", { name: "Période (bientôt)" });
-  await expect(period.getByRole("button", { name: "Trimestre 1" })).toBeDisabled();
-  const revise = page.getByRole("link", { name: /^Réviser \d+ min ce soir$/ });
-  await expect(revise).toHaveAttribute("href", "/focus");
-  await revise.click();
-  await expect(page).toHaveURL(/\/focus/);
-
+  await expect(page.getByRole("group", { name: "Période (bientôt)" })).toHaveCount(0);
   await page.goto("/notes/importer");
-  await expect(page.getByRole("button", { name: "Envoyer depuis mon téléphone (bientôt)" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Envoyer depuis mon téléphone/ })).toHaveCount(0);
 
   await page.goto("/notes/scenarios");
   await expect(page.getByRole("region", { name: /Trois rythmes de révision \(exemple/ })).toContainText(

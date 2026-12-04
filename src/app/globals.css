@@ -246,6 +246,11 @@
 }
 
 @layer base {
+  /* Inside the app the bottom bar floats over the page (D-73): a focused or scrolled-to element stops above it. */
+  html:has([data-app-shell]) {
+    scroll-padding-bottom: 8rem;
+  }
+
   /* Titles and figures: Space Grotesk bold, tight (the design: h1 -0.03em, the others -0.02em). */
   h1,
   h2,
@@ -387,7 +392,7 @@ input:where([type="file"]) {
 
 /*
  * The home page takes the landing's first gradient (same values) as its background, over the whole page height.
- * Set on the app column when the page carries `data-page-background="landing"`.
+ * Set on the shell (the whole screen) when the page carries `data-page-background="landing"`.
  */
 .app-column:has([data-page-background="landing"]) {
   background: var(--revio-hero-gradient);
@@ -421,6 +426,88 @@ input:where([type="file"]) {
   html:not([data-motion="reduce"]) .xp-float {
     display: inline-block;
     animation: xp-float-up 1.8s ease-out forwards;
+  }
+}
+
+/*
+ * Célébration (D-78): a short pulse and glow on what was just accomplished, alongside the confetti. Played only
+ * without reduced motion; the JS (`celebrate`) also skips it when « Célébrations » is off.
+ */
+@keyframes celebrate-pulse {
+  0% {
+    scale: 1;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  35% {
+    scale: 1.04;
+    filter: drop-shadow(0 0 18px color-mix(in oklab, var(--primary) 55%, transparent));
+  }
+  100% {
+    scale: 1;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .celebrate-pulse {
+    animation: celebrate-pulse 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+/*
+ * Level card: the violet-to-blue bar fills in when it appears and a soft light runs along it. Without motion, the
+ * bar is simply full to its value and the light is hidden.
+ */
+.level-sheen {
+  display: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+}
+@keyframes level-grow {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes level-sheen {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 120%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .level-fill {
+    animation: level-grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html:not([data-motion="reduce"]) .level-sheen {
+    display: block;
+    animation: level-sheen 2.8s ease-in-out 1.1s infinite;
+  }
+}
+
+/*
+ * Groupes (D-83): the shared bar fills in when the card appears; the figures of the empty state bob gently. Both stop
+ * with reduced motion (system or « Réduire les animations »).
+ */
+@keyframes group-grow {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes groups-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .group-fill {
+    animation: group-grow 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+  html:not([data-motion="reduce"]) .groups-bob {
+    animation: groups-bob 2.4s ease-in-out infinite;
   }
 }
 
@@ -501,10 +588,123 @@ input:where([type="file"]) {
   }
 }
 
-/* The bottom bar of the app (small screens, sidebar layout) is fixed: the legal footer, last on the page, stays
-   above it. */
-@media (width < 48rem) {
-  body:has([data-nav-layout="sidebar"]) .legal-footer {
-    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+/*
+ * The category chips (D-76, « Feuille »): a leaf shape (two round corners, two sharp ones) with a violet-to-blue
+ * outline; chosen, the leaf fills with the gradient and its text turns white. It leans a little under the pointer
+ * (not with reduced motion). Used on a chip itself (`aria-pressed`), or on the span right after a hidden radio
+ * (`.peer:checked + .leaf-chip`). `leaf-chip-tag` is the small read-only version (a subject's kind).
+ */
+@layer components {
+  .leaf-chip,
+  .leaf-chip-tag {
+    border: 2px solid transparent;
+    border-radius: 18px 4px 18px 4px;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      linear-gradient(135deg, #7b2ff7, #2563eb) border-box;
+    color: var(--brand-text);
   }
+  .leaf-chip {
+    cursor: pointer;
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease;
+  }
+  .leaf-chip-tag {
+    border-width: 1.5px;
+    border-radius: 12px 3px 12px 3px;
+  }
+  .leaf-chip:hover,
+  label:hover > .leaf-chip {
+    transform: rotate(-2deg);
+  }
+  .leaf-chip[aria-pressed="true"],
+  .peer:checked + .leaf-chip {
+    background: linear-gradient(135deg, #7b2ff7, #2563eb) border-box;
+    color: #fff;
+  }
+  html[data-motion="reduce"] .leaf-chip {
+    transition: none;
+  }
+  html[data-motion="reduce"] .leaf-chip:hover,
+  html[data-motion="reduce"] label:hover > .leaf-chip {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leaf-chip {
+      transition: none;
+    }
+    .leaf-chip:hover,
+    label:hover > .leaf-chip {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * Buttons (D-77): a small ripple when one is pressed, in the colour of its text, fading out after the release. It lives
+ * in `::after` (over the whole button, its own corners), so nothing has to clip it. Off with reduced motion, and the
+ * hover lift and press shrink are cancelled too.
+ */
+[data-slot="button"] {
+  isolation: isolate;
+}
+[data-slot="button"]:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+[data-slot="button"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    color-mix(in oklab, currentColor 28%, transparent) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.5s ease-out,
+    scale 0.5s ease-out;
+}
+[data-slot="button"]:active:not(:disabled)::after {
+  opacity: 1;
+  scale: 1.15;
+  transition: none;
+}
+html[data-motion="reduce"] [data-slot="button"] {
+  translate: none !important;
+  scale: none !important;
+}
+html[data-motion="reduce"] [data-slot="button"]::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"]::after {
+    display: none;
+  }
+}
+
+/* Revio advice (D-84): the three days come in one after the other. */
+@keyframes advice-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .advice-day {
+    animation: advice-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  }
+}
+
+/* The bottom bar of the app is fixed: the legal footer, last on the page, stays above it. */
+body:has([data-app-shell]) .legal-footer {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
 }

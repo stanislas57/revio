@@ -7,7 +7,6 @@ import { BadgeCard } from "@/components/revio/badge-card";
 import { BuddyBeam } from "@/components/revio/buddy-beam";
 import { ChoiceGrid } from "@/components/revio/choice-grid";
 import { ChunkyButton } from "@/components/revio/chunky-button";
-import { DesktopSidebar } from "@/components/revio/desktop-sidebar";
 import { FlashcardStack } from "@/components/revio/flashcard-stack";
 import { FocusTimer } from "@/components/revio/focus-timer";
 import { KudosButton } from "@/components/revio/kudos-button";
@@ -46,7 +45,6 @@ import {
   DEMO_LIVE,
   DEMO_LIVE_NEXT,
   DEMO_ME,
-  DEMO_NAV,
   DEMO_PRESENCE,
   DEMO_QUESTS,
   DEMO_SHEET,
@@ -406,25 +404,16 @@ export function DesignSystemDemo() {
 
       <Showcase
         id="navigation"
-        title="MobileDock et DesktopSidebar"
-        note="Sous 768 px le dock, au-dessus la barre latérale."
+        title="MobileDock"
+        note="La seule navigation de l'app, en bas sur tous les écrans (D-73)."
       >
-        <div className="grid gap-8 lg:grid-cols-[auto_1fr]">
-          <DesktopSidebar
-            items={DEMO_NAV}
+        <div className="mx-auto flex w-full max-w-[560px] items-end pt-10">
+          <MobileDock
+            items={DEMO_DOCK}
             activeHref="/design-system"
             reviseHref="/design-system#focus"
-            profile={DEMO_ME}
-            className="h-[34rem]"
+            className="w-full"
           />
-          <div className="mx-auto flex w-full max-w-sm items-end pt-10">
-            <MobileDock
-              items={DEMO_DOCK}
-              activeHref="/design-system"
-              reviseHref="/design-system#focus"
-              className="w-full"
-            />
-          </div>
         </div>
       </Showcase>
     </div>

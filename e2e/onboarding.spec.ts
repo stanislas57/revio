@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { skipOnboarding } from "./support/new-account";
 
-const PROTECTED = ["/accueil", "/agenda", "/focus", "/social", "/profil"];
+const PROTECTED = ["/accueil", "/focus", "/social", "/profil"];
 
 test.describe("anonymous visitor", () => {
   for (const path of PROTECTED) {

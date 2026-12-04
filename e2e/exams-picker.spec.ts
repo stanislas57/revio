@@ -38,7 +38,8 @@ test("exams: pick a kind, a subject and a day on the calendar, nothing is typed"
     await expect(page.getByRole("radio", { name: new RegExp(`^${long(yesterday)}`) })).toBeDisabled();
   }
   const in5 = new Date(`${parisDatePlus(5)}T00:00:00Z`);
-  await page.getByRole("radio", { name: new RegExp(`^${long(in5)}, dans 5 jours`) }).check({ force: true });
+  // Picking a day moves on to the hour (D-81): the calendar leaves, so a click (not `check`, which re-reads the box).
+  await page.getByRole("radio", { name: new RegExp(`^${long(in5)}, dans 5 jours`) }).click({ force: true });
   await expect(page.getByRole("status").filter({ hasText: "Oral d'Anglais" })).toContainText("dans 5 jours");
 
   // The hours are optional: unknown by default, two sliders once the box is unchecked (8 h → 10 h to start with).
@@ -52,8 +53,41 @@ test("exams: pick a kind, a subject and a day on the calendar, nothing is typed"
   await expect(exam).toBeVisible();
   await expect(exam).toContainText("J-");
   await expect(exam).toContainText("8:00 – 10:15");
+});
 
-  // The agenda reads the same hours.
-  await page.goto("/agenda?vue=mois");
-  await expect(page.getByRole("region", { name: "À venir" })).toContainText("8:00 – 10:15");
+test("one question at a time: each appears after the previous one, and going back keeps the answers", async ({
+  page,
+}) => {
+  await newAccount(page, "steps");
+  await addSubject(page, "Physique", "2");
+  await page.goto("/notes/examens");
+  await page.getByRole("button", { name: "Ajouter un examen" }).click();
+  const form = page.locator("#exam-form");
+  const legend = form.locator("legend");
+
+  await expect(legend).toHaveText(/Quel examen \?/);
+  await expect(form.getByText("Physique", { exact: true })).toHaveCount(0);
+  await form.getByText("Contrôle", { exact: true }).click();
+  await expect(legend).toHaveText(/Quelle matière \?/);
+  await expect(legend).toBeFocused();
+  await form.getByText("Physique", { exact: true }).click();
+  await expect(legend).toHaveText(/Quel jour \?/);
+
+  // Back one step: the subject is still chosen; the answers above lead to any question.
+  await form.getByRole("button", { name: "Retour" }).click();
+  await expect(legend).toHaveText(/Quelle matière \?/);
+  await expect(form.getByRole("radio", { name: "Physique" })).toBeChecked();
+  await form.getByRole("button", { name: /^Quel examen \? Contrôle/ }).click();
+  await expect(legend).toHaveText(/Quel examen \?/);
+
+  // With the keyboard, arrows only select; « Continuer » moves on.
+  await form.getByRole("radio", { name: "Contrôle" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(legend).toHaveText(/Quel examen \?/);
+  await form.getByRole("button", { name: "Continuer" }).click();
+  await expect(legend).toHaveText(/Quelle matière \?/);
+  await form.getByRole("button", { name: "Continuer" }).click();
+  await form.getByText("Demain", { exact: true }).click();
+  await expect(legend).toHaveText(/Quelle heure \?/);
+  await expect(page.getByRole("button", { name: "Ajouter l'examen" })).toBeEnabled();
 });

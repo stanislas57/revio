@@ -670,3 +670,100 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Sous le bouton** : le principe de la forêt, puis « Ma forêt » (niveau, XP, arbres, série, temps, séances, clairière).
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
+
+### D-72 — Console d'administration `/admin` et pages vues (demandée par Stan le 04/12/2026)
+
+- **Console** `/admin` hors de l'app (pas de barre de navigation de l'app) : Vue d'ensemble, Audience, Utilisateurs
+  (niveau, XP, série, temps de révision, séances, pages vues, dernière activité, fiche par compte), Activité
+  (inscriptions, séances terminées, XP gagnée), Comptes (D-38). Accès : un compte Revio connecté **et** présent dans
+  `public.app_admins` (Stan et Charles) ; les autres reçoivent une 404, les visiteurs sont envoyés à la connexion.
+  Disponible sur Vercel comme le reste du site, sans clé secrète : tout passe par des fonctions `admin_*`
+  (security definer) qui refusent les non-admins.
+- **Pages vues** : table `page_views` (chemin, heure, compte si connecté), remplie par `track_page_view()` depuis
+  le navigateur. Pas de cookie, d'IP, de navigateur ni de service tiers ; identifiants des adresses masqués
+  (`:id`, `:code`) ; pages `/admin` et visites des admins non comptées ; effacement après 13 mois. Pas de
+  visiteurs uniques pour les non-connectés (rien pour les reconnaître). La politique de confidentialité le dit.
+- **Limites** : les chiffres commencent à la mise en ligne (rien avant) ; un tiers peut gonfler les vues
+  « visiteurs » en appelant la fonction (pas de limitation de débit) ; la console est en lecture seule.
+
+### D-73 — Une seule navigation : la barre en bas, sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace D-29 et la disposition au choix)
+
+- **Partout la même barre** : téléphone, tablette et ordinateur ont la barre flottante Violet profond en bas, centrée, 560 px au plus. Plus de barre latérale, plus de barre en haut, plus de réglage « Disposition du menu ».
+- **Cinq cibles à égale distance** : Accueil, Notes, **Réviser** (bouton en relief au milieu, Focus), Social, Forêt (`/profil/foret`). Chaque onglet montre son icône et son nom ; le badge des notifications non lues reste sur Social.
+- **En-tête** : logo, avatar (profil), thème, déconnexion. Les sous-pages de Notes se joignent depuis la page Notes ; la carte « En ce moment » du menu latéral disparaît avec lui.
+- **Base** : la colonne `user_settings.nav_layout` reste en place, inutilisée (une migration fusionnée ne se modifie pas, et la supprimer n'apporte rien).
+
+### D-74 — « Mes notes » : la page du téléphone sur tous les écrans (demandée par Charles le 04/12/2026, accord des deux fondateurs ; remplace la mise en page web de D-50)
+
+- **Une seule mise en page** : moyenne générale, « Quelle note viser ? », deux tuiles (Matières et notes, Examens à venir), objectif de moyenne. Plus de grandes cartes de matières ni de frise sur la page sur ordinateur.
+- **Retirés** : « À réviser en priorité » (tuile, section, page `/notes/priorites`, et son « Réviser N min ce soir »), la bascule Trimestre / Année, « Envoyer depuis mon téléphone ». Les conseils de révision reviendront dans le planning (suggestions Revio).
+- **Importer un relevé** devient le bouton principal ; « Ajouter une matière » le second. Sur `/notes/importer`, un seul panneau à la fois (`#importer` ou `#ajouter-matiere`) ; le panneau caché garde ce qui a été tapé.
+- **La carte de la moyenne** mène à « Matières et notes », qui liste toutes les matières (plus de liste « Toutes mes matières (N) ») et rappelle la convention de calcul Revio.
+- Module `academic` (Stan) touché, avec son accord.
+
+### D-75 — Accueil : les carrés forment une bande violet → bleu (choisie par Charles le 04/12/2026 parmi trois propositions, variante B ; accord des deux fondateurs)
+
+- Les quatre carrés (niveau, série, séances, amis) prennent chacun leur part d'un même dégradé `#7B2FF7` → `#2563EB`, de gauche à droite : côte à côte, ils se lisent comme un seul ruban. Texte blanc (5,2:1 au moins), barre de niveau blanche.
+- Les anciennes teintes (citron, rose, lilas, violet profond) des carrés disparaissent. Calcul de la bande : `src/components/revio/band-gradient.ts`, testé.
+- Accueil (Stan) touché, avec son accord ; les cartes des carrés sont dans `gamification`, `focus` et `social` (Charles).
+
+### D-76 — Pastilles de catégories en « feuille » (choisie par Charles le 04/12/2026 parmi trois propositions, variante 3 ; accord des deux fondateurs)
+
+- Forme de feuille (deux coins arrondis, deux pointus), liseré violet → bleu ; choisie, la feuille se remplit du dégradé et son texte passe en blanc ; elle penche un peu au survol (pas avec les animations réduites).
+- Classes communes `leaf-chip` (pastille cliquable) et `leaf-chip-tag` (étiquette en lecture seule) dans `src/app/globals.css`.
+- Appliquée aux choix « Ajouter un examen » (type, matière, jour proche), aux idées de matières d'une fiche (Social) et à l'étiquette de type d'une matière (Spé, tronc commun, option). L'agenda n'est pas repeint (il sera retiré par la PR planning) ; les cartes de matières du simulateur seront revues avec lui.
+
+### D-77 — Boutons : petite levée au survol et onde au clic (mission UI/UX du 04/12/2026, accord des deux fondateurs)
+
+- Au niveau du `Button` shadcn (donc partout, `ChunkyButton` compris) : les boutons pleins montent de 2 px avec un halo violet doux au survol, sur une courbe « ressort » ; au clic, ils rétrécissent un peu et une onde de la couleur du texte part du centre puis s'efface.
+- L'onde vit dans `::after` (`src/app/globals.css`), sans rien découper. Avec les animations réduites (préférence du système ou réglage Revio), rien ne bouge et l'onde disparaît.
+
+### D-78 — Célébrations : une même animation légère pour chaque étape accomplie (accord des deux fondateurs, 04/12/2026)
+
+- **Quand** : séance terminée (au-dessus du minimum), passage de niveau (plus fort), objectif de moyenne atteint (une fois par appareil et par objectif), note ajoutée, examen ajouté, coffre des quêtes du jour, encouragement envoyé.
+- **Quoi** : quelques confettis aux couleurs de la charte (`canvas-confetti`, déjà présent) partant de l'élément, et une courte pulsation lumineuse sur lui (0,9 s). Rien ne bouge en continu.
+- **Désactivable** : jamais avec `prefers-reduced-motion` ni avec « Réduire les animations » ; nouveau réglage « Célébrations » dans Profil > Apparence (sur l'appareil, `localStorage`, rien sur le compte).
+- **Code** : règles pures et tailles dans `src/components/revio/celebration.ts` (tests Vitest), `celebrate()` dans `confetti.ts`, `<CelebrateOnMount>` pour ce qui s'affiche une fois accompli. Aucune donnée ni table nouvelle ; l'XP reste calculée par la base. Modules `academic` (Stan) et `focus`/`gamification` (Charles) touchés.
+
+### D-79 — « Réviser » allégé, carte de niveau enrichie, arbre en 4 stades (accord des deux fondateurs, 04/12/2026)
+
+- **Lancement** : l'en-tête « Nouvelle session de focus » est retiré ; restent « Prêt à réviser ? » et « Combien de temps ? ». Dans « Options », seul « Avec un ami » (Bientôt, avec son aperçu) reste. La case « Partager avec mes amis » disparaît : chaque séance suit le réglage « Partager mes séances par défaut », rappelé dans « Options » avec un lien vers les réglages. Le guide « Ne pas être dérangé·e » est proposé pendant la séance (plein écran et panneau).
+- **Carte de niveau** : barre dégradée violet → bleu qui se remplit à l'apparition, reflet lumineux qui la parcourt (coupés avec le mouvement réduit), XP dans le niveau / taille du niveau, XP restante et pourcentage.
+- **Arbre de la séance** : 4 stades visibles — Graine, Pousse, Arbuste, Arbre — aux seuils de D-70 inchangés (0, 10, 25, 45 min). Les tailles sont renommées partout (« Arbre » → « Arbuste », « Grand arbre » → « Arbre ») ; aucune donnée ne change. L'XP affichée pendant la séance reste une estimation, le total officiel est calculé par la base.
+- Modules `focus`, `gamification`, `forest` (Charles) et `profile` (textes des réglages) touchés.
+
+### D-80 — « Ma forêt » suit l'heure de l'appareil (accord des deux fondateurs, 04/12/2026)
+
+- Le ciel de la scène ne dépend plus du thème clair/sombre mais de l'heure locale de l'appareil : aube 6 h–8 h, jour 8 h–19 h, crépuscule 19 h–21 h, nuit 21 h–6 h (convention Revio, `src/modules/forest/domain/sky.ts`, testée). Étoiles au crépuscule et la nuit ; lune et lucioles la nuit. Vérifié chaque minute.
+- Avant que la page connaisse l'heure (premier rendu serveur), le thème décide comme avant (clair = jour, sombre = nuit).
+- Lecture seule : aucune donnée, aucun effet sur l'XP ou les arbres. Le mouvement s'arrête toujours avec le mouvement réduit.
+
+### D-81 — « Ajouter un examen » pas à pas (accord des deux fondateurs, 04/12/2026)
+
+- Une question à la fois : « Quel examen ? » → « Quelle matière ? » → « Quel jour ? » → « Quelle heure ? ». Chaque question apparaît quand la précédente a une réponse (glissement court, coupé avec le mouvement réduit) ; le focus passe à la nouvelle question.
+- Retour possible : bouton « Retour » et réponses déjà données affichées en petits boutons pour revenir à n'importe quelle question, sans perdre les autres réponses.
+- Au doigt ou à la souris, choisir passe à la suite ; au clavier, les flèches choisissent seulement et « Continuer » passe à la suite (pas de saut involontaire).
+- La carte récapitulative et « Ajouter l'examen » restent en bas, actifs dès qu'un type et un jour sont choisis (matière et heure facultatives). Même action serveur `addExam` qu'avant ; rien ne change en base. Module `academic` (Stan) touché.
+
+### D-82 — Simulateur et scénarios plus lisibles, comparaison A/B (accord des deux fondateurs, 04/12/2026)
+
+- **Couleurs** : chaque matière garde sa couleur (sinon une couleur de la palette selon sa place), chaque scénario enregistré une couleur de la palette (carte, point sur la piste). La comparaison utilise violet pour A et rose pour B. Décoratif : chaque valeur reste écrite.
+- **Sections** : Simulateur, « Quelle note me faut-il ? », Scénarios, puis « Comparer deux scénarios ».
+- **Résultats animés** : chaque moyenne recalculée apparaît avec un léger zoom et l'écart avec aujourd'hui (+/−) ; les nouvelles cartes et les points de la piste glissent en place. Tout est coupé avec le mouvement réduit.
+- **A/B** : deux listes (« Aujourd'hui » ou un scénario enregistré), moyenne générale et mention de chaque côté, le meilleur des deux signalé, l'écart en points, puis un tableau matière par matière (A, B, écart). Calcul pur `compareScenarios` dans `src/modules/academic/domain/scenario-compare.ts` (tests Vitest) ; les calculs existants (`projectScenario`, `projectAverage`) ne changent pas.
+- Indicatif, convention Revio. Aucune donnée nouvelle ; module `academic` (Stan) touché.
+
+### D-83 — Groupes : « Mes groupes » / « Créer un groupe » plus vivants (accord des deux fondateurs, 04/12/2026)
+
+- Deux grands choix en haut de l'onglet Groupes : « Mes groupes (n) » et « Créer un groupe » (ouvert d'office quand on n'a encore aucun groupe ; après une création, on revient sur « Mes groupes »).
+- Cartes : entrée en cascade, légère élévation au survol, avatars colorés (une couleur par membre, la même que son segment de barre), barre commune qui se remplit à l'apparition, pourcentage de l'objectif et liste des membres avec leurs minutes.
+- Liste vide illustrée (dessin en code) avec « Créer mon premier groupe ». Formulaire : idées de nom, objectif en pastilles (5, 10, 15, 20 h) ou nombre libre, aperçu en direct.
+- Ce que le serveur ne sait pas encore faire (photo/emoji du groupe, discussion, défis entre groupes) est affiché avec `<NotImplemented />`. Aucun changement de modèle de données ni d'action serveur. Tout mouvement s'arrête avec le mouvement réduit.
+
+### D-84 — Le calendrier est retiré ; le planning devient des conseils Revio sur 3 jours (demandé par Charles, avec l'accord des deux fondateurs pour ce lot)
+
+- **Retiré** : la page `/agenda` (vues jour, semaine, mois, ajout rapide, saisie détaillée, validation des cours, légende, éléments « bientôt »), la carte « Prochains événements » de l'Accueil, le lien « Planifier mes révisions » de Réviser, « Placer dans mon emploi du temps » et « Voir ma semaine » de « Répartir mon temps », l'ancien générateur de séances (S-17) avec Accepter / Verrouiller. `/agenda` répond 404.
+- **Remplacé par** la carte « Conseils Revio pour 3 jours » (Accueil et Réviser) : pour aujourd'hui, demain et après-demain, une ou deux matières, une durée suggérée et la raison (examen proche, objectif à rattraper, premier tour, garder le niveau). « Lancer » (aujourd'hui) ouvre Réviser avec la matière choisie. Affiché comme des suggestions Revio, convention Revio et pas une méthode officielle.
+- **Calcul** : `src/modules/planning/domain/advice.ts` (`adviseNextDays`, pur, testé) et `advice-inputs.ts` (depuis le tableau de bord de Notes). Budget = objectif quotidien des Réglages ; poids = score de priorité de Notes, renforcé par un examen à 7 jours ou moins ; variété d'un jour à l'autre. Rien n'est enregistré.
+- **Données** : aucune table supprimée, aucune migration. `calendar_events` et `event_checks` restent (lus par « Répartir mon temps » et l'événement en cours ; dans l'export et la suppression du compte), sans écran pour les modifier.
+- « Répartir mon temps » garde son aperçu de la semaine, comme suggestion seulement.
