@@ -1,14 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { bandGradient } from "./band-gradient";
 import { LinkCard } from "./link-card";
-
-const TONES = {
-  lime: "bg-revio-lime text-revio-midnight",
-  blush: "bg-revio-blush text-foreground",
-  lilac: "bg-revio-lilac text-foreground",
-  deep: "bg-revio-deep text-white",
-} as const;
 
 /** Irregular corners, a different set for each tile (the design never repeats the same corners twice in a row). */
 const RADII = [
@@ -20,7 +14,8 @@ const RADII = [
 
 /**
  * A small square of the home (D-56): an icon, a short title, a big figure and one line of detail, in the design's colours,
- * the whole square leading to `href` through one link (one tab stop, named by `label`). Used in the sliding strip.
+ * the whole square leading to `href` through one link (one tab stop, named by `label`). Used in the sliding strip. Each
+ * square is its slice of the violet-to-blue band (D-75), `n` its place among the `count` squares.
  */
 export function SquareTile({
   href,
@@ -29,8 +24,8 @@ export function SquareTile({
   title,
   value,
   hint,
-  tone,
   n,
+  count = 4,
   bar,
 }: {
   href: string;
@@ -39,8 +34,9 @@ export function SquareTile({
   title: string;
   value: string;
   hint: ReactNode;
-  tone: keyof typeof TONES;
   n: number;
+  /** How many squares share the band (the strip of the home has four). */
+  count?: number;
   /** A progress bar under the figure, 0 to 100 (the level). */
   bar?: { percent: number; label: string };
 }) {
@@ -48,14 +44,17 @@ export function SquareTile({
     <LinkCard
       href={href}
       label={label}
-      className={cn("size-40 shrink-0 hover:shadow-lg sm:size-44", RADII[n % RADII.length])}
+      className={cn(
+        "size-40 shrink-0 hover:shadow-[0_14px_30px_rgba(80,60,240,0.3)] sm:size-44",
+        RADII[n % RADII.length],
+      )}
     >
       <div
         className={cn(
-          "flex size-full flex-col justify-between gap-1 p-4 text-left",
-          TONES[tone],
+          "flex size-full flex-col justify-between gap-1 p-4 text-left text-white",
           RADII[n % RADII.length],
         )}
+        style={{ backgroundImage: bandGradient(n, count) }}
       >
         <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide uppercase">
           <Icon className="size-4 shrink-0" aria-hidden />
@@ -69,19 +68,12 @@ export function SquareTile({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={bar.percent}
-            className="block h-2 overflow-hidden rounded-full bg-black/15"
+            className="block h-2 overflow-hidden rounded-full bg-white/25"
           >
-            <span className="block h-full rounded-full bg-revio-deep" style={{ width: `${bar.percent}%` }} />
+            <span className="block h-full rounded-full bg-white" style={{ width: `${bar.percent}%` }} />
           </span>
         )}
-        <span
-          className={cn(
-            "flex items-start gap-1.5 text-[11px] leading-tight",
-            tone === "deep" ? "text-revio-deep-text" : "opacity-85",
-          )}
-        >
-          {hint}
-        </span>
+        <span className="flex items-start gap-1.5 text-[11px] leading-tight text-white/90">{hint}</span>
       </div>
     </LinkCard>
   );

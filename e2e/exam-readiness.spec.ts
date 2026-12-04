@@ -44,8 +44,8 @@ test("an exam starts at 0 % and a Focus session in its subject raises it", async
   await dialog.getByRole("button", { name: "Terminer" }).click();
   await expect(page).toHaveURL(/\/focus\/seance\//);
 
-  await page.goto("/notes");
-  const next = page.getByRole("group", { name: "Prochain examen" });
-  await expect(next).toContainText(/Prêt à \d+ %/);
-  await expect(next).not.toContainText("Prêt à 0 %");
+  await page.goto("/notes/examens");
+  const main = page.locator("main");
+  await expect(main).toContainText(/Prêt à \d+ %/);
+  await expect(main).not.toContainText("Prêt à 0 %");
 });

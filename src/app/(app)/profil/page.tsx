@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Sprout } from "lucide-react";
 import { BarChart3, Trophy, TreePine } from "lucide-react";
 import { MotionToggle } from "@/components/layout/motion-preference";
-import { NavLayoutSwitcher } from "@/components/layout/nav-layout-switcher";
 import { LinkCard } from "@/components/revio/link-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
@@ -140,15 +139,11 @@ export default async function ProfilPage() {
             )}
           </SettingsFold>
 
-          <SettingsFold id="apparence" title="Apparence" hint="Menu et animations">
+          <SettingsFold id="apparence" title="Apparence" hint="Animations">
             <p className="text-sm text-revio-text-readable">
-              Où se trouve le menu (enregistré sur ton compte), et les animations de l&apos;interface (sur cet
-              appareil).
+              Les animations de l&apos;interface (enregistrées sur cet appareil).
             </p>
-            <div className="space-y-8">
-              <NavLayoutSwitcher />
-              <MotionToggle />
-            </div>
+            <MotionToggle />
           </SettingsFold>
 
           <SettingsFold id="reglages" lang={locale} title={m.title} hint={m.description}>

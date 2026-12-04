@@ -1,16 +1,15 @@
 import Link from "next/link";
-import { BookOpen, ListChecks, Target } from "lucide-react";
+import { BookOpen, ListChecks } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NotesOverview } from "../server/overview";
 
 type Tile = { href: string; Icon: LucideIcon; title: string; hint: string; tone: string; radius: string };
 
-/** The phone's « Mes notes »: three tiles, one per screen (D-63; the web page shows them all at once instead). */
+/** « Mes notes »: two tiles, the subjects and the tests, on every screen (D-74). */
 export function NotesHub({ data }: { data: NotesOverview }) {
   const { dashboard } = data;
   const subjects = dashboard.activeSubjects.length;
-  const priorities = dashboard.priorities.filter((p) => p.needsAttention).length;
   const next = dashboard.upcomingExams[0];
   const tiles: Tile[] = [
     {
@@ -20,14 +19,6 @@ export function NotesHub({ data }: { data: NotesOverview }) {
       hint: `${subjects} matière${subjects > 1 ? "s" : ""}`,
       tone: "bg-revio-lilac text-foreground",
       radius: "[border-radius:24px_18px_22px_20px/20px_24px_18px_22px]",
-    },
-    {
-      href: "/notes/priorites",
-      Icon: Target,
-      title: "À réviser en priorité",
-      hint: `${priorities} matière${priorities > 1 ? "s" : ""}`,
-      tone: "bg-revio-blush text-foreground",
-      radius: "[border-radius:18px_24px_20px_22px/22px_18px_24px_20px]",
     },
     {
       href: "/notes/examens",
@@ -45,7 +36,7 @@ export function NotesHub({ data }: { data: NotesOverview }) {
     },
   ];
   return (
-    <ul aria-label="Mes notes" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
+    <ul aria-label="Mes notes" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
       {tiles.map(({ href, Icon, title, hint, tone, radius }) => (
         <li key={href}>
           <Link

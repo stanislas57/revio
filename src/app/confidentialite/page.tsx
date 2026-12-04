@@ -15,8 +15,8 @@ export default function PrivacyPage() {
         <ul>
           <li>Tes notes et tes matières ne sont jamais montrées aux autres utilisateurs.</li>
           <li>
-            Revio n&apos;affiche pas de publicité et n&apos;utilise pas d&apos;outil de mesure
-            d&apos;audience.
+            Revio n&apos;affiche pas de publicité et n&apos;utilise aucun outil de mesure d&apos;audience
+            extérieur. Il compte lui-même les pages vues, sans cookie (voir plus bas).
           </li>
           <li>Tu peux télécharger tes données et supprimer ton compte depuis ton profil.</li>
         </ul>
@@ -24,7 +24,9 @@ export default function PrivacyPage() {
 
       <LegalSection title="Qui est responsable de tes données">
         <p>
-          {shown(PUBLISHER.name)}, {shown(PUBLISHER.address)}. Contact : {shown(PUBLISHER.contactEmail)}.
+          {shown(PUBLISHER.name)}
+          {PUBLISHER.nonProfessional ? ", éditeur non professionnel" : `, ${shown(PUBLISHER.address)}`}.
+          Contact : {shown(PUBLISHER.contactEmail)}.
         </p>
       </LegalSection>
 
@@ -83,7 +85,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Les administrateurs de Revio</strong> ont une liste des comptes : adresse e-mail, dates
-            d&apos;inscription et de dernière connexion, pseudo, nom affiché, établissement et niveau.
+            d&apos;inscription et de dernière connexion, pseudo, nom affiché, établissement et niveau. Ils
+            voient aussi, pour chaque compte, les données de jeu (XP, niveau, série, temps de révision, nombre
+            de séances) et les pages visitées. Jamais tes notes ni tes matières.
           </li>
           <li>
             Les personnes qui développent Revio peuvent techniquement accéder à la base de données, par
@@ -108,6 +112,16 @@ export default function PrivacyPage() {
           États-Unis, et conservent des journaux techniques (par exemple l&apos;adresse IP). Leurs engagements
           sont décrits dans la <a href="https://supabase.com/privacy">politique de Supabase</a> et la{" "}
           <a href="https://vercel.com/legal/privacy-notice">politique de Vercel</a>.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Pages vues">
+        <p>
+          Pour savoir quelles pages servent, Revio enregistre chaque page affichée : son adresse (les
+          identifiants et codes d&apos;invitation sont masqués) et l&apos;heure. Si tu es connecté, elle est
+          rattachée à ton compte ; sinon, à personne. Aucun cookie, aucune adresse IP, aucun service
+          extérieur. Seuls les administrateurs de Revio voient ces chiffres. Ils sont effacés au bout de 13
+          mois, ou avec ton compte.
         </p>
       </LegalSection>
 

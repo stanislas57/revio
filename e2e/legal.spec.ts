@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Legal pages: readable without an account, honest about being a draft, linked from the public screens.
+// Legal pages: readable without an account, complete and indexable, linked from the public screens.
 const PAGES = [
   { path: "/confidentialite", title: "Politique de confidentialité" },
   { path: "/conditions", title: "Conditions d'utilisation" },
@@ -8,11 +8,12 @@ const PAGES = [
 ];
 
 for (const { path, title } of PAGES) {
-  test(`${path} is public, marked as a draft and fits the screen`, async ({ page }) => {
+  test(`${path} is public, complete and fits the screen`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await expect(page.getByRole("note")).toContainText("Brouillon");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.getByText("À compléter")).toHaveCount(0);
+    await expect(page.getByText("Brouillon.")).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

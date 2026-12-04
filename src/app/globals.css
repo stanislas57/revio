@@ -246,6 +246,11 @@
 }
 
 @layer base {
+  /* Inside the app the bottom bar floats over the page (D-73): a focused or scrolled-to element stops above it. */
+  html:has([data-app-shell]) {
+    scroll-padding-bottom: 8rem;
+  }
+
   /* Titles and figures: Space Grotesk bold, tight (the design: h1 -0.03em, the others -0.02em). */
   h1,
   h2,
@@ -387,7 +392,7 @@ input:where([type="file"]) {
 
 /*
  * The home page takes the landing's first gradient (same values) as its background, over the whole page height.
- * Set on the app column when the page carries `data-page-background="landing"`.
+ * Set on the shell (the whole screen) when the page carries `data-page-background="landing"`.
  */
 .app-column:has([data-page-background="landing"]) {
   background: var(--revio-hero-gradient);
