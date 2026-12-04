@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RevioLogo } from "@/components/revio/logo";
+import { LegalLinks } from "@/modules/legal/components/legal-links";
 
 export function SiteFooter() {
   return (
@@ -22,6 +23,7 @@ export function SiteFooter() {
           Retour en haut
         </a>
       </div>
+      <LegalLinks className="mx-auto max-w-6xl px-4" />
     </footer>
   );
 }
