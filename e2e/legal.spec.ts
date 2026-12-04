@@ -20,8 +20,15 @@ for (const { path, title } of PAGES) {
   });
 }
 
-test("the landing page and the login page link to the legal pages", async ({ page }) => {
-  for (const from of ["/", "/connexion"]) {
+test("every public page ends with the legal links, and a click opens the page", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Informations légales" })
+    .getByRole("link", { name: "Mentions légales" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: "Mentions légales" })).toBeVisible();
+
+  for (const from of ["/", "/connexion", "/calculateur/note-a-viser", "/confidentialite", "/introuvable"]) {
     await page.goto(from);
     const links = page.getByRole("navigation", { name: "Informations légales" });
     for (const { path } of PAGES) await expect(links.locator(`a[href="${path}"]`)).toBeVisible();

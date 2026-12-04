@@ -4,6 +4,7 @@ import { MOTION_INIT_SCRIPT } from "@/components/layout/motion-script";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { siteUrl } from "@/lib/site";
+import { LegalFooter } from "@/modules/legal/components/legal-links";
 import "./globals.css";
 
 // Inter for the running text (variable font, SIL OFL) and, since D-33, Space Grotesk for the titles, the figures
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-background font-sans text-foreground">
         <ThemeProvider>
           {children}
+          <LegalFooter />
           <Toaster />
         </ThemeProvider>
       </body>

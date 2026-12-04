@@ -68,7 +68,7 @@ export function ShellFrame({
           <main
             className={cn(
               "relative mx-auto w-full max-w-6xl px-4 py-4 text-left md:px-6 md:py-6",
-              !top && "pb-32 md:pb-6",
+              !top && "pb-4 md:pb-6",
             )}
           >
             {children}

@@ -500,3 +500,11 @@ input:where([type="file"]) {
     animation: duel-bob 1.6s 1.4s ease-in-out infinite;
   }
 }
+
+/* The bottom bar of the app (small screens, sidebar layout) is fixed: the legal footer, last on the page, stays
+   above it. */
+@media (width < 48rem) {
+  body:has([data-nav-layout="sidebar"]) .legal-footer {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
+}

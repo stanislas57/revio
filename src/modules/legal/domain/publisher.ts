@@ -29,7 +29,7 @@ export function shown(value: string | null): string {
 export const LEGAL_UPDATED_ON = "3 décembre 2026";
 
 export const LEGAL_PAGES = [
-  { href: "/confidentialite", label: "Confidentialité" },
+  { href: "/confidentialite", label: "Politique de confidentialité" },
   { href: "/conditions", label: "Conditions d'utilisation" },
   { href: "/mentions-legales", label: "Mentions légales" },
 ] as const;
