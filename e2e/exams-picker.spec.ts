@@ -53,10 +53,6 @@ test("exams: pick a kind, a subject and a day on the calendar, nothing is typed"
   await expect(exam).toBeVisible();
   await expect(exam).toContainText("J-");
   await expect(exam).toContainText("8:00 – 10:15");
-
-  // The agenda reads the same hours.
-  await page.goto("/agenda?vue=mois");
-  await expect(page.getByRole("region", { name: "À venir" })).toContainText("8:00 – 10:15");
 });
 
 test("one question at a time: each appears after the previous one, and going back keeps the answers", async ({

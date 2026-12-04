@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import Link from "next/link";
-import { CalendarDays, Info, Minus, Plus } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Info, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -18,7 +17,6 @@ import {
   type AllocationMode,
 } from "../domain/time-allocation";
 import { planWeek } from "../domain/week-plan";
-import { placeStudyBlocks } from "../server/plan-actions";
 import { Field } from "./fields";
 
 export type SplitSubject = { id: string; name: string; sub: string };
@@ -46,8 +44,7 @@ const minutesOf = (a: string, b: string) =>
 
 /**
  * « Répartir mon temps » as in the design: the planned revision of the week (Deep Violet card with its bar and the goal),
- * one row per subject with − and + (15 minutes a press), and the week laid out in the free time of the agenda, with
- * « Placer dans mon emploi du temps ». The starting split follows the priorities and the weekly goal; changing a row
+ * one row per subject with − and + (15 minutes a press), and the week laid out in the free time of the agenda,. The starting split follows the priorities and the weekly goal; changing a row
  * re-lays the week. A suggestion under Revio's conventions: it does not forecast what the revision will bring.
  */
 export function TimeSplit({
@@ -66,8 +63,6 @@ export function TimeSplit({
   const [minutes, setMinutes] = useState<Record<string, number>>(initial);
   const [hours, setHours] = useState(String(Math.round((goalMinutes / 60) * 100) / 100).replace(".", ","));
   const [mode, setMode] = useState<AllocationMode>("priorities");
-  const [placed, setPlaced] = useState(false);
-  const [pending, start] = useTransition();
 
   const rows = useMemo(
     () =>
@@ -95,7 +90,6 @@ export function TimeSplit({
   }, [rows, minutes, week]);
 
   const change = (id: string, delta: number) => {
-    setPlaced(false);
     setMinutes((m) => ({ ...m, [id]: Math.min(MAX_SUBJECT, Math.max(0, (m[id] ?? 0) + delta)) }));
   };
   const unplaced = plan.unplaced.reduce((n, u) => n + u.minutes, 0);
@@ -112,7 +106,6 @@ export function TimeSplit({
       return;
     }
     const result = allocateStudyTime(allocInputs, Math.round(h * 60), mode);
-    setPlaced(false);
     setMinutes(
       Object.fromEntries(subjects.map((s) => [s.id, result.find((a) => a.id === s.id)?.minutes ?? 0])),
     );
@@ -323,47 +316,8 @@ export function TimeSplit({
             {dayLong.format(new Date(`${restDay}T00:00:00Z`))}), 3 h par jour au plus, jamais sur un cours ni
             dans le passé : conventions Revio.
             {unplaced > 0 &&
-              ` ${formatMinutes(unplaced)} n'ont pas trouvé de place : l'agenda est plein ou le plafond du jour est atteint.`}
+              ` ${formatMinutes(unplaced)} n'ont pas trouvé de place : tes cours prennent la place ou le plafond du jour est atteint.`}
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            type="button"
-            variant="gradient"
-            size="lg"
-            className="min-h-12 [border-radius:18px_26px_20px_24px] px-6"
-            disabled={pending || plan.blocks.length === 0 || placed}
-            onClick={() =>
-              start(async () => {
-                const res = await placeStudyBlocks(
-                  plan.blocks.map((b) => ({
-                    subjectId: b.subjectId,
-                    date: b.date,
-                    startTime: b.startTime,
-                    endTime: b.endTime,
-                  })),
-                );
-                if (res.ok) {
-                  setPlaced(true);
-                  toast.success(
-                    res.data.placed === 0
-                      ? "Déjà dans ton emploi du temps."
-                      : `${res.data.placed} révision${res.data.placed > 1 ? "s" : ""} ajoutée${res.data.placed > 1 ? "s" : ""} à ton emploi du temps.`,
-                  );
-                } else toast.error(res.error.message);
-              })
-            }
-          >
-            <CalendarDays aria-hidden /> Placer dans mon emploi du temps
-          </Button>
-          {placed && (
-            <Link
-              href={`/agenda?vue=semaine&date=${week.days[0]}`}
-              className="min-h-11 content-center rounded text-sm font-semibold text-brand-text underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              Voir ma semaine
-            </Link>
-          )}
         </div>
       </section>
     </div>

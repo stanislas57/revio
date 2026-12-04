@@ -4,15 +4,14 @@ import { HomeActionCard } from "@/modules/academic/components/home-action-card";
 import { HomeNotesCard } from "@/modules/academic/components/home-notes-card";
 import { nextAction } from "@/modules/academic/domain/next-action";
 import { buildDashboard } from "@/modules/academic/domain/dashboard";
-import { HomeUpcomingCard } from "@/modules/agenda/components/home-upcoming-card";
-import { expandRange } from "@/modules/agenda/domain/occurrences";
-import { upcomingItems, upcomingWindowEnd } from "@/modules/agenda/domain/upcoming";
-import { getAgendaData } from "@/modules/agenda/server/queries";
 import { todayIso } from "@/modules/academic/domain/dates";
 import { HomeSessionsCard } from "@/modules/focus/components/home-sessions-card";
 import { HomeLevelCard, HomeStreakCard } from "@/modules/gamification/components/home-cards";
 import { getMyGamification } from "@/modules/gamification/server/queries";
 import { getMyProfile, loadSettings } from "@/modules/profile/server/queries";
+import { AdviceCard } from "@/modules/planning/components/advice-card";
+import { adviseNextDays } from "@/modules/planning/domain/advice";
+import { adviceSubjects } from "@/modules/planning/domain/advice-inputs";
 import { HomeFriendsCard } from "@/modules/social/components/home-friends-card";
 import { getLiveFriends, listFriends } from "@/modules/social/server/queries";
 import { requireUser } from "@/lib/auth";
@@ -20,38 +19,24 @@ import { getAcademicSnapshot } from "@/modules/academic/server/queries";
 
 export const metadata: Metadata = { title: "Accueil" };
 
-/** Current wall-clock time "HH:MM" in the user's time zone (to skip today's agenda items that are over). */
-function nowTime(timeZone: string): string {
-  return new Intl.DateTimeFormat("fr-FR", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date());
-}
-
 export default async function AccueilPage() {
   const { supabase, user } = await requireUser();
   const settings = await loadSettings(supabase, user.id);
   const today = todayIso(settings.timezone);
-  const [snapshot, profile, stats, friends, live, agenda] = await Promise.all([
+  const [snapshot, profile, stats, friends, live] = await Promise.all([
     getAcademicSnapshot(),
     getMyProfile(),
     getMyGamification(),
     listFriends(),
     getLiveFriends(),
-    getAgendaData(today, upcomingWindowEnd(today)),
   ]);
-  const upcoming = upcomingItems(
-    expandRange(agenda.events, agenda.exams, today, upcomingWindowEnd(today)),
-    today,
-    nowTime(settings.timezone),
-  );
   // An empty display name falls back to the username.
   const name = profile.displayName || profile.username;
   const dashboard = buildDashboard(snapshot);
   const names = new Map(snapshot.subjects.map((s) => [s.id, s.name]));
   const nextExam = dashboard.upcomingExams[0] ?? null;
+  const advised = adviceSubjects(dashboard);
+  const advice = adviseNextDays({ today, subjects: advised, dailyGoalMinutes: settings.dailyGoalMinutes });
   const action = nextAction({
     activeSubjects: dashboard.activeSubjects.length,
     nextExam: nextExam && {
@@ -86,7 +71,7 @@ export default async function AccueilPage() {
             { key: "friends", node: <HomeFriendsCard friends={friends.length} studyingNow={live.length} /> },
           ]}
         />
-        <HomeUpcomingCard items={upcoming} today={today} />
+        <AdviceCard days={advice} hasSubjects={advised.length > 0} />
       </section>
     </div>
   );

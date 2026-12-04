@@ -1,10 +1,17 @@
-# Module `planning` — Responsable : Stan
+# Module `planning` — Conseils Revio sur 3 jours (D-84)
 
-Planning de révision basique (S-17) : propose des séances de 45 min sur les 7 prochains jours.
+Plus de calendrier : le planning se résume à des **conseils pour aujourd'hui, demain et après-demain** (une ou deux matières
+par jour, une durée suggérée, la raison), affichés sur l'Accueil et sur Réviser. Suggestions calculées selon une convention
+Revio, jamais une méthode officielle.
 
-- `domain/generate.ts` : algorithme pur et testé (priorités + temps libre → séances). Convention Revio, pas une méthode officielle.
-- Stockage : une séance proposée est un `calendar_events` de type `study` avec `plan_status` (`recommended`, `accepted`, `locked`) ; migration `20261125060000_planned_sessions.sql`. Pas de table dédiée.
-- `server/actions.ts` : `generatePlanAction` (remplace les propositions `recommended`, jamais les séances acceptées, verrouillées ou saisies à la main), `setPlanStatus`.
-- UI : bouton dans l'Agenda (`components/plan-card.tsx`), badges et boutons Accepter / Verrouiller dans `agenda/components/agenda-day.tsx`.
+- `domain/advice.ts` : `adviseNextDays` (pur, testé dans `advice.test.ts`). Règles en tête du fichier : budget = objectif
+  quotidien des Réglages (15 min au moins, pas de 5), deux matières par jour (une sous 30 min), poids = score de priorité
+  de Notes, multiplié jusqu'à ×4 par un examen à 7 jours ou moins, ×0,4 pour une matière déjà conseillée la veille (sauf
+  examen à 2 jours ou moins), plus rien après l'examen.
+- `domain/advice-inputs.ts` : `adviceSubjects` (tableau de bord de Notes → matières à peser), testé.
+- `server/queries.ts` : `getMyAdvice()` pour Réviser (lectures propriétaire, `requireUser` via les requêtes appelées).
+- `components/advice-card.tsx` : la carte « Conseils Revio pour 3 jours » ; « Lancer » (aujourd'hui seulement) ouvre
+  `/focus?matiere=<id>`.
 
-Hypothèses : fenêtre 8 h–21 h, 3 h de révision par jour au plus, 15 min de pause entre deux séances, une séance par matière et par jour, une matière avec examen n'est planifiée qu'avant le jour de l'examen, une matière à score 0 n'est jamais planifiée. Les séances acceptées qui entrent en conflit avec un nouvel événement sont signalées par l'agenda, pas déplacées.
+Aucune table, aucune écriture : rien n'est enregistré. L'ancien générateur de séances (S-17, `generate.ts`) et ses actions
+sont retirés ; la colonne `plan_status` de `calendar_events` reste en base, inutilisée.
