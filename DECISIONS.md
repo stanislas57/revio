@@ -700,3 +700,9 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Importer un relevé** devient le bouton principal ; « Ajouter une matière » le second. Sur `/notes/importer`, un seul panneau à la fois (`#importer` ou `#ajouter-matiere`) ; le panneau caché garde ce qui a été tapé.
 - **La carte de la moyenne** mène à « Matières et notes », qui liste toutes les matières (plus de liste « Toutes mes matières (N) ») et rappelle la convention de calcul Revio.
 - Module `academic` (Stan) touché, avec son accord.
+
+### D-75 — Accueil : les carrés forment une bande violet → bleu (choisie par Charles le 04/12/2026 parmi trois propositions, variante B ; accord des deux fondateurs)
+
+- Les quatre carrés (niveau, série, séances, amis) prennent chacun leur part d'un même dégradé `#7B2FF7` → `#2563EB`, de gauche à droite : côte à côte, ils se lisent comme un seul ruban. Texte blanc (5,2:1 au moins), barre de niveau blanche.
+- Les anciennes teintes (citron, rose, lilas, violet profond) des carrés disparaissent. Calcul de la bande : `src/components/revio/band-gradient.ts`, testé.
+- Accueil (Stan) touché, avec son accord ; les cartes des carrés sont dans `gamification`, `focus` et `social` (Charles).
