@@ -670,3 +670,9 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Sous le bouton** : le principe de la forêt, puis « Ma forêt » (niveau, XP, arbres, série, temps, séances, clairière).
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
+
+### D-79 — « Ma forêt » suit l'heure de l'appareil (accord des deux fondateurs, 04/12/2026)
+
+- Le ciel de la scène ne dépend plus du thème clair/sombre mais de l'heure locale de l'appareil : aube 6 h–8 h, jour 8 h–19 h, crépuscule 19 h–21 h, nuit 21 h–6 h (convention Revio, `src/modules/forest/domain/sky.ts`, testée). Étoiles au crépuscule et la nuit ; lune et lucioles la nuit. Vérifié chaque minute.
+- Avant que la page connaisse l'heure (premier rendu serveur), le thème décide comme avant (clair = jour, sombre = nuit).
+- Lecture seule : aucune donnée, aucun effet sur l'XP ou les arbres. Le mouvement s'arrête toujours avec le mouvement réduit.
