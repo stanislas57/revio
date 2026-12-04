@@ -1,27 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { X } from "lucide-react";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import type { Tree } from "../domain/forest";
 import { describeForest } from "../domain/looks";
 import { HORIZON, SCENE_WIDTH as W, sceneHeight, seeded, spotFor } from "../domain/scene";
+import { skyPhase, type SkyPhase } from "../domain/sky";
 import { dayName } from "./dates";
 import { TreeArt, treeLabel } from "./tree-art";
 import { TreeShape } from "./tree-shape";
 
 /**
- * Day sky in light mode, night with moon and fireflies in dark mode. The movement is gentle and stops with
- * `prefers-reduced-motion` and with `html[data-motion="reduce"]`.
+ * The sky follows the time of the device (D-80): dawn, day, dusk or night (`skyPhase`). Until the page knows the time
+ * (first render on the server), light mode shows the day and dark mode the night, as before. Each phase only changes
+ * colour variables; stars appear at dusk and night, fireflies and the moon at night. The movement is gentle and stops
+ * with `prefers-reduced-motion` and with `html[data-motion="reduce"]`.
  */
 const CSS = `
-.fs-sky-a{stop-color:#9fd8ff}.fs-sky-b{stop-color:#eaf7ff}.dark .fs-sky-a{stop-color:#141a45}.dark .fs-sky-b{stop-color:#3a3d7c}
-.fs-ground-a{stop-color:#a8d977}.fs-ground-b{stop-color:#5ea450}.dark .fs-ground-a{stop-color:#35684a}.dark .fs-ground-b{stop-color:#1b3d31}
-.fs-hill1{fill:#b9e0a8}.dark .fs-hill1{fill:#2b4a5c}.fs-hill2{fill:#93cc84}.dark .fs-hill2{fill:#2c5750}
-.fs-sun{fill:#ffd86b}.dark .fs-sun{fill:#f2efd9}
-.fs-cloud{fill:#fff;opacity:.9}.dark .fs-cloud{opacity:.12}
-.fs-night{display:none}.dark .fs-night{display:inline}
-.fs-tuft{stroke:#4f9446;opacity:.7}.dark .fs-tuft{stroke:#4d8a63}
+.fs-root{--fs-sky-a:#9fd8ff;--fs-sky-b:#eaf7ff;--fs-ground-a:#a8d977;--fs-ground-b:#5ea450;--fs-hill1:#b9e0a8;--fs-hill2:#93cc84;--fs-sun:#ffd86b;--fs-sun-y:0px;--fs-cloud:.9;--fs-tuft:#4f9446;--fs-stars:0;--fs-fireflies:none}
+.fs-root[data-sky="dawn"]{--fs-sky-a:#ffb8a3;--fs-sky-b:#ffeac9;--fs-ground-a:#b3d982;--fs-ground-b:#68a557;--fs-hill1:#d3d6a6;--fs-hill2:#a3c987;--fs-sun:#ffb36b;--fs-sun-y:26px;--fs-cloud:.85}
+.fs-root[data-sky="dusk"]{--fs-sky-a:#4e3f94;--fs-sky-b:#f59e8b;--fs-ground-a:#76a866;--fs-ground-b:#3a7049;--fs-hill1:#7a6aa6;--fs-hill2:#4f7d6a;--fs-sun:#ff8a5b;--fs-sun-y:34px;--fs-cloud:.35;--fs-tuft:#457f4e;--fs-stars:.5}
+.dark .fs-root:not([data-sky]),.fs-root[data-sky="night"]{--fs-sky-a:#141a45;--fs-sky-b:#3a3d7c;--fs-ground-a:#35684a;--fs-ground-b:#1b3d31;--fs-hill1:#2b4a5c;--fs-hill2:#2c5750;--fs-sun:#f2efd9;--fs-cloud:.12;--fs-tuft:#4d8a63;--fs-stars:.85;--fs-fireflies:inline}
+.fs-sky-a{stop-color:var(--fs-sky-a)}.fs-sky-b{stop-color:var(--fs-sky-b)}
+.fs-ground-a{stop-color:var(--fs-ground-a)}.fs-ground-b{stop-color:var(--fs-ground-b)}
+.fs-hill1{fill:var(--fs-hill1)}.fs-hill2{fill:var(--fs-hill2)}
+.fs-sun{fill:var(--fs-sun);transform:translateY(var(--fs-sun-y))}
+.fs-cloud{fill:#fff;opacity:var(--fs-cloud)}
+.fs-stars{opacity:var(--fs-stars)}.fs-fireflies,.fs-moon-shade{display:var(--fs-fireflies)}.fs-moon-shade{fill:var(--fs-sky-a)}
+.fs-tuft{stroke:var(--fs-tuft);opacity:.7}
 @keyframes fs-sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
 @keyframes fs-drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 @keyframes fs-glow{0%,100%{opacity:.15}50%{opacity:1}}
@@ -33,6 +40,19 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.fs-anim{animation:none!important}}
 html[data-motion="reduce"] .fs-anim{animation:none!important}
 `;
+
+/** The phase of the sky from the device clock, checked every minute; null on the server (the time is not known). */
+function subscribeMinute(onChange: () => void) {
+  const id = window.setInterval(onChange, 60_000);
+  return () => window.clearInterval(id);
+}
+function useSkyPhase(): SkyPhase | null {
+  return useSyncExternalStore(
+    subscribeMinute,
+    () => skyPhase(new Date().getHours()),
+    () => null,
+  );
+}
 
 /** How high the touchable area of a tree goes, a little under the top of its drawing. */
 const TAP_HEIGHT: Record<Tree["size"], number> = { sprout: 36, tree: 48, big: 64 };
@@ -84,9 +104,10 @@ export function ForestScene({ trees }: { trees: Tree[] }) {
   const height = sceneHeight(trees.length);
   const selected = trees.find((t) => t.sessionId === chosen) ?? null;
   const newest = trees[0]?.sessionId;
+  const sky = useSkyPhase();
 
   return (
-    <div className="relative">
+    <div className="fs-root relative" data-sky={sky ?? undefined}>
       <style>{CSS}</style>
       <svg
         viewBox={`0 0 ${W} ${height}`}
@@ -106,12 +127,14 @@ export function ForestScene({ trees }: { trees: Tree[] }) {
           </linearGradient>
         </defs>
         <rect width={W} height={height} fill="url(#fs-sky)" />
-        <g className="fs-night" fill="#fff">
+        <g className="fs-stars" fill="#fff" aria-hidden>
           {Array.from({ length: 22 }, (_, i) => (
             <circle key={i} cx={seeded(`s${i}`, 1) * W} cy={seeded(`s${i}`, 2) * 80} r="0.9" opacity="0.8" />
           ))}
         </g>
         <circle cx="304" cy="40" r="20" className="fs-sun" />
+        {/* At night the second disc, in the colour of the sky, turns the pale sun into a crescent moon. */}
+        <circle cx="313" cy="33" r="17" className="fs-moon-shade" />
         <g className="fs-anim fs-drift fs-cloud">
           <path d="M42 46a12 12 0 0 1 22-6 10 10 0 0 1 17 6 9 9 0 0 1 1 17H46a9 9 0 0 1-4-17Z" />
           <path d="M190 30a9 9 0 0 1 17-4 8 8 0 0 1 13 5 7 7 0 0 1 0 13h-27a7 7 0 0 1-3-14Z" />
@@ -154,7 +177,7 @@ export function ForestScene({ trees }: { trees: Tree[] }) {
             )}
           </g>
         ))}
-        <g className="fs-night" aria-hidden>
+        <g className="fs-fireflies" aria-hidden>
           {Array.from({ length: 14 }, (_, i) => (
             <circle
               key={i}

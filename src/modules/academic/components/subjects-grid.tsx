@@ -7,10 +7,8 @@ import { GRADE_KIND_LABELS, SUBJECT_KIND_TAGS } from "../domain/types";
 import { formatShortDate } from "../domain/dates";
 import { formatAverage1, formatCoefficient } from "../domain/format";
 import { gradeChip, lastGrades } from "../domain/overview";
-import { splitVisible, VISIBLE_GRADES, VISIBLE_SUBJECTS } from "../domain/visible-split";
+import { VISIBLE_GRADES } from "../domain/visible-split";
 import { weightedAverage } from "../domain/weighted-average";
-import type { NotesOverview } from "../server/overview";
-import { SubjectsTable } from "./subjects-table";
 
 /** Backgrounds of the big cards, in the design's order: lilac, blush, outlined, then again. */
 const TINTS = [
@@ -18,60 +16,22 @@ const TINTS = [
     card: "bg-revio-lilac",
     chip: "bg-background text-foreground",
     track: "bg-background",
-    tag: "bg-background",
   },
   {
     card: "bg-revio-blush",
     chip: "bg-background text-foreground",
     track: "bg-background",
-    tag: "bg-background",
   },
   {
     card: "border-[1.5px] border-revio-lilac-line bg-card",
     chip: "bg-brand-soft",
     track: "bg-revio-band",
-    tag: "bg-brand-soft",
   },
 ] as const;
 
 /**
- * « Matières et notes » on a computer (D-50): one BIG card per subject, side by side (two or three a row), instead of
- * a table of thin rows. Same figures as the table: last grades, coefficient, bar towards the goal, average. The
- * subject to work on (the lowest average under its goal) gets the magenta ring. A card leads to the subject.
- */
-export function SubjectsGridSection({ data }: { data: NotesOverview }) {
-  const { snapshot, dashboard, toWork } = data;
-  const archived = snapshot.subjects.filter((s) => s.archived);
-  return (
-    <section aria-labelledby="matieres" className="flex min-w-0 flex-col gap-5">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="matieres" className="font-heading text-3xl font-extrabold tracking-[-0.02em]">
-          Matières et notes
-        </h2>
-        <span className="text-sm text-revio-text-readable">
-          {dashboard.activeSubjects.length} matière{dashboard.activeSubjects.length > 1 ? "s" : ""}
-        </span>
-      </div>
-      <SubjectCardList
-        subjects={dashboard.activeSubjects}
-        overallTarget={snapshot.targetAverage}
-        toWork={toWork}
-      />
-      {archived.length > 0 && (
-        <details className="space-y-3">
-          <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">
-            Matières archivées ({archived.length})
-          </summary>
-          <SubjectsTable subjects={archived} overallTarget={snapshot.targetAverage} toWork={null} />
-        </details>
-      )}
-    </section>
-  );
-}
-
-/**
- * The subjects as big cards (D-64): three at once, each with its average and its last three grades; the others are in
- * « Toutes mes matières (N) », a dropdown that exists only when there are more than three. Same cards inside.
+ * The subjects as big cards, every one of them (D-74: « Matières et notes » lists them all), each with its average and
+ * its last three grades.
  */
 export function SubjectCardList({
   subjects,
@@ -82,26 +42,14 @@ export function SubjectCardList({
   overallTarget: number | null;
   toWork: string | null;
 }) {
-  const { shown, rest } = splitVisible(subjects, VISIBLE_SUBJECTS);
-  const grid = "grid gap-5 sm:grid-cols-2 2xl:grid-cols-3";
-  const card = (s: Subject, i: number) => (
-    <li key={s.id} className="flex">
-      <SubjectBigCard subject={s} index={i} overallTarget={overallTarget} work={s.id === toWork} />
-    </li>
-  );
   return (
-    <div className="space-y-5">
-      <ul aria-label="Mes matières" className={grid}>
-        {shown.map((s, i) => card(s, i))}
-      </ul>
-      {rest.length > 0 && (
-        <OrganicDropdown label={`Toutes mes matières (${subjects.length})`} index={1}>
-          <ul aria-label="Les autres matières" className={grid}>
-            {rest.map((s, i) => card(s, i + shown.length))}
-          </ul>
-        </OrganicDropdown>
-      )}
-    </div>
+    <ul aria-label="Mes matières" className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
+      {subjects.map((s, i) => (
+        <li key={s.id} className="flex">
+          <SubjectBigCard subject={s} index={i} overallTarget={overallTarget} work={s.id === toWork} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -166,12 +114,7 @@ function SubjectBigCard({
           >
             {s.name}
             {s.kind && (
-              <span
-                className={cn(
-                  "ml-2 rounded-full px-2 py-0.5 align-middle text-xs font-semibold text-brand-text",
-                  work ? "bg-revio-social-soft" : t.tag,
-                )}
-              >
+              <span className="leaf-chip-tag ml-2 inline-block px-2 py-0.5 align-middle text-xs font-semibold">
                 <span className="sr-only">{`, ${SUBJECT_KIND_TAGS[s.kind] === "Spé" ? "spécialité" : s.kind === "core" ? "tronc commun" : "option"} `}</span>
                 <span aria-hidden>{SUBJECT_KIND_TAGS[s.kind]}</span>
               </span>

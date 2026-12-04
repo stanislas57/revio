@@ -121,7 +121,12 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
           guard={guard}
           tree={
             elapsed === null ? null : (
-              <GrowingTree seed={session.id} seconds={elapsed} plannedMinutes={session.plannedMinutes} />
+              <GrowingTree
+                seed={session.id}
+                seconds={elapsed}
+                plannedMinutes={session.plannedMinutes}
+                tone="dark"
+              />
             )
           }
         />
@@ -155,7 +160,12 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
         </div>
 
         {elapsed !== null && (
-          <GrowingTree seed={session.id} seconds={elapsed} plannedMinutes={session.plannedMinutes} />
+          <GrowingTree
+            seed={session.id}
+            seconds={elapsed}
+            plannedMinutes={session.plannedMinutes}
+            xp={xpAtStake}
+          />
         )}
 
         {planned !== null && elapsed !== null && (

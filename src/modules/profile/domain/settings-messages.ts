@@ -62,8 +62,7 @@ const fr: SettingsMessages = {
   shareSubjectHelp:
     "Désactivé par défaut : tes amis ne voient jamais ta matière sans ton accord. Tes notes ne sont jamais partagées.",
   shareByDefaultTitle: "Partager mes séances par défaut",
-  shareByDefaultHelp:
-    "À chaque nouvelle séance, la case « Partager avec mes amis » est cochée. Tu peux la décocher séance par séance.",
+  shareByDefaultHelp: "Tes nouvelles séances apparaissent dans le fil de tes amis. Jamais tes notes.",
   liveStatusTitle: "Montrer « en révision » à mes amis",
   liveStatusHelp:
     "Désactivé : tes amis ne voient pas que tu révises en ce moment. Ils voient seulement les séances terminées que tu as partagées.",
@@ -117,8 +116,7 @@ const en: SettingsMessages = {
   shareSubjectHelp:
     "Off by default: your friends never see your subject without your consent. Your grades are never shared.",
   shareByDefaultTitle: "Share my sessions by default",
-  shareByDefaultHelp:
-    'For each new session, the "Share with my friends" box is ticked. You can untick it session by session.',
+  shareByDefaultHelp: "Your new sessions appear in your friends' feed. Never your grades.",
   liveStatusTitle: 'Show "studying now" to my friends',
   liveStatusHelp:
     "Off: your friends cannot see that you are studying right now. They only see the finished sessions you shared.",
@@ -172,8 +170,7 @@ const es: SettingsMessages = {
   shareSubjectHelp:
     "Desactivado por defecto: tus amigos nunca ven tu asignatura sin tu permiso. Tus notas nunca se comparten.",
   shareByDefaultTitle: "Compartir mis sesiones por defecto",
-  shareByDefaultHelp:
-    "En cada sesión nueva, la casilla «Compartir con mis amigos» está marcada. Puedes desmarcarla sesión por sesión.",
+  shareByDefaultHelp: "Tus nuevas sesiones aparecen en el muro de tus amigos. Nunca tus notas.",
   liveStatusTitle: "Mostrar «estudiando ahora» a mis amigos",
   liveStatusHelp:
     "Desactivado: tus amigos no ven que estás estudiando ahora. Solo ven las sesiones terminadas que compartiste.",

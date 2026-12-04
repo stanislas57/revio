@@ -34,7 +34,6 @@ const cap = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 const dayName = (iso: string) => longDay.format(new Date(`${iso}T00:00:00Z`));
 
 /** The tint of the n-th subject pill: lilac, blush, outlined. */
-const PILL = ["bg-revio-lilac", "bg-revio-blush", "border-[1.5px] border-revio-lilac-line bg-card"] as const;
 
 const STEP_TITLES = ["Quel examen ?", "Quelle matière ?", "Quel jour ?", "Quelle heure ?"] as const;
 
@@ -72,9 +71,8 @@ function Step({
  * « Ajouter un examen » without typing (D-51), one question at a time (D-81): the kind, then the subject, the day and
  * the hour, each appearing once the previous one is answered. The answers stay above as small buttons to go back to a
  * question, and « Retour » goes back one step. The live card and « Ajouter l'examen » stay at the bottom; the button
- * works as soon as a kind and a day are chosen (the hour is optional).: pills for the kind (DS, Contrôle, Oral…), pills for the subject (or none),
- * and a small calendar where a day is picked, with ready-made days above it. A live card shows what will be saved. The
- * The same `addExam` action saves it, so validation and owner-only rules are the server's. Native radio inputs: arrows,
+ * works as soon as a kind and a day are chosen (the hour is optional). Kinds and subjects are leaf pills (D-76), the
+ * day is picked in a small calendar with ready-made days above it. The same `addExam` action saves it, so validation and owner-only rules are the server's. Native radio inputs: arrows,
  * Space and screen readers work as for any radio group, and every target is at least 44 px. The focus moves to each new
  * question.
  */
@@ -136,7 +134,7 @@ export function ExamAdder({
         endTime: noHours ? "" : asTime(range.end),
       });
       if (res.ok) {
-        void celebrate({ particleCount: 30 });
+        void celebrate({ kind: "exam" });
         onDone();
       } else setMessage(res.error.message);
     });
@@ -193,7 +191,7 @@ export function ExamAdder({
 
       <Step index={0} current={step} legendRef={legendRef}>
         <div className="flex flex-wrap gap-2.5">
-          {EXAM_KINDS.map((k, i) => (
+          {EXAM_KINDS.map((k) => (
             <label key={k} className="relative" onPointerDown={markPointer}>
               <input
                 type="radio"
@@ -202,10 +200,7 @@ export function ExamAdder({
                 checked={kind === k}
                 onChange={() => choose(1, () => setKind(k))}
               />
-              <span
-                style={chipRadius(i)}
-                className="flex min-h-11 cursor-pointer items-center bg-background px-5 font-heading font-bold peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
-              >
+              <span className="leaf-chip flex min-h-11 items-center px-5 font-heading font-bold peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
                 {k}
               </span>
             </label>
@@ -215,7 +210,7 @@ export function ExamAdder({
 
       <Step index={1} current={step} legendRef={legendRef} optional>
         <div className="flex flex-wrap gap-2.5">
-          {[{ id: "", name: "Aucune" }, ...subjects].map((s, i) => (
+          {[{ id: "", name: "Aucune" }, ...subjects].map((s) => (
             <label key={s.id || "none"} className="relative" onPointerDown={markPointer}>
               <input
                 type="radio"
@@ -224,15 +219,7 @@ export function ExamAdder({
                 checked={subjectId === s.id}
                 onChange={() => choose(2, () => setSubjectId(s.id))}
               />
-              <span
-                style={chipRadius(i + 2)}
-                className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-2 px-5 font-heading font-bold text-foreground peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50",
-                  s.id === ""
-                    ? "border-[1.5px] border-dashed border-primary bg-background"
-                    : PILL[i % PILL.length],
-                )}
-              >
+              <span className="leaf-chip flex min-h-11 items-center gap-2 px-5 font-heading font-bold peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
                 {s.id !== "" && "color" in s && s.color && (
                   <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: s.color }} />
                 )}
@@ -245,7 +232,7 @@ export function ExamAdder({
 
       <Step index={2} current={step} legendRef={legendRef}>
         <div className="flex flex-wrap gap-2.5">
-          {quickDates(today).map((q, i) => (
+          {quickDates(today).map((q) => (
             <label key={q.iso} className="relative" onPointerDown={markPointer}>
               <input
                 type="radio"
@@ -254,10 +241,7 @@ export function ExamAdder({
                 checked={day === q.iso}
                 onChange={() => choose(3, () => setDay(q.iso))}
               />
-              <span
-                style={chipRadius(i + 1)}
-                className="flex min-h-11 cursor-pointer items-center border-2 border-dashed border-primary bg-background px-4 text-sm font-semibold text-brand-text peer-checked:border-solid peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
-              >
+              <span className="leaf-chip flex min-h-11 items-center px-4 text-sm font-semibold peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
                 {q.label}
               </span>
             </label>
