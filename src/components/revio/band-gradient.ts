@@ -1,4 +1,4 @@
-/** The home squares' band (D-74): violet at the first square, blue at the last, each square one slice of it. */
+/** The home squares' band (D-75): violet at the first square, blue at the last, each square one slice of it. */
 export const BAND_FROM = "#7b2ff7";
 export const BAND_TO = "#2563eb";
 

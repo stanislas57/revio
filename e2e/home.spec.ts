@@ -64,7 +64,7 @@ test.describe("home: the squares slide slowly by themselves and can be taken by 
   const setWidth = (page: import("@playwright/test").Page) =>
     strip(page).evaluate((el) => (el.querySelector("ul") as HTMLElement).offsetWidth);
 
-  test("the squares read as one violet-to-blue band: violet first, blue last, white text (D-74)", async ({
+  test("the squares read as one violet-to-blue band: violet first, blue last, white text (D-75)", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });

@@ -15,7 +15,7 @@ const RADII = [
 /**
  * A small square of the home (D-56): an icon, a short title, a big figure and one line of detail, in the design's colours,
  * the whole square leading to `href` through one link (one tab stop, named by `label`). Used in the sliding strip. Each
- * square is its slice of the violet-to-blue band (D-74), `n` its place among the `count` squares.
+ * square is its slice of the violet-to-blue band (D-75), `n` its place among the `count` squares.
  */
 export function SquareTile({
   href,
