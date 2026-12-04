@@ -18,19 +18,16 @@ const TINTS = [
     card: "bg-revio-lilac",
     chip: "bg-background text-foreground",
     track: "bg-background",
-    tag: "bg-background",
   },
   {
     card: "bg-revio-blush",
     chip: "bg-background text-foreground",
     track: "bg-background",
-    tag: "bg-background",
   },
   {
     card: "border-[1.5px] border-revio-lilac-line bg-card",
     chip: "bg-brand-soft",
     track: "bg-revio-band",
-    tag: "bg-brand-soft",
   },
 ] as const;
 
@@ -166,12 +163,7 @@ function SubjectBigCard({
           >
             {s.name}
             {s.kind && (
-              <span
-                className={cn(
-                  "ml-2 rounded-full px-2 py-0.5 align-middle text-xs font-semibold text-brand-text",
-                  work ? "bg-revio-social-soft" : t.tag,
-                )}
-              >
+              <span className="leaf-chip-tag ml-2 inline-block px-2 py-0.5 align-middle text-xs font-semibold">
                 <span className="sr-only">{`, ${SUBJECT_KIND_TAGS[s.kind] === "Spé" ? "spécialité" : s.kind === "core" ? "tronc commun" : "option"} `}</span>
                 <span aria-hidden>{SUBJECT_KIND_TAGS[s.kind]}</span>
               </span>

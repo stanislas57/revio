@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { blobRadius, cardRadius, chipRadius } from "@/components/revio/organic-radius";
+import { blobRadius, cardRadius } from "@/components/revio/organic-radius";
 import { cn } from "@/lib/utils";
 import { SHEET_MAX_CARDS, SHEET_XP_MIN_CARDS } from "../domain/sheets";
 import { createSheet } from "../server/sheet-actions";
@@ -112,14 +112,13 @@ export function SheetForm() {
           className="min-h-11"
         />
         <div role="group" aria-label="Idées de matières" className="flex flex-wrap gap-2 pt-1">
-          {SUBJECT_IDEAS.map((label, i) => (
+          {SUBJECT_IDEAS.map((label) => (
             <button
               key={label}
               type="button"
               aria-pressed={subjectLabel === label}
-              style={chipRadius(i)}
               onClick={() => setSubjectLabel(subjectLabel === label ? "" : label)}
-              className="min-h-11 bg-brand-soft px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:bg-revio-deep aria-pressed:text-white"
+              className="leaf-chip min-h-11 px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               {label}
             </button>
