@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { BackToNotes } from "@/modules/academic/components/back-to-notes";
-import { ConventionNote } from "@/modules/academic/components/priorities";
+import { ConventionNote } from "@/modules/academic/components/convention-note";
 import { RequiredGrade } from "@/modules/academic/components/required-grade";
 import { ScenariosWorkspace } from "@/modules/academic/components/scenarios-workspace";
 import { Simulator } from "@/modules/academic/components/simulator";

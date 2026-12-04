@@ -70,7 +70,8 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
     .click();
   await expect(page.getByText(/Objectif 14,0 : il manque 2,0 pt/)).toBeVisible();
 
-  // Exam.
+  // Exam (on « Examens à venir »: Mes notes is the same short page on every screen, D-73).
+  await page.goto("/notes/examens");
   await page.getByRole("button", { name: "Ajouter un examen" }).click();
   // Nothing is typed: a kind, a subject and a day are picked (D-51).
   const picker = page.locator("#exam-form");
@@ -78,10 +79,12 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
   await picker.getByText("Maths", { exact: true }).click();
   await picker.getByText("Dans 1 semaine", { exact: true }).click();
   await page.getByRole("button", { name: "Ajouter l'examen" }).click();
-  // The exam is in the list, and it is the next one in the summary card.
+  // The exam is in the list, and the « Examens à venir » tile of Mes notes counts down to it.
   await expect(page.getByRole("listitem").filter({ hasText: "Partiel de Maths" })).toBeVisible();
   await page.goto("/notes");
-  await expect(page.getByRole("group", { name: "Prochain examen" })).toContainText("Partiel de Maths");
+  await expect(
+    page.getByRole("list", { name: "Mes notes" }).getByRole("link", { name: /Examens à venir/ }),
+  ).toContainText("Dans 7 jours");
 
   // Simulator (its own page): one more grade at coefficient 1 to reach 14 overall → (12*3 + x)/4 >= 14 → x >= 20.
   await page.goto("/notes/simulateur");

@@ -23,8 +23,9 @@ Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Déta
   bac 12 / 14 / 16, indicatif), prochain examen, liens, tableau des matières (barre d'objectif = moyenne ÷ objectif de la
   matière, à défaut l'objectif général), « à travailler » = la moyenne la plus basse sous l'objectif (`focus-subject.ts`).
   Les priorités affichent des **minutes suggérées pour aujourd'hui** : l'objectif quotidien réparti selon les priorités
-  (`allocateStudyTime`). Sur téléphone : six tuiles, une par écran (`/notes/matieres`, `priorites`, `examens`, `simulateur`,
-  `scenarios`, `temps`).
+  (`allocateStudyTime`). **Depuis D-73**, la même page sur tous les écrans : moyenne (la carte mène à `/notes/matieres`, qui
+  liste toutes les matières), « Quelle note viser ? », deux tuiles (Matières et notes, Examens à venir) ; plus de
+  « À réviser en priorité » ni de tableau web.
 - **Matière** : colonne `subjects.kind` (spécialité, tronc commun, option ; migration `20261129110000_subject_kind.sql`,
   informatif, aucun calcul), couleur `subjects.color` (une des quatre du design) utilisée par l'**agenda** pour peindre les cours.
 - **Simulateur** : glisser la note du prochain contrôle (coefficient 1, sur 20) ; moyennes de la matière et générale, mention
@@ -40,9 +41,9 @@ Apparence de l'archive « Notes » (web et téléphone), couleurs de D-33. Déta
   (D-34, D-35) n'a pas changé. Le formulaire d'ajout crée aussi le prochain examen s'il est donné.
 
 **Affichés « Bientôt » ou avec des exemples, sans fond** (`components/soon.tsx`, boutons éteints) :
-bascule Trimestre / Année, « Envoyer depuis mon téléphone », « Appliquer le scénario réaliste » et les 3 rythmes de révision,
-« Dérivées : 3 erreurs au dernier quiz ». Le fond est décrit dans `docs/SOON-BACKEND.md`. « Réviser N min ce soir » est réel (il
-ouvre Focus).
+« Appliquer le scénario réaliste » et les 3 rythmes de révision. Le fond est décrit dans `docs/SOON-BACKEND.md`. La bascule
+Trimestre / Année, « Envoyer depuis mon téléphone » et « À réviser en priorité » (avec « Réviser N min ce soir ») sont retirés
+(D-73).
 
 ## Import de relevés (D-34, D-35, D-41)
 
