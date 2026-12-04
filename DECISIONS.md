@@ -670,3 +670,10 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Sous le bouton** : le principe de la forêt, puis « Ma forêt » (niveau, XP, arbres, série, temps, séances, clairière).
 - **Matière** : une séance ouverte depuis une matière (`/focus?matiere=…`) la garde et l'affiche, avec « Sans matière » pour la retirer. Une séance lancée directement n'a pas de matière : elle ne compte pas dans le temps par matière ni dans « Prêt à X % » (D-60).
 - La suggestion de matière du prochain examen et la recherche de matière de cet écran sont retirées. Module `focus` (Charles) touché : à signaler dans la PR.
+
+### D-80 — « Ajouter un examen » pas à pas (accord des deux fondateurs, 04/12/2026)
+
+- Une question à la fois : « Quel examen ? » → « Quelle matière ? » → « Quel jour ? » → « Quelle heure ? ». Chaque question apparaît quand la précédente a une réponse (glissement court, coupé avec le mouvement réduit) ; le focus passe à la nouvelle question.
+- Retour possible : bouton « Retour » et réponses déjà données affichées en petits boutons pour revenir à n'importe quelle question, sans perdre les autres réponses.
+- Au doigt ou à la souris, choisir passe à la suite ; au clavier, les flèches choisissent seulement et « Continuer » passe à la suite (pas de saut involontaire).
+- La carte récapitulative et « Ajouter l'examen » restent en bas, actifs dès qu'un type et un jour sont choisis (matière et heure facultatives). Même action serveur `addExam` qu'avant ; rien ne change en base. Module `academic` (Stan) touché.
