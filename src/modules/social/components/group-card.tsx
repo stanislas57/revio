@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import type { StudyGroup } from "../contracts";
 import { progressSegments } from "../domain/groups";
+import { GroupBadge } from "./group-emoji-picker";
 import { UserAvatar } from "./user-avatar";
 
 /** One colour per member, the same in the bar and on the avatar ring. */
@@ -55,12 +55,7 @@ export function GroupCard({
       />
       <div className="relative flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span
-            aria-hidden
-            className="grid size-11 shrink-0 place-items-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-[linear-gradient(135deg,#7b2ff7,#2563eb)] text-white"
-          >
-            <Users className="size-5" />
-          </span>
+          <GroupBadge emoji={group.emoji} />
           <div className="min-w-0">
             <h3 className="font-heading text-lg leading-tight font-bold break-words">{group.name}</h3>
             <p className="text-[13px] text-revio-text-readable">

@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import type { StudyGroup } from "../contracts";
+import { toGroupEmoji } from "../domain/groups";
 import { PROFILE_COLUMNS, groupMemberRowSchema, groupProgressRowSchema, profileRowSchema } from "../schemas";
 import { toPublicUser } from "./mappers";
 
@@ -10,6 +11,7 @@ const groupRowSchema = z.object({
   name: z.string(),
   owner_id: z.string().nullable(),
   weekly_goal_minutes: z.number(),
+  emoji: z.string().nullable(),
   created_at: z.string(),
 });
 
@@ -21,7 +23,7 @@ export async function listMyGroups(): Promise<StudyGroup[]> {
   const [groups, rows] = await Promise.all([
     supabase
       .from("groups")
-      .select("id, name, owner_id, weekly_goal_minutes, created_at")
+      .select("id, name, owner_id, weekly_goal_minutes, emoji, created_at")
       .order("created_at", { ascending: true }),
     supabase.from("group_members").select("group_id, user_id, status, invited_by"),
   ]);
@@ -50,6 +52,7 @@ export async function listMyGroups(): Promise<StudyGroup[]> {
         const base = {
           id: g.id,
           name: g.name,
+          emoji: toGroupEmoji(g.emoji),
           goalMinutes: g.weekly_goal_minutes,
           isOwner: g.owner_id === user.id,
         };

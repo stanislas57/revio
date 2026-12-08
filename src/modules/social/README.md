@@ -93,6 +93,9 @@ retire. Si la personne qui possède le groupe part, il passe au plus ancien memb
 deux personnes qui se bloquent est retirée ; bloqué·es, elles ne se voient plus dans la barre (leurs minutes ne sont alors pas
 comptées pour l'une chez l'autre). Pas de renommage ni de changement d'objectif, pas d'invitation par lien.
 
+**Emoji** (migration `20261208100000_group_emoji.sql`, D-87) : un parmi 16 d'une liste fermée, ou aucun ; choisi à la
+création, changé par la personne qui possède le groupe (`set_group_emoji`). Pas de photo ni de texte libre.
+
 ## Binôme (migration `20261129160000_social_buddies.sql`)
 
 Un ami propose, l'autre accepte ; un seul binôme à la fois et une seule proposition envoyée en attente. **Série à deux**

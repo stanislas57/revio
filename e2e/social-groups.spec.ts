@@ -68,6 +68,11 @@ test("groups: two big choices, an illustrated empty list, and the new group come
     .getByRole("button", { name: "Révisions maths" })
     .click();
   await expect(page.getByLabel("Nom du groupe")).toHaveValue("Révisions maths");
+  // The emoji: 📚 by default, any other of the list, shown in the live preview and on the card.
+  const emojis = page.getByRole("group", { name: "Emoji du groupe" });
+  await expect(emojis.getByRole("radio", { name: "Livres" })).toBeChecked();
+  await emojis.getByText("🚀").click();
+  await expect(emojis.getByRole("radio", { name: "Fusée" })).toBeChecked();
   await page.getByText("15 h", { exact: true }).click();
   await expect(page.getByLabel("Objectif commun par semaine (heures)")).toHaveValue("15");
   await page.getByRole("button", { name: "Créer le groupe" }).click();
@@ -80,4 +85,12 @@ test("groups: two big choices, an illustrated empty list, and the new group come
   await expect(group).toContainText("0 min / 15 h");
   await expect(group).toContainText("0 %");
   await expect(group.getByRole("list", { name: "Membres" })).toContainText("Toi");
+  await expect(group.locator("[data-group-badge]")).toHaveText("🚀");
+
+  // The owner changes it, or goes back to the default icon.
+  await group.getByText("Membres et invitations").click();
+  await group.getByRole("group", { name: "Emoji du groupe" }).getByText("🦉").click();
+  await group.getByRole("button", { name: "Changer l'emoji" }).click();
+  await expect(group.locator("[data-group-badge]")).toHaveText("🦉");
+  await expect(group.getByRole("button", { name: "Changer l'emoji" })).toBeDisabled();
 });

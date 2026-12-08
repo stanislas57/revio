@@ -1447,6 +1447,28 @@ ok(
   ok("anon cannot create a group", !!(await create(null, "Anonyme")).error);
   ok("a too short name is rejected", !!(await create(M, "ab")).error);
   ok("a link in a group name is rejected", !!(await create(M, "discord.gg/abc")).error);
+  {
+    // Group emoji (closed list, owner only). The test group is deleted at once so the limits below stay the same.
+    const e = (await as(M, `select create_group($1, 600, '🦉') id`, ["Chouettes"])).rows?.[0]?.id;
+    ok(
+      "a group is created with an emoji of the list",
+      !!e && (await db.query(`select emoji from groups where id=$1`, [e])).rows[0]?.emoji === "🦉",
+    );
+    ok(
+      "an emoji outside the list is rejected",
+      !!(await as(M, `select create_group($1, 600, '💩')`, ["Hors liste"])).error,
+    );
+    ok("the owner changes the emoji", !(await as(M, `select set_group_emoji($1, '🚀')`, [e])).error);
+    ok("the owner removes the emoji", !(await as(M, `select set_group_emoji($1, null)`, [e])).error);
+    ok(
+      "set_group_emoji refuses an emoji outside the list",
+      !!(await as(M, `select set_group_emoji($1, 'x')`, [e])).error,
+    );
+    ok("a stranger cannot change the emoji", !!(await as(Z, `select set_group_emoji($1, '🔥')`, [e])).error);
+    ok("anon cannot change the emoji", !!(await as(null, `select set_group_emoji($1, '🔥')`, [e])).error);
+    ok("client cannot write the emoji directly", !!(await as(M, `update groups set emoji = '🔥'`)).error);
+    await as(M, `select delete_group($1)`, [e]);
+  }
   ok(
     "a stranger sees neither group nor members",
     (await seen(Z, "groups")) === 0 && (await seen(Z, "group_members")) === 0,
@@ -1504,6 +1526,7 @@ ok(
 
   ok("a member cannot remove another", !!(await as(N, `select remove_group_member($1, $2)`, [g, M])).error);
   ok("a member cannot delete the group", !!(await as(N, `select delete_group($1)`, [g])).error);
+  ok("a member cannot change the emoji", !!(await as(N, `select set_group_emoji($1, '🔥')`, [g])).error);
 
   // blocks
   await as(N, `select block_user($1)`, [O]);

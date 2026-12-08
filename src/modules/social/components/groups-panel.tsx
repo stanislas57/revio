@@ -12,7 +12,7 @@ import { NotImplemented } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import type { StudyGroup } from "../contracts";
-import { GROUP_NAME_MAX, GROUP_SIZE_MAX } from "../domain/groups";
+import { GROUP_NAME_MAX, GROUP_SIZE_MAX, type GroupEmoji } from "../domain/groups";
 import { userLabel } from "../domain/names";
 import {
   createGroup,
@@ -21,8 +21,10 @@ import {
   leaveGroup,
   removeGroupMember,
   respondGroupInvite,
+  setGroupEmoji,
 } from "../server/group-actions";
 import { GroupCard } from "./group-card";
+import { GroupBadge, GroupEmojiPicker } from "./group-emoji-picker";
 
 function useRun() {
   const [pending, startTransition] = useTransition();
@@ -61,6 +63,30 @@ function Invitation({ group }: { group: StudyGroup }) {
         </Button>
       </div>
     </li>
+  );
+}
+
+function EmojiChange({ group }: { group: StudyGroup }) {
+  const { pending, run } = useRun();
+  const [emoji, setEmoji] = useState<GroupEmoji | null>(group.emoji);
+  return (
+    <form
+      className="space-y-2 border-t pt-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        run(() => setGroupEmoji(group.id, emoji));
+      }}
+    >
+      <GroupEmojiPicker name={`emoji-${group.id}`} value={emoji} onChange={setEmoji} />
+      <Button
+        type="submit"
+        variant="outline"
+        className="min-h-11"
+        disabled={pending || emoji === group.emoji}
+      >
+        Changer l&apos;emoji
+      </Button>
+    </form>
   );
 }
 
@@ -152,6 +178,7 @@ function Manage({ group, friends }: { group: StudyGroup; friends: PublicUser[] }
         ) : (
           <p className="text-sm text-revio-text-readable">Tous tes amis sont déjà là ou invités.</p>
         )}
+        {group.isOwner && <EmojiChange group={group} />}
         <div className="flex flex-wrap gap-2 border-t pt-3">
           <Button
             variant="outline"
@@ -216,6 +243,7 @@ function CreateGroupForm({ onCreated }: { onCreated: () => void }) {
   const { pending, run } = useRun();
   const [name, setName] = useState("");
   const [goal, setGoal] = useState("10");
+  const [emoji, setEmoji] = useState<GroupEmoji | null>("📚");
   const custom = !GOALS.some((g) => String(g) === goal);
   return (
     <form
@@ -224,7 +252,7 @@ function CreateGroupForm({ onCreated }: { onCreated: () => void }) {
       onSubmit={(e) => {
         e.preventDefault();
         run(
-          () => createGroup({ name, goalHours: goal.trim() === "" ? Number.NaN : Number(goal) }),
+          () => createGroup({ name, goalHours: goal.trim() === "" ? Number.NaN : Number(goal), emoji }),
           () => {
             setName("");
             onCreated();
@@ -258,6 +286,7 @@ function CreateGroupForm({ onCreated }: { onCreated: () => void }) {
           ))}
         </div>
       </div>
+      <GroupEmojiPicker name="group-emoji" value={emoji} onChange={setEmoji} />
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Objectif commun par semaine</legend>
         <div className="flex flex-wrap items-center gap-2">
@@ -300,7 +329,13 @@ function CreateGroupForm({ onCreated }: { onCreated: () => void }) {
         aria-hidden
         className="flex items-center justify-between gap-3 [border-radius:22px_18px_24px_20px] bg-brand-soft px-4 py-3"
       >
-        <span className="min-w-0 truncate font-heading font-bold">{name.trim() || "Ton groupe"}</span>
+        <span className="flex min-w-0 items-center gap-2.5">
+          <GroupBadge
+            emoji={emoji}
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#7b2ff7,#2563eb)] text-white [&>span]:text-xl"
+          />
+          <span className="min-w-0 truncate font-heading font-bold">{name.trim() || "Ton groupe"}</span>
+        </span>
         <span className="shrink-0 text-sm text-revio-text-readable tabular-nums">
           0 min / {goal.trim() === "" ? "?" : goal} h
         </span>
@@ -389,7 +424,7 @@ export function GroupsPanel({ groups, friends }: { groups: StudyGroup[]; friends
       ) : (
         <div className="animate-in space-y-4 duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
           <CreateGroupForm onCreated={() => setView("mine")} />
-          <NotImplemented feature="Photo ou emoji du groupe, discussion de groupe et défis entre groupes : pas encore construits côté serveur." />
+          <NotImplemented feature="Discussion de groupe et défis entre groupes : pas encore construits côté serveur. Pas de photo de groupe : un emoji de la liste, sans envoi d'image." />
         </div>
       )}
       <p className="text-xs text-revio-text-readable">
