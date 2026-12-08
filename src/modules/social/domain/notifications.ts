@@ -13,6 +13,7 @@ const TEXT: Readonly<Record<NotificationKind, string>> = {
   buddy_accepted: "a accepté ton binôme.",
   duel_request: "te défie en duel.",
   duel_finished: "a terminé votre duel.",
+  group_challenge: "défie un de tes groupes.",
 };
 
 export function notificationText(n: Pick<NotificationItem, "kind">): string {
@@ -21,7 +22,7 @@ export function notificationText(n: Pick<NotificationItem, "kind">): string {
 
 /** Where a notification leads: group invitations to the groups, duels to the duels, the rest to the Social page. */
 export function notificationHref(n?: Pick<NotificationItem, "kind">): string {
-  if (n?.kind === "group_invite") return "/social?onglet=groupes";
+  if (n?.kind === "group_invite" || n?.kind === "group_challenge") return "/social?onglet=groupes";
   if (n?.kind === "duel_request" || n?.kind === "duel_finished") return "/social/duels";
   return "/social";
 }

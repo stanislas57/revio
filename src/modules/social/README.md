@@ -108,6 +108,11 @@ join public.profiles p on p.id = m.user_id
 order by r.created_at desc;
 ```
 
+**Défis entre groupes** (migration `20261208120000_group_challenges.sql`, D-89) : la personne qui possède le groupe défie
+un ami, qui répond sous 48 h avec un groupe à lui. 7 jours ; score = minutes publiées pendant le défi divisées par le
+nombre de membres (convention Revio), sans XP. L'autre groupe ne voit que nom, emoji, taille et moyenne. Un défi ouvert
+par groupe, arrêt par l'un des deux propriétaires, résultat affiché 7 jours.
+
 ## Binôme (migration `20261129160000_social_buddies.sql`)
 
 Un ami propose, l'autre accepte ; un seul binôme à la fois et une seule proposition envoyée en attente. **Série à deux**

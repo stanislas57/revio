@@ -8,10 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { NotImplemented } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
 import { formatMinutes } from "@/modules/focus/domain/format";
-import type { StudyGroup } from "../contracts";
+import type { ChallengeInvitation, StudyGroup } from "../contracts";
 import { GROUP_NAME_MAX, GROUP_SIZE_MAX, type GroupEmoji } from "../domain/groups";
 import { userLabel } from "../domain/names";
 import {
@@ -24,6 +23,7 @@ import {
   setGroupEmoji,
 } from "../server/group-actions";
 import { GroupCard } from "./group-card";
+import { ChallengeInvitations, GroupChallengePanel } from "./group-challenge";
 import { GroupChat } from "./group-chat";
 import { GroupBadge, GroupEmojiPicker } from "./group-emoji-picker";
 
@@ -353,11 +353,19 @@ function CreateGroupForm({ onCreated }: { onCreated: () => void }) {
  * The « Groupes » tab (D-83): « Mes groupes » and « Créer un groupe » side by side as two big choices; the cards come
  * in one after the other, an illustration greets an empty list. What groups cannot do yet is marked as such.
  */
-export function GroupsPanel({ groups, friends }: { groups: StudyGroup[]; friends: PublicUser[] }) {
+export function GroupsPanel({
+  groups,
+  friends,
+  challengeInvitations = [],
+}: {
+  groups: StudyGroup[];
+  friends: PublicUser[];
+  challengeInvitations?: ChallengeInvitation[];
+}) {
   const invitations = groups.filter((g) => g.status === "invited");
   const mine = groups.filter((g) => g.status === "member");
   const [view, setView] = useState<"mine" | "create">(
-    mine.length > 0 || invitations.length > 0 ? "mine" : "create",
+    mine.length > 0 || invitations.length > 0 || challengeInvitations.length > 0 ? "mine" : "create",
   );
   const choices = [
     { key: "mine" as const, label: `Mes groupes (${mine.length})`, icon: Users },
@@ -387,6 +395,7 @@ export function GroupsPanel({ groups, friends }: { groups: StudyGroup[]; friends
 
       {view === "mine" ? (
         <div className="space-y-4">
+          <ChallengeInvitations invitations={challengeInvitations} groups={groups} />
           {invitations.length > 0 && (
             <section aria-labelledby="group-invites-title" className="space-y-2">
               <h2 id="group-invites-title" className="font-heading text-xl font-bold">
@@ -407,12 +416,13 @@ export function GroupsPanel({ groups, friends }: { groups: StudyGroup[]; friends
               style={{ animationDelay: `${i * 90}ms` }}
             >
               <div className="space-y-2">
+                <GroupChallengePanel group={g} friends={friends} />
                 <GroupChat group={g} />
                 <Manage group={g} friends={friends} />
               </div>
             </GroupCard>
           ))}
-          {mine.length === 0 && invitations.length === 0 && (
+          {mine.length === 0 && invitations.length === 0 && challengeInvitations.length === 0 && (
             <div className="space-y-3 [border-radius:34px_26px_36px_28px/28px_34px_26px_36px] border-[1.5px] border-dashed border-revio-lilac-line p-6 text-center">
               <GroupsIllustration />
               <p className="font-heading text-lg font-bold">Pas encore de groupe</p>
@@ -428,7 +438,6 @@ export function GroupsPanel({ groups, friends }: { groups: StudyGroup[]; friends
       ) : (
         <div className="animate-in space-y-4 duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
           <CreateGroupForm onCreated={() => setView("mine")} />
-          <NotImplemented feature="Défis entre groupes : pas encore construits côté serveur. Pas de photo de groupe : un emoji de la liste, sans envoi d'image." />
         </div>
       )}
       <p className="text-xs text-revio-text-readable">

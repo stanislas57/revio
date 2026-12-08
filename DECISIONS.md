@@ -806,3 +806,17 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Aucune notification ni compteur de non-lus** (anti-pression) : la discussion se lit en ouvrant le groupe ; les
   50 derniers messages sont affichés, sans temps réel (la page se met à jour après un envoi ou au rechargement).
 - Dans l'export des données : tes messages et tes signalements. Les défis entre groupes restent marqués `<NotImplemented />`.
+
+### D-89 — Défis entre groupes (Charles, avec l'accord des deux fondateurs, 08/12/2026)
+
+- La personne qui possède un groupe **défie un ami** ; l'ami répond dans les 48 h avec **un groupe qui lui appartient**, ou
+  refuse. Personne ne peut chercher des groupes : ils restent privés, seuls les deux propriétaires choisissent
+  (migration `20261208120000_group_challenges.sql`).
+- **Convention Revio** : 7 jours ; score = minutes **publiées dans le fil** pendant le défi par les membres actuels, divisées
+  par le nombre de membres (une moyenne, pour qu'un petit groupe puisse gagner) ; égalité possible ; **pas d'XP**. Jamais
+  une séance privée, une matière ou une note.
+- L'autre groupe ne voit que le nom, l'emoji, le nombre de membres et la moyenne : **jamais un nom de membre**.
+- Un défi ouvert (en attente ou en cours) par groupe ; chacun des deux propriétaires peut l'arrêter ; le résultat reste
+  affiché 7 jours. Une notification pour l'invitation seulement (« défie un de tes groupes »), rien pendant le défi.
+- Avec cette PR, plus aucun élément des groupes n'est marqué `<NotImplemented />` ; la photo de groupe n'est pas prévue
+  (D-87).

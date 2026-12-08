@@ -103,6 +103,7 @@ export const notificationRowSchema = z.object({
     "buddy_accepted",
     "duel_request",
     "duel_finished",
+    "group_challenge",
   ]),
   actor_id: z.string(),
   read_at: z.string().nullable(),
@@ -142,6 +143,33 @@ export const groupMessageRowSchema = z.object({
   is_mine: z.boolean(),
   can_delete: z.boolean(),
   hidden: z.boolean(),
+});
+
+/** One row of `group_challenge_status()`. */
+export const groupChallengeRowSchema = z.object({
+  id: z.string(),
+  status: z.enum(["pending", "active", "finished"]),
+  other_name: z.string().nullable(),
+  other_emoji: z.string().nullable(),
+  other_members: z.number().int().nullable(),
+  my_score: z.number().int().nullable(),
+  other_score: z.number().int().nullable(),
+  starts_at: z.string().nullable(),
+  ends_at: z.string().nullable(),
+  expires_at: z.string(),
+});
+
+/** One row of `group_challenge_invitations()`. */
+export const challengeInvitationRowSchema = z.object({
+  id: z.string(),
+  group_name: z.string(),
+  group_emoji: z.string().nullable(),
+  group_members: z.number().int(),
+  from_id: z.string().nullable(),
+  from_username: z.string().nullable(),
+  from_display_name: z.string().nullable(),
+  from_avatar_url: z.string().nullable(),
+  expires_at: z.string(),
 });
 
 /** One row of `group_week_progress()`. */

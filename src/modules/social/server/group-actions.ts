@@ -16,6 +16,7 @@ const ERRORS = {
   RV004: "Tu es déjà dans 5 groupes. Quittes-en un d'abord.",
   RV005: "Impossible d'inviter cette personne.",
   RV006: "Ce groupe est complet (8 personnes, invitations comprises).",
+  RV007: "Ce groupe a déjà un défi en cours ou en attente.",
   "23514": "Choisis un emoji de la liste.",
 };
 
@@ -111,4 +112,32 @@ export async function reportGroupMessage(messageId: string, reason: string): Pro
   return run(["report_group_message", { p_message: messageId, p_reason: why.data }], {
     P0002: "Ce message ne peut pas être signalé.",
   });
+}
+
+/** The owner of a group challenges a friend, who answers with one of the groups they own. */
+export async function challengeGroup(groupId: string, friendId: string): Promise<ActionResult<null>> {
+  if (!uuidSchema.safeParse(groupId).success || !uuidSchema.safeParse(friendId).success) return invalid();
+  return run(["challenge_group", { p_group: groupId, p_friend: friendId }], {
+    P0002: "Seule la personne qui possède le groupe peut lancer un défi.",
+    RV005: "Impossible de défier cette personne.",
+  });
+}
+
+/** Accept with one of the caller's groups, or decline (`groupId` null). */
+export async function respondGroupChallenge(
+  challengeId: string,
+  groupId: string | null,
+): Promise<ActionResult<null>> {
+  if (!uuidSchema.safeParse(challengeId).success) return invalid();
+  if (groupId !== null && !uuidSchema.safeParse(groupId).success) return invalid();
+  return run(["respond_group_challenge", { p_challenge: challengeId, p_group: groupId }], {
+    P0002: "Ce défi n'existe plus ou a expiré.",
+    RV005: "Choisis un groupe qui t'appartient, autre que celui qui te défie.",
+  });
+}
+
+/** The owner of either group stops the challenge, or withdraws the invitation. */
+export async function stopGroupChallenge(challengeId: string): Promise<ActionResult<null>> {
+  if (!uuidSchema.safeParse(challengeId).success) return invalid();
+  return run(["stop_group_challenge", { p_challenge: challengeId }], { P0002: "Ce défi n'existe plus." });
 }

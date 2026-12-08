@@ -14,6 +14,7 @@ describe("notifications", () => {
       "buddy_accepted",
       "duel_request",
       "duel_finished",
+      "group_challenge",
     ] as const) {
       const text = notificationText({ kind });
       expect(text.length).toBeGreaterThan(10);

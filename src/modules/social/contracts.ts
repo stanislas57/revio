@@ -110,7 +110,8 @@ export type NotificationKind =
   | "buddy_request"
   | "buddy_accepted"
   | "duel_request"
-  | "duel_finished";
+  | "duel_finished"
+  | "group_challenge";
 
 export type NotificationItem = {
   id: string;
@@ -149,6 +150,33 @@ export type StudyGroup = {
   invited: PublicUser[];
   /** The last messages of the discussion, oldest first (members only; empty while invited). */
   messages: GroupMessage[];
+  /** The challenge with another group: waiting, running or over for less than 7 days (members only). */
+  challenge: GroupChallenge | null;
+};
+
+/** What a group sees of the other one: never a member's name. */
+export type ChallengeGroup = { name: string; emoji: GroupEmoji | null; members: number };
+
+export type GroupChallenge = {
+  id: Uuid;
+  status: "pending" | "active" | "finished";
+  /** Null while the invitation waits (the other group is not chosen yet). */
+  other: ChallengeGroup | null;
+  /** Average published minutes per member since the start (null while waiting). */
+  myScore: number | null;
+  otherScore: number | null;
+  /** « Fin dans 3 j », computed on the server; null unless running. */
+  endsIn: string | null;
+  endsAt: IsoDateTime | null;
+  expiresAt: IsoDateTime;
+};
+
+/** A challenge sent to the caller by a friend who owns a group. */
+export type ChallengeInvitation = {
+  id: Uuid;
+  group: ChallengeGroup;
+  from: PublicUser | null;
+  expiresAt: IsoDateTime;
 };
 
 export type GroupMessage = {

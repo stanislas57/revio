@@ -14,7 +14,7 @@ import { FriendSearch } from "@/modules/social/components/friend-search";
 import { FriendsStudying } from "@/modules/social/components/friends-studying";
 import { GroupCard } from "@/modules/social/components/group-card";
 import { GroupsPanel } from "@/modules/social/components/groups-panel";
-import { listMyGroups } from "@/modules/social/server/groups";
+import { listChallengeInvitations, listMyGroups } from "@/modules/social/server/groups";
 import { BuddyCard } from "@/modules/social/components/buddy-card";
 import { getBuddyState } from "@/modules/social/server/buddy";
 import { DuelCard } from "@/modules/social/components/duel-card";
@@ -53,7 +53,7 @@ export default async function SocialPage({
   const tab: SocialTab = first(raw.onglet) === "groupes" ? "groupes" : "amis";
   const q = (first(raw.q) ?? "").trim().slice(0, 24);
 
-  const [profile, feed, live, friends, requests, unread, league, blocked, groups, buddy, duels] =
+  const [profile, feed, live, friends, requests, unread, league, blocked, groups, buddy, duels, challenges] =
     await Promise.all([
       getMyProfile(),
       getFeed(),
@@ -67,6 +67,7 @@ export default async function SocialPage({
       listMyGroups(),
       getBuddyState(),
       listDuels(),
+      listChallengeInvitations(),
     ]);
   const duel = featuredDuel(duels);
   const myGroups = groups.filter((g) => g.status === "member");
@@ -95,7 +96,7 @@ export default async function SocialPage({
         }
       />
       {tab === "groupes" ? (
-        <GroupsPanel groups={groups} friends={friends.map((f) => f.user)} />
+        <GroupsPanel groups={groups} friends={friends.map((f) => f.user)} challengeInvitations={challenges} />
       ) : (
         <div className="space-y-8">
           {profile.username && <ShareInvite username={profile.username} />}
