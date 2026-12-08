@@ -1824,6 +1824,22 @@ ok(
       mine.other_members === 2 &&
       !Object.keys(mine).some((k) => /user|username|grade|subject/.test(k)),
   );
+  // The end bound is included: a post published in the same clock tick as the read counts.
+  {
+    const at = (
+      await db.query(
+        `insert into posts (user_id, duration_minutes, earned_xp, streak_days) values ($1, 40, 40, 1) returning created_at`,
+        [U],
+      )
+    ).rows[0].created_at;
+    const start = (await db.query(`select starts_at from group_challenges where id = $1`, [c])).rows[0]
+      .starts_at;
+    ok(
+      "a post published at the very instant of the read counts",
+      (await db.query(`select public._group_challenge_score($1, $2, $3) n`, [GT, start, at])).rows[0].n ===
+        50,
+    );
+  }
   ok("a group in a challenge cannot open another", !!(await challenge(V, GV, T)).error);
   ok(
     "a member who does not own a group cannot stop the challenge",
