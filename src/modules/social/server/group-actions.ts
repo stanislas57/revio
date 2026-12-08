@@ -4,13 +4,15 @@ import { refresh } from "next/cache";
 import { fail, succeed, toActionError } from "@/lib/action-errors";
 import type { ActionResult } from "@/lib/contracts";
 import { requireUser } from "@/lib/auth";
+import { groupMessageBodySchema } from "../domain/group-messages";
 import { createGroupSchema, groupEmojiSchema } from "../domain/groups";
-import { uuidSchema } from "../schemas";
+import { reportReasonSchema, uuidSchema } from "../schemas";
 import { USERNAME_REQUIRED, hasUsername } from "./guards";
 
 const ERRORS = {
   P0002: "Ce groupe ou cette invitation n'existe plus.",
   RV002: "Les liens ne sont pas autorisés dans un nom de groupe.",
+  RV003: "Tu as écrit beaucoup de messages. Réessaie dans quelques minutes.",
   RV004: "Tu es déjà dans 5 groupes. Quittes-en un d'abord.",
   RV005: "Impossible d'inviter cette personne.",
   RV006: "Ce groupe est complet (8 personnes, invitations comprises).",
@@ -20,11 +22,14 @@ const ERRORS = {
 type Call = [fn: string, args: Record<string, unknown>];
 
 /** Every write goes through a database function, which checks who may do it. */
-async function run([fn, args]: Call): Promise<ActionResult<null>> {
+async function run(
+  [fn, args]: Call,
+  errors: Partial<Record<string, string>> = {},
+): Promise<ActionResult<null>> {
   const { supabase, user } = await requireUser();
   if (!(await hasUsername(supabase, user.id))) return fail({ code: "forbidden", message: USERNAME_REQUIRED });
   const { error } = await supabase.rpc(fn, args);
-  if (error) return fail(toActionError(error, ERRORS));
+  if (error) return fail(toActionError(error, { ...ERRORS, ...errors }));
   refresh();
   return succeed(null);
 }
@@ -79,4 +84,31 @@ export async function setGroupEmoji(groupId: string, emoji: string | null): Prom
   const parsed = groupEmojiSchema.safeParse(emoji);
   if (!uuidSchema.safeParse(groupId).success || !parsed.success) return invalid();
   return run(["set_group_emoji", { p_group: groupId, p_emoji: parsed.data }]);
+}
+
+/** A message in the discussion of a group the caller is a member of. The database refuses links and floods too. */
+export async function postGroupMessage(groupId: string, body: string): Promise<ActionResult<null>> {
+  const text = groupMessageBodySchema.safeParse(body);
+  if (!uuidSchema.safeParse(groupId).success) return invalid();
+  if (!text.success)
+    return fail({ code: "validation", message: text.error.issues[0]?.message ?? "Message invalide." });
+  return run(["post_group_message", { p_group: groupId, p_body: text.data }], {
+    P0002: "Tu n'es plus dans ce groupe.",
+    RV002: "Les liens ne sont pas autorisés dans la discussion.",
+  });
+}
+
+/** The author of the message, or the owner of the group. */
+export async function deleteGroupMessage(messageId: string): Promise<ActionResult<null>> {
+  if (!uuidSchema.safeParse(messageId).success) return invalid();
+  return run(["delete_group_message", { p_message: messageId }], { P0002: "Ce message n'existe plus." });
+}
+
+/** The message disappears for the caller at once; after two reporters it disappears for the others too. */
+export async function reportGroupMessage(messageId: string, reason: string): Promise<ActionResult<null>> {
+  const why = reportReasonSchema.safeParse(reason);
+  if (!uuidSchema.safeParse(messageId).success || !why.success) return invalid();
+  return run(["report_group_message", { p_message: messageId, p_reason: why.data }], {
+    P0002: "Ce message ne peut pas être signalé.",
+  });
 }

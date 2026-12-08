@@ -2,8 +2,15 @@ import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import type { StudyGroup } from "../contracts";
+import { ago } from "../domain/group-messages";
 import { toGroupEmoji } from "../domain/groups";
-import { PROFILE_COLUMNS, groupMemberRowSchema, groupProgressRowSchema, profileRowSchema } from "../schemas";
+import {
+  PROFILE_COLUMNS,
+  groupMemberRowSchema,
+  groupMessageRowSchema,
+  groupProgressRowSchema,
+  profileRowSchema,
+} from "../schemas";
 import { toPublicUser } from "./mappers";
 
 const groupRowSchema = z.object({
@@ -20,6 +27,7 @@ const FAILED = "Impossible de charger tes groupes.";
 /** The caller's groups and pending invitations (RLS: nothing else is readable). Oldest first. */
 export async function listMyGroups(): Promise<StudyGroup[]> {
   const { supabase, user } = await requireUser();
+  const now = Date.now();
   const [groups, rows] = await Promise.all([
     supabase
       .from("groups")
@@ -58,10 +66,20 @@ export async function listMyGroups(): Promise<StudyGroup[]> {
         };
         if (mine?.status !== "member") {
           const inviter = mine?.invited_by ? profiles.get(mine.invited_by) : undefined;
-          return { ...base, status: "invited", invitedBy: inviter ?? null, members: [], invited: [] };
+          return {
+            ...base,
+            status: "invited",
+            invitedBy: inviter ?? null,
+            members: [],
+            invited: [],
+            messages: [],
+          };
         }
-        const progress = await supabase.rpc("group_week_progress", { p_group: g.id });
-        if (progress.error) throw new Error(FAILED);
+        const [progress, messages] = await Promise.all([
+          supabase.rpc("group_week_progress", { p_group: g.id }),
+          supabase.rpc("group_messages_list", { p_group: g.id }),
+        ]);
+        if (progress.error || messages.error) throw new Error(FAILED);
         return {
           ...base,
           status: "member",
@@ -82,6 +100,24 @@ export async function listMyGroups(): Promise<StudyGroup[]> {
           invited: members
             .filter((m) => m.group_id === g.id && m.status === "invited")
             .flatMap((m) => profiles.get(m.user_id) ?? []),
+          messages: groupMessageRowSchema
+            .array()
+            .parse(messages.data ?? [])
+            .map((r) => ({
+              id: r.id,
+              author: {
+                id: r.user_id,
+                username: r.username,
+                displayName: r.display_name,
+                avatarUrl: r.avatar_url,
+              },
+              body: r.body,
+              createdAt: r.created_at,
+              ago: ago(r.created_at, now),
+              isMine: r.is_mine,
+              canDelete: r.can_delete,
+              hidden: r.hidden,
+            })),
         };
       }),
   );

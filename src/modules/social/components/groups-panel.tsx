@@ -24,6 +24,7 @@ import {
   setGroupEmoji,
 } from "../server/group-actions";
 import { GroupCard } from "./group-card";
+import { GroupChat } from "./group-chat";
 import { GroupBadge, GroupEmojiPicker } from "./group-emoji-picker";
 
 function useRun() {
@@ -405,7 +406,10 @@ export function GroupsPanel({ groups, friends }: { groups: StudyGroup[]; friends
               className="animate-in duration-500 fill-mode-both fade-in slide-in-from-bottom-3 motion-reduce:animate-none"
               style={{ animationDelay: `${i * 90}ms` }}
             >
-              <Manage group={g} friends={friends} />
+              <div className="space-y-2">
+                <GroupChat group={g} />
+                <Manage group={g} friends={friends} />
+              </div>
             </GroupCard>
           ))}
           {mine.length === 0 && invitations.length === 0 && (
@@ -424,7 +428,7 @@ export function GroupsPanel({ groups, friends }: { groups: StudyGroup[]; friends
       ) : (
         <div className="animate-in space-y-4 duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
           <CreateGroupForm onCreated={() => setView("mine")} />
-          <NotImplemented feature="Discussion de groupe et défis entre groupes : pas encore construits côté serveur. Pas de photo de groupe : un emoji de la liste, sans envoi d'image." />
+          <NotImplemented feature="Défis entre groupes : pas encore construits côté serveur. Pas de photo de groupe : un emoji de la liste, sans envoi d'image." />
         </div>
       )}
       <p className="text-xs text-revio-text-readable">

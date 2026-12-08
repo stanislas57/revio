@@ -1575,6 +1575,142 @@ ok(
   );
 }
 
+// Social: group discussion. H owns the group; I and J are members (friends of H, not of each other); K is only
+// invited; L is a stranger.
+{
+  const H = "00000000-0000-0000-0000-00000000b2c1";
+  const I = "00000000-0000-0000-0000-00000000b2c2";
+  const J = "00000000-0000-0000-0000-00000000b2c3";
+  const K = "00000000-0000-0000-0000-00000000b2c4";
+  const L = "00000000-0000-0000-0000-00000000b2c5";
+  for (const [id, name] of [
+    [H, "hhh"],
+    [I, "iii"],
+    [J, "jjj"],
+    [K, "kkk"],
+    [L, "lll"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${name}@x.fr`]);
+  }
+  for (const other of [I, J, K]) {
+    await db.query(
+      `insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`,
+      [H, other],
+    );
+  }
+  await db.query(`update profiles set username = 'iii' where id = $1`, [I]);
+  const g = (await as(H, `select create_group('Discussion', 600) id`)).rows[0].id;
+  for (const who of [I, J]) {
+    await as(H, `select invite_to_group($1, $2)`, [g, who]);
+    await as(who, `select respond_group_invite($1, true)`, [g]);
+  }
+  await as(H, `select invite_to_group($1, $2)`, [g, K]);
+  const post = (uid, body) => as(uid, `select post_group_message($1, $2) id`, [g, body]);
+  const list = async (uid) => (await as(uid, `select * from group_messages_list($1)`, [g])).rows ?? [];
+
+  const m1 = (await post(I, "On révise à 18 h ?")).rows?.[0]?.id;
+  ok("a member writes in the discussion", !!m1);
+  ok("an invited person cannot write", !!(await post(K, "Coucou")).error);
+  ok("a stranger cannot write", !!(await post(L, "Coucou")).error);
+  ok("anon cannot write", !!(await post(null, "Coucou")).error);
+  ok("a link is refused", !!(await post(I, "va sur discord.gg/abc")).error);
+  ok("an empty message is refused", !!(await post(I, "   ")).error);
+  ok("a message over 280 characters is refused", !!(await post(I, "a".repeat(281))).error);
+  ok(
+    "client cannot insert a message directly",
+    !!(await as(I, `insert into group_messages (group_id, user_id, body) values ($1, '${I}', 'x')`, [g]))
+      .error,
+  );
+  ok("client cannot edit a message", !!(await as(I, `update group_messages set body = 'x'`)).error);
+  ok(
+    "members who are not friends read each other's messages, with the username",
+    (await list(J)).some((r) => r.id === m1 && r.username === "iii"),
+  );
+  ok(
+    "an invited person reads no message",
+    !!(await as(K, `select * from group_messages_list($1)`, [g])).error,
+  );
+  ok(
+    "a stranger reads no message",
+    !!(await as(L, `select * from group_messages_list($1)`, [g])).error &&
+      (await as(L, `select * from group_messages`)).rows.length === 0,
+  );
+  ok(
+    "the list exposes no grade or subject",
+    !Object.keys((await list(H))[0] ?? {}).some((k) => /grade|subject|note/.test(k)),
+  );
+
+  // delete: the author or the owner, nobody else
+  const m2 = (await post(J, "Je suis là")).rows[0].id;
+  ok(
+    "another member cannot delete a message",
+    !!(await as(I, `select delete_group_message($1)`, [m2])).error,
+  );
+  ok("the owner deletes a message", !(await as(H, `select delete_group_message($1)`, [m2])).error);
+  const m3 = (await post(J, "Encore moi")).rows[0].id;
+  ok("the author deletes their message", !(await as(J, `select delete_group_message($1)`, [m3])).error);
+
+  // reports: hidden for the reporter at once, for everybody but the author after 2 reporters
+  ok("nobody reports their own message", !!(await as(I, `select report_group_message($1)`, [m1])).error);
+  ok("a stranger cannot report", !!(await as(L, `select report_group_message($1)`, [m1])).error);
+  ok("J reports", !(await as(J, `select report_group_message($1, 'insult')`, [m1])).error);
+  ok("reporting twice changes nothing", !(await as(J, `select report_group_message($1)`, [m1])).error);
+  ok("the reporter no longer sees it", !(await list(J)).some((r) => r.id === m1));
+  ok(
+    "the others still see it after one report",
+    (await list(H)).some((r) => r.id === m1),
+  );
+  ok("H reports", !(await as(H, `select report_group_message($1, 'other')`, [m1])).error);
+  ok(
+    "after 2 reporters only the author sees it, marked hidden",
+    (await list(I)).some((r) => r.id === m1 && r.hidden) &&
+      (await as(H, `select * from group_messages where id=$1`, [m1])).rows.length === 0,
+  );
+  ok(
+    "a reporter reads only their own reports",
+    (await as(J, `select * from group_message_reports`)).rows.length === 1,
+  );
+
+  // blocks hide messages both ways
+  const m4 = (await post(I, "Bonne soirée")).rows[0].id;
+  await as(J, `select block_user($1)`, [I]);
+  ok(
+    "a block hides the messages both ways",
+    !(await list(J)).some((r) => r.id === m4) &&
+      !(await list(I)).some((r) => r.user_id === J) &&
+      (await list(H)).some((r) => r.id === m4),
+  );
+  ok(
+    "a blocked author's message cannot be reported",
+    !!(await as(J, `select report_group_message($1)`, [m4])).error,
+  );
+
+  // leaving: a former member reads and writes nothing, their messages stay for the group
+  await as(I, `select leave_group($1)`, [g]);
+  ok(
+    "a former member can no longer read or write",
+    !!(await as(I, `select * from group_messages_list($1)`, [g])).error && !!(await post(I, "x")).error,
+  );
+  ok(
+    "their messages stay for the group",
+    (await list(H)).some((r) => r.id === m4),
+  );
+
+  // rate limit: 20 messages per person per 10 minutes
+  for (let i = 0; i < 20; i++) await post(H, `Message ${i}`);
+  ok("the 21st message in 10 minutes is refused", !!(await post(H, "De trop")).error);
+
+  await db.query(`delete from auth.users where id in ($1, $2, $3, $4, $5)`, [H, I, J, K, L]);
+  ok(
+    "deleting the accounts leaves no message behind",
+    (
+      await db.query(
+        `select (select count(*) from group_messages) + (select count(*) from group_message_reports) as n`,
+      )
+    ).rows[0].n == 0,
+  );
+}
+
 // Social: study buddy. P is friends with Q and R; S is a stranger.
 {
   const P = "00000000-0000-0000-0000-00000000c0c1";

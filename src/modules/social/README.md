@@ -96,6 +96,18 @@ comptées pour l'une chez l'autre). Pas de renommage ni de changement d'objectif
 **Emoji** (migration `20261208100000_group_emoji.sql`, D-87) : un parmi 16 d'une liste fermée, ou aucun ; choisi à la
 création, changé par la personne qui possède le groupe (`set_group_emoji`). Pas de photo ni de texte libre.
 
+**Discussion** (migration `20261208110000_group_messages.sql`, D-88) : membres seulement, 280 caractères sans lien, 20
+messages par 10 minutes, suppression par l'auteur ou la personne qui possède le groupe, signalement et blocage comme les
+commentaires. Les 50 derniers messages, sans notification ni compteur, sans temps réel. Relecture des signalements :
+
+```sql
+select r.created_at, r.reason, m.body, m.hidden_at, m.group_id, p.username as author
+from public.group_message_reports r
+join public.group_messages m on m.id = r.message_id
+join public.profiles p on p.id = m.user_id
+order by r.created_at desc;
+```
+
 ## Binôme (migration `20261129160000_social_buddies.sql`)
 
 Un ami propose, l'autre accepte ; un seul binôme à la fois et une seule proposition envoyée en attente. **Série à deux**

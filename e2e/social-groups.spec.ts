@@ -94,3 +94,61 @@ test("groups: two big choices, an illustrated empty list, and the new group come
   await expect(group.locator("[data-group-badge]")).toHaveText("🦉");
   await expect(group.getByRole("button", { name: "Changer l'emoji" })).toBeDisabled();
 });
+
+test("the group discussion: members write, links are refused, the owner deletes, a member reports", async ({
+  browser,
+}) => {
+  const a = await open(browser);
+  const b = await open(browser);
+  const alice = await newAccount(a, "gca");
+  const bob = await newAccount(b, "gcb");
+  await befriend(a, b, bob);
+
+  await a.goto("/social?onglet=groupes");
+  await a.getByLabel("Nom du groupe").fill("Team maths");
+  await a.getByRole("button", { name: "Créer le groupe" }).click();
+  const mine = a.getByRole("region", { name: "Groupe Team maths" });
+  await mine.getByText("Membres et invitations").click();
+  await mine.getByLabel("Inviter un ami").selectOption({ label: `@${bob}` });
+  await mine.getByRole("button", { name: "Inviter" }).click();
+  await b.goto("/social?onglet=groupes");
+  await b.getByRole("button", { name: "Rejoindre le groupe" }).click();
+
+  // Alice opens the empty discussion and writes.
+  await mine.getByText("Discussion (0)").click();
+  await expect(mine.getByText("Pas encore de message")).toBeVisible();
+  await mine.getByLabel("Écrire au groupe Team maths").fill("On révise les dérivées à 18 h ?");
+  await mine.getByRole("button", { name: "Envoyer" }).click();
+  await expect(mine.getByText("Discussion (1)")).toBeVisible();
+  await expect(mine.getByRole("region", { name: "Messages du groupe Team maths" })).toContainText(
+    "On révise les dérivées à 18 h ?",
+  );
+
+  // Bob reads it with Alice's username, answers; a link is refused before it leaves.
+  await b.reload();
+  const theirs = b.getByRole("region", { name: "Groupe Team maths" });
+  await theirs.getByText("Discussion (1)").click();
+  const messages = theirs.getByRole("region", { name: "Messages du groupe Team maths" });
+  await expect(messages).toContainText(`@${alice}`);
+  await expect(messages).toContainText("On révise les dérivées à 18 h ?");
+  await theirs.getByLabel("Écrire au groupe Team maths").fill("regarde discord.gg/abc");
+  await theirs.getByRole("button", { name: "Envoyer" }).click();
+  await expect(b.getByText("Les liens ne sont pas autorisés dans la discussion.")).toBeVisible();
+  await theirs.getByLabel("Écrire au groupe Team maths").fill("Ok pour 18 h !");
+  await theirs.getByRole("button", { name: "Envoyer" }).click();
+  await expect(messages).toContainText("Ok pour 18 h !");
+
+  // Alice, the owner, deletes Bob's message.
+  await a.reload();
+  await mine.getByText("Discussion (2)").click();
+  await mine.getByRole("button", { name: `Options du message de @${bob}` }).click();
+  await a.getByRole("menuitem", { name: "Supprimer" }).click();
+  await expect(mine.getByText("Discussion (1)")).toBeVisible();
+
+  // Bob reports Alice's message: it disappears for him at once.
+  await b.reload();
+  await theirs.getByText("Discussion (1)").click();
+  await theirs.getByRole("button", { name: `Options du message de @${alice}` }).click();
+  await b.getByRole("menuitem", { name: "Insulte" }).click();
+  await expect(theirs.getByText("Discussion (0)")).toBeVisible();
+});
