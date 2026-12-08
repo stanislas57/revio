@@ -1,11 +1,14 @@
 import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import type { StudyGroup } from "../contracts";
+import type { ChallengeInvitation, GroupChallenge, StudyGroup } from "../contracts";
+import { endsInLabel } from "../domain/group-challenges";
 import { ago } from "../domain/group-messages";
 import { toGroupEmoji } from "../domain/groups";
 import {
   PROFILE_COLUMNS,
+  challengeInvitationRowSchema,
+  groupChallengeRowSchema,
   groupMemberRowSchema,
   groupMessageRowSchema,
   groupProgressRowSchema,
@@ -23,6 +26,26 @@ const groupRowSchema = z.object({
 });
 
 const FAILED = "Impossible de charger tes groupes.";
+
+function toChallenge(
+  row: z.infer<typeof groupChallengeRowSchema> | undefined,
+  now: number,
+): GroupChallenge | null {
+  if (!row) return null;
+  return {
+    id: row.id,
+    status: row.status,
+    other:
+      row.other_name === null
+        ? null
+        : { name: row.other_name, emoji: toGroupEmoji(row.other_emoji), members: row.other_members ?? 0 },
+    myScore: row.my_score,
+    otherScore: row.other_score,
+    endsIn: row.status === "active" && row.ends_at ? endsInLabel(row.ends_at, now) : null,
+    endsAt: row.ends_at,
+    expiresAt: row.expires_at,
+  };
+}
 
 /** The caller's groups and pending invitations (RLS: nothing else is readable). Oldest first. */
 export async function listMyGroups(): Promise<StudyGroup[]> {
@@ -73,13 +96,15 @@ export async function listMyGroups(): Promise<StudyGroup[]> {
             members: [],
             invited: [],
             messages: [],
+            challenge: null,
           };
         }
-        const [progress, messages] = await Promise.all([
+        const [progress, messages, challenge] = await Promise.all([
           supabase.rpc("group_week_progress", { p_group: g.id }),
           supabase.rpc("group_messages_list", { p_group: g.id }),
+          supabase.rpc("group_challenge_status", { p_group: g.id }),
         ]);
-        if (progress.error || messages.error) throw new Error(FAILED);
+        if (progress.error || messages.error || challenge.error) throw new Error(FAILED);
         return {
           ...base,
           status: "member",
@@ -118,7 +143,32 @@ export async function listMyGroups(): Promise<StudyGroup[]> {
               canDelete: r.can_delete,
               hidden: r.hidden,
             })),
+          challenge: toChallenge(groupChallengeRowSchema.array().parse(challenge.data ?? [])[0], now),
         };
       }),
   );
+}
+
+/** Challenges sent to the caller by friends, still waiting for an answer. */
+export async function listChallengeInvitations(): Promise<ChallengeInvitation[]> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("group_challenge_invitations");
+  if (error) throw new Error(FAILED);
+  return challengeInvitationRowSchema
+    .array()
+    .parse(data ?? [])
+    .map((r) => ({
+      id: r.id,
+      group: { name: r.group_name, emoji: toGroupEmoji(r.group_emoji), members: r.group_members },
+      from:
+        r.from_id && r.from_display_name !== null
+          ? {
+              id: r.from_id,
+              username: r.from_username,
+              displayName: r.from_display_name,
+              avatarUrl: r.from_avatar_url,
+            }
+          : null,
+      expiresAt: r.expires_at,
+    }));
 }

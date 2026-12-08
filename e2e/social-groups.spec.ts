@@ -53,12 +53,12 @@ test("groups: two big choices, an illustrated empty list, and the new group come
   await newAccount(page, "grx");
   await page.goto("/social?onglet=groupes");
   const choices = page.getByRole("group", { name: "Groupes" });
-  // No group yet: « Créer un groupe » is open, with name ideas, goal choices and what is not built yet.
+  // No group yet: « Créer un groupe » is open, with name ideas and goal choices. Nothing is marked « not built » any more.
   await expect(choices.getByRole("button", { name: "Créer un groupe" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(page.getByRole("note")).toContainText("Pas encore disponible");
+  await expect(page.getByText("Pas encore disponible")).toHaveCount(0);
   await choices.getByRole("button", { name: "Mes groupes (0)" }).click();
   await expect(page.getByText("Pas encore de groupe")).toBeVisible();
   await page.getByRole("button", { name: "Créer mon premier groupe" }).click();
@@ -151,4 +151,55 @@ test("the group discussion: members write, links are refused, the owner deletes,
   await theirs.getByRole("button", { name: `Options du message de @${alice}` }).click();
   await b.getByRole("menuitem", { name: "Insulte" }).click();
   await expect(theirs.getByText("Discussion (0)")).toBeVisible();
+});
+
+test("a challenge between two groups: sent to a friend, accepted with their group, averages per member, stopped", async ({
+  browser,
+}) => {
+  const a = await open(browser);
+  const b = await open(browser);
+  const alice = await newAccount(a, "gda");
+  const bob = await newAccount(b, "gdb");
+  await befriend(a, b, bob);
+
+  for (const [page, name] of [
+    [a, "Les tigres"],
+    [b, "Les vautours"],
+  ] as const) {
+    await page.goto("/social?onglet=groupes");
+    await page.getByLabel("Nom du groupe").fill(name);
+    await page.getByRole("button", { name: "Créer le groupe" }).click();
+    await expect(page.getByRole("region", { name: `Groupe ${name}` })).toBeVisible();
+  }
+
+  // Alice, who owns « Les tigres », challenges Bob.
+  const tigers = a.getByRole("region", { name: "Groupe Les tigres" });
+  await tigers.getByLabel("Défier le groupe d'un ami").selectOption({ label: `@${bob}` });
+  await tigers.getByRole("button", { name: "Lancer le défi" }).click();
+  await expect(tigers.getByText("Défi envoyé : ton ami a 48 h pour répondre")).toBeVisible();
+
+  // Bob follows the notification and accepts with « Les vautours ».
+  await b.goto("/social/notifications");
+  await b.getByRole("link", { name: /défie un de tes groupes/ }).click();
+  await expect(b).toHaveURL(/onglet=groupes/);
+  const invites = b.getByRole("region", { name: "Défis reçus (1)" });
+  await expect(invites).toContainText(`@${alice} défie un de tes groupes avec 📚 Les tigres (1 membre)`);
+  await expect(invites.getByLabel("Répondre avec")).toHaveValue(/.+/);
+  await invites.getByRole("button", { name: "Accepter le défi" }).click();
+  const vultures = b.getByRole("region", { name: "Groupe Les vautours" });
+  await expect(vultures).toContainText("Contre 📚 Les tigres · 1 membre · Fin dans 7 j");
+
+  // Bob publishes 30 minutes: his group leads, on both sides.
+  await publishSession(b, bob);
+  await b.goto("/social?onglet=groupes");
+  await expect(vultures.getByRole("status")).toHaveText("Votre groupe mène");
+  await a.reload();
+  await expect(tigers).toContainText("Contre 📚 Les vautours");
+  await expect(tigers.getByText("30 min par membre")).toBeVisible();
+  await expect(tigers.getByRole("status")).toHaveText("L'autre groupe mène");
+
+  // Alice stops it for both groups.
+  a.once("dialog", (d) => void d.accept());
+  await tigers.getByRole("button", { name: "Arrêter le défi" }).click();
+  await expect(tigers.getByRole("button", { name: "Lancer le défi" })).toBeVisible();
 });

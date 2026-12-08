@@ -1711,6 +1711,173 @@ ok(
   );
 }
 
+// Social: challenges between groups. T owns group GT (with member U); V, a friend of T, owns GV (with member W, a
+// friend of V only); X is a stranger to everybody.
+{
+  const T = "00000000-0000-0000-0000-00000000b3d1";
+  const U = "00000000-0000-0000-0000-00000000b3d2";
+  const V = "00000000-0000-0000-0000-00000000b3d3";
+  const W = "00000000-0000-0000-0000-00000000b3d4";
+  const X = "00000000-0000-0000-0000-00000000b3d5";
+  for (const [id, name] of [
+    [T, "ttt"],
+    [U, "uuu"],
+    [V, "vvv"],
+    [W, "www"],
+    [X, "xxx"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${name}@x.fr`]);
+  }
+  for (const [a, b] of [
+    [T, U],
+    [T, V],
+    [V, W],
+  ]) {
+    await db.query(
+      `insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`,
+      [a, b],
+    );
+  }
+  const group = async (owner, name, member) => {
+    const id = (await as(owner, `select create_group($1, 600, '🔥') id`, [name])).rows[0].id;
+    await as(owner, `select invite_to_group($1, $2)`, [id, member]);
+    await as(member, `select respond_group_invite($1, true)`, [id]);
+    return id;
+  };
+  const GT = await group(T, "Les tigres", U);
+  const GV = await group(V, "Les vautours", W);
+  const status = async (uid, g) => (await as(uid, `select * from group_challenge_status($1)`, [g])).rows?.[0];
+  const challenge = (uid, g, friend) => as(uid, `select challenge_group($1, $2) id`, [g, friend]);
+
+  ok("a member who does not own the group cannot challenge", !!(await challenge(U, GT, V)).error);
+  ok("the owner cannot challenge a stranger", !!(await challenge(T, GT, X)).error);
+  ok("anon cannot challenge", !!(await challenge(null, GT, V)).error);
+  ok(
+    "client cannot insert a challenge directly",
+    !!(await as(T, `insert into group_challenges (challenger_group, invited_user) values ($1, '${V}')`, [GT]))
+      .error,
+  );
+  const c = (await challenge(T, GT, V)).rows?.[0]?.id;
+  ok("the owner challenges a friend", !!c);
+  ok("one open challenge per group", !!(await challenge(T, GT, V)).error);
+  ok(
+    "the friend is notified",
+    (await as(V, `select * from notifications where kind='group_challenge'`)).rows.length === 1,
+  );
+  const inv = (await as(V, `select * from group_challenge_invitations()`)).rows ?? [];
+  ok(
+    "the friend sees the challenging group's name, emoji and size, no member name",
+    inv.length === 1 &&
+      inv[0].group_name === "Les tigres" &&
+      inv[0].group_emoji === "🔥" &&
+      inv[0].group_members === 2 &&
+      !Object.keys(inv[0]).some((k) => /member_name|members_list|grade|subject/.test(k)),
+  );
+  ok(
+    "nobody else sees the invitation",
+    (await as(W, `select * from group_challenge_invitations()`)).rows.length === 0 &&
+      (await as(X, `select * from group_challenges`)).rows.length === 0 &&
+      (await as(W, `select * from group_challenges`)).rows.length === 0,
+  );
+  ok("the challenger's members see it waiting", (await status(U, GT))?.status === "pending");
+  ok(
+    "a stranger reads no challenge status",
+    !!(await as(X, `select * from group_challenge_status($1)`, [GT])).error,
+  );
+  ok("nobody else can answer", !!(await as(W, `select respond_group_challenge($1, $2)`, [c, GV])).error);
+  ok(
+    "the friend cannot answer with a group they do not own",
+    !!(await as(V, `select respond_group_challenge($1, $2)`, [c, GT])).error,
+  );
+
+  // published minutes during the challenge: T 60, U 0 → 30 per member; W 50, V 0 → 25 per member
+  await db.query(
+    `insert into posts (user_id, duration_minutes, earned_xp, streak_days, created_at) values ($1, 999, 1, 1, now() - interval '1 day')`,
+    [W],
+  );
+  ok("V accepts with GV", !(await as(V, `select respond_group_challenge($1, $2)`, [c, GV])).error);
+  ok(
+    "the answered notification is gone",
+    (await as(V, `select * from notifications where kind='group_challenge'`)).rows.length === 0,
+  );
+  await db.query(
+    `insert into posts (user_id, duration_minutes, earned_xp, streak_days) values ($1, 60, 60, 1), ($2, 50, 50, 1)`,
+    [T, W],
+  );
+  await db.query(
+    `insert into study_sessions (user_id, mode, visibility, status, started_at, ended_at) values ($1, 'free', 'private', 'completed', now() - interval '3 hours', now())`,
+    [U],
+  );
+  const mine = await status(U, GT);
+  const theirs = await status(W, GV);
+  ok(
+    "both groups see the averages of published minutes since the start",
+    mine?.status === "active" &&
+      mine.my_score === 30 &&
+      mine.other_score === 25 &&
+      theirs?.my_score === 25 &&
+      theirs.other_score === 30,
+  );
+  ok(
+    "each group sees the other's name, emoji and size only",
+    mine?.other_name === "Les vautours" &&
+      mine.other_members === 2 &&
+      !Object.keys(mine).some((k) => /user|username|grade|subject/.test(k)),
+  );
+  ok("a group in a challenge cannot open another", !!(await challenge(V, GV, T)).error);
+  ok(
+    "a member who does not own a group cannot stop the challenge",
+    !!(await as(U, `select stop_group_challenge($1)`, [c])).error,
+  );
+  ok("a stranger cannot stop the challenge", !!(await as(X, `select stop_group_challenge($1)`, [c])).error);
+  ok(
+    "client cannot change a challenge",
+    !!(await as(T, `update group_challenges set ends_at = now()`)).error,
+  );
+
+  // over: the result stays 7 days, then a new challenge is possible
+  await db.query(
+    `update group_challenges set starts_at = now() - interval '8 days', ends_at = now() - interval '1 day' where id = $1`,
+    [c],
+  );
+  ok("a finished challenge shows its result", (await status(T, GT))?.status === "finished");
+  const c2 = (await challenge(T, GT, V)).rows?.[0]?.id;
+  ok("a new challenge is possible once the last one is over", !!c2);
+  ok("V declines", !(await as(V, `select respond_group_challenge($1, null)`, [c2])).error);
+  ok("a declined challenge is gone", (await status(T, GT))?.status === "finished");
+
+  // the opposite owner stops a running challenge
+  const c3 = (await challenge(T, GT, V)).rows[0].id;
+  await as(V, `select respond_group_challenge($1, $2)`, [c3, GV]);
+  ok("the other owner stops the challenge", !(await as(V, `select stop_group_challenge($1)`, [c3])).error);
+
+  // an expired invitation cannot be accepted
+  const c4 = (await challenge(T, GT, V)).rows[0].id;
+  await db.query(`update group_challenges set expires_at = now() - interval '1 minute' where id = $1`, [c4]);
+  ok(
+    "an expired invitation cannot be accepted",
+    !!(await as(V, `select respond_group_challenge($1, $2)`, [c4, GV])).error,
+  );
+  ok(
+    "an expired invitation is not listed",
+    (await as(V, `select * from group_challenge_invitations()`)).rows.length === 0,
+  );
+  ok("a new challenge replaces an expired invitation", !!(await challenge(T, GT, V)).rows?.[0]?.id);
+
+  // after a block, the invitation from the blocked person is no longer listed
+  await as(V, `select block_user($1)`, [T]);
+  ok(
+    "a block hides the invitation",
+    (await as(V, `select * from group_challenge_invitations()`)).rows.length === 0,
+  );
+
+  await db.query(`delete from auth.users where id in ($1, $2, $3, $4, $5)`, [T, U, V, W, X]);
+  ok(
+    "deleting the accounts leaves no challenge behind",
+    (await db.query(`select count(*) as n from group_challenges`)).rows[0].n == 0,
+  );
+}
+
 // Social: study buddy. P is friends with Q and R; S is a stranger.
 {
   const P = "00000000-0000-0000-0000-00000000c0c1";
