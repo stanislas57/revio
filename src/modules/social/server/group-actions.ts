@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { fail, succeed, toActionError } from "@/lib/action-errors";
 import type { ActionResult } from "@/lib/contracts";
 import { requireUser } from "@/lib/auth";
-import { createGroupSchema } from "../domain/groups";
+import { createGroupSchema, groupEmojiSchema } from "../domain/groups";
 import { uuidSchema } from "../schemas";
 import { USERNAME_REQUIRED, hasUsername } from "./guards";
 
@@ -14,6 +14,7 @@ const ERRORS = {
   RV004: "Tu es déjà dans 5 groupes. Quittes-en un d'abord.",
   RV005: "Impossible d'inviter cette personne.",
   RV006: "Ce groupe est complet (8 personnes, invitations comprises).",
+  "23514": "Choisis un emoji de la liste.",
 };
 
 type Call = [fn: string, args: Record<string, unknown>];
@@ -30,13 +31,21 @@ async function run([fn, args]: Call): Promise<ActionResult<null>> {
 
 const invalid = () => fail<null>({ code: "validation", message: "Demande invalide." });
 
-export async function createGroup(input: { name: string; goalHours: number }): Promise<ActionResult<null>> {
+export async function createGroup(input: {
+  name: string;
+  goalHours: number;
+  emoji?: string | null;
+}): Promise<ActionResult<null>> {
   const parsed = createGroupSchema.safeParse(input);
   if (!parsed.success)
     return fail({ code: "validation", message: parsed.error.issues[0]?.message ?? "Groupe invalide." });
   return run([
     "create_group",
-    { p_name: parsed.data.name, p_weekly_goal_minutes: parsed.data.goalHours * 60 },
+    {
+      p_name: parsed.data.name,
+      p_weekly_goal_minutes: parsed.data.goalHours * 60,
+      p_emoji: parsed.data.emoji,
+    },
   ]);
 }
 
@@ -63,4 +72,11 @@ export async function removeGroupMember(groupId: string, userId: string): Promis
 export async function deleteGroup(groupId: string): Promise<ActionResult<null>> {
   if (!uuidSchema.safeParse(groupId).success) return invalid();
   return run(["delete_group", { p_group: groupId }]);
+}
+
+/** The owner picks another emoji of the list, or none. */
+export async function setGroupEmoji(groupId: string, emoji: string | null): Promise<ActionResult<null>> {
+  const parsed = groupEmojiSchema.safeParse(emoji);
+  if (!uuidSchema.safeParse(groupId).success || !parsed.success) return invalid();
+  return run(["set_group_emoji", { p_group: groupId, p_emoji: parsed.data }]);
 }

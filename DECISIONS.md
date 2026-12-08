@@ -783,3 +783,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Choix de langue** retiré : les réglages sont en français. Le cookie de langue n'est plus lu.
 - **Restent marqués « Bientôt »** : des lignes du bilan de séance.
 - Aucune migration. Modules de Charles touchés : Focus et Social.
+
+### D-87 — Emoji du groupe, sans photo (Charles, avec l'accord des deux fondateurs, 08/12/2026)
+
+- Un groupe peut avoir un **emoji** pris dans une liste fermée de 16 (`GROUP_EMOJIS`, la même liste que le `check` de la
+  migration `20261208100000_group_emoji.sql`) ; 📚 est proposé à la création, « Aucun » garde l'icône par défaut.
+- Seule la personne qui possède le groupe le change (`set_group_emoji`, security definer), comme le reste du groupe.
+- **Pas de photo** : pas d'envoi d'image par des utilisateurs potentiellement mineurs, rien à modérer ni à stocker. Pas de
+  texte libre non plus.
+- La discussion de groupe et les défis entre groupes restent marqués `<NotImplemented />` (PR suivantes).

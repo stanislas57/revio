@@ -1,6 +1,7 @@
 /** Social contracts (see API_CONTRACTS.md, section 4). Types only. Never any grade here. */
 
 import type { IsoDateTime, PublicUser, Uuid } from "@/lib/contracts";
+import type { GroupEmoji } from "./domain/groups";
 
 export type Relation = "self" | "none" | "outgoing_pending" | "incoming_pending" | "friends";
 
@@ -136,6 +137,8 @@ export type GroupMember = {
 export type StudyGroup = {
   id: Uuid;
   name: string;
+  /** From a closed list (GROUP_EMOJIS); null = the default icon. */
+  emoji: GroupEmoji | null;
   goalMinutes: number;
   status: "member" | "invited";
   isOwner: boolean;
