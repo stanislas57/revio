@@ -792,3 +792,17 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Pas de photo** : pas d'envoi d'image par des utilisateurs potentiellement mineurs, rien à modérer ni à stocker. Pas de
   texte libre non plus.
 - La discussion de groupe et les défis entre groupes restent marqués `<NotImplemented />` (PR suivantes).
+
+### D-88 — Discussion de groupe, avec la modération des commentaires (Charles, avec l'accord des deux fondateurs, 08/12/2026)
+
+- Chaque groupe a une **discussion** (migration `20261208110000_group_messages.sql`), lue et écrite par ses **membres
+  seulement** : pas par une personne seulement invitée, plus par un ancien membre. Ses messages restent pour le groupe
+  après son départ ; la suppression du compte les efface.
+- Mêmes garde-fous que les commentaires (D-46), imposés par la base : 280 caractères, **pas de lien**, 20 messages au plus
+  par personne et par 10 minutes, pas de modification ; suppression par l'auteur ou par la personne qui possède le groupe ;
+  signalement (masqué aussitôt pour qui signale, pour tous sauf l'auteur après 2 personnes), blocage (messages masqués
+  dans les deux sens). Personne n'est alerté : relecture à la main dans Supabase (`group_message_reports`).
+- Les membres qui ne sont pas amis voient le pseudo de l'auteur, comme dans la barre du groupe.
+- **Aucune notification ni compteur de non-lus** (anti-pression) : la discussion se lit en ouvrant le groupe ; les
+  50 derniers messages sont affichés, sans temps réel (la page se met à jour après un envoi ou au rechargement).
+- Dans l'export des données : tes messages et tes signalements. Les défis entre groupes restent marqués `<NotImplemented />`.

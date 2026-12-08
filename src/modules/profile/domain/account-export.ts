@@ -30,6 +30,8 @@ export const EXPORT_TABLES = [
   { key: "blocks", table: "user_blocks", column: "user_id" },
   { key: "ownedGroups", table: "groups", column: "owner_id" },
   { key: "groupMemberships", table: "group_members", column: "user_id" },
+  { key: "groupMessages", table: "group_messages", column: "user_id" },
+  { key: "groupMessageReports", table: "group_message_reports", column: "user_id" },
   { key: "sheets", table: "study_sheets", column: "owner_id" },
   { key: "sheetReviews", table: "sheet_reviews", column: "user_id" },
   { key: "sheetReports", table: "sheet_reports", column: "user_id" },
@@ -52,7 +54,7 @@ export type ExportDocument = {
 };
 
 export const EXPORT_NOTES = [
-  "Ce fichier contient les données que Revio garde sur toi : ton profil, tes réglages, tes matières, notes, examens, scénarios du simulateur, trophées, notifications, événements d'agenda et créneaux validés, séances, XP, statistiques, publications, réactions, commentaires, signalements, personnes bloquées, groupes, binôme, réponses aux duels, fiches (le texte des cartes se lit dans l'application) et amitiés.",
+  "Ce fichier contient les données que Revio garde sur toi : ton profil, tes réglages, tes matières, notes, examens, scénarios du simulateur, trophées, notifications, événements d'agenda et créneaux validés, séances, XP, statistiques, publications, réactions, commentaires, signalements, personnes bloquées, groupes et tes messages de groupe, binôme, réponses aux duels, fiches (le texte des cartes se lit dans l'application) et amitiés.",
   "Les amitiés ne contiennent que les identifiants des deux comptes. Les données des autres utilisateurs ne sont pas incluses.",
   "Les moyennes affichées dans l'application sont calculées (convention Revio) et ne sont pas stockées : elles ne figurent pas ici.",
 ];

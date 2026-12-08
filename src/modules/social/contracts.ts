@@ -147,6 +147,22 @@ export type StudyGroup = {
   members: GroupMember[];
   /** People invited who have not answered. */
   invited: PublicUser[];
+  /** The last messages of the discussion, oldest first (members only; empty while invited). */
+  messages: GroupMessage[];
+};
+
+export type GroupMessage = {
+  id: Uuid;
+  author: PublicUser;
+  body: string;
+  createdAt: IsoDateTime;
+  /** « il y a 5 minutes », computed on the server. */
+  ago: string;
+  isMine: boolean;
+  /** The author, or the owner of the group. */
+  canDelete: boolean;
+  /** Hidden by reports: only its author still reads it. */
+  hidden: boolean;
 };
 
 export type BuddyState = {

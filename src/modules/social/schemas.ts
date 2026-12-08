@@ -130,6 +130,20 @@ export const groupMemberRowSchema = z.object({
   invited_by: z.string().nullable(),
 });
 
+/** One row of `group_messages_list()`. */
+export const groupMessageRowSchema = z.object({
+  id: z.string(),
+  user_id: z.string(),
+  username: z.string().nullable(),
+  display_name: z.string(),
+  avatar_url: z.string().nullable(),
+  body: z.string(),
+  created_at: z.string(),
+  is_mine: z.boolean(),
+  can_delete: z.boolean(),
+  hidden: z.boolean(),
+});
+
 /** One row of `group_week_progress()`. */
 export const groupProgressRowSchema = z.object({
   user_id: z.string(),
