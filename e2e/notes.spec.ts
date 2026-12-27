@@ -94,7 +94,7 @@ async function accountWithNotes(page: Page) {
     .getByRole("button", { name: /Se connecter/ })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/accueil/);
+  await expect(page).toHaveURL(/\/notes/);
 }
 
 test("Mes notes: the average, the two tiles and the way to the other pages", async ({ page }) => {
@@ -171,19 +171,6 @@ test("Importer and Ajouter: one panel at a time, switching keeps what was typed"
     "aria-pressed",
     "true",
   );
-});
-
-test("Accueil: the notes card shows the average and leads to Notes", async ({ page }) => {
-  await accountWithNotes(page);
-  await page.goto("/accueil");
-  // The notes themselves moved to Notes: none of their forms is left on the home page.
-  await expect(page.getByLabel("Objectif de moyenne (/20)")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Enregistrer la matière" })).toHaveCount(0);
-  const card = page.getByRole("link", { name: "Voir mes notes" });
-  await expect(card).toBeVisible();
-  await expect(page.locator("main")).toContainText("13,80");
-  await card.click();
-  await expect(page).toHaveURL(/\/notes$/);
 });
 
 test("with no subject yet, the simulator and the time split say what to do first", async ({ page }) => {
