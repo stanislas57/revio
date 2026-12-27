@@ -869,3 +869,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Le classement (ligue), le duel en cours, les liens Duels / Classement / Fiches et les groupes vont dans le pli
   **« Plus : classement, duels, groupes, fiches »**. Les notifications restent visibles.
 - Le « défi du jour à deux » du prototype n'est **pas** construit (pas de faux bouton).
+
+### D-94 — Tout le site selon la maquette téléphone de la variante B (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Charles demande que toute l'application suive la maquette « Revio sur téléphone » (#180), en 6 PR : coque, Notes,
+  Réviser, Forêt, Amis, menus déroulants.
+- **Coque** : l'en-tête n'a plus le logo « Revio », l'avatar, le thème et la déconnexion côte à côte. À gauche, le rond
+  « R » (retour à Mes notes) ; au milieu, **le titre de la page sur la même ligne** ; à droite, **« TOI »**, qui ouvre un
+  menu avec tout ce qui n'a pas d'onglet : notifications, profil et niveau, trophées, statistiques, classement, duels,
+  fiches, groupes, réglages, thème, déconnexion. Le titre de Social devient « Mes amis ».
+- **Choix** : menu déroulant quand la liste est longue ou variable (matière, ami, coefficient, type…) ; pastilles
+  gardées pour 2 à 5 choix fixes (durée, objectif), comme sur la maquette.

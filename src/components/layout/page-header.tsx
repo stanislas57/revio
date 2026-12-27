@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { WavyUnderline } from "@/components/revio/wavy-underline";
 
 /**
- * Page title of the design: a small grey line above (the period, the count, the context), the title in Space
- * Grotesk 30 px on a phone and 40 px from 768 px, the hand-drawn magenta wave under it, and, on the right, the
- * actions of the page (switches, buttons). Left aligned.
+ * Page title of variant B (D-94): on the line of the header, between the « R » ring and « TOI » (the header is laid
+ * over the top of the page, so the title is pulled up into it when it comes first), in Space Grotesk Black 24 px (30 px from 768 px).
+ * Under it, the small grey line (the period, the count, the context) and the actions of the page.
  */
 export function PageHeader({
   title,
@@ -12,19 +11,25 @@ export function PageHeader({
   actions,
 }: {
   title: ReactNode;
-  /** The small line above the title. */
+  /** The small line under the title. */
   description?: string;
-  /** Buttons or switches placed on the right of the title. */
+  /** Buttons or switches of the page. */
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-      <div className="flex flex-col items-start gap-0.5">
-        {description && <p className="text-[13px] text-revio-text-secondary md:text-sm">{description}</p>}
-        <h1 className="text-[1.875rem] leading-[1.1] md:text-[2.5rem]">{title}</h1>
-        <WavyUnderline />
+    // Pulled up into the header line only when it opens the page; after a « back » link it stays under it.
+    <div className="group mb-6 space-y-3 first:-mt-[3.25rem]">
+      <div className="flex min-h-10 items-center group-first:pr-14 group-first:pl-12">
+        <h1 className="font-heading text-2xl leading-tight font-black tracking-[-0.03em] md:text-3xl">
+          {title}
+        </h1>
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
-    </header>
+      {(description || actions) && (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          {description && <p className="text-sm text-revio-text-readable">{description}</p>}
+          {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+        </div>
+      )}
+    </div>
   );
 }
