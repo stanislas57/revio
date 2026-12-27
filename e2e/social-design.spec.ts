@@ -65,7 +65,7 @@ test("with no friend, the page opens on a phone, explains what to do and does no
   await page.setViewportSize({ width: 390, height: 800 });
   await newAccount(page, "socsolo");
   await page.goto("/social");
-  await expect(page.getByRole("heading", { name: "Social" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mes amis", level: 1 })).toBeVisible();
   await expect(page.getByText("Pas encore d'amis")).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
