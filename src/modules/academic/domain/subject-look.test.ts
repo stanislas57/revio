@@ -43,9 +43,9 @@ describe("tile hues", () => {
 
 describe("gradeMood", () => {
   it("goes from pink to lime with the grade", () => {
-    expect(gradeMood(8).emoji).toBe("💪");
-    expect(gradeMood(10).emoji).toBe("🙂");
-    expect(gradeMood(12).emoji).toBe("👍");
-    expect(gradeMood(16).emoji).toBe("🌟");
+    expect(gradeMood(8).fg).toBe("#9c0f62");
+    expect(gradeMood(10).fg).toBe("#4a17a8");
+    expect(gradeMood(12).fg).toBe("#1d4ed8");
+    expect(gradeMood(16).fg).toBe("#3f5a00");
   });
 });

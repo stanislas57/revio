@@ -117,7 +117,7 @@ export function SubjectCard({
   const aim = gradeToAim({ ...subject, grades }, target);
   const curve = lastGrades({ ...subject, grades }, 8).map((g) => (g.value / g.maxValue) * 20);
   const pill =
-    "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-ring/50 active:scale-95 disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+    "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-4 focus-visible:ring-ring/50 disabled:opacity-60";
 
   // D-97: the subject page in the colours of its tile, the grades as coloured pills, every action a coloured button.
   return (
@@ -139,21 +139,15 @@ export function SubjectCard({
           } as React.CSSProperties
         }
       >
-        <span
-          aria-hidden
-          className="absolute -top-6 -right-4 text-[7rem] leading-none opacity-20 select-none"
-        >
-          {subjectEmoji(subject.name)}
-        </span>
         <div className="relative flex items-start gap-3">
           <span
             aria-hidden
-            className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/70 text-3xl shadow-sm dark:bg-black/25"
+            className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/70 text-xl dark:bg-black/25"
           >
             {subjectEmoji(subject.name)}
           </span>
           <div className="min-w-0 space-y-1.5">
-            <CardTitle className="font-heading text-xl font-black break-words">{subject.name}</CardTitle>
+            <CardTitle className="font-heading text-xl font-bold break-words">{subject.name}</CardTitle>
             <div className="flex flex-wrap gap-1.5 text-xs font-bold">
               <span className="rounded-full bg-white/80 px-2.5 py-0.5 dark:bg-black/30">
                 Coef. {formatCoefficient(subject.coefficient)}
@@ -170,7 +164,7 @@ export function SubjectCard({
               )}
               {subject.targetAverage !== null && (
                 <span className="rounded-full bg-white/60 px-2.5 py-0.5 dark:bg-black/20">
-                  🎯 Objectif {formatAverage(subject.targetAverage)}
+                  Objectif {formatAverage(subject.targetAverage)}
                 </span>
               )}
               {subject.isTemplate && (
@@ -186,7 +180,7 @@ export function SubjectCard({
         </div>
         <div className="relative flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-heading text-5xl font-black tabular-nums">
+            <p className="font-heading text-4xl font-bold tabular-nums">
               <span>{average === null ? "—" : formatAverage(average)}</span>
               <span className="text-lg font-bold"> /20</span>
             </p>
@@ -198,12 +192,12 @@ export function SubjectCard({
           </div>
           <div className="flex flex-col items-end gap-2">
             {aim.kind !== "none" && (
-              <span className="rounded-full bg-revio-midnight px-3 py-1 text-sm font-black text-white">
+              <span className="rounded-full bg-white/80 px-3 py-1 text-sm font-semibold dark:bg-black/30">
                 {aim.kind === "reached"
                   ? "✓ Objectif atteint"
                   : aim.kind === "aim"
-                    ? `🎯 Vise ${formatAverage1(aim.value)} au prochain`
-                    : "🎯 Objectif loin : en plusieurs notes"}
+                    ? `Vise ${formatAverage1(aim.value)} au prochain`
+                    : "Objectif loin : en plusieurs notes"}
               </span>
             )}
             {curve.length > 1 && <MiniCurve values={curve} color="currentColor" width={140} />}
@@ -216,11 +210,11 @@ export function SubjectCard({
         ) : (
           <>
             {grades.length === 0 ? (
-              <p className="rounded-2xl bg-brand-soft p-4 text-center text-sm font-semibold text-brand-text">
-                <span aria-hidden>🌱 </span>Aucune note pour l&apos;instant : ajoute la première !
+              <p className="rounded-2xl bg-brand-soft p-4 text-center text-sm text-brand-text">
+                Aucune note pour l&apos;instant.
               </p>
             ) : (
-              <ul aria-label={`Notes en ${subject.name}`} className="space-y-2">
+              <ul aria-label={`Notes en ${subject.name}`} className="space-y-1.5">
                 {grades.map((g) => {
                   if (editingGrade === g.id)
                     return (
@@ -232,30 +226,28 @@ export function SubjectCard({
                   return (
                     <li
                       key={g.id}
-                      className="flex animate-in items-center gap-3 rounded-3xl bg-(--mood-bg) p-2.5 pr-3 text-(--mood-fg) fade-in slide-in-from-bottom-1 motion-reduce:animate-none dark:bg-(--mood-bg-dark) dark:text-(--mood-fg-dark)"
-                      style={
-                        {
-                          "--mood-bg": mood.bg,
-                          "--mood-fg": mood.fg,
-                          "--mood-bg-dark": mood.bgDark,
-                          "--mood-fg-dark": mood.fgDark,
-                        } as React.CSSProperties
-                      }
+                      className="flex items-center gap-3 rounded-2xl border border-revio-lilac-line/70 bg-card p-2.5 pr-2"
                     >
                       <span
-                        aria-hidden
-                        className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/80 text-2xl dark:bg-black/30"
-                        title={mood.word}
+                        className="min-w-[4.5rem] shrink-0 rounded-xl bg-(--mood-bg) px-2 py-2 text-center font-heading text-base font-bold text-(--mood-fg) tabular-nums dark:bg-(--mood-bg-dark) dark:text-(--mood-fg-dark)"
+                        style={
+                          {
+                            "--mood-bg": mood.bg,
+                            "--mood-fg": mood.fg,
+                            "--mood-bg-dark": mood.bgDark,
+                            "--mood-fg-dark": mood.fgDark,
+                          } as React.CSSProperties
+                        }
                       >
-                        {mood.emoji}
+                        {formatGrade(g.value, g.maxValue)}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="font-heading text-lg font-black break-words">
-                          {formatGrade(g.value, g.maxValue)}
-                          {g.label ? <span className="text-sm font-bold"> · {g.label}</span> : null}
+                        <p className="text-sm font-semibold break-words">
+                          {g.label ?? GRADE_KIND_LABELS[g.kind]}
                         </p>
-                        <p className="text-xs font-semibold opacity-90">
-                          {GRADE_KIND_LABELS[g.kind]} · coef. {formatCoefficient(g.coefficient)}
+                        <p className="text-xs text-muted-foreground">
+                          {g.label ? `${GRADE_KIND_LABELS[g.kind]} · ` : ""}coef.{" "}
+                          {formatCoefficient(g.coefficient)}
                           {g.gradedOn ? ` · ${formatShortDate(g.gradedOn)}` : ""}
                         </p>
                       </div>
@@ -263,7 +255,8 @@ export function SubjectCard({
                         <Button
                           size="icon"
                           aria-label="Modifier la note"
-                          className="size-11 rounded-full bg-white/85 text-revio-midnight hover:bg-white dark:bg-white/15 dark:text-white"
+                          variant="ghost"
+                          className="size-11 rounded-full text-muted-foreground hover:bg-brand-soft hover:text-brand-text"
                           onClick={() => setEditingGrade(g.id)}
                         >
                           <Pencil />
@@ -272,7 +265,8 @@ export function SubjectCard({
                           size="icon"
                           aria-label="Supprimer la note"
                           disabled={pending}
-                          className="size-11 rounded-full bg-[#9c0f62] text-white hover:bg-[#7a0b4c]"
+                          variant="ghost"
+                          className="size-11 rounded-full text-muted-foreground hover:bg-[#ffe3f2] hover:text-[#9c0f62] dark:hover:bg-[#3d1630] dark:hover:text-[#ffaedb]"
                           onClick={() => setGradeToDelete(g)}
                         >
                           <Trash2 />
@@ -293,7 +287,7 @@ export function SubjectCard({
                 onClick={() => setAdding(true)}
                 className={cn(
                   pill,
-                  "min-h-12 w-full justify-center bg-revio-lime text-base text-revio-midnight",
+                  "min-h-12 w-full justify-center bg-primary text-base text-primary-foreground hover:bg-primary/90",
                 )}
               >
                 <Plus className="size-5" aria-hidden /> Ajouter une note
@@ -306,7 +300,7 @@ export function SubjectCard({
           <div className="flex flex-wrap items-center gap-2 border-t border-revio-lilac-line pt-4">
             <button
               type="button"
-              className={cn(pill, "bg-brand-soft text-brand-text")}
+              className={cn(pill, "border border-revio-lilac-line text-foreground hover:bg-brand-soft")}
               onClick={() => setEditing(true)}
             >
               <Pencil className="size-4" aria-hidden /> Modifier la matière
@@ -314,7 +308,7 @@ export function SubjectCard({
             <button
               type="button"
               disabled={pending}
-              className={cn(pill, "bg-[#e3eeff] text-[#1d4ed8] dark:bg-[#16264d] dark:text-[#a9c6ff]")}
+              className={cn(pill, "border border-revio-lilac-line text-foreground hover:bg-brand-soft")}
               onClick={() => run(() => setSubjectArchived(subject.id, !subject.archived))}
             >
               {subject.archived ? (
@@ -326,7 +320,10 @@ export function SubjectCard({
             </button>
             <button
               type="button"
-              className={cn(pill, "bg-[#ffe3f2] text-[#9c0f62] dark:bg-[#3d1630] dark:text-[#ffaedb]")}
+              className={cn(
+                pill,
+                "text-[#9c0f62] hover:bg-[#ffe3f2] dark:text-[#ffaedb] dark:hover:bg-[#3d1630]",
+              )}
               onClick={() => setConfirmDelete(true)}
             >
               <Trash2 className="size-4" aria-hidden /> Supprimer

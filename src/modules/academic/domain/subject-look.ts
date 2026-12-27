@@ -41,8 +41,6 @@ export function tileHue(index: number): TileHue {
 }
 
 export type GradeMood = {
-  emoji: string;
-  word: string;
   bg: string;
   fg: string;
   bgDark: string;
@@ -50,33 +48,26 @@ export type GradeMood = {
 };
 
 /**
- * The colour and the emoji of one grade on the subject page (D-97), from its value out of 20. Decorative: the grade is
+ * The colour of one grade on the subject page (D-97), from its value out of 20. Decorative: the grade is
  * always written; the thresholds are a Revio convention, never a school's scale.
  */
 export function gradeMood(outOf20: number): GradeMood {
   if (outOf20 >= 16)
     return {
-      emoji: "🌟",
-      word: "Excellent",
       bg: "#efffc4",
       fg: "#3f5a00",
       bgDark: "#25330a",
       fgDark: "#d4f07a",
     };
-  if (outOf20 >= 12)
-    return { emoji: "👍", word: "Bien", bg: "#e3eeff", fg: "#1d4ed8", bgDark: "#16264d", fgDark: "#a9c6ff" };
+  if (outOf20 >= 12) return { bg: "#e3eeff", fg: "#1d4ed8", bgDark: "#16264d", fgDark: "#a9c6ff" };
   if (outOf20 >= 10)
     return {
-      emoji: "🙂",
-      word: "La moyenne",
       bg: "#ede4ff",
       fg: "#4a17a8",
       bgDark: "#2a1f55",
       fgDark: "#cdb8ff",
     };
   return {
-    emoji: "💪",
-    word: "À retravailler",
     bg: "#ffe3f2",
     fg: "#9c0f62",
     bgDark: "#3d1630",
