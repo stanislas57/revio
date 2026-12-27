@@ -104,7 +104,12 @@ export async function listMyGroups(): Promise<StudyGroup[]> {
           supabase.rpc("group_messages_list", { p_group: g.id }),
           supabase.rpc("group_challenge_status", { p_group: g.id }),
         ]);
-        if (progress.error || messages.error || challenge.error) throw new Error(FAILED);
+        if (progress.error) throw new Error(FAILED);
+        // The discussion and the challenge are extras: without them the group still shows.
+        if (messages.error)
+          console.error("[social] group messages could not be loaded:", messages.error.message);
+        if (challenge.error)
+          console.error("[social] group challenge could not be loaded:", challenge.error.message);
         return {
           ...base,
           status: "member",
@@ -127,7 +132,7 @@ export async function listMyGroups(): Promise<StudyGroup[]> {
             .flatMap((m) => profiles.get(m.user_id) ?? []),
           messages: groupMessageRowSchema
             .array()
-            .parse(messages.data ?? [])
+            .parse(messages.error ? [] : (messages.data ?? []))
             .map((r) => ({
               id: r.id,
               author: {
@@ -143,7 +148,9 @@ export async function listMyGroups(): Promise<StudyGroup[]> {
               canDelete: r.can_delete,
               hidden: r.hidden,
             })),
-          challenge: toChallenge(groupChallengeRowSchema.array().parse(challenge.data ?? [])[0], now),
+          challenge: challenge.error
+            ? null
+            : toChallenge(groupChallengeRowSchema.array().parse(challenge.data ?? [])[0], now),
         };
       }),
   );
