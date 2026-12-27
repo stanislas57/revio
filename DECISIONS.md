@@ -950,3 +950,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   (immobile si l'appareil réduit les animations). Les liens (notifications, duels, classement, fiches) ont chacun une
   pastille de couleur ; « Plus » est un bouton en dégradé.
 - Purement visuel : aucune donnée, règle ou visibilité ne change.
+
+### D-102 — Ligue et binôme en couleurs (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- **Ligue** : carte en dégradé bleu → violet avec une bulle citron ; médaille du palier (🥉 🥈 🥇, décorative, le palier
+  reste écrit), jours restants en pastille, ma ligne en citron, places gagnées en pastille blanche.
+- **Binôme actif** : série à deux en citron, défi du jour dans un encadré translucide avec ma barre en bleu et celle du
+  binôme en rose (citron une fois l'objectif atteint), un contour coloré par avatar, une teinte par encouragement, et
+  « Rendez-vous et réglages » sur un lilas clair au lieu d'un encadré blanc.
+- **Binôme à proposer** : carte en dégradé rose → lilas, titre en rose foncé. Purement visuel.
