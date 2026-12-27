@@ -7,7 +7,7 @@ import { weightedAverage } from "../domain/weighted-average";
 import { MiniCurve } from "./mini-curve";
 import { subjectEmoji, tileHue } from "../domain/subject-look";
 
-function aimLabel(aim: Aim): string | null {
+export function aimLabel(aim: Aim): string | null {
   if (aim.kind === "reached") return "✓ atteint";
   if (aim.kind === "aim") return `vise ${formatAverage1(aim.value)}`;
   if (aim.kind === "far") return "objectif loin : en plusieurs notes";
