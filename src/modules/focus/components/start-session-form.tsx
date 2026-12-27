@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, Zap } from "lucide-react";
 import { WavyUnderline } from "@/components/revio/wavy-underline";
 import { cn } from "@/lib/utils";
+import { SIZE_NAMES } from "@/modules/forest/domain/forest";
+import { FIRST_TREE_MINUTES, treeForPlan } from "@/modules/forest/domain/garden";
+import { TreeArt } from "@/modules/forest/components/tree-art";
 import type { SubjectRef } from "../domain/session-row";
 import { startSession } from "../server/actions";
 
@@ -47,9 +50,19 @@ function DurationPill({
         onChange={onChange}
         className="sr-only"
       />
-      {d.label}
+      <span className="flex flex-col items-center gap-0.5 py-1.5">
+        {/* The tree a completed session grows (D-92): decorative, the name is written. */}
+        <TreeArt size={treeForPlan(d.value ? Number(d.value) : null) ?? "sprout"} className="h-8 w-auto" />
+        <span>{d.label}</span>
+        <span className="text-xs font-semibold opacity-90">{treeHint(d.value)}</span>
+      </span>
     </label>
   );
+}
+
+function treeHint(value: string): string {
+  const size = treeForPlan(value ? Number(value) : null);
+  return size ? SIZE_NAMES[size] : `Pousse dès ${FIRST_TREE_MINUTES} min`;
 }
 
 /**
@@ -60,16 +73,25 @@ function DurationPill({
 export function StartSessionForm({
   defaultShare = true,
   subject = null,
+  subjects = [],
+  suggestedId = null,
 }: {
   /** Whether the session is shared with friends: the user's setting « Partager mes séances par défaut ». */
   defaultShare?: boolean;
   /** The subject chosen before arriving here (a link from the home or from Notes). */
   subject?: SubjectRef | null;
+  /** The person's subjects, to pick one (optional, D-92). */
+  subjects?: readonly SubjectRef[];
+  /** The subject Revio suggests: the one furthest below its goal (Revio convention). */
+  suggestedId?: string | null;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [planned, setPlanned] = useState("45");
+  const [subjectId, setSubjectId] = useState<string>(subject?.id ?? suggestedId ?? "");
+  const chosen = subjects.find((s) => s.id === subjectId) ?? (subject?.id === subjectId ? subject : null);
+  const choices = subject && !subjects.some((s) => s.id === subject.id) ? [subject, ...subjects] : subjects;
   const label = planned
     ? `Lancer ${DURATIONS.find((d) => d.value === planned)?.label}`
     : "Lancer le chrono libre";
@@ -95,7 +117,7 @@ export function StartSessionForm({
               mode: planned ? "countdown" : "free",
               plannedMinutes: planned ? Number(planned) : undefined,
               visibility: defaultShare ? "friends" : "private",
-              subjectId: subject?.id,
+              subjectId: chosen?.id,
             });
             setError(res.ok ? null : res.error.message);
             // The server action does not revalidate the page: show the running session.
@@ -103,18 +125,48 @@ export function StartSessionForm({
           });
         }}
       >
-        {subject && (
-          <p className="flex flex-wrap items-center gap-x-3 text-base text-revio-text-readable">
-            <span>
-              Séance pour <strong className="font-heading text-foreground">{subject.name}</strong>
-            </span>
-            <Link
-              href="/focus"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text underline underline-offset-4"
-            >
-              Sans matière
-            </Link>
-          </p>
+        {choices.length > 0 && (
+          <fieldset>
+            <legend className="mb-2 font-heading text-base font-bold">Pour quelle matière ?</legend>
+            <div role="radiogroup" aria-label="Pour quelle matière ?" className="flex flex-wrap gap-2">
+              {[{ id: "", name: "Sans matière", color: null }, ...choices.slice(0, 8)].map((s) => (
+                <button
+                  key={s.id || "none"}
+                  type="button"
+                  role="radio"
+                  aria-checked={subjectId === s.id}
+                  onClick={() => setSubjectId(s.id)}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-2 border-[1.5px] px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    CHIP,
+                    subjectId === s.id
+                      ? "border-transparent bg-revio-deep text-white"
+                      : "border-revio-lilac-line bg-card",
+                  )}
+                >
+                  {s.color && (
+                    <span aria-hidden className="size-2.5 rounded-full" style={{ background: s.color }} />
+                  )}
+                  {s.name}
+                  {s.id !== "" && s.id === suggestedId && (
+                    <span className="rounded-full bg-revio-lime px-2 py-0.5 text-xs font-bold text-revio-midnight">
+                      suggérée
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-revio-text-readable" aria-live="polite">
+              {chosen ? (
+                <>
+                  Séance pour <strong className="font-heading text-foreground">{chosen.name}</strong>
+                  {chosen.id === suggestedId && " : la plus loin de ton objectif (convention Revio)."}
+                </>
+              ) : (
+                "Séance sans matière : elle compte quand même pour ta forêt."
+              )}
+            </p>
+          </fieldset>
         )}
 
         <fieldset>

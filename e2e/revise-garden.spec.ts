@@ -1,0 +1,76 @@
+import { expect, test, type Page } from "@playwright/test";
+import { chooseFreeTimer } from "./support/focus";
+import { newAccount } from "./support/new-account";
+import { addSubject, openSubject } from "./support/notes";
+
+// Variant B (D-92): Réviser suggests a subject and shows the tree each duration grows; the forest shows this week's
+// garden and the next rare tree. Connected scenario: see docs/E2E.md.
+test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
+
+const FAKE_URL = process.env.E2E_FAKE_SUPABASE_URL ?? "http://127.0.0.1:54399";
+
+async function grade(page: Page, subject: string, value: string) {
+  const card = await openSubject(page, subject);
+  await card.getByRole("button", { name: "Ajouter une note" }).click();
+  await card.getByLabel("Note", { exact: true }).fill(value);
+  await card.getByRole("button", { name: "Ajouter la note" }).click();
+  await expect(card.getByText(`${value}/20`)).toBeVisible();
+}
+
+test("Réviser suggests the subject furthest below its goal and shows the tree to win", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await newAccount(page, "revb");
+  await addSubject(page, "Maths", "4");
+  await addSubject(page, "Anglais", "2");
+  await grade(page, "Maths", "8");
+  await grade(page, "Anglais", "15");
+
+  await page.goto("/focus");
+  const subjects = page.getByRole("radiogroup", { name: "Pour quelle matière ?" });
+  const maths = subjects.getByRole("radio", { name: /Maths/ });
+  await expect(maths).toHaveAttribute("aria-checked", "true");
+  await expect(maths).toContainText("suggérée");
+  await expect(page.locator("#nouvelle-seance")).toContainText("Séance pour Maths");
+
+  const durations = page.getByRole("group", { name: "Combien de temps ?" });
+  await expect(durations.locator("label").filter({ hasText: "25 min" })).toContainText("Arbuste");
+  await expect(durations.locator("label").filter({ hasText: "45 min" })).toContainText("Arbre");
+  await expect(durations.locator("label").filter({ hasText: "Chrono libre" })).toContainText(
+    "Pousse dès 10 min",
+  );
+
+  await subjects.getByRole("radio", { name: "Sans matière" }).click();
+  await expect(page.locator("#nouvelle-seance")).toContainText("Séance sans matière");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBe(0);
+});
+
+test("a finished session plants a tree in this week's garden, with the next rare tree", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await newAccount(page, "garden");
+  await page.goto("/focus");
+  await chooseFreeTimer(page);
+  await page.getByRole("button", { name: /^Lancer/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
+  await expect(dialog).toBeVisible();
+  const advanced = await fetch(`${FAKE_URL}/__test/advance-clock`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ minutes: 30 }),
+  });
+  expect(advanced.ok).toBe(true);
+  await dialog.getByRole("button", { name: "Terminer" }).click();
+  await expect(page).toHaveURL(/\/focus\/seance\//);
+  await page.getByRole("link", { name: "Voir ma forêt" }).click();
+
+  const garden = page.getByRole("region", { name: "Mon jardin cette semaine" });
+  await expect(garden).toContainText("1 arbre");
+  await expect(
+    garden.getByRole("list", { name: "Les jours de la semaine" }).getByRole("listitem"),
+  ).toHaveCount(7);
+  await expect(garden.locator('[aria-current="date"]')).toHaveCount(1);
+  await expect(garden).toContainText("Prochain arbre rare");
+  await expect(garden.getByRole("link", { name: "Planter un arbre" })).toHaveAttribute("href", "/focus");
+  await expect(page.getByRole("link", { name: "Retour au profil" })).toHaveCount(0);
+});

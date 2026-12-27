@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Sprout } from "lucide-react";
+import { Sprout } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
+import { todayIso } from "@/modules/academic/domain/dates";
+import { getMyGamification } from "@/modules/gamification/server/queries";
+import { loadSettings } from "@/modules/profile/server/queries";
+import { GardenWeek } from "@/modules/forest/components/garden-week";
 import { ForestScene } from "@/modules/forest/components/forest-scene";
 import { ForestView } from "@/modules/forest/components/forest-view";
 import { RareCollection } from "@/modules/forest/components/rare-collection";
@@ -13,16 +17,19 @@ import { getMyForest } from "@/modules/forest/server/queries";
 export const metadata: Metadata = { title: "Ma forêt" };
 
 export default async function ForestPage() {
-  await requireUser();
-  const trees = await getMyForest();
+  const { supabase, user } = await requireUser();
+  const [trees, settings, streakDays] = await Promise.all([
+    getMyForest(),
+    loadSettings(supabase, user.id),
+    // The next rare tree is a help: without the streak, the garden counts from 0.
+    getMyGamification()
+      .then((g) => g.streak.currentDays)
+      .catch(() => 0),
+  ]);
+  const today = todayIso(settings.timezone);
+  // A tab of its own (D-73, D-90): no « back » link.
   return (
     <>
-      <Link
-        href="/profil"
-        className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> Retour au profil
-      </Link>
       <PageHeader
         title="Ma forêt"
         description={
@@ -33,6 +40,7 @@ export default async function ForestPage() {
       />
       {trees.length > 0 ? (
         <div className="space-y-6">
+          <GardenWeek trees={trees} today={today} streakDays={streakDays} />
           <ForestScene trees={trees} />
           <RareCollection trees={trees} />
           <details className="[border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">

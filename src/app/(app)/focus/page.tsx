@@ -15,6 +15,8 @@ import { getMyForest } from "@/modules/forest/server/queries";
 import { AdviceCard } from "@/modules/planning/components/advice-card";
 import { getMyAdvice } from "@/modules/planning/server/queries";
 import { getMyGamification } from "@/modules/gamification/server/queries";
+import { subjectToWork } from "@/modules/academic/domain/focus-subject";
+import { getAcademicSnapshot } from "@/modules/academic/server/queries";
 
 export const metadata: Metadata = { title: "Réviser" };
 
@@ -25,7 +27,7 @@ export default async function FocusPage({
 }) {
   const raw = await searchParams;
   const wanted = Array.isArray(raw.matiere) ? raw.matiere[0] : raw.matiere;
-  const [active, recent, subjects, settings, trees, progress, advice] = await Promise.all([
+  const [active, recent, subjects, settings, trees, progress, advice, snapshot] = await Promise.all([
     getActiveSession(),
     getRecentSessions(),
     listMySubjects(),
@@ -42,7 +44,15 @@ export default async function FocusPage({
       .catch(() => null),
     // The advice is a help: if it cannot be computed, a session can still be started.
     getMyAdvice().catch(() => null),
+    // The suggested subject is a help too (D-92).
+    getAcademicSnapshot().catch(() => null),
   ]);
+  const suggestedId = snapshot
+    ? subjectToWork(
+        snapshot.subjects.filter((s) => !s.archived),
+        snapshot.targetAverage,
+      )
+    : null;
   return (
     <>
       <PageHeader
@@ -56,6 +66,8 @@ export default async function FocusPage({
           <StartSessionForm
             defaultShare={settings.shareSessionsByDefault}
             subject={subjects.find((x) => x.id === wanted) ?? null}
+            subjects={subjects}
+            suggestedId={suggestedId}
           />
         )}
         {advice && <AdviceCard days={advice.days} hasSubjects={advice.hasSubjects} />}

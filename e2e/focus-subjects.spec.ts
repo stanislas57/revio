@@ -3,16 +3,18 @@ import { newAccount } from "./support/new-account";
 import { addSubject, openSubject } from "./support/notes";
 import { chooseFreeTimer } from "./support/focus";
 
-// « Réviser » (D-71): durations, the principle of the forest, then « Ma forêt ». Connected scenario: see docs/E2E.md.
+// « Réviser » (D-71, D-92): durations, the principle of the forest, then « Ma forêt ». Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
-test("no subject is asked for: preset durations, the forest explained, then my forest", async ({ page }) => {
+test("the subject is optional: preset durations, the forest explained, then my forest", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await newAccount(page, "fsq");
   await addSubject(page, "Maths", "4");
   await page.goto("/focus");
 
-  await expect(page.getByRole("group", { name: "Matière" })).toHaveCount(0);
+  // The subject can be picked (D-92), « Sans matière » by default when Revio has nothing to suggest.
+  const subjects = page.getByRole("radiogroup", { name: "Pour quelle matière ?" });
+  await expect(subjects.getByRole("radio", { name: "Sans matière" })).toHaveAttribute("aria-checked", "true");
   const durations = page.getByRole("group", { name: "Combien de temps ?" });
   await expect(durations.getByRole("radio")).toHaveCount(5);
   await expect(durations.getByRole("radio", { name: "45 min" })).toBeChecked();
