@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { NativeSelectOption } from "@/components/ui/native-select";
+import { ThemedSelect } from "@/components/revio/themed-select";
 import { formatAverage1, formatDelta1 } from "../domain/format";
 import { whatIf } from "../domain/notes-play";
 import type { Subject } from "../domain/types";
@@ -41,7 +42,7 @@ export function WhatIfCard({
         <label htmlFor={`${sliderId}-subject`} className="text-sm font-semibold">
           Matière
         </label>
-        <NativeSelect
+        <ThemedSelect
           id={`${sliderId}-subject`}
           value={subject.id}
           onChange={(e) => setSubjectId(e.target.value)}
@@ -51,7 +52,7 @@ export function WhatIfCard({
               {s.name}
             </NativeSelectOption>
           ))}
-        </NativeSelect>
+        </ThemedSelect>
       </div>
       <div className="space-y-2">
         <label htmlFor={sliderId} className="flex items-baseline justify-between gap-2 text-sm font-semibold">

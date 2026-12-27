@@ -1,25 +1,16 @@
 import Link from "next/link";
-import { BookOpen, ListChecks } from "lucide-react";
+import { ListChecks } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NotesOverview } from "../server/overview";
 
 type Tile = { href: string; Icon: LucideIcon; title: string; hint: string; tone: string; radius: string };
 
-/** « Mes notes »: two tiles, the subjects and the tests, on every screen (D-74). */
+/** « Mes notes »: the tests tile (D-74). The subjects are on the page itself (D-96). */
 export function NotesHub({ data }: { data: NotesOverview }) {
   const { dashboard } = data;
-  const subjects = dashboard.activeSubjects.length;
   const next = dashboard.upcomingExams[0];
   const tiles: Tile[] = [
-    {
-      href: "/notes/matieres",
-      Icon: BookOpen,
-      title: "Matières et notes",
-      hint: `${subjects} matière${subjects > 1 ? "s" : ""}`,
-      tone: "bg-revio-lilac text-foreground",
-      radius: "[border-radius:24px_18px_22px_20px/20px_24px_18px_22px]",
-    },
     {
       href: "/notes/examens",
       Icon: ListChecks,
@@ -36,7 +27,7 @@ export function NotesHub({ data }: { data: NotesOverview }) {
     },
   ];
   return (
-    <ul aria-label="Mes notes" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+    <ul aria-label="Mes notes" className="grid grid-cols-1 gap-3">
       {tiles.map(({ href, Icon, title, hint, tone, radius }) => (
         <li key={href}>
           <Link

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Play } from "lucide-react";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { NativeSelectOption } from "@/components/ui/native-select";
+import { ThemedSelect } from "@/components/revio/themed-select";
+import { subjectEmoji } from "@/modules/academic/domain/subject-look";
 import { SIZE_NAMES } from "@/modules/forest/domain/forest";
 import { FIRST_TREE_MINUTES, treeForPlan } from "@/modules/forest/domain/garden";
 import { TreeArt } from "@/modules/forest/components/tree-art";
@@ -120,29 +122,38 @@ export function StartSessionForm({
         }}
       >
         {choices.length > 0 && (
-          <div className="space-y-2 rounded-3xl bg-white p-3 text-revio-midnight">
-            <label htmlFor="start-subject" className="block px-1 text-xs font-semibold text-[#574e6b]">
-              Quelle matière ?
-            </label>
+          // In the colours of the card (D-96): translucent, white text, the chosen subject in a lime badge.
+          <div className="space-y-2.5 rounded-3xl bg-white/12 p-3.5 ring-1 ring-white/25">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <label htmlFor="start-subject" className="font-heading text-sm font-bold">
+                Quelle matière ?
+              </label>
+              <span
+                aria-hidden
+                className="inline-flex items-center gap-1 rounded-full bg-revio-lime px-2.5 py-0.5 text-xs font-black text-revio-midnight"
+              >
+                {chosen ? `${subjectEmoji(chosen.name)} ${chosen.name}` : "🌱 Libre"}
+              </span>
+            </div>
             {/* A list that grows with the subjects: a dropdown (D-94). */}
-            <NativeSelect
+            <ThemedSelect
+              tone="violet"
               id="start-subject"
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value)}
-              className="border-[#dde6f6] bg-white font-semibold text-revio-midnight dark:bg-white dark:hover:bg-white"
             >
               <NativeSelectOption value="">Sans matière</NativeSelectOption>
               {choices.map((s) => (
                 <NativeSelectOption key={s.id} value={s.id}>
-                  {s.name}
+                  {subjectEmoji(s.name)} {s.name}
                   {s.id === suggestedId ? " · suggérée" : ""}
                 </NativeSelectOption>
               ))}
-            </NativeSelect>
-            <p className="px-1 text-sm text-[#574e6b]" aria-live="polite">
+            </ThemedSelect>
+            <p className="px-1 text-sm text-[#e6e0ff]" aria-live="polite">
               {chosen ? (
                 <>
-                  Séance pour <strong className="font-heading text-revio-midnight">{chosen.name}</strong>
+                  Séance pour <strong className="font-heading text-white">{chosen.name}</strong>
                   {chosen.id === suggestedId && " : la plus loin de ton objectif (convention Revio)."}
                 </>
               ) : (
