@@ -14,6 +14,7 @@ import {
   targetSchema,
 } from "../schemas";
 import type { ExamInput, GradeFormInput, SubjectInput } from "../schemas";
+import { pruneScenarios } from "./imports";
 import { validate } from "./validate";
 
 type Done = ActionResult<{ id: string }>;
@@ -101,14 +102,19 @@ export async function setSubjectArchived(id: string, archived: boolean): Promise
   return done(String(data.id));
 }
 
-/** Deletes the subject and (cascade) its grades. Irreversible: the UI asks for confirmation. */
+/**
+ * Deletes the subject, (cascade) its grades and its hypotheses in the scenarios (D-91). The UI confirms and leaves 6 s
+ * to undo before calling this. No refresh: the subject's own page would turn into « not found » under the person;
+ * the caller navigates or refreshes.
+ */
 export async function deleteSubject(id: string): Promise<Done> {
   const idCheck = validate(idSchema, id);
   if (!idCheck.ok) return idCheck.result;
   const { supabase } = await requireUser();
   const { error } = await supabase.from("subjects").delete().eq("id", id);
   if (error) return fail(toActionError(error));
-  return done(id);
+  await pruneScenarios(supabase, [id]);
+  return succeed({ id });
 }
 
 function gradeColumns(d: ReturnType<typeof gradeSchema.parse>) {
