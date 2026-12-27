@@ -8,6 +8,7 @@ import { getMyProfile } from "@/modules/profile/server/queries";
 import { BlockedList } from "@/modules/social/components/blocked-list";
 import { AutoRefresh } from "@/modules/social/components/auto-refresh";
 import { FeedCard } from "@/modules/social/components/feed-card";
+import { FeedStories } from "@/modules/social/components/feed-stories";
 import { FriendList } from "@/modules/social/components/friend-list";
 import { FriendRequests } from "@/modules/social/components/friend-requests";
 import { FriendSearch } from "@/modules/social/components/friend-search";
@@ -166,8 +167,14 @@ export default async function SocialPage({
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
             <div className="min-w-0 space-y-8">
               <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="sky" n={0}>
+                {friends.length > 0 && (
+                  <FeedStories
+                    friends={friends.map((f) => f.user)}
+                    liveIds={new Set(live.map((f) => f.user.id))}
+                  />
+                )}
                 {feed.posts.length > 0 ? (
-                  <div className="space-y-4">
+                  <div className="mx-auto max-w-xl space-y-4">
                     {feed.posts.slice(0, FEED_VISIBLE).map((post) => (
                       <FeedCard key={post.id} post={post} />
                     ))}

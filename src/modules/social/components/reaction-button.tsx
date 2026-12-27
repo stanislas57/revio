@@ -32,6 +32,7 @@ export function ReactionButton({
       variant="ghost"
       size="sm"
       aria-pressed={state.reacted}
+      data-bravo
       disabled={pending}
       className={cn(
         "min-h-11 rounded-pill px-4",

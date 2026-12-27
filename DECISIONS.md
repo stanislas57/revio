@@ -1025,3 +1025,20 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Calcul de la note à viser :** résultat en carte bleu → violet.
 - **Rien ne boucle dans l'application :** les animations jouent une fois (au changement, au survol) et suivent les animations réduites.
 - **Calculs, textes et mentions inchangés :** convention Revio, une seule évaluation à la fois.
+
+### D-108 — Le fil d'activité en publications (Charles, avec l'accord des deux fondateurs, 28/12/2026)
+
+- **Le choix :** après plusieurs séries de maquettes (`/design-system/fil`, non fusionnées), Charles a retenu le format « publications », avec les codes d'un réseau social et l'habillage Revio.
+- **Rangée de stories en haut du fil :**
+  - « ＋ Ta séance » mène à Réviser ;
+  - puis les amis, d'abord ceux qui révisent en ce moment, avec l'anneau dégradé et « en séance » ;
+  - uniquement des données que Social montre déjà.
+- **Chaque séance devient une publication :**
+  - l'auteur, « Séance Focus » et quand ;
+  - une image en dégradé Revio, choisie de façon stable à partir de l'identifiant, avec l'emoji de la matière (si elle est partagée), la durée et l'XP ;
+  - un palier de série montre la flamme.
+- **Réactions :**
+  - Bravo, éclair, cœur et commentaires restent les mêmes boutons, branchés sur la base ;
+  - un double-tap sur l'image envoie le bravo, en appuyant sur le vrai bouton, qui reste le chemin accessible. Il ne le retire jamais.
+- **Inchangé :** jamais de note. Les fiches partagées gardent leur carte.
+- **Suite :** la photo de fin de séance (D-109), dans une PR séparée.
