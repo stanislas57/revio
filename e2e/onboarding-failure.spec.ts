@@ -49,10 +49,7 @@ test("saving the answers fails: a clear message, then « Continuer sans enregist
 
   // Answer the study level and the gender, so the save carries the columns that "do not exist".
   await page.getByRole("button", { name: "Continuer" }).click();
-  await page
-    .getByRole("radiogroup", { name: "En quelle année es-tu ?" })
-    .getByRole("radio", { name: /Terminale/ })
-    .click();
+  await page.getByRole("combobox", { name: "En quelle année es-tu ?" }).selectOption("terminale");
   await page.getByRole("button", { name: "Continuer" }).click();
   await page
     .getByRole("radiogroup", { name: "Tu es…" })

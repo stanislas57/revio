@@ -5,6 +5,8 @@ import { Award, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { formatAverage1, formatCoefficient } from "../domain/format";
 import { nextMention } from "../domain/overview";
 import { projectAverage } from "../domain/simulator";
@@ -76,40 +78,28 @@ export function Simulator({
         </div>
       </div>
 
-      <fieldset className="min-w-0">
-        <legend className="mb-2 text-sm font-semibold">Matière du prochain contrôle</legend>
-        {/* A tidy grid of equal tiles (name, average), the same on every screen, instead of chips that wrap raggedly. */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {subjects.map((s, i) => {
+      {/* A dropdown (D-94): the list of subjects can be long. Each option says its average and coefficient. */}
+      <div className="space-y-1.5">
+        <Label htmlFor="sim-subject" className="text-sm font-semibold">
+          Matière du prochain contrôle
+        </Label>
+        <NativeSelect
+          id="sim-subject"
+          value={subjectId}
+          onChange={(e) => setSubjectId(e.target.value)}
+          className="h-12 w-full text-base font-semibold"
+        >
+          {subjects.map((s) => {
             const avg = weightedAverage(s.grades);
-            const tint = subjectTint(s, i);
             return (
-              <label key={s.id} className="relative block cursor-pointer">
-                <input
-                  type="radio"
-                  name="sim-subject"
-                  value={s.id}
-                  checked={s.id === subjectId}
-                  onChange={() => setSubjectId(s.id)}
-                  className="peer sr-only"
-                />
-                <span className="flex min-h-14 flex-col justify-center gap-0.5 rounded-2xl border-[1.5px] border-revio-lilac-line bg-card px-3 py-2 text-left transition-[background-color,border-color,translate] duration-200 peer-checked:-translate-y-0.5 peer-checked:border-transparent peer-checked:bg-revio-deep peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:peer-checked:translate-y-0">
-                  <span
-                    aria-hidden
-                    className="mb-0.5 h-1.5 w-8 rounded-full"
-                    style={{ backgroundColor: tint }}
-                  />
-                  <span className="line-clamp-2 font-heading text-sm leading-tight font-bold">{s.name}</span>
-                  <span className="text-xs tabular-nums opacity-80">
-                    {avg === null ? "pas de note" : `moy. ${formatAverage1(avg)}`} · coef.{" "}
-                    {formatCoefficient(s.coefficient)}
-                  </span>
-                </span>
-              </label>
+              <NativeSelectOption key={s.id} value={s.id}>
+                {s.name} · {avg === null ? "pas de note" : `moy. ${formatAverage1(avg)}`} · coef.{" "}
+                {formatCoefficient(s.coefficient)}
+              </NativeSelectOption>
             );
           })}
-        </div>
-      </fieldset>
+        </NativeSelect>
+      </div>
 
       <div className="grid items-center gap-5 sm:grid-cols-[auto_1fr]">
         <div

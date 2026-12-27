@@ -20,7 +20,10 @@ test("a shared sheet appears in the feed; reviewing it earns XP, once and not to
 
   await a.goto("/social/fiches");
   await a.getByLabel("Titre").fill("Les fonctions dérivées");
-  await a.getByLabel(/^Matière/).fill("Maths");
+  await a.getByLabel(/^Matière/).selectOption("Maths");
+  // « Autre » opens a field to type a subject that is not in the list (D-94).
+  await a.getByLabel(/^Matière/).selectOption({ label: "Autre (à écrire)" });
+  await a.getByLabel("Nom de la matière").fill("Maths");
   for (let i = 1; i <= 5; i++) {
     if (i > 1) await a.getByRole("button", { name: "Ajouter une carte" }).click();
     await a.getByLabel(`Question de la carte ${i}`).fill(`Question ${i}`);

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addSubject } from "./support/notes";
+import { addSubject, pickExamChoice } from "./support/notes";
 import { newAccount } from "./support/new-account";
 import { parisDatePlus, parisToday } from "./support/dates";
 
@@ -20,9 +20,9 @@ test("exams: pick a kind, a subject and a day on the calendar, nothing is typed"
     page.locator("#exam-form").locator("textarea, input[type=text], input[type=date]"),
   ).toHaveCount(0);
 
-  await page.getByText("Oral", { exact: true }).click();
+  await pickExamChoice(page.locator("#exam-form"), "Type d'examen", "Oral");
   await expect(add).toBeDisabled(); // a day is still missing
-  await page.getByText("Anglais", { exact: true }).click();
+  await pickExamChoice(page.locator("#exam-form"), "Matière de l'examen", "Anglais");
 
   // A past day cannot be picked (the calendar starts on the Monday of this week: on a Monday there is none to try).
   const long = (d: Date) =>
@@ -66,24 +66,23 @@ test("one question at a time: each appears after the previous one, and going bac
   const legend = form.locator("legend");
 
   await expect(legend).toHaveText(/Quel examen \?/);
-  await expect(form.getByText("Physique", { exact: true })).toHaveCount(0);
-  await form.getByText("Contrôle", { exact: true }).click();
+  await expect(form.getByLabel("Matière de l'examen")).toHaveCount(0);
+  // The kind and the subject are dropdowns (D-94); choosing without the mouse does not move on by itself.
+  await form.getByLabel("Type d'examen").selectOption("Contrôle");
+  await expect(legend).toHaveText(/Quel examen \?/);
+  await form.getByRole("button", { name: "Continuer" }).click();
   await expect(legend).toHaveText(/Quelle matière \?/);
   await expect(legend).toBeFocused();
-  await form.getByText("Physique", { exact: true }).click();
+  await pickExamChoice(form, "Matière de l'examen", "Physique");
   await expect(legend).toHaveText(/Quel jour \?/);
 
   // Back one step: the subject is still chosen; the answers above lead to any question.
   await form.getByRole("button", { name: "Retour" }).click();
   await expect(legend).toHaveText(/Quelle matière \?/);
-  await expect(form.getByRole("radio", { name: "Physique" })).toBeChecked();
+  await expect(form.getByLabel("Matière de l'examen").locator("option:checked")).toHaveText("Physique");
   await form.getByRole("button", { name: /^Quel examen \? Contrôle/ }).click();
   await expect(legend).toHaveText(/Quel examen \?/);
-
-  // With the keyboard, arrows only select; « Continuer » moves on.
-  await form.getByRole("radio", { name: "Contrôle" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(legend).toHaveText(/Quel examen \?/);
+  await expect(form.getByLabel("Type d'examen")).toHaveValue("Contrôle");
   await form.getByRole("button", { name: "Continuer" }).click();
   await expect(legend).toHaveText(/Quelle matière \?/);
   await form.getByRole("button", { name: "Continuer" }).click();

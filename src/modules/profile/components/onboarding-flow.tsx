@@ -5,17 +5,11 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, LogOut } from "lucide-react";
 import { ChoiceGrid } from "@/components/revio/choice-grid";
+import { StudyLevelSelect } from "./study-level-select";
 import { ChunkyButton } from "@/components/revio/chunky-button";
 import { RevioLogo } from "@/components/revio/logo";
 import { Button } from "@/components/ui/button";
-import {
-  GENDER_LABELS,
-  GENDERS,
-  STUDY_LEVEL_LABELS,
-  STUDY_LEVELS,
-  type Gender,
-  type StudyLevel,
-} from "../domain/education";
+import { GENDER_LABELS, GENDERS, type Gender, type StudyLevel } from "../domain/education";
 import { ONBOARDING_SAVE_ERROR } from "../domain/onboarding";
 import { saveOnboardingAnswers } from "../server/education-actions";
 import { continueWithoutSaving } from "../server/onboarding-bypass";
@@ -133,13 +127,12 @@ export function OnboardingFlow({ email, username }: { email: string; username: s
           </div>
         )}
         {step === 1 && (
-          <ChoiceGrid
+          <StudyLevelSelect
+            id="onboarding-level"
             label={QUESTIONS[1]}
             description="Pour te proposer des matières qui te correspondent."
-            columns={4}
             value={studyLevel}
             onChange={setStudyLevel}
-            choices={STUDY_LEVELS.map((v) => ({ value: v, ...STUDY_LEVEL_LABELS[v] }))}
           />
         )}
         {step === 2 && (

@@ -5,6 +5,7 @@ import { PartyPopper, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Label } from "@/components/ui/label";
 import { blobRadius, cardRadius } from "@/components/revio/organic-radius";
 import { cn } from "@/lib/utils";
@@ -30,10 +31,14 @@ const SUBJECT_IDEAS = [
   "SES",
 ] as const;
 
+const OTHER = "__other__";
+
 /** The author types the sheet: nothing is imported from their private subjects. */
 export function SheetForm() {
   const [title, setTitle] = useState("");
   const [subjectLabel, setSubjectLabel] = useState("");
+  const [typing, setTyping] = useState(false);
+  const isIdea = (SUBJECT_IDEAS as readonly string[]).includes(subjectLabel);
   const [cards, setCards] = useState<Card[]>([{ key: 1, front: "", back: "" }]);
   const [nextKey, setNextKey] = useState(2);
   const [pending, startTransition] = useTransition();
@@ -102,28 +107,39 @@ export function SheetForm() {
           className="min-h-11"
         />
       </div>
+      {/* A dropdown of usual subjects (D-94), or « Autre » to type one: never read from the person's own subjects. */}
       <div className="space-y-1">
-        <Label htmlFor="sheet-subject">Matière (facultatif, visible par tes amis)</Label>
-        <Input
-          id="sheet-subject"
-          value={subjectLabel}
-          maxLength={40}
-          onChange={(e) => setSubjectLabel(e.target.value)}
-          className="min-h-11"
-        />
-        <div role="group" aria-label="Idées de matières" className="flex flex-wrap gap-2 pt-1">
+        <Label htmlFor="sheet-subject-pick">Matière (facultatif, visible par tes amis)</Label>
+        <NativeSelect
+          id="sheet-subject-pick"
+          value={isIdea ? subjectLabel : subjectLabel === "" && !typing ? "" : OTHER}
+          onChange={(e) => {
+            const v = e.target.value;
+            setTyping(v === OTHER);
+            setSubjectLabel(v === OTHER ? "" : v);
+          }}
+          className="h-11 w-full"
+        >
+          <NativeSelectOption value="">Aucune</NativeSelectOption>
           {SUBJECT_IDEAS.map((label) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={subjectLabel === label}
-              onClick={() => setSubjectLabel(subjectLabel === label ? "" : label)}
-              className="leaf-chip min-h-11 px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
+            <NativeSelectOption key={label} value={label}>
               {label}
-            </button>
+            </NativeSelectOption>
           ))}
-        </div>
+          <NativeSelectOption value={OTHER}>Autre (à écrire)</NativeSelectOption>
+        </NativeSelect>
+        {(typing || (!isIdea && subjectLabel !== "")) && (
+          <div className="space-y-1 pt-1">
+            <Label htmlFor="sheet-subject">Nom de la matière</Label>
+            <Input
+              id="sheet-subject"
+              value={subjectLabel}
+              maxLength={40}
+              onChange={(e) => setSubjectLabel(e.target.value)}
+              className="min-h-11"
+            />
+          </div>
+        )}
       </div>
       <ol className="space-y-3">
         {cards.map((card, i) => (

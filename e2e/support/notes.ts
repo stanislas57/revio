@@ -29,3 +29,13 @@ export async function openSubject(page: Page, name: string): Promise<Locator> {
   await expect(page).toHaveURL(/\/notes\/matieres\/[0-9a-f-]{36}$/);
   return page.locator("[data-slot=card]").filter({ hasText: name }).first();
 }
+
+/** The exam form's dropdowns (D-94): pick an option, then « Continuer » (a pick with the mouse moves on by itself). */
+export async function pickExamChoice(
+  form: Locator,
+  label: "Type d'examen" | "Matière de l'examen",
+  option: string,
+): Promise<void> {
+  await form.getByLabel(label).selectOption({ label: option });
+  await form.getByRole("button", { name: "Continuer" }).click();
+}
