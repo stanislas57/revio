@@ -918,3 +918,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Relevé importé supprimé en un clic** : plus de fenêtre de confirmation pour un relevé. La ligne dit déjà ce qui part
   et ce qui reste, et « Annuler » reste proposé 6 s (D-91). Les relevés qui ont touché la matière sont aussi listés sur
   sa page, supprimables de la même façon. Les suppressions d'une note ou d'une matière gardent leur confirmation.
+
+### D-100 — « Lancer » d'un conseil démarre la séance tout de suite (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Sur « Conseils Revio pour 3 jours », le bouton du jour devient « Lancer N min » : un appui démarre **immédiatement**
+  une séance minutée de la durée conseillée, sur la matière conseillée, sans repasser par le formulaire. Le partage suit
+  le réglage « Partager mes séances par défaut », comme le formulaire. L'écran de séance s'ouvre aussitôt.
+- Pendant une séance en cours, le bouton n'est pas proposé (une séance à la fois). Les durées conseillées restent une
+  convention Revio (D-84).
