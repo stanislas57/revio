@@ -6,6 +6,6 @@ import { expect, type Page } from "@playwright/test";
  * a planned session finished early earns nothing and the clock of the fake server does not move the screen.
  */
 export async function chooseFreeTimer(page: Page): Promise<void> {
-  await page.getByText("Chrono libre", { exact: true }).click();
+  await page.getByRole("group", { name: "Combien de temps ?" }).getByText("Libre", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Lancer le chrono libre" })).toBeVisible();
 }

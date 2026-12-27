@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Zap } from "lucide-react";
-import { WavyUnderline } from "@/components/revio/wavy-underline";
-import { cn } from "@/lib/utils";
+import { ChevronDown, Play } from "lucide-react";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { SIZE_NAMES } from "@/modules/forest/domain/forest";
 import { FIRST_TREE_MINUTES, treeForPlan } from "@/modules/forest/domain/garden";
 import { TreeArt } from "@/modules/forest/components/tree-art";
@@ -18,57 +17,47 @@ const DURATIONS = [
   { value: "45", label: "45 min" },
   { value: "60", label: "1 h" },
   { value: "90", label: "1 h 30" },
-  { value: "", label: "Chrono libre" },
+  { value: "", label: "Libre" },
 ];
 
-const CHIP = "[border-radius:22px_16px_20px_18px/18px_22px_16px_20px]";
-
-function DurationPill({
+function DurationTile({
   d,
   checked,
   onChange,
-  className,
 }: {
   d: { value: string; label: string };
   checked: boolean;
   onChange: () => void;
-  className?: string;
 }) {
   return (
-    <label
-      className={cn(
-        "flex min-h-14 cursor-pointer items-center justify-center border-[1.5px] border-revio-lilac-line bg-card px-2 text-center font-heading text-base font-bold has-checked:border-transparent has-checked:bg-revio-deep has-checked:text-white has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
-        CHIP,
-        className,
-      )}
-    >
+    <label className="flex min-h-[4.5rem] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-white/15 bg-white/10 px-1 text-center font-heading text-sm font-bold text-white has-checked:border-revio-lime has-checked:bg-white/20 has-focus-visible:ring-4 has-focus-visible:ring-white/60">
       <input
         type="radio"
         name="plannedMinutes"
         value={d.value}
         checked={checked}
         onChange={onChange}
+        aria-label={d.value ? d.label : "Chrono libre"}
         className="sr-only"
       />
-      <span className="flex flex-col items-center gap-0.5 py-1.5">
-        {/* The tree a completed session grows (D-92): decorative, the name is written. */}
-        <TreeArt size={treeForPlan(d.value ? Number(d.value) : null) ?? "sprout"} className="h-8 w-auto" />
-        <span>{d.label}</span>
-        <span className="text-xs font-semibold opacity-90">{treeHint(d.value)}</span>
-      </span>
+      {/* The tree a completed session grows (D-92): decorative, the sentence under the tiles names it. */}
+      <TreeArt size={treeForPlan(d.value ? Number(d.value) : null) ?? "sprout"} className="h-7 w-auto" />
+      <span aria-hidden>{d.label}</span>
     </label>
   );
 }
 
-function treeHint(value: string): string {
+function harvestSentence(value: string): string {
   const size = treeForPlan(value ? Number(value) : null);
-  return size ? SIZE_NAMES[size] : `Pousse dès ${FIRST_TREE_MINUTES} min`;
+  return size
+    ? `À la fin : ${SIZE_NAMES[size].toLowerCase()} dans ta forêt.`
+    : `Tu t'arrêtes quand tu veux : pousse dès ${FIRST_TREE_MINUTES} min, l'arbre dépend du temps révisé.`;
 }
 
 /**
- * The start of a Focus session (D-71): pick one of the preset durations and press « Lancer ». No subject is asked for; a
- * session opened from a subject (« Lancer un focus ») keeps it, and says so. « Options », closed, keeps only « Avec un
- * ami » (not built yet, with its preview); sharing follows the user's setting, said there with a link to change it.
+ * The start of a Focus session, as the « Réviser » card of the phone mockup (D-71, D-92, D-94): on the violet card,
+ * the subject in a dropdown (optional, the suggested one preselected), the five durations with the tree each grows,
+ * and the lime « Lancer » button. « Options », closed, says how sharing is set, with a link to change it.
  */
 export function StartSessionForm({
   defaultShare = true,
@@ -92,24 +81,29 @@ export function StartSessionForm({
   const [subjectId, setSubjectId] = useState<string>(subject?.id ?? suggestedId ?? "");
   const chosen = subjects.find((s) => s.id === subjectId) ?? (subject?.id === subjectId ? subject : null);
   const choices = subject && !subjects.some((s) => s.id === subject.id) ? [subject, ...subjects] : subjects;
-  const label = planned
-    ? `Lancer ${DURATIONS.find((d) => d.value === planned)?.label}`
-    : "Lancer le chrono libre";
+  const duration = DURATIONS.find((d) => d.value === planned);
+  const label = planned ? `Lancer ${duration?.label}` : "Lancer le chrono libre";
+  const tree = treeForPlan(planned ? Number(planned) : null);
 
   return (
-    <section id="nouvelle-seance" aria-labelledby="start-title" className="scroll-mt-20 space-y-6">
-      <header className="space-y-3">
-        <h2
-          id="start-title"
-          className="font-heading text-3xl leading-tight font-extrabold tracking-[-0.03em] sm:text-4xl"
-        >
-          Prêt à réviser ?
-        </h2>
-        <WavyUnderline />
-      </header>
+    <section
+      id="nouvelle-seance"
+      aria-labelledby="start-title"
+      className="relative scroll-mt-20 overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#7b2ff7_0%,#5b1bc4_45%,#332a8f_100%)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(51,42,143,0.8)] sm:p-6"
+    >
+      <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-revio-lime/15" />
+      <div className="relative flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-[#e6e0ff]">Réviser</p>
+          <h2 id="start-title" className="font-heading text-2xl leading-tight font-black tracking-[-0.02em]">
+            Prêt à faire pousser un arbre&nbsp;?
+          </h2>
+        </div>
+        <TreeArt size={tree ?? "sprout"} className="h-16 w-auto shrink-0 drop-shadow-lg" />
+      </div>
 
       <form
-        className="space-y-6"
+        className="relative mt-4 space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           startTransition(async () => {
@@ -126,91 +120,82 @@ export function StartSessionForm({
         }}
       >
         {choices.length > 0 && (
-          <fieldset>
-            <legend className="mb-2 font-heading text-base font-bold">Pour quelle matière ?</legend>
-            <div role="radiogroup" aria-label="Pour quelle matière ?" className="flex flex-wrap gap-2">
-              {[{ id: "", name: "Sans matière", color: null }, ...choices.slice(0, 8)].map((s) => (
-                <button
-                  key={s.id || "none"}
-                  type="button"
-                  role="radio"
-                  aria-checked={subjectId === s.id}
-                  onClick={() => setSubjectId(s.id)}
-                  className={cn(
-                    "inline-flex min-h-11 items-center gap-2 border-[1.5px] px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                    CHIP,
-                    subjectId === s.id
-                      ? "border-transparent bg-revio-deep text-white"
-                      : "border-revio-lilac-line bg-card",
-                  )}
-                >
-                  {s.color && (
-                    <span aria-hidden className="size-2.5 rounded-full" style={{ background: s.color }} />
-                  )}
+          <div className="space-y-2 rounded-3xl bg-white p-3 text-revio-midnight">
+            <label htmlFor="start-subject" className="block px-1 text-xs font-semibold text-[#574e6b]">
+              Quelle matière ?
+            </label>
+            {/* A list that grows with the subjects: a dropdown (D-94). */}
+            <NativeSelect
+              id="start-subject"
+              value={subjectId}
+              onChange={(e) => setSubjectId(e.target.value)}
+              className="border-[#dde6f6] bg-white font-semibold text-revio-midnight dark:bg-white dark:hover:bg-white"
+            >
+              <NativeSelectOption value="">Sans matière</NativeSelectOption>
+              {choices.map((s) => (
+                <NativeSelectOption key={s.id} value={s.id}>
                   {s.name}
-                  {s.id !== "" && s.id === suggestedId && (
-                    <span className="rounded-full bg-revio-lime px-2 py-0.5 text-xs font-bold text-revio-midnight">
-                      suggérée
-                    </span>
-                  )}
-                </button>
+                  {s.id === suggestedId ? " · suggérée" : ""}
+                </NativeSelectOption>
               ))}
-            </div>
-            <p className="mt-2 text-sm text-revio-text-readable" aria-live="polite">
+            </NativeSelect>
+            <p className="px-1 text-sm text-[#574e6b]" aria-live="polite">
               {chosen ? (
                 <>
-                  Séance pour <strong className="font-heading text-foreground">{chosen.name}</strong>
+                  Séance pour <strong className="font-heading text-revio-midnight">{chosen.name}</strong>
                   {chosen.id === suggestedId && " : la plus loin de ton objectif (convention Revio)."}
                 </>
               ) : (
                 "Séance sans matière : elle compte quand même pour ta forêt."
               )}
             </p>
-          </fieldset>
+          </div>
         )}
 
         <fieldset>
-          <legend className="mb-2 font-heading text-base font-bold">Combien de temps ?</legend>
-          <div className="grid grid-cols-6 gap-2.5">
-            {DURATIONS.map((d, i) => (
-              <DurationPill
+          <legend className="mb-2 text-sm font-semibold text-[#e6e0ff]">Combien de temps ?</legend>
+          <div className="grid grid-cols-5 gap-2">
+            {DURATIONS.map((d) => (
+              <DurationTile
                 key={d.value || "free"}
                 d={d}
                 checked={planned === d.value}
                 onChange={() => setPlanned(d.value)}
-                // Three on the first row, two wider ones on the second.
-                className={i < 3 ? "col-span-2" : "col-span-3"}
               />
             ))}
           </div>
         </fieldset>
 
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="rounded-2xl bg-white px-3 py-2 text-sm font-semibold text-destructive">
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={pending}
-          className="flex min-h-16 w-full items-center justify-center gap-3 rounded-full bg-[image:var(--revio-cta-gradient)] px-6 font-heading text-lg font-bold text-white shadow-[0_12px_28px_rgba(123,47,247,0.3)] transition-transform outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:opacity-60 motion-safe:active:scale-[0.98]"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-revio-lime px-6 font-heading text-lg font-black text-revio-midnight shadow-[0_0_0_6px_rgba(198,244,50,0.18)] transition-transform outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60 motion-safe:active:scale-[0.98]"
         >
-          <Zap aria-hidden className="size-6" />
+          <Play aria-hidden className="size-5" />
           {pending ? "Démarrage…" : label}
         </button>
+        <p className="text-center text-sm text-[#e6e0ff]" aria-live="polite">
+          {harvestSentence(planned)}
+        </p>
+        <p className="text-xs text-[#e6e0ff]">
+          Si tu arrêtes une séance prévue avant la fin, seul l&apos;arbre en cours meurt : ta forêt reste.
+          Convention Revio.
+        </p>
 
-        <details className="group [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+        <details className="group rounded-3xl border border-white/20 bg-white/10">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-4 focus-visible:ring-white/60">
             Options
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
-          <div className="space-y-4 border-t border-revio-lilac-line p-4 text-sm text-revio-text-readable">
+          <div className="space-y-4 border-t border-white/20 p-4 text-sm">
             <p className="text-xs">
               Partage avec tes amis : {defaultShare ? "activé" : "désactivé"} dans{" "}
-              <Link
-                href="/profil#reglages"
-                className="font-semibold text-brand-text underline underline-offset-4"
-              >
+              <Link href="/profil#reglages" className="font-semibold underline underline-offset-4">
                 tes réglages
               </Link>
               .

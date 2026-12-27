@@ -13,8 +13,9 @@ test("the subject is optional: preset durations, the forest explained, then my f
   await page.goto("/focus");
 
   // The subject can be picked (D-92), « Sans matière » by default when Revio has nothing to suggest.
-  const subjects = page.getByRole("radiogroup", { name: "Pour quelle matière ?" });
-  await expect(subjects.getByRole("radio", { name: "Sans matière" })).toHaveAttribute("aria-checked", "true");
+  // A dropdown, since the list grows with the subjects (D-94).
+  const subject = page.getByLabel("Quelle matière ?");
+  await expect(subject.locator("option:checked")).toHaveText("Sans matière");
   const durations = page.getByRole("group", { name: "Combien de temps ?" });
   await expect(durations.getByRole("radio")).toHaveCount(5);
   await expect(durations.getByRole("radio", { name: "45 min" })).toBeChecked();
