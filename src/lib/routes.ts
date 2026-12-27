@@ -1,7 +1,8 @@
 export const LOGIN_PATH = "/connexion";
 /** Same page, opened on the sign-up form. */
 export const SIGNUP_PATH = `${LOGIN_PATH}?mode=inscription`;
-export const HOME_PATH = "/accueil";
+/** Where the app opens: Notes, the first use of Revio (D-90). `/accueil` only redirects here. */
+export const HOME_PATH = "/notes";
 
 /** Routes that require a signed-in user. Keep in sync with src/app/(app). */
 export const PROTECTED_PREFIXES = ["/accueil", "/focus", "/social", "/profil", "/notes", "/admin"] as const;

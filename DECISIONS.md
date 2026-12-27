@@ -821,6 +821,31 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Avec cette PR, plus aucun élément des groupes n'est marqué `<NotImplemented />` ; la photo de groupe n'est pas prévue
   (D-87).
 
+### D-90 — Variante B « Terrain de jeu » (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Choisie parmi les trois prototypes de `/design-system/refonte` (PR « Add redesign prototype page with three variants »,
+  compte rendu `docs/refonte/README.md`). Codée en plusieurs PR : coque (celle-ci), Notes, suppressions, Réviser et
+  forêt, Amis.
+- **Ordre des fonctions** qui fixe ce qui est mis en avant : 1. les notes (moyennes, « et si », note à viser) ; 2. leur
+  suivi dans le temps ; 3. réviser et faire pousser sa forêt ; 4. les amis (binôme, groupes) ; 5. le reste, en bonus,
+  jamais au premier plan.
+- **Navigation** : Notes · Réviser (bouton central) · Forêt · Amis. Plus d'onglet Accueil : l'app s'ouvre sur Notes
+  (`HOME_PATH = /notes`) et `/accueil` redirige vers Notes. « Plus » (profil, trophées, statistiques, réglages) reste
+  derrière l'avatar ; classement, duels et fiches sont des liens de « Amis » (`/social`).
+- **Fond** : la page dérive du blanc vers un bleu à peine perceptible (`#FFFFFF` → `#EEF5FF`), et en sombre de `#14141E`
+  vers `#101A30`. Cartes et couleurs de marque inchangées ; contrastes mesurés dans `page-background.test.ts`.
+
+### D-91 — Supprimer sans peur : confirmer, puis 6 secondes pour annuler (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Variante B (D-90). Supprimer une note, une matière ou un relevé importé ouvre une confirmation qui liste **ce qui sera
+  effacé** et **ce qui reste**. Après « Supprimer », l'élément disparaît et un message propose « Annuler » pendant
+  **6 secondes** : l'appel au serveur n'a lieu qu'à la fin de ce délai. Quitter ou masquer la page exécute ce qui attend.
+- **Relevé importé** : chaque import devient une ligne de `grade_imports` (migration `20261227100000_grade_imports.sql`,
+  propriétaire seulement). Le supprimer efface les matières qu'il a créées, avec toutes leurs notes, et les notes qu'il a
+  ajoutées à des matières existantes ; les matières d'avant restent. Les imports faits avant cette migration ne sont pas
+  rattachés et ne peuvent donc pas être supprimés d'un coup.
+- Supprimer une matière retire aussi ses notes hypothétiques des scénarios ; un scénario vide est supprimé.
+
 ### D-92 — Réviser suggère une matière, la forêt montre la semaine (Charles, avec l'accord des deux fondateurs, 27/12/2026)
 
 - Variante B (D-90). Remplace en partie D-71 (« aucune matière n'est demandée ») : la matière reste **facultative**, mais

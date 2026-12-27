@@ -68,7 +68,9 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
     .locator("form", { has: page.locator("#target") })
     .getByRole("button", { name: "Enregistrer" })
     .click();
-  await expect(page.getByText(/Objectif 14,0 : il manque 2,0 pt/)).toBeVisible();
+  const banner = page.getByRole("region", { name: "Ma moyenne générale" });
+  await expect(banner).toContainText("14,0");
+  await expect(banner).toContainText("Il te manque 2,0 pt");
 
   // Exam (on « Examens à venir »: Mes notes is the same short page on every screen, D-74).
   await page.goto("/notes/examens");
@@ -96,7 +98,10 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
   // Delete subject needs a confirmation.
   const again = await openSubject(page, "Maths");
   await again.getByRole("button", { name: "Supprimer", exact: true }).click();
-  await again.getByRole("button", { name: "Confirmer" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click();
+  // Deleted for real after the 6 s left to undo (D-91): then back to the list.
+  await expect(page).toHaveURL(/\/notes\/matieres$/, { timeout: 15_000 });
   await page.goto("/notes");
-  await expect(page.getByText("Aucune matière pour l'instant")).toBeVisible();
+  // Back to the first visit (D-90): no subject left.
+  await expect(page.getByRole("region", { name: "Quelle moyenne vises-tu ?" })).toBeVisible();
 });

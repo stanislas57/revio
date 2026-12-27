@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/revio/brand-mark";
+import { HOME_PATH } from "@/lib/routes";
 import { PageBlobs } from "@/components/revio/page-blobs";
 import { ShellDock, type ShellProfile } from "./main-nav";
 
@@ -26,7 +27,7 @@ export function ShellFrame({
       <div className="relative mx-auto flex min-h-dvh w-full max-w-6xl min-w-0 flex-col">
         <header className="flex h-16 items-center justify-between px-4 md:px-6">
           <Link
-            href="/accueil"
+            href={HOME_PATH}
             className="-mx-1 flex min-h-11 items-center rounded-2xl px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <BrandMark />

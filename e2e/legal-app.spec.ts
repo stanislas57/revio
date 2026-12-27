@@ -8,7 +8,7 @@ test("the app pages end with the legal links, above the bottom bar on a phone", 
   await page.setViewportSize({ width: 390, height: 844 });
   await newAccount(page, "legal");
 
-  for (const path of ["/accueil", "/focus", "/profil"]) {
+  for (const path of ["/notes", "/focus", "/profil"]) {
     await page.goto(path);
     await expect(page.locator("[data-app-shell]")).toBeVisible();
     const links = page.getByRole("navigation", { name: "Informations légales" });

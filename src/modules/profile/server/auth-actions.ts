@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { safeNextPath } from "@/lib/routes";
+import { HOME_PATH, safeNextPath } from "@/lib/routes";
 import { credentialsSchema, signUpSchema } from "../schemas";
 
 export type AuthFormState = { error?: string; info?: string } | undefined;
@@ -52,7 +52,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   }
 
   // Email confirmation disabled (local dev): the user is signed in directly.
-  if (data.session) redirect("/accueil");
+  if (data.session) redirect(HOME_PATH);
   return {
     info: "Compte créé. Ouvre le lien reçu par e-mail pour confirmer ton adresse, puis connecte-toi.",
   };

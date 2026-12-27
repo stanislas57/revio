@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 
-// One menu on every screen (D-73): the bottom bar, four tabs around the raised « Réviser » button, no sidebar and
-// no bar at the top. Connected scenario: `npm run test:e2e:connected`.
+// One menu on every screen (D-73): the bottom bar of variant B (D-90), Notes, the raised « Réviser » button, Forêt and
+// Amis; no sidebar and no bar at the top. Connected scenario: `npm run test:e2e:connected`.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
 const SIZES = [
@@ -14,7 +14,7 @@ const SIZES = [
 const dock = (page: Page) => page.getByRole("navigation", { name: "Navigation principale" });
 
 for (const size of SIZES) {
-  test(`${size.name}: the bottom bar is the only menu, centred, its five targets evenly spaced`, async ({
+  test(`${size.name}: the bottom bar is the only menu, centred, its four targets evenly spaced`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
@@ -23,8 +23,8 @@ for (const size of SIZES) {
     await expect(dock(page)).toHaveCount(1);
     await expect(page.getByRole("complementary")).toHaveCount(0);
     const nav = dock(page);
-    await expect(nav.getByRole("link")).toHaveText(["Accueil", "Notes", "Réviser", "Social", "Forêt"]);
-    await expect(nav.locator('a[aria-current="page"]')).toHaveText("Social");
+    await expect(nav.getByRole("link")).toHaveText(["Notes", "Réviser", "Forêt", "Amis"]);
+    await expect(nav.locator('a[aria-current="page"]')).toHaveText("Amis");
 
     const box = (await nav.boundingBox())!;
     // At the bottom, floating, centred, never wider than 560 px.
@@ -32,7 +32,7 @@ for (const size of SIZES) {
     expect(box.y + box.height).toBeGreaterThan(size.height - 120);
     expect(box.width).toBeLessThanOrEqual(560);
     expect(Math.abs(box.x + box.width / 2 - size.width / 2)).toBeLessThanOrEqual(2);
-    // The five targets are spread evenly: the gaps between their centres differ by 2 px at most.
+    // The four targets are spread evenly: the gaps between their centres differ by 2 px at most.
     const centres = await nav
       .locator(":scope > ul > li")
       .evaluateAll((els) =>
@@ -62,7 +62,7 @@ for (const size of SIZES) {
 test("a tab navigates, Réviser opens Focus and the forest has its own tab", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await newAccount(page, "dock");
-  await page.goto("/accueil");
+  await page.goto("/notes");
   await dock(page).getByRole("link", { name: "Notes" }).click();
   await expect(page).toHaveURL(/\/notes$/);
   // A sub-page belongs to its tab.
@@ -79,7 +79,7 @@ test("a tab navigates, Réviser opens Focus and the forest has its own tab", asy
 test("the header holds the avatar (profile), the theme and sign out", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await newAccount(page, "dock");
-  await page.goto("/accueil");
+  await page.goto("/notes");
   const header = page.getByRole("banner");
   await header.getByRole("link", { name: /Mon profil/ }).click();
   await expect(page).toHaveURL(/\/profil$/);
@@ -96,7 +96,7 @@ test("the header holds the avatar (profile), the theme and sign out", async ({ p
 test("the bar can be used with the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await newAccount(page, "dock");
-  await page.goto("/accueil");
+  await page.goto("/notes");
   const link = dock(page).getByRole("link", { name: "Notes", exact: true });
   await link.focus();
   await expect(link).toBeFocused();
@@ -119,7 +119,7 @@ for (const size of [SIZES[0]!, SIZES[2]!]) {
   });
 }
 
-test("a friend request shows on the Social tab as a badge", async ({ browser }) => {
+test("a friend request shows on the Amis tab as a badge", async ({ browser }) => {
   const a = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   const b = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await newAccount(a, "bga");
@@ -131,8 +131,8 @@ test("a friend request shows on the Social tab as a badge", async ({ browser }) 
   await a.getByRole("button", { name: "Ajouter", exact: true }).click();
   await expect(a.getByRole("button", { name: "Ajouter", exact: true })).toHaveCount(0);
 
-  await b.goto("/accueil");
-  const social = dock(b).getByRole("link", { name: /Social/ });
+  await b.goto("/notes");
+  const social = dock(b).getByRole("link", { name: /Amis/ });
   await expect(social).toContainText("1");
   await expect(social).toContainText("nouveau");
 });

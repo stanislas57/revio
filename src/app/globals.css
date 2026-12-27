@@ -391,6 +391,17 @@ input:where([type="file"]) {
 }
 
 /*
+ * D-90: the app page (with its legal footer) drifts from white to a barely perceptible blue (dark: to a deep blue). Same values as
+ * src/components/layout/page-background.ts, where the contrasts are measured.
+ */
+body:has([data-app-shell]) {
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 12%, #eef5ff 100%);
+}
+.dark body:has([data-app-shell]) {
+  background: linear-gradient(180deg, #14141e 0%, #14141e 12%, #101a30 100%);
+}
+
+/*
  * The home page takes the landing's first gradient (same values) as its background, over the whole page height.
  * Set on the shell (the whole screen) when the page carries `data-page-background="landing"`.
  */

@@ -4,12 +4,19 @@ import { AddSubjectForm } from "@/modules/academic/components/add-subject-form";
 import { BackToNotes } from "@/modules/academic/components/back-to-notes";
 import { DocumentImport } from "@/modules/academic/components/document-import";
 import { ImportPanels } from "@/modules/academic/components/import-panels";
+import { ImportedReports } from "@/modules/academic/components/imported-reports";
+import { listImports } from "@/modules/academic/server/imports";
 import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Importer ou ajouter une matière" };
 
 export default async function ImportPage() {
   await requireUser();
+  // The list is a convenience: a failure to read it never blocks importing or adding.
+  const imports = await listImports().catch((e: unknown) => {
+    console.error("[imports] list failed", e);
+    return [];
+  });
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
@@ -34,6 +41,7 @@ export default async function ImportPage() {
           </section>
         }
       />
+      <ImportedReports imports={imports} />
     </div>
   );
 }
