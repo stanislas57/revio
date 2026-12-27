@@ -7,18 +7,19 @@ import { overallAverage, type SubjectInput } from "@/modules/academic/domain/wei
 import { levelProgress } from "@/modules/gamification/domain/levels";
 import { XP_RULES } from "@/modules/gamification/domain/xp";
 import { cn } from "@/lib/utils";
+import { tileHue } from "@/modules/academic/domain/subject-look";
 import { DEMO_FRIENDS_LIVE, DEMO_STREAK_DAYS, DEMO_XP } from "../demo-data";
 import { usePrefersReducedMotion } from "./use-in-view-once";
 
 /**
  * Small interactive demos of the four pillars. Invented data (the caller shows a MockBadge); the averages, the
  * levels and the XP come from the real engine (`academic/domain`, `gamification/domain`), so the demos cannot
- * drift from the product. Every control is a real button of at least 44 px; nothing moves continuously.
+ * drift from the product. Every control is a real button of at least 44 px.
  */
 
 const nf = new Intl.NumberFormat("fr-FR");
 const button =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold outline-none transition-[color,background-color,transform] hover:scale-[1.03] active:scale-95 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none disabled:opacity-60 disabled:hover:scale-100";
 
 // ---- Notes: simulate the next grade in one subject -------------------------------------------------------
 
@@ -53,16 +54,20 @@ export function GradeSimulator({ initialNext = 14 }: { initialNext?: number }) {
   return (
     <div className="@container space-y-3">
       <ul className="grid grid-cols-2 gap-2 text-xs @lg:grid-cols-4">
-        {SUBJECTS.map((s) => (
-          <li key={s.id} className="rounded-md border bg-card px-2.5 py-2">
-            <span className="block font-semibold text-foreground">{s.name}</span>
-            <span className="text-muted-foreground">
+        {SUBJECTS.map((s, i) => (
+          <li
+            key={s.id}
+            className="rounded-xl px-2.5 py-2 transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
+            style={{ background: tileHue(i).bg, color: tileHue(i).fg }}
+          >
+            <span className="block font-heading font-bold">{s.name}</span>
+            <span className="font-medium">
               {s.grade.toString().replace(".", ",")}/20 · coef {s.coef}
             </span>
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center justify-center gap-3 rounded-lg bg-muted p-3">
+      <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-revio-primary-light p-3 dark:bg-white/10">
         <span className="text-sm font-medium" id="grade-sim-label">
           Prochaine note en Droit
         </span>
@@ -88,7 +93,10 @@ export function GradeSimulator({ initialNext = 14 }: { initialNext?: number }) {
           </button>
         </div>
       </div>
-      <div aria-hidden className="flex h-44 gap-3 rounded-lg border bg-card p-3">
+      <div
+        aria-hidden
+        className="flex h-44 gap-3 rounded-2xl border border-revio-lilac-line bg-card p-3 dark:border-white/10"
+      >
         {SUBJECTS.map((s) => {
           const value = s.id === "droit" ? droitAverage : s.grade;
           return (
@@ -98,10 +106,13 @@ export function GradeSimulator({ initialNext = 14 }: { initialNext?: number }) {
               <div className="flex w-full flex-1 items-end">
                 <div
                   className={cn(
-                    "w-full rounded-t-md transition-[height] duration-300 motion-reduce:transition-none",
-                    s.id === "droit" ? "bg-ring" : "bg-chart-2",
+                    "w-full rounded-t-lg transition-[height] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
+                    s.id === "droit" && "shadow-[0_0_0_3px_rgb(198_244_50/0.8)]",
                   )}
-                  style={{ height: `${(value / 20) * 100}%` }}
+                  style={{
+                    height: `${(value / 20) * 100}%`,
+                    background: s.id === "droit" ? "#7b2ff7" : tileHue(SUBJECTS.indexOf(s)).fg,
+                  }}
                 />
               </div>
               <span className="text-[0.7rem] text-muted-foreground">{s.name}</span>

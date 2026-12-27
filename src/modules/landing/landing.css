@@ -1,42 +1,297 @@
 /*
- * Styles of the public landing page only (imported by src/app/page.tsx). Everything is scoped to
- * `.landing-root` or to a `landing-*` / `pillar-*` class, so no other page is affected. Colours and fonts
- * come from the charter tokens (globals.css): the landing sits on Cream White, the hero fades to Soft Purple.
+ * Styles of the public pages (landing and sign-in), imported by them only. Everything is scoped to `.landing-root`
+ * or to a `landing-*` / `pillar-*` class, so no app page is affected. Since D-106 they wear the app's look: white to
+ * pale blue background, violet gradient cards, lime rewards, pastel subject tiles, and they move a lot.
+ *
+ * Motion rules (D-106):
+ * - Everything that loops can be paused with the « Mettre les animations en pause » button (WCAG 2.2.2), which sets
+ *   `data-motion="paused"` on `.landing-root`; the choice is remembered.
+ * - With `prefers-reduced-motion: reduce`, nothing loops, nothing floats, nothing follows the pointer.
  */
 
 .landing-root {
-  background: var(--revio-landing);
+  background: linear-gradient(180deg, #ffffff 0%, #f7f3ff 30%, #eef5ff 100%);
   color: var(--foreground);
+  overflow-x: clip;
+}
+.dark .landing-root {
+  background: linear-gradient(180deg, #14141e 0%, #171329 35%, #101a30 100%);
 }
 .landing-header {
-  background: color-mix(in oklab, var(--revio-landing) 85%, transparent);
+  background: color-mix(in oklab, #ffffff 72%, transparent);
 }
-/* The charter's hero: cream at the top, a soft purple wash towards the bottom. */
-.landing-hero-bg {
-  background: var(--revio-hero-gradient);
+.dark .landing-header {
+  background: color-mix(in oklab, #14141e 72%, transparent);
 }
 /* `.landing-display` (the hero title's typography) lives in globals.css: the home page uses it too. */
+
+/* ---- The violet → pink → blue text of the titles ---- */
+.landing-gradient-text {
+  background: linear-gradient(100deg, #7b2ff7 0%, #c0157a 45%, #2f5bd8 90%, #7b2ff7 135%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dark .landing-gradient-text {
+  background-image: linear-gradient(100deg, #cdb8ff 0%, #ffaedb 45%, #a9c6ff 90%, #cdb8ff 135%);
+}
 
 /* ---- Soft appearance on scroll (the component only hides what is below the fold) ---- */
 .landing-reveal {
   transition:
-    opacity 0.7s ease,
-    transform 0.7s ease;
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.8s ease;
 }
 .landing-reveal[data-reveal="hidden"] {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(28px) scale(0.98);
+  filter: blur(6px);
 }
 
-/* ---- Pillars: a small pop when an XP gain appears (once, never with reduced motion) ---- */
+/* ---- The 3D tilt of the cards (custom properties set by <Tilt>) ---- */
+.landing-tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+  transition: transform 0.25s ease-out;
+}
+.landing-glare {
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 0%),
+    rgb(255 255 255 / 0.35),
+    transparent 55%
+  );
+  opacity: var(--glare, 0);
+  transition: opacity 0.25s ease;
+}
+
+/* ---- Keyframes ---- */
+@keyframes landing-aurora {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(6%, -4%, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-5%, 5%, 0) scale(0.95);
+  }
+}
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-14px) rotate(calc(var(--r, 0deg) * -1));
+  }
+}
+@keyframes landing-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes landing-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes landing-shine {
+  0%,
+  60% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+@keyframes landing-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(198 244 50 / 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgb(198 244 50 / 0);
+  }
+}
+@keyframes landing-glow-step {
+  0%,
+  20%,
+  100% {
+    transform: scale(1);
+  }
+  8% {
+    transform: scale(1.08);
+  }
+}
+@keyframes landing-burst {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+@keyframes landing-grow {
+  from {
+    transform: scale(0.2) translateY(30%);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+@keyframes landing-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-12deg) scale(1.12);
+  }
+  75% {
+    transform: rotate(12deg) scale(1.12);
+  }
+}
 @keyframes pillar-pop {
   from {
     transform: scale(0.6);
     opacity: 0;
   }
 }
+@keyframes landing-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Looping: the blobs of the sky, the floating stickers, the titles' shimmer, the marquee, the shine. */
+  .landing-aurora {
+    animation: landing-aurora 18s ease-in-out infinite;
+  }
+  .landing-aurora:nth-child(2) {
+    animation-duration: 22s;
+    animation-delay: -6s;
+  }
+  .landing-aurora:nth-child(3) {
+    animation-duration: 26s;
+    animation-delay: -12s;
+  }
+  .landing-aurora:nth-child(4) {
+    animation-duration: 30s;
+    animation-delay: -3s;
+  }
+  .landing-float {
+    animation: landing-float var(--d, 6s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .landing-shimmer {
+    animation: landing-shimmer 6s linear infinite;
+  }
+  .landing-marquee-track {
+    animation: landing-marquee 30s linear infinite;
+  }
+  .landing-marquee:hover .landing-marquee-track {
+    animation-play-state: paused;
+  }
+  .landing-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+    animation: landing-shine 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .landing-pulse {
+    animation: landing-pulse-ring 1.8s ease-out infinite;
+  }
+  .landing-step-glow > * {
+    animation: landing-glow-step 6s ease-in-out infinite;
+  }
+  .landing-step-glow > :nth-child(2) {
+    animation-delay: 1.5s;
+  }
+  .landing-step-glow > :nth-child(3) {
+    animation-delay: 3s;
+  }
+  .landing-step-glow > :nth-child(4) {
+    animation-delay: 4.5s;
+  }
+  .landing-sway {
+    animation: landing-sway 3.5s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  /* The children of a revealed block arrive one after the other. */
+  .landing-reveal[data-reveal="shown"] .landing-stagger > * {
+    animation: landing-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .landing-reveal[data-reveal="shown"] .landing-stagger > :nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .landing-reveal[data-reveal="shown"] .landing-stagger > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .landing-reveal[data-reveal="shown"] .landing-stagger > :nth-child(4) {
+    animation-delay: 0.3s;
+  }
+
+  /* Once: on a click or an appearance. */
+  .landing-burst-piece {
+    animation: landing-burst 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+  .landing-grow {
+    animation: landing-grow 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .landing-wiggle-hover:hover .landing-wiggle-target,
+  .landing-wiggle-hover:focus-visible .landing-wiggle-target {
+    animation: landing-wiggle 0.5s ease-in-out;
+  }
   .pillar-pop {
     animation: pillar-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
+
+  /* The sky follows the pointer a little (custom properties set by <LandingSky>). */
+  .landing-parallax {
+    translate: calc(var(--px, 0) * var(--depth, 10px)) calc(var(--py, 0) * var(--depth, 10px));
+    transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+/* Paused by the person: every running animation of the page stops where it is (WCAG 2.2.2). */
+.landing-root[data-motion="paused"] *,
+.landing-root[data-motion="paused"] *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-tilt {
+    transform: none !important;
+  }
+  .landing-reveal {
+    transition: none;
+  }
+  .landing-burst {
+    display: none;
+  }
+}
+
+/* The progress of the scroll, at the top of the screen. */
+.landing-progress {
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
 }

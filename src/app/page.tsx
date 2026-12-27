@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { CtaBand } from "@/modules/landing/components/cta-band";
 import { Faq } from "@/modules/landing/components/faq";
+import { ForestDemo } from "@/modules/landing/components/forest-demo";
+import { ScrollProgress } from "@/modules/landing/components/motion";
 import { Hero } from "@/modules/landing/components/hero";
 import { NotesFocus } from "@/modules/landing/components/notes-focus";
 import { Pillars } from "@/modules/landing/components/pillars";
@@ -19,14 +21,14 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <div id="top" className="landing-root text-center">
+    <div id="top" className="landing-root relative text-center">
+      <ScrollProgress />
       <SiteHeader />
       <main>
-        <div className="landing-hero-bg">
-          <Hero />
-        </div>
+        <Hero />
         <NotesFocus />
         <Pillars />
+        <ForestDemo />
         <Preview />
         <Faq />
         <CtaBand />

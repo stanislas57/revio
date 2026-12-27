@@ -35,11 +35,34 @@ Quand la grille arrive à l'écran, une seule fois : l'XP monte, la série s'all
 (`use-in-view-once.ts`). Avec `prefers-reduced-motion`, l'état final s'affiche directement. Textes et statuts des
 piliers : `pillars-content.tsx`.
 
-## Style
+## Style (D-106)
 
-`landing.css` (importé par la page seulement) : fond crème, fond du hero, titres, apparitions, petit rebond du gain
-d'XP des piliers (`pillar-pop`), mouvement réduit. Les couleurs et la police (Inter) viennent de la charte graphique bêta 01 (`globals.css`,
-`docs/design-system.md`). Dans un titre, la partie accentuée est en couleur de marque, pas en italique.
+`landing.css` (importé par la page d'accueil et par `auth-shell.tsx`) reprend le style de l'application. On y trouve :
+
+- le fond blanc → bleu pâle ;
+- les cartes en dégradé violet ;
+- le citron pour les récompenses ;
+- les tuiles pastel des matières (`tileHue`) ;
+- les titres en dégradé violet → rose → bleu ;
+- les apparitions au défilement, en fondu et en cascade.
+
+Les pièces animées sont dans `motion.tsx` :
+
+- `LandingSky` : taches de couleur qui dérivent et autocollants qui flottent en suivant un peu la souris ;
+- `Tilt` : carte qui s'incline vers la souris ;
+- `useBurst` : confettis ;
+- `ScrollProgress` : barre de lecture en haut de page ;
+- `MotionToggle` : le bouton de pause ;
+- `MockChip` : « Données d'exemple » lisible sur une carte colorée.
+
+Les démos interactives :
+
+- `target-demo.tsx` : la note à viser ;
+- `pillar-demos.tsx` : les piliers ;
+- `forest-demo.tsx` : une matière et une durée, l'arbre pousse, on le plante ;
+- `auth-showcase.tsx` : sur la connexion, toucher une matière donne sa note à viser.
+
+Les pages de connexion (`/connexion`, `/mot-de-passe-oublie`, `/nouveau-mot-de-passe`) utilisent `AuthShell`.
 
 ## Règles de contenu
 
@@ -50,9 +73,8 @@ confidentialité) : à ajouter avant l'ouverture au public.
 
 ## Accessibilité et mouvement
 
-- Rien ne bouge en boucle, ni dans le hero ni dans les piliers (tests e2e) : les apparitions au défilement et les
-  réactions de la grille jouent une fois, et aucune avec `prefers-reduced-motion`.
-- Piliers : vrais boutons de 44 px au moins, état des séances en `aria-pressed`, résultats annoncés (`aria-live`),
-  graphiques décoratifs doublés d'un texte.
-- Les anciennes adresses des vues de démo (`/#serie`, `/#progression-xp`…) n'ouvrent plus rien : la page s'affiche
-  normalement.
+- **Ce qui boucle** se met en pause avec le bouton « Mettre les animations en pause » de l'en-tête (WCAG 2.2.2), et le choix est retenu sur l'appareil. Cela concerne le ciel, les autocollants, les reflets des titres, le défilé des matières, l'éclat des boutons et l'arbre qui se balance.
+- **Avec `prefers-reduced-motion`**, rien ne boucle, rien ne flotte et rien ne suit la souris. Les états finaux s'affichent directement (tests e2e).
+- **Décoratif :** les animations sont `aria-hidden`, et les textes gardent leurs contrastes (axe sans violation, en clair et en sombre).
+- **Piliers :** vrais boutons de 44 px au moins, état en `aria-pressed`, résultats annoncés (`aria-live`), graphiques décoratifs doublés d'un texte.
+- **Anciennes adresses :** les adresses des vues de démo (`/#serie`, `/#progression-xp`…) n'ouvrent plus rien ; la page s'affiche normalement.

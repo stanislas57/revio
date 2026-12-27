@@ -91,11 +91,11 @@ test.describe("landing hero", () => {
     );
     await expect(hero.getByRole("link", { name: "Explorer la démo" })).toHaveAttribute("href", "/demo");
     await expect(page.getByRole("list", { name: "La boucle de Revio" }).getByRole("listitem")).toHaveText([
-      // The ✦ separators are decorative (aria-hidden) but part of the text content.
-      /^Saisis tes notes✦?$/,
-      /^Vois ta moyenne✦?$/,
-      /^Vise la bonne note✦?$/,
-      /^Révise$/,
+      // The emoji and the ✦ separators are decorative (aria-hidden) but part of the text content.
+      /^\W*Saisis tes notes✦?$/,
+      /^\W*Vois ta moyenne✦?$/,
+      /^\W*Vise la bonne note✦?$/,
+      /^\W*Révise$/,
     ]);
     // The grades come before the other features.
     const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id));
@@ -121,11 +121,10 @@ test.describe("landing hero", () => {
     await expect(demo.getByRole("button", { name: "12/20" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("has no orbiting cards, no pause button and no demo view", async ({ page }) => {
+  test("has no orbiting cards and no demo view", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("list", { name: "Aperçus de démonstration" })).toHaveCount(0);
     await expect(page.locator(".orbit-card, .orbit-x, .orbit-stage")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /mouvement/ })).toHaveCount(0);
     await expect(page.getByText("Les cartes ci-dessus sont des exemples")).toHaveCount(0);
     // The former deep links of the demo views open nothing any more.
     await page.goto("/#serie");
@@ -133,17 +132,64 @@ test.describe("landing hero", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  test("nothing in the hero moves: no running animation once loaded", async ({ page }) => {
+  // D-106: the page moves a lot, so what loops can be paused (WCAG 2.2.2), and nothing loops with reduced motion.
+  test("the looping animations can be paused, and the choice is remembered", async ({ page }) => {
     await page.goto("/");
-    const running = await page
-      .locator("section", { has: page.getByRole("heading", { level: 1 }) })
-      .evaluate(
-        (hero) =>
-          hero
-            .getAnimations({ subtree: true })
+    const looping = () =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
             .filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity).length,
       );
+    await expect.poll(looping).toBeGreaterThan(0);
+    const pause = page.getByRole("button", { name: "Mettre les animations en pause" });
+    await pause.click();
+    await expect(page.getByRole("button", { name: "Relancer les animations" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect.poll(looping).toBe(0);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Relancer les animations" })).toBeVisible();
+    await expect.poll(looping).toBe(0);
+    await page.getByRole("button", { name: "Relancer les animations" }).click();
+    await expect.poll(looping).toBeGreaterThan(0);
+  });
+
+  test("with reduced motion nothing loops anywhere on the page", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const running = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity).length,
+    );
     expect(running).toBe(0);
+  });
+
+  test("the forest example grows the tree of the chosen length and plants it", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const section = page.locator("#foret");
+    await section.scrollIntoViewIfNeeded();
+    await expect(section.getByText("Données d'exemple")).toBeVisible();
+    await expect(async () => {
+      await section.getByRole("button", { name: "Anglais" }).click();
+      await expect(section.getByRole("button", { name: "Anglais" })).toHaveAttribute("aria-pressed", "true", {
+        timeout: 500,
+      });
+    }).toPass();
+    await section.getByRole("button", { name: "45 min" }).click();
+    await expect(section).toContainText("45 min d'Anglais : +45 XP");
+    await section.getByRole("button", { name: "Planter cet arbre" }).click();
+    const trees = section.getByRole("list", { name: "Arbres plantés" });
+    await expect(trees.getByRole("listitem", { name: /^Arbre, Anglais, 45 min$/ })).toHaveCount(1);
+    await expect(section.getByRole("status")).toHaveText("Planté en Anglais : arbre, +45 XP.");
+    await expect(section).toContainText("1 arbre · 45 XP");
+    await section.getByRole("button", { name: "Recommencer" }).click();
+    await expect(trees.getByRole("listitem", { name: "Emplacement libre" })).toHaveCount(8);
   });
 
   test("the other pillars are a grid of four tiles, each with its status, labelled as examples", async ({
@@ -259,4 +305,24 @@ test.describe("landing hero", () => {
       }
     }
   });
+});
+
+// The sign-in pages wear the app's look (D-106): a coloured example next to the form.
+test("the sign-in page shows the coloured example, and a subject tells its grade to aim for", async ({
+  page,
+}) => {
+  await page.goto("/connexion");
+  const showcase = page.getByRole("region", { name: /Ta moyenne, ta note à viser/ });
+  await expect(showcase.getByText("Données d'exemple")).toBeVisible();
+  await expect(showcase).toContainText("convention Revio");
+  await expect(async () => {
+    await showcase.getByRole("button", { name: "SVT" }).click();
+    await expect(showcase).toContainText("14/20", { timeout: 500 });
+  }).toPass();
+  await expect(showcase.getByRole("button", { name: "SVT" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Mettre les animations en pause" })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
 });

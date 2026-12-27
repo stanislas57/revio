@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { MockBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
 import { formatAverage, formatCoefficient } from "@/modules/academic/domain/format";
 import { requiredGrade } from "@/modules/academic/domain/simulator";
 import { overallAverage, type SubjectInput } from "@/modules/academic/domain/weighted-average";
+import { subjectEmoji, tileHue } from "@/modules/academic/domain/subject-look";
+import { MockChip } from "./motion";
 import { DEMO_NEXT_EXAM, DEMO_NEXT_EXAM_SUBJECTS, DEMO_TARGETS } from "../demo-data";
 
 const SUBJECTS: SubjectInput[] = DEMO_NEXT_EXAM_SUBJECTS.map((s) => ({
@@ -27,32 +28,48 @@ export function TargetDemo() {
   return (
     <article
       aria-labelledby="target-demo-title"
-      className="@container w-full space-y-4 rounded-2xl border bg-card p-4 text-center shadow-[0_18px_50px_-30px_rgb(20_20_20/0.3)] sm:p-6"
+      className="@container relative w-full space-y-4 overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] p-5 text-center text-white shadow-[0_30px_60px_-28px_rgb(51_42_143/0.8)] sm:p-6"
     >
-      <header className="flex flex-wrap items-center justify-center gap-2">
-        <h2 id="target-demo-title" className="text-lg font-extrabold">
+      <span aria-hidden className="absolute -top-16 -right-14 size-48 rounded-full bg-revio-lime/20" />
+      <span aria-hidden className="absolute -bottom-20 -left-10 size-44 rounded-full bg-[#c0157a]/30" />
+      <header className="relative flex flex-wrap items-center justify-center gap-2">
+        <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-revio-lime text-lg">
+          🎯
+        </span>
+        <h2 id="target-demo-title" className="font-heading text-xl font-black">
           Quelle note viser ?
         </h2>
-        <MockBadge />
+        <MockChip />
       </header>
 
-      <ul aria-label="Notes de l'exemple" className="grid grid-cols-2 gap-2 text-xs @md:grid-cols-4">
-        {DEMO_NEXT_EXAM_SUBJECTS.map((s) => (
-          <li key={s.id} className="rounded-md border px-2 py-2">
-            <span className="block font-semibold">{s.name}</span>
-            <span className="text-muted-foreground">
-              {formatCoefficient(s.grade)}/20 · coef {s.coef}
-            </span>
-          </li>
-        ))}
+      <ul aria-label="Notes de l'exemple" className="relative grid grid-cols-2 gap-2 text-xs @md:grid-cols-4">
+        {DEMO_NEXT_EXAM_SUBJECTS.map((s, i) => {
+          const hue = tileHue(i);
+          return (
+            <li
+              key={s.id}
+              className="rounded-2xl px-2 py-2.5 shadow-sm transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
+              style={{ background: hue.bg, color: hue.fg }}
+            >
+              <span aria-hidden className="block text-lg leading-none">
+                {subjectEmoji(s.name)}
+              </span>
+              <span className="mt-1 block font-heading font-bold">{s.name}</span>
+              <span className="font-semibold">
+                {formatCoefficient(s.grade)}/20 · coef {s.coef}
+              </span>
+            </li>
+          );
+        })}
       </ul>
 
-      <p className="text-sm">
-        Moyenne actuelle : <strong className="text-lg tabular-nums">{formatAverage(CURRENT)}/20</strong>
+      <p className="relative text-sm text-[#e6e0ff]">
+        Moyenne actuelle :{" "}
+        <strong className="font-heading text-lg text-white tabular-nums">{formatAverage(CURRENT)}/20</strong>
       </p>
 
-      <div className="space-y-2">
-        <p id="target-demo-label" className="text-sm font-medium">
+      <div className="relative space-y-2">
+        <p id="target-demo-label" className="text-sm font-semibold">
           Moyenne générale que je vise
         </p>
         <div role="group" aria-labelledby="target-demo-label" className="flex justify-center gap-2">
@@ -63,8 +80,10 @@ export function TargetDemo() {
               aria-pressed={t === target}
               onClick={() => setTarget(t)}
               className={cn(
-                "min-h-11 min-w-16 rounded-pill border px-4 text-sm font-semibold tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                t === target ? "border-primary bg-primary text-primary-foreground" : "bg-card",
+                "min-h-11 min-w-16 rounded-full px-4 font-heading text-sm font-bold tabular-nums transition-transform outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-white/60 active:scale-95 motion-reduce:transition-none",
+                t === target
+                  ? "bg-revio-lime text-revio-midnight shadow-[0_8px_18px_-8px_rgb(198_244_50/0.9)]"
+                  : "border-2 border-white/40 bg-white/10 text-white hover:bg-white/20",
               )}
             >
               {t}/20
@@ -76,34 +95,37 @@ export function TargetDemo() {
       {/* A fixed minimum height: the card does not jump when the answer changes length. */}
       <div
         role="status"
-        className="flex min-h-36 flex-col items-center justify-center gap-1 rounded-xl bg-brand-soft p-4 text-brand-soft-foreground"
+        className="relative flex min-h-36 flex-col items-center justify-center gap-1 rounded-3xl bg-white/12 p-4 ring-1 ring-white/25"
       >
-        <p className="text-sm font-medium">
+        <p className="text-sm font-medium text-[#e6e0ff]">
           Prochain contrôle de {NEXT_SUBJECT} (coef {DEMO_NEXT_EXAM.coefficient})
         </p>
-        {result.status === "reachable" ? (
-          <>
-            <p className="landing-display text-5xl tabular-nums">
-              {formatCoefficient(result.requiredValue)}/{formatCoefficient(DEMO_NEXT_EXAM.maxValue)}
+        {/* `key`: the answer pops in again at each new target. */}
+        <div key={target} className="landing-grow">
+          {result.status === "reachable" ? (
+            <>
+              <p className="font-heading text-5xl font-black text-revio-lime tabular-nums">
+                {formatCoefficient(result.requiredValue)}/{formatCoefficient(DEMO_NEXT_EXAM.maxValue)}
+              </p>
+              <p className="text-sm">minimum pour atteindre {target}/20 de moyenne générale.</p>
+            </>
+          ) : result.status === "impossible" ? (
+            <p className="text-sm text-pretty">
+              <strong className="block font-heading text-lg">Une seule note ne suffit pas.</strong>
+              Même avec 20/20, la moyenne serait de {formatAverage(result.best)}. Il faudra plusieurs
+              évaluations.
             </p>
-            <p className="text-sm">minimum pour atteindre {target}/20 de moyenne générale.</p>
-          </>
-        ) : result.status === "impossible" ? (
-          <p className="text-sm text-pretty">
-            <strong className="block text-base">Une seule note ne suffit pas.</strong>
-            Même avec 20/20, la moyenne serait de {formatAverage(result.best)}. Il faudra plusieurs
-            évaluations.
-          </p>
-        ) : result.status === "guaranteed" ? (
-          <p className="text-sm">
-            Objectif déjà garanti : même avec 0, la moyenne resterait à {formatAverage(result.worst)}.
-          </p>
-        ) : (
-          <p className="text-sm">Cette note n&apos;aurait aucun effet sur la moyenne.</p>
-        )}
+          ) : result.status === "guaranteed" ? (
+            <p className="text-sm">
+              Objectif déjà garanti : même avec 0, la moyenne resterait à {formatAverage(result.worst)}.
+            </p>
+          ) : (
+            <p className="text-sm">Cette note n&apos;aurait aucun effet sur la moyenne.</p>
+          )}
+        </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="relative text-xs text-[#e6e0ff]">
         Calcul selon la convention Revio (moyenne pondérée), pas la règle officielle de ton établissement.
       </p>
     </article>

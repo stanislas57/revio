@@ -67,9 +67,9 @@ export function PillarsHeading({ id }: { id: string }) {
   return (
     <div className="mx-auto max-w-2xl space-y-3 text-center">
       <h2 id={id} className="landing-display text-3xl sm:text-4xl">
-        Et aussi, <em className="text-brand-text">pour tenir le rythme</em>
+        Et aussi, <em className="landing-gradient-text landing-shimmer not-italic">pour tenir le rythme</em>
       </h2>
-      <p className="text-muted-foreground">
+      <p className="text-revio-text-readable dark:text-[#cfc6e6]">
         Une fois la note visée, il reste à réviser : motivation, amis et organisation viennent en soutien.
         Certaines fonctions sont en cours de construction, d&apos;autres arriveront plus tard.
       </p>
@@ -80,7 +80,7 @@ export function PillarsHeading({ id }: { id: string }) {
 /** The averages note required by CLAUDE.md wherever an average is shown. */
 export function AveragesNote() {
   return (
-    <p className="mt-6 text-center text-xs text-muted-foreground">
+    <p className="mt-6 text-center text-xs text-revio-text-secondary dark:text-[#b8b0d0]">
       Les moyennes sont calculées selon une convention Revio : ce ne sont pas les règles officielles de ton
       établissement.
     </p>
