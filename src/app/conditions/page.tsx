@@ -51,6 +51,15 @@ export default function TermsPage() {
         </ul>
       </LegalSection>
 
+      <LegalSection title="Connexion à Pronote">
+        <p>
+          Revio peut lire tes notes depuis ton propre compte Pronote, si tu le connectes. Cette connexion
+          n&apos;est ni proposée ni garantie par Index Education, l&apos;éditeur de Pronote : elle peut
+          s&apos;arrêter à tout moment. Ne connecte que ton propre compte. Les notes récupérées restent
+          privées, et ta moyenne officielle reste celle de ton établissement.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Signaler et modérer">
         <p>
           Tu peux signaler un commentaire, une fiche ou une photo et bloquer une personne. Un contenu signalé

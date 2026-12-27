@@ -1064,3 +1064,34 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   - les limites exactes de l'offre gratuite de Supabase ;
   - la capture photo sur de vrais iPhone et Android ;
   - le point légal du consentement parental pour les moins de 15 ans en France (à faire valider).
+
+### D-110 — Synchroniser ses notes depuis Pronote (Charles, avec l'accord des deux fondateurs, 28/12/2026)
+
+- **Le choix :** relier son propre compte Pronote pour que ses notes arrivent toutes seules dans Revio. Pronote seulement pour l'instant ; École Directe plus tard (il faudrait garder le mot de passe de l'élève, trop risqué pour des comptes de mineurs).
+- **Bibliothèque :**
+  - Pronote n'a pas d'API officielle. Revio utilise `pawnote` 1.6.2 (GPL-3.0-or-later), côté serveur seulement. Revio est hébergé, pas distribué : la GPL n'oblige donc à rien tant que le code n'est pas distribué. À revoir si le dépôt devient public ou si l'appli est distribuée.
+  - `jsqr` 1.4.0 (Apache-2.0) lit le QR code dans le navigateur.
+- **Connexion :**
+  - La connexion se fait par le QR code de l'application mobile Pronote et son code à 4 chiffres. Aucun mot de passe n'est demandé ni gardé.
+  - Revio garde la clé de session rendue par Pronote, chiffrée en AES-256-GCM avec la variable serveur `SCHOOL_TOKEN_KEY`. Il la renouvelle à chaque synchro.
+  - Sans cette variable, la fonction n'apparaît pas (pas de faux bouton).
+- **Sécurité :**
+  - Table `school_connections` réservée au propriétaire (RLS + cas dans `test-rls.mjs`).
+  - Le serveur n'appelle que des adresses https en `*.index-education.net`, redirections comprises, avec un délai et une taille bornés.
+  - Seules les notes sont lues.
+- **Notes :**
+  - Elles sont rangées dans les matières existantes de même nom, sinon dans une nouvelle matière. Chaque matière et chaque note gardent leur identifiant Pronote (`external_id`), pour être mises à jour et non dupliquées.
+  - Les notes tapées à la main ne sont jamais modifiées.
+  - Une note disparue de Pronote est retirée, seulement si toute l'année a été lue.
+  - Absences et dispenses sans valeur ne comptent pas. « Absent (0) » et « Non rendu (0) » comptent 0 (convention Revio).
+  - Revio relit Pronote à l'ouverture de Mes notes, au plus toutes les 2 heures, et sur demande.
+  - Déconnexion : au choix, garder ou effacer les notes récupérées.
+- **Non vérifié, et bloquant pour l'activer en production :**
+  - Sur le serveur de démonstration public (PRONOTE 2026.2.9), `pawnote` 1.6.2 ne lisait plus la page de connexion. C'est corrigé dans `guardedFetch`.
+  - L'étape suivante (le « challenge ») échoue avec les identifiants de démonstration publics. Ces identifiants ont pu changer, ou le protocole 2026 a changé : impossible de trancher sans un vrai compte.
+  - Le QR code n'a pas été testé avec un vrai compte.
+  - Tant que ce n'est pas vérifié, `SCHOOL_TOKEN_KEY` n'est pas posée en production et la fonction reste invisible.
+- **Points juridiques à faire valider :**
+  - Conditions d'utilisation d'Index Education ;
+  - RGPD pour des comptes de mineurs ;
+  - hébergement de Vercel aux États-Unis pour l'appel à Pronote.

@@ -9,6 +9,8 @@ export async function listImports(): Promise<ImportSummary[]> {
     supabase
       .from("grade_imports")
       .select("id, created_at")
+      // The Pronote link has its own screen (D-110).
+      .eq("source", "document")
       .order("created_at", { ascending: false })
       .limit(20),
     supabase.from("subjects").select("id, name, import_id"),

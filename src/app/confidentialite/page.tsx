@@ -54,6 +54,13 @@ export default function PrivacyPage() {
             duels, notifications, signalements et personnes bloquées.
           </li>
           <li>
+            <strong>Pronote (facultatif) :</strong> si tu connectes ton compte Pronote, Revio garde
+            l&apos;adresse du serveur Pronote de ton établissement, ton identifiant Pronote, le nom de
+            l&apos;établissement et une clé de connexion chiffrée (jamais ton mot de passe). Il lit seulement
+            tes notes (matière, note, barème, coefficient, date, intitulé) et les range avec les autres. La
+            déconnexion efface la clé ; tu choisis de garder ou d&apos;effacer les notes récupérées.
+          </li>
+          <li>
             <strong>Photo de fin de séance (facultative) :</strong> la photo que tu ajoutes à une séance
             publiée et sa légende. Ton navigateur la redimensionne et la réenregistre avant l&apos;envoi, ce
             qui retire les informations cachées du fichier (lieu, modèle du téléphone). Elle est effacée 24

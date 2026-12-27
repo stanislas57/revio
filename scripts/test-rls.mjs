@@ -2884,6 +2884,125 @@ ok(
   await db.exec(`delete from auth.users where id in ('${PA}', '${PF}', '${PG}', '${PX}')`);
 }
 
+// ---------------------------------------------------------------------------
+// school_connections + external ids (D-110): the Pronote link stays strictly private
+// ---------------------------------------------------------------------------
+{
+  const [SA, SB] = ["e1", "e2"].map((n) => `00000000-0000-0000-0000-0000000000${n}`);
+  for (const [id, name] of [
+    [SA, "sca"],
+    [SB, "scb"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${name}@x.fr`]);
+  }
+  const url = "https://0123456a.index-education.net/pronote/";
+  const connect = (uid, extra = {}) =>
+    as(
+      uid,
+      `insert into school_connections (instance_url, username, account_kind, device_uuid, token_ciphertext, establishment)
+       values ($1, $2, 6, gen_random_uuid(), $3, 'Lycée test') returning user_id`,
+      [extra.url ?? url, extra.username ?? "eleve", extra.token ?? "v1.cipher-text-long-enough"],
+    );
+  const count = async (uid, sql, params) => (await as(uid, sql, params)).rows?.length;
+
+  ok("a person links their Pronote account", !(await connect(SA)).error);
+  ok("one link per person", !!(await connect(SA)).error);
+  ok(
+    "nobody else reads the link (nor its encrypted token)",
+    (await count(SB, `select * from school_connections`)) === 0,
+  );
+  ok("anon cannot read links", !!(await as(null, `select * from school_connections`)).error);
+  ok(
+    "a link cannot be created for someone else",
+    !!(
+      await as(
+        SB,
+        `insert into school_connections (user_id, instance_url, username, account_kind, device_uuid, token_ciphertext)
+         values ('${SA}', $1, 'x', 6, gen_random_uuid(), 'v1.cipher-text-long-enough')`,
+        [url],
+      )
+    ).error,
+  );
+  ok(
+    "a server outside index-education.net is refused",
+    !!(await connect(SB, { url: "https://evil.example.com/pronote/" })).error,
+  );
+  ok(
+    "a plain http server is refused",
+    !!(await connect(SB, { url: "http://0123456a.index-education.net/pronote/" })).error,
+  );
+  ok(
+    "nobody else updates or deletes the link",
+    (await count(SB, `update school_connections set establishment = 'x' returning user_id`)) === 0 &&
+      (await count(SB, `delete from school_connections returning user_id`)) === 0,
+  );
+  ok(
+    "the owner updates it after a sync",
+    (await count(SA, `update school_connections set last_synced_at = now() returning user_id`)) === 1,
+  );
+
+  // The synchronised rows: a Pronote import, subjects and grades with their Pronote id.
+  const imp = (await as(SA, `insert into grade_imports (source) values ('pronote') returning id`)).rows?.[0]
+    ?.id;
+  ok("an import of source pronote is created", !!imp);
+  ok(
+    "an unknown source is refused",
+    !!(await as(SA, `insert into grade_imports (source) values ('ecoledirecte')`)).error,
+  );
+  const subj = (
+    await as(
+      SA,
+      `insert into subjects (name, import_id, external_id) values ('Maths', $1, 'pronote:s1') returning id`,
+      [imp],
+    )
+  ).rows?.[0]?.id;
+  ok("a synchronised subject keeps its Pronote id", !!subj);
+  ok(
+    "the same Pronote id twice for one person is refused",
+    !!(await as(SA, `insert into subjects (name, external_id) values ('Maths 2', 'pronote:s1')`)).error,
+  );
+  ok(
+    "another person may have the same Pronote id",
+    !(await as(SB, `insert into subjects (name, external_id) values ('Maths', 'pronote:s1')`)).error,
+  );
+  ok(
+    "a synchronised grade is upserted by its Pronote id",
+    !(
+      await as(
+        SA,
+        `insert into grades (subject_id, value, import_id, external_id) values ($1, 12, $2, 'pronote:g1')`,
+        [subj, imp],
+      )
+    ).error &&
+      !(
+        await as(
+          SA,
+          `insert into grades (subject_id, value, import_id, external_id) values ($1, 15, $2, 'pronote:g1')
+           on conflict (user_id, external_id) do update set value = excluded.value`,
+          [subj, imp],
+        )
+      ).error &&
+      (await as(SA, `select value from grades where external_id = 'pronote:g1'`)).rows?.[0]?.value == 15,
+  );
+  ok(
+    "nobody else reads the synchronised grades",
+    (await count(SB, `select id from grades where external_id = 'pronote:g1'`)) === 0,
+  );
+  await as(SA, `update school_connections set import_id = $1`, [imp]);
+  ok(
+    "deleting the Pronote import erases its subjects and grades",
+    (await count(SA, `delete from grade_imports where id = $1 returning id`, [imp])) === 1 &&
+      (await count(SA, `select id from grades`)) === 0 &&
+      (await count(SA, `select id from subjects`)) === 0,
+  );
+  ok(
+    "the link stays, without import",
+    (await as(SA, `select import_id from school_connections`)).rows?.[0]?.import_id === null,
+  );
+  ok("the owner disconnects", (await count(SA, `delete from school_connections returning user_id`)) === 1);
+  await db.exec(`delete from auth.users where id in ('${SA}', '${SB}')`);
+}
+
 await db.exec(`delete from auth.users where id in ('${B}', '${C}')`);
 ok(
   "user deletion cascades to forest trees",
