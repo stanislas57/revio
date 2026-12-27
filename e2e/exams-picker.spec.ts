@@ -79,7 +79,7 @@ test("one question at a time: each appears after the previous one, and going bac
   // Back one step: the subject is still chosen; the answers above lead to any question.
   await form.getByRole("button", { name: "Retour" }).click();
   await expect(legend).toHaveText(/Quelle matière \?/);
-  await expect(form.getByLabel("Matière de l'examen").locator("option:checked")).toHaveText("Physique");
+  await expect(form.getByLabel("Matière de l'examen")).toContainText("Physique");
   await form.getByRole("button", { name: /^Quel examen \? Contrôle/ }).click();
   await expect(legend).toHaveText(/Quel examen \?/);
   await expect(form.getByLabel("Type d'examen")).toHaveValue("Contrôle");

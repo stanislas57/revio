@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Play } from "lucide-react";
-import { NativeSelectOption } from "@/components/ui/native-select";
-import { ThemedSelect } from "@/components/revio/themed-select";
 import { subjectEmoji } from "@/modules/academic/domain/subject-look";
 import { SIZE_NAMES } from "@/modules/forest/domain/forest";
 import { FIRST_TREE_MINUTES, treeForPlan } from "@/modules/forest/domain/garden";
 import { TreeArt } from "@/modules/forest/components/tree-art";
 import type { SubjectRef } from "../domain/session-row";
 import { startSession } from "../server/actions";
+import { SubjectPicker } from "@/modules/academic/components/subject-picker";
 
 /** The preset durations, all shown at once (D-71). An empty value is the free stopwatch. */
 const DURATIONS = [
@@ -66,6 +65,7 @@ export function StartSessionForm({
   subject = null,
   subjects = [],
   suggestedId = null,
+  hueOrder = [],
 }: {
   /** Whether the session is shared with friends: the user's setting « Partager mes séances par défaut ». */
   defaultShare?: boolean;
@@ -75,6 +75,8 @@ export function StartSessionForm({
   subjects?: readonly SubjectRef[];
   /** The subject Revio suggests: the one furthest below its goal (Revio convention). */
   suggestedId?: string | null;
+  /** The ids in the order of « Mes matières »: each subject keeps the colour of its tile (D-103). */
+  hueOrder?: readonly string[];
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -135,21 +137,20 @@ export function StartSessionForm({
                 {chosen ? `${subjectEmoji(chosen.name)} ${chosen.name}` : "🌱 Libre"}
               </span>
             </div>
-            {/* A list that grows with the subjects: a dropdown (D-94). */}
-            <ThemedSelect
+            {/* A list that grows with the subjects: the coloured subject dropdown (D-94, D-103). */}
+            <SubjectPicker
               tone="violet"
               id="start-subject"
               value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-            >
-              <NativeSelectOption value="">Sans matière</NativeSelectOption>
-              {choices.map((s) => (
-                <NativeSelectOption key={s.id} value={s.id}>
-                  {subjectEmoji(s.name)} {s.name}
-                  {s.id === suggestedId ? " · suggérée" : ""}
-                </NativeSelectOption>
-              ))}
-            </ThemedSelect>
+              onValueChange={setSubjectId}
+              none={{ label: "Sans matière", hint: "Compte quand même pour ta forêt" }}
+              subjects={choices.map((s) => ({
+                id: s.id,
+                name: s.name,
+                hue: hueOrder.includes(s.id) ? hueOrder.indexOf(s.id) : undefined,
+                hint: s.id === suggestedId ? "Suggérée : la plus loin de ton objectif" : undefined,
+              }))}
+            />
             <p className="px-1 text-sm text-[#e6e0ff]" aria-live="polite">
               {chosen ? (
                 <>

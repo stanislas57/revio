@@ -30,12 +30,28 @@ export async function openSubject(page: Page, name: string): Promise<Locator> {
   return page.locator("[data-slot=card]").filter({ hasText: name }).first();
 }
 
-/** The exam form's dropdowns (D-94): pick an option, then « Continuer » (a pick with the mouse moves on by itself). */
+/**
+ * The coloured subject dropdown (D-103): opens it and clicks the subject's line. `name` is the subject's name (the
+ * line's emoji is decorative); the closed field then shows that name.
+ */
+export async function pickSubject(scope: Page | Locator, label: string, name: string): Promise<void> {
+  await scope.getByLabel(label, { exact: true }).click();
+  const page = "goto" in scope ? scope : scope.page();
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await page.getByRole("option", { name: new RegExp(`(^|\\s)${escaped}$`) }).click();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+}
+
+/**
+ * The exam form's dropdowns (D-94): the type is a native dropdown, then « Continuer »; the subject is the coloured
+ * subject dropdown (D-103), where a pick moves on by itself.
+ */
 export async function pickExamChoice(
   form: Locator,
   label: "Type d'examen" | "Matière de l'examen",
   option: string,
 ): Promise<void> {
+  if (label === "Matière de l'examen") return pickSubject(form, label, option);
   await form.getByLabel(label).selectOption({ label: option });
   await form.getByRole("button", { name: "Continuer" }).click();
 }

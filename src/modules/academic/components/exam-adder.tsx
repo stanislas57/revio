@@ -21,6 +21,7 @@ import type { Subject } from "../domain/types";
 import { addExam } from "../server/actions";
 import { FormMessage } from "./fields";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { SubjectPicker } from "./subject-picker";
 
 const longDay = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -207,23 +208,17 @@ export function ExamAdder({
       </Step>
 
       <Step index={1} current={step} legendRef={legendRef} optional>
-        <NativeSelect
-          aria-label="Matière de l'examen"
+        {/* A pick in the coloured list is a deliberate choice (click or Enter): it moves on (D-103). */}
+        <SubjectPicker
+          label="Matière de l'examen"
           value={subjectId}
-          onPointerDown={markPointer}
-          onChange={(e) => {
-            const id = e.target.value;
+          onValueChange={(id) => {
+            markPointer();
             choose(2, () => setSubjectId(id));
           }}
-          className="h-12 w-full text-base font-semibold"
-        >
-          <NativeSelectOption value="">Aucune</NativeSelectOption>
-          {subjects.map((s) => (
-            <NativeSelectOption key={s.id} value={s.id}>
-              {s.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          none={{ label: "Aucune" }}
+          subjects={subjects.map((s) => ({ id: s.id, name: s.name }))}
+        />
       </Step>
 
       <Step index={2} current={step} legendRef={legendRef}>

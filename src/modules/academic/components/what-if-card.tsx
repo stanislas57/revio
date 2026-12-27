@@ -2,14 +2,21 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { NativeSelectOption } from "@/components/ui/native-select";
-import { ThemedSelect } from "@/components/revio/themed-select";
+import { formatCoefficient } from "../domain/format";
+import { weightedAverage } from "../domain/weighted-average";
+import { SubjectPicker } from "./subject-picker";
 import { formatAverage1, formatDelta1 } from "../domain/format";
 import { whatIf } from "../domain/notes-play";
 import type { Subject } from "../domain/types";
 
+/** The line under a subject in the dropdowns: its average and coefficient. */
+export function hintOf(s: Subject): string {
+  const avg = weightedAverage(s.grades);
+  return `${avg === null ? "pas de note" : `moy. ${formatAverage1(avg)}`} · coef. ${formatCoefficient(s.coefficient)}`;
+}
+
 /**
- * « Et si j'avais… » right on « Mes notes » (variant B, D-90): pick a subject, slide a grade, and see the subject and
+ * « Et si j'avais… right on « Mes notes » (variant B, D-90): pick a subject, slide a grade, and see the subject and
  * overall averages move. Nothing is saved; the full simulator and the scenarios stay one link away.
  */
 export function WhatIfCard({
@@ -53,18 +60,13 @@ export function WhatIfCard({
         <label htmlFor={`${sliderId}-subject`} className="text-sm font-semibold">
           Matière
         </label>
-        <ThemedSelect
+        <SubjectPicker
           tone="violet"
           id={`${sliderId}-subject`}
           value={subject.id}
-          onChange={(e) => setSubjectId(e.target.value)}
-        >
-          {subjects.map((s) => (
-            <NativeSelectOption key={s.id} value={s.id}>
-              {s.name}
-            </NativeSelectOption>
-          ))}
-        </ThemedSelect>
+          onValueChange={setSubjectId}
+          subjects={subjects.map((s) => ({ id: s.id, name: s.name, hint: hintOf(s) }))}
+        />
       </div>
       <div className="relative space-y-2 rounded-3xl bg-white/12 p-3.5 ring-1 ring-white/25">
         <label htmlFor={sliderId} className="flex items-baseline justify-between gap-2 text-sm font-semibold">

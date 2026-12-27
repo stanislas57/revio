@@ -959,3 +959,21 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   binôme en rose (citron une fois l'objectif atteint), un contour coloré par avatar, une teinte par encouragement, et
   « Rendez-vous et réglages » sur un lilas clair au lieu d'un encadré blanc.
 - **Binôme à proposer** : carte en dégradé rose → lilas, titre en rose foncé. Purement visuel.
+
+### D-103 — Menu déroulant des matières en couleurs (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Partout où l'on choisit une matière (Réviser, « Et si j'avais… », simulateur, scénarios, calcul de la note à viser,
+  examens), le menu natif est remplacé par `SubjectPicker` : une ligne par matière, à la couleur de sa tuile de
+  « Mes matières », avec son emoji et, selon l'écran, sa moyenne et son coefficient ou « Suggérée ».
+- Base : le `Select` de shadcn/ui (Radix), ajouté depuis le dépôt officiel de shadcn (le registre web n'est pas joignable
+  depuis l'environnement de développement), sans réécriture. Clavier : flèches, saisie de lettres, Entrée, Échap.
+- Les autres menus (type d'examen, niveau, amis…) restent natifs. Dans le formulaire d'examen, un choix de matière fait
+  passer à l'étape suivante (un choix dans la liste est toujours volontaire).
+
+### D-104 — Réviser allégé, conseils reliés à « Examens à venir » (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- « Le principe de la forêt » quitte Réviser (le formulaire dit déjà l'arbre gagné et ce qui arrive si on s'arrête).
+- « Conseils Revio pour 3 jours » perd son paragraphe d'explication ; il reste la mention courte « Convention Revio ».
+- Les conseils étaient déjà calculés à chaque affichage à partir des examens. Désormais, chaque jour affiche aussi les
+  examens de « Examens à venir » prévus ce jour-là (lien vers le calendrier), et la page se relit quand on revient sur
+  l'onglet : un examen ajouté, déplacé ou supprimé ailleurs se voit sans recharger.
