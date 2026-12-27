@@ -27,8 +27,12 @@ function useRun() {
   return { pending, run };
 }
 
+// D-102: the duo to come is in colour too — blush to lilac, the title in deep pink.
 const FRAME =
-  "flex flex-col gap-3 [border-radius:34px_26px_32px_30px/28px_34px_26px_32px] border bg-card p-5 text-left";
+  "flex flex-col gap-3 [border-radius:34px_26px_32px_30px/28px_34px_26px_32px] bg-[linear-gradient(150deg,#ffe3f2_0%,#ede4ff_100%)] p-5 text-left dark:bg-[linear-gradient(150deg,#3d1630_0%,#2a1f55_100%)]";
+
+/** A soft tint per cheer (D-102), so the four gestures read as four colours. */
+const CHEER_TINTS = ["bg-[#ffaedb]/35", "bg-[#ffb36b]/35", "bg-[#a9c6ff]/35", "bg-revio-lime/35"] as const;
 
 /** Two seedlings and a dotted path: the empty duo (decorative). */
 function DuoIllustration() {
@@ -56,13 +60,13 @@ function CheerRow({ name }: { name: string }) {
   return (
     <div className="space-y-1.5">
       <div role="group" aria-label={`Encourager ${name}`} className="flex flex-wrap items-center gap-2">
-        {CHEERS.map((c) => (
+        {CHEERS.map((c, i) => (
           <button
             key={c}
             type="button"
             disabled={pending || sent !== null}
             aria-label={`Envoyer ${c} à ${name}`}
-            className="grid size-12 place-items-center rounded-full bg-white/15 text-2xl transition-transform outline-none hover:scale-110 focus-visible:ring-4 focus-visible:ring-white/60 active:scale-125 disabled:opacity-60 motion-reduce:transition-none"
+            className={`grid size-12 place-items-center rounded-full ${CHEER_TINTS[i % CHEER_TINTS.length]} text-2xl ring-1 ring-white/30 transition-transform outline-none hover:scale-110 focus-visible:ring-4 focus-visible:ring-white/60 active:scale-125 disabled:opacity-60 motion-reduce:transition-none`}
             onClick={() =>
               startTransition(async () => {
                 const res = await cheerBuddy(c);
@@ -94,7 +98,18 @@ function CheerRow({ name }: { name: string }) {
 }
 
 /** One line of « Défi du jour à deux »: the minutes out of the goal, « ✓ fait » once reached. */
-function DuoBar({ label, value, goal }: { label: string; value: number; goal: number }) {
+function DuoBar({
+  label,
+  value,
+  goal,
+  fill = "bg-white",
+}: {
+  label: string;
+  value: number;
+  goal: number;
+  /** The colour of the bar until the goal is reached (then lime). */
+  fill?: string;
+}) {
   const done = value >= goal;
   return (
     <div className="flex items-center gap-2 text-sm">
@@ -108,7 +123,7 @@ function DuoBar({ label, value, goal }: { label: string; value: number; goal: nu
         className="h-3 flex-1 overflow-hidden rounded-full bg-white/20"
       >
         <span
-          className={`block h-full rounded-full ${done ? "bg-revio-lime" : "bg-white"}`}
+          className={`block h-full rounded-full ${done ? "bg-revio-lime" : fill}`}
           style={{ width: `${Math.min(100, (value / goal) * 100)}%` }}
         />
       </span>
@@ -228,11 +243,11 @@ export function BuddyCard({
         </div>
         <div className="relative grid gap-5 lg:grid-cols-[auto_1fr_minmax(16rem,auto)] lg:items-center">
           <div className="flex items-center justify-center gap-2">
-            <Avatar user={me} ring="border-white/70" />
+            <Avatar user={me} ring="border-[#a9c6ff]" />
             <span aria-hidden className="text-3xl">
               🤝
             </span>
-            <Avatar user={active.partner} ring={session ? "border-revio-lime" : "border-white/70"} />
+            <Avatar user={active.partner} ring={session ? "border-revio-lime" : "border-[#ffaedb]"} />
           </div>
           <div className="space-y-3">
             <p className="flex items-center gap-2">
@@ -240,17 +255,17 @@ export function BuddyCard({
                 🔥
               </span>
               <span>
-                <span className="block font-heading text-4xl font-black tabular-nums">
+                <span className="block font-heading text-4xl font-black text-revio-lime tabular-nums">
                   {active.streakDays} jour{active.streakDays > 1 ? "s" : ""}
                 </span>{" "}
                 <span className="block text-sm">de série à deux</span>
               </span>
             </p>
             {today && (
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 rounded-2xl bg-white/12 p-3 ring-1 ring-white/20">
                 <p className="text-sm font-semibold">Défi du jour à deux : {today.goal} min chacun</p>
-                <DuoBar label="Toi" value={today.mine} goal={today.goal} />
-                <DuoBar label={name} value={today.partner} goal={today.goal} />
+                <DuoBar label="Toi" value={today.mine} goal={today.goal} fill="bg-[#a9c6ff]" />
+                <DuoBar label={name} value={today.partner} goal={today.goal} fill="bg-[#ffaedb]" />
               </div>
             )}
           </div>
@@ -278,7 +293,7 @@ export function BuddyCard({
           <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold outline-none focus-visible:ring-4 focus-visible:ring-white/60">
             Rendez-vous et réglages
           </summary>
-          <div className="mb-3 space-y-3 rounded-2xl bg-card p-3 text-foreground">
+          <div className="mb-3 space-y-3 rounded-2xl bg-[#f6f0ff] p-3 text-revio-midnight dark:bg-[#2a1f55] dark:text-white">
             <MeetingForm id={active.id} hasMeeting={active.meeting !== null} />
             <p className="text-xs text-revio-text-readable">
               La série compte les jours où vous avez chacun au moins 10 minutes de séances terminées ; le défi
@@ -305,7 +320,9 @@ export function BuddyCard({
 
   return (
     <section aria-label="Ton binôme" className={FRAME}>
-      <h2 className="font-heading text-xl font-extrabold">Ton binôme</h2>
+      <h2 className="font-heading text-xl font-extrabold text-[#7a0b4c] dark:text-[#ffaedb]">
+        <span aria-hidden>🤝 </span>Ton binôme
+      </h2>
       <DuoIllustration />
       <p className="text-sm text-revio-text-readable">
         Révise à deux : chaque jour où vous faites tous les deux au moins {XP_RULES.streakDayMinutes} minutes,
