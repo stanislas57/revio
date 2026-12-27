@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 // Connected end-to-end tests: starts its own fake Supabase server (scripts/fake-supabase.mjs, in-memory,
@@ -39,6 +40,8 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${FAKE_PORT}`,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local-fake-key",
         PASSWORD_RESET_ENABLED: "true",
+        // A throwaway key made for this run, so the Pronote screens are on (D-110). Never a real key.
+        SCHOOL_TOKEN_KEY: randomBytes(32).toString("base64"),
       },
     },
   ],
