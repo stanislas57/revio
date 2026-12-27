@@ -43,7 +43,11 @@ export async function connectPronote(input: {
   if (!qr)
     return fail({ code: "validation", message: "Ce QR code n'est pas un QR code de connexion Pronote." });
   const { supabase, user } = await requireUser();
-  const existing = await supabase.from("school_connections").select("user_id").limit(1);
+  const existing = await supabase
+    .from("school_connections")
+    .select("user_id")
+    .eq("provider", "pronote")
+    .limit(1);
   if (existing.error) return fail(toActionError(existing.error));
   if (existing.data.length > 0)
     return fail({ code: "conflict", message: "Ton compte Pronote est déjà connecté." });
@@ -77,12 +81,17 @@ export async function connectPronote(input: {
     await supabase
       .from("school_connections")
       .update({ last_synced_at: new Date().toISOString(), last_error: null })
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .eq("provider", "pronote");
     refresh();
     return succeed(result);
   } catch (e) {
     const message = pronoteErrorMessage(e);
-    await supabase.from("school_connections").update({ last_error: message }).eq("user_id", user.id);
+    await supabase
+      .from("school_connections")
+      .update({ last_error: message })
+      .eq("user_id", user.id)
+      .eq("provider", "pronote");
     refresh();
     return fail({
       code: "internal",
@@ -100,6 +109,7 @@ export async function syncPronote(
   const row = await supabase
     .from("school_connections")
     .select("instance_url, username, account_kind, device_uuid, token_ciphertext, import_id, last_synced_at")
+    .eq("provider", "pronote")
     .limit(1);
   if (row.error) return fail(toActionError(row.error));
   const conn = row.data[0];
@@ -110,7 +120,11 @@ export async function syncPronote(
 
   const secret = open(String(conn.token_ciphertext));
   const setError = async (message: string) => {
-    await supabase.from("school_connections").update({ last_error: message }).eq("user_id", user.id);
+    await supabase
+      .from("school_connections")
+      .update({ last_error: message })
+      .eq("user_id", user.id)
+      .eq("provider", "pronote");
     refresh();
     return fail<SyncResult | null>({ code: "internal", message });
   };
@@ -131,7 +145,8 @@ export async function syncPronote(
   const saved = await supabase
     .from("school_connections")
     .update({ token_ciphertext: seal(login.secret) })
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .eq("provider", "pronote");
   if (saved.error) return fail(toActionError(saved.error));
 
   let importId = conn.import_id ? String(conn.import_id) : null;
@@ -139,14 +154,19 @@ export async function syncPronote(
     const batch = await supabase.from("grade_imports").insert({ source: "pronote" }).select("id").single();
     if (batch.error) return fail(toActionError(batch.error));
     importId = String(batch.data.id);
-    await supabase.from("school_connections").update({ import_id: importId }).eq("user_id", user.id);
+    await supabase
+      .from("school_connections")
+      .update({ import_id: importId })
+      .eq("user_id", user.id)
+      .eq("provider", "pronote");
   }
   try {
     const result = await applyPronoteGrades(supabase, importId, await readGrades(login.session));
     await supabase
       .from("school_connections")
       .update({ last_synced_at: new Date().toISOString(), last_error: null })
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .eq("provider", "pronote");
     refresh();
     return succeed(result);
   } catch (e) {
@@ -162,10 +182,18 @@ export async function disconnectPronote(input: { erase: boolean }): Promise<Acti
   const erase = z.boolean().safeParse(input?.erase);
   if (!erase.success) return fail({ code: "validation", message: "Choix invalide." });
   const { supabase, user } = await requireUser();
-  const row = await supabase.from("school_connections").select("import_id").limit(1);
+  const row = await supabase
+    .from("school_connections")
+    .select("import_id")
+    .eq("provider", "pronote")
+    .limit(1);
   if (row.error) return fail(toActionError(row.error));
   const importId = row.data[0]?.import_id ? String(row.data[0].import_id) : null;
-  const { error } = await supabase.from("school_connections").delete().eq("user_id", user.id);
+  const { error } = await supabase
+    .from("school_connections")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("provider", "pronote");
   if (error) return fail(toActionError(error));
   if (erase.data) {
     const linked = supabase.from("subjects").update({ external_id: null }).like("external_id", "pronote:%");

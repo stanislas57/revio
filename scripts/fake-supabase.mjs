@@ -27,6 +27,7 @@
 //   And POST /__test/make-admin {"username": "…"}: adds that user to public.app_admins (account directory).
 //   And POST /__test/pronote-link {"username": "…"}: a Pronote link as a real sync leaves it (D-110): an import, a
 //   linked subject with two grades, and a token the app cannot open (no Pronote server is reachable in tests).
+//   With "provider": "ecoledirecte", the same for École Directe (D-111).
 //   Off by default; it exists only in this fake server (the app has no test hook at all).
 // Then in .env.local: NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:<port>
 //                     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=local-fake-key
@@ -538,28 +539,30 @@ const server = createServer(async (req, res) => {
       const found = await db.query(`select id from public.profiles where username = $1`, [body.username]);
       const id = found.rows[0]?.id;
       if (!id) throw new RestError(404, "FAKE002", "unknown username");
+      const ed = body.provider === "ecoledirecte";
+      const p = ed ? "ecoledirecte" : "pronote";
       const imp = await db.query(
-        `insert into public.grade_imports (user_id, source) values ($1, 'pronote') returning id`,
-        [id],
+        `insert into public.grade_imports (user_id, source) values ($1, $2) returning id`,
+        [id, p],
       );
       const importId = imp.rows[0].id;
       const subject = await db.query(
         `insert into public.subjects (user_id, name, import_id, external_id)
-         values ($1, 'Physique-chimie', $2, 'pronote:subject:demo-pc') returning id`,
-        [id, importId],
+         values ($1, $3, $2, $4) returning id`,
+        [id, importId, ed ? "Histoire-géographie" : "Physique-chimie", `${p}:subject:demo`],
       );
       await db.query(
         `insert into public.grades (user_id, subject_id, value, max_value, coefficient, graded_on, label, import_id, external_id)
-         values ($1, $2, 15, 20, 2, current_date - 3, 'Contrôle optique', $3, 'pronote:grade:demo-1'),
-                ($1, $2, 7, 10, 1, current_date - 1, 'Interrogation', $3, 'pronote:grade:demo-2')`,
-        [id, subject.rows[0].id, importId],
+         values ($1, $2, 15, 20, 2, current_date - 3, 'Contrôle optique', $3, $4 || ':grade:demo-1'),
+                ($1, $2, 7, 10, 1, current_date - 1, 'Interrogation', $3, $4 || ':grade:demo-2')`,
+        [id, subject.rows[0].id, importId, p],
       );
       await db.query(
         `insert into public.school_connections
-           (user_id, instance_url, username, account_kind, device_uuid, token_ciphertext, establishment, import_id, last_synced_at)
-         values ($1, 'https://demo.index-education.net/pronote/', 'demonstration', 6, gen_random_uuid(),
+           (user_id, provider, instance_url, username, account_kind, device_uuid, token_ciphertext, establishment, import_id, last_synced_at)
+         values ($1, $3, $4, 'demonstration', 6, gen_random_uuid(),
                  'v1.not-a-token.made-by-the-test-server', 'Lycée de démonstration', $2, now() - interval '3 hours')`,
-        [id, importId],
+        [id, importId, p, ed ? "https://api.ecoledirecte.com/" : "https://demo.index-education.net/pronote/"],
       );
       return send(res, 200, { id, importId });
     }

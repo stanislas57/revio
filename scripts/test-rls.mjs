@@ -2947,7 +2947,7 @@ ok(
   ok("an import of source pronote is created", !!imp);
   ok(
     "an unknown source is refused",
-    !!(await as(SA, `insert into grade_imports (source) values ('ecoledirecte')`)).error,
+    !!(await as(SA, `insert into grade_imports (source) values ('autre')`)).error,
   );
   const subj = (
     await as(
@@ -2999,7 +2999,42 @@ ok(
     "the link stays, without import",
     (await as(SA, `select import_id from school_connections`)).rows?.[0]?.import_id === null,
   );
-  ok("the owner disconnects", (await count(SA, `delete from school_connections returning user_id`)) === 1);
+  // École Directe (D-111): a second link, its own server only.
+  const ed = (uid, url) =>
+    as(
+      uid,
+      `insert into school_connections (provider, instance_url, username, account_kind, device_uuid, token_ciphertext)
+       values ('ecoledirecte', $1, '1234', 1, gen_random_uuid(), 'v1.cipher-text-long-enough') returning user_id`,
+      [url],
+    );
+  ok("a person links École Directe next to Pronote", !(await ed(SA, "https://api.ecoledirecte.com/")).error);
+  ok("one École Directe link per person", !!(await ed(SA, "https://api.ecoledirecte.com/")).error);
+  ok(
+    "École Directe on another server is refused",
+    !!(await ed(SB, "https://api.ecoledirecte.com.evil.fr/")).error,
+  );
+  ok(
+    "a Pronote link cannot point to École Directe's server",
+    !!(await connect(SB, { url: "https://api.ecoledirecte.com/" })).error,
+  );
+  ok("nobody else reads the École Directe link", (await count(SB, `select * from school_connections`)) === 0);
+  ok(
+    "an unknown service is refused",
+    !!(
+      await as(
+        SB,
+        `insert into school_connections (provider, instance_url, username, account_kind, device_uuid, token_ciphertext) values ('autre', 'https://api.ecoledirecte.com/', 'x', 1, gen_random_uuid(), 'v1.cipher-text-long-enough')`,
+      )
+    ).error,
+  );
+  ok(
+    "an import of source ecoledirecte is created",
+    !(await as(SA, `insert into grade_imports (source) values ('ecoledirecte')`)).error,
+  );
+  ok(
+    "the owner disconnects both",
+    (await count(SA, `delete from school_connections returning user_id`)) === 2,
+  );
   await db.exec(`delete from auth.users where id in ('${SA}', '${SB}')`);
 }
 

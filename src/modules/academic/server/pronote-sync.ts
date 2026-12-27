@@ -1,6 +1,6 @@
 import "server-only";
 import { requireUser } from "@/lib/auth";
-import { planPronoteSync, type PronoteGradeInput } from "../domain/pronote";
+import { planPronoteSync, type PronoteGradeInput, type SchoolSource } from "../domain/pronote";
 import { readGrades } from "./pronote-client";
 
 type Db = Awaited<ReturnType<typeof requireUser>>["supabase"];
@@ -22,10 +22,11 @@ export async function applyPronoteGrades(
   supabase: Db,
   importId: string,
   read: { grades: PronoteGradeInput[]; complete: boolean },
+  source: SchoolSource = "pronote",
 ): Promise<SyncResult> {
   const [subjects, grades] = await Promise.all([
     supabase.from("subjects").select("id, name, external_id, archived_at"),
-    supabase.from("grades").select("id, external_id").like("external_id", "pronote:%"),
+    supabase.from("grades").select("id, external_id").like("external_id", `${source}:%`),
   ]);
   if (subjects.error || grades.error) throw new Error("read failed");
   const plan = planPronoteSync({
@@ -38,6 +39,7 @@ export async function applyPronoteGrades(
     grades: grades.data.map((g) => ({ id: String(g.id), externalId: String(g.external_id) })),
     pronote: read.grades,
     complete: read.complete,
+    source,
   });
 
   for (const l of plan.link) {
@@ -53,7 +55,7 @@ export async function applyPronoteGrades(
       .insert(plan.create.map((s) => ({ name: s.name, external_id: s.externalId, import_id: importId })));
     if (error) throw new Error("create failed");
   }
-  const linked = await supabase.from("subjects").select("id, external_id").like("external_id", "pronote:%");
+  const linked = await supabase.from("subjects").select("id, external_id").like("external_id", `${source}:%`);
   if (linked.error) throw new Error("read failed");
   const subjectIds = new Map(linked.data.map((s) => [String(s.external_id), String(s.id)]));
 

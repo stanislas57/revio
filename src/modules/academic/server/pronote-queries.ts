@@ -13,17 +13,20 @@ export type PronoteStatus =
       grades: number;
     };
 
-/** The person's Pronote link, never its token (D-110). « unavailable »: the server has no key to keep a token. */
-export async function getPronoteStatus(): Promise<PronoteStatus> {
+/** The person's Pronote (or École Directe, D-111) link, never its token (D-110). « unavailable »: the server has no key to keep a token. */
+export async function getPronoteStatus(
+  provider: "pronote" | "ecoledirecte" = "pronote",
+): Promise<PronoteStatus> {
   const { supabase } = await requireUser();
   const row = await supabase
     .from("school_connections")
     .select("establishment, last_synced_at, last_error")
+    .eq("provider", provider)
     .limit(1);
   // A read failure (migration not applied yet) is « not connected »: the screen still opens.
   const conn = row.error ? undefined : row.data[0];
   if (!conn) return canStoreSchoolTokens() ? { state: "disconnected" } : { state: "unavailable" };
-  const grades = await supabase.from("grades").select("id").like("external_id", "pronote:%");
+  const grades = await supabase.from("grades").select("id").like("external_id", `${provider}:%`);
   return {
     state: "connected",
     establishment: conn.establishment ? String(conn.establishment) : null,

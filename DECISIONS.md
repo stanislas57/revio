@@ -1095,3 +1095,24 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   - Conditions d'utilisation d'Index Education ;
   - RGPD pour des comptes de mineurs ;
   - hébergement de Vercel aux États-Unis pour l'appel à Pronote.
+
+### D-111 — Synchroniser ses notes depuis École Directe (Charles, avec l'accord des deux fondateurs, 28/12/2026)
+
+- **Choix :** comme Pronote (D-110), la même table `school_connections` (une connexion par personne et par service), les
+  mêmes règles d'import (`planPronoteSync` avec `source: "ecoledirecte"`, identifiants `ecoledirecte:grade:<id>`) et la
+  même carte. Écran `/notes/ecoledirecte`, bouton « Connecter École Directe » sur Mes notes.
+- **Connexion :** École Directe n'a ni QR code ni jeton durable. L'élève tape son identifiant et son mot de passe ; si
+  École Directe pose sa question de sécurité, Revio l'affiche (réponses en boutons) et garde la réponse.
+- **Mot de passe gardé, chiffré (choix de Charles) :** pour relire les notes sans le redemander, l'identifiant, le mot
+  de passe, la réponse à la question et le numéro du compte sont gardés chiffrés (AES-256-GCM, `SCHOOL_TOKEN_KEY`, comme
+  D-110). Risque accepté : si cette clé et la base fuyaient ensemble, les mots de passe scolaires des élèves seraient
+  exposés. La déconnexion efface la ligne.
+- **Pas de nouvelle dépendance :** un petit client (`ecoledirecte-client.ts`) appelle seulement
+  `https://api.ecoledirecte.com`, sans suivre de redirection, 15 s et 5 Mo au plus.
+- **Vérifié le 28/12/2026 :** contre le vrai serveur, jusqu'à la réponse de connexion (cookie GTK puis code 505 pour un
+  compte inexistant). **Non vérifié** (pas de compte) : la question de sécurité, la lecture des notes et les noms de
+  champs, repris de la documentation communautaire de l'API. Il faut un test avec un vrai compte d'élève avant de poser
+  `SCHOOL_TOKEN_KEY` en production.
+- **Notes :** « Abs », « Disp », lettres et notes « non significatives » ne comptent pas (convention Revio).
+- **Points juridiques à faire valider :** conditions d'utilisation d'Aplim (éditeur d'École Directe), RGPD pour la
+  conservation chiffrée de mots de passe de mineurs.
