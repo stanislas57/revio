@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import { XP_RULES } from "@/modules/gamification/domain/xp";
 import type { Tree } from "../domain/forest";
@@ -37,12 +36,6 @@ export function GardenWeek({
               : `${garden.trees} arbre${garden.trees > 1 ? "s" : ""} · ${formatMinutes(garden.minutes)} de révision`}
           </p>
         </div>
-        <Link
-          href="/focus"
-          className="inline-flex min-h-11 items-center rounded-full bg-[image:var(--revio-cta-gradient)] px-5 font-heading text-sm font-bold text-white outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
-        >
-          Planter un arbre
-        </Link>
       </div>
       <ol className="grid grid-cols-7 gap-1.5 sm:gap-2" aria-label="Les jours de la semaine">
         {garden.days.map((d) => (
