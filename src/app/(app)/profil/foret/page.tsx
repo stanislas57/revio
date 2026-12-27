@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sprout } from "lucide-react";
+import { Play, Sprout } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { loadSettings } from "@/modules/profile/server/queries";
 import { GardenWeek } from "@/modules/forest/components/garden-week";
 import { ForestScene } from "@/modules/forest/components/forest-scene";
 import { ForestView } from "@/modules/forest/components/forest-view";
-import { RareCollection } from "@/modules/forest/components/rare-collection";
+import { ForestMeadow } from "@/modules/forest/components/forest-meadow";
 import { getMyForest } from "@/modules/forest/server/queries";
 
 export const metadata: Metadata = { title: "Ma forêt" };
@@ -40,9 +40,21 @@ export default async function ForestPage() {
       />
       {trees.length > 0 ? (
         <div className="space-y-6">
+          {/* The phone mockup (D-94): the forest card, then the lime button to plant the next tree. */}
+          <ForestMeadow
+            trees={trees}
+            today={today}
+            streakDays={streakDays}
+            dailyGoalMinutes={settings.dailyGoalMinutes}
+          />
+          <Link
+            href="/focus"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-revio-lime font-heading font-bold text-revio-midnight outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
+          >
+            <Play className="size-4" aria-hidden /> Planter un nouvel arbre
+          </Link>
           <GardenWeek trees={trees} today={today} streakDays={streakDays} />
           <ForestScene trees={trees} />
-          <RareCollection trees={trees} />
           <details className="[border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
             <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
               Voir la liste de mes arbres

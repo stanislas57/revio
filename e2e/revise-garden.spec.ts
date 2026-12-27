@@ -72,6 +72,13 @@ test("a finished session plants a tree in this week's garden, with the next rare
   ).toHaveCount(7);
   await expect(garden.locator('[aria-current="date"]')).toHaveCount(1);
   await expect(garden).toContainText("Prochain arbre rare");
-  await expect(garden.getByRole("link", { name: "Planter un arbre" })).toHaveAttribute("href", "/focus");
+  await expect(page.getByRole("link", { name: "Planter un nouvel arbre" })).toHaveAttribute("href", "/focus");
+  // The forest card of the phone mockup (D-94).
+  const card = page.getByRole("region", { name: "Ma forêt" });
+  await expect(card).toContainText("1 arbre");
+  await expect(card.getByRole("list", { name: "Mes 1 arbres" }).getByRole("listitem")).toHaveCount(1);
+  await expect(card).toContainText("Cette semaine");
+  await expect(card.getByRole("progressbar")).toBeVisible();
+  await expect(card).toContainText("Cerisier");
   await expect(page.getByRole("link", { name: "Retour au profil" })).toHaveCount(0);
 });

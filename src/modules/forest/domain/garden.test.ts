@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Tree } from "./forest";
-import { nextRare, treeForPlan, weekDays, weekGarden } from "./garden";
+import { nextRare, rareStatus, treeForPlan, weekDays, weekGarden, weekGoalMinutes } from "./garden";
 
 const tree = (day: string, minutes: number): Tree => ({
   sessionId: `${day}-${minutes}`,
@@ -57,5 +57,24 @@ describe("treeForPlan", () => {
     expect(treeForPlan(45)).toBe("big");
     expect(treeForPlan(90)).toBe("big");
     expect(treeForPlan(null)).toBeNull();
+  });
+});
+
+describe("weekGoalMinutes", () => {
+  it("is the daily goal seven times", () => {
+    expect(weekGoalMinutes(30)).toBe(210);
+    expect(weekGoalMinutes(-5)).toBe(0);
+  });
+});
+
+describe("rareStatus", () => {
+  it("counts the rare trees planted and the days still missing", () => {
+    const cherry = { ...tree("2026-12-20", 30), species: "cherry" as const };
+    const r = rareStatus([cherry, tree("2026-12-21", 30)], 5);
+    expect(r.map((x) => [x.species, x.planted, x.daysLeft])).toEqual([
+      ["cherry", 1, 0],
+      ["maple", 0, 2],
+      ["sequoia", 0, 16],
+    ]);
   });
 });
