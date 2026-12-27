@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeftRight, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { compareScenarios } from "../domain/scenario-compare";
 import type { Subject } from "../domain/types";
 import type { SavedScenario } from "../server/scenarios";
 import { ResultPop } from "./result-pop";
-import { SIDE_COLORS, softBg, subjectTint } from "./tints";
+import { SIDE_COLORS, subjectTint } from "./tints";
 
 const TODAY = "today";
 
@@ -65,17 +65,17 @@ export function ScenarioCompare({ subjects, saved }: { subjects: Subject[]; save
   return (
     <section
       aria-labelledby="compare-title"
-      className="flex min-w-0 flex-col gap-4 [border-radius:40px_32px_44px_36px/36px_42px_32px_40px] border bg-card p-5 sm:p-6"
+      className="flex min-w-0 flex-col gap-4 rounded-[30px] border-2 border-revio-lilac-line bg-card p-5 shadow-[0_18px_44px_-28px_rgb(123_47_247/0.5)] sm:p-6 dark:border-white/10"
     >
       <div className="flex items-center gap-3">
         <span
           aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7b2ff7,#e0457b)] text-white"
+          className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7b2ff7,#e0457b)] text-2xl shadow-[0_10px_20px_-10px_rgb(123_47_247/0.9)]"
         >
-          <ArrowLeftRight className="size-5" />
+          ⚔️
         </span>
         <div>
-          <h2 id="compare-title" className="font-heading text-[22px] font-bold">
+          <h2 id="compare-title" className="font-heading text-[24px] font-black">
             Comparer deux scénarios
           </h2>
           <p className="text-[13px] text-revio-text-readable">
@@ -100,16 +100,21 @@ export function ScenarioCompare({ subjects, saved }: { subjects: Subject[]; save
               key={side.key}
               data-side={side.key}
               className={cn(
-                "flex min-w-0 flex-col gap-2 [border-radius:26px_22px_28px_24px/22px_28px_22px_26px] border-2 p-4",
-                wins && "shadow-[0_10px_28px_rgba(123,47,247,0.18)]",
+                "relative flex min-w-0 flex-col gap-2 overflow-hidden rounded-[26px] p-4 text-white transition-transform duration-300 motion-reduce:transition-none",
+                side.key === "a"
+                  ? "bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_60%,#332a8f)]"
+                  : "bg-[linear-gradient(160deg,#e0457b,#c0157a_55%,#7a0b4c)]",
+                wins && "ring-4 ring-revio-lime motion-safe:scale-[1.02]",
               )}
-              style={{ borderColor: color, backgroundColor: softBg(color) }}
             >
-              <Label htmlFor={`compare-${side.key}`} className="flex items-center gap-2 text-sm font-bold">
+              <Label
+                htmlFor={`compare-${side.key}`}
+                className="flex items-center gap-2 text-sm font-bold text-white"
+              >
                 <span
                   aria-hidden
-                  className="grid size-6 place-items-center rounded-full text-xs font-extrabold text-white"
-                  style={{ backgroundColor: color }}
+                  className="grid size-7 place-items-center rounded-full bg-white font-heading text-xs font-black"
+                  style={{ color }}
                 >
                   {side.key.toUpperCase()}
                 </span>
@@ -119,7 +124,7 @@ export function ScenarioCompare({ subjects, saved }: { subjects: Subject[]; save
                 id={`compare-${side.key}`}
                 value={side.id}
                 onChange={(e) => side.set(e.target.value)}
-                className="min-h-11 bg-card"
+                className="min-h-11 bg-card text-foreground"
               >
                 <option value={TODAY}>Aujourd&apos;hui (sans note ajoutée)</option>
                 {saved.map((s) => (
@@ -128,10 +133,15 @@ export function ScenarioCompare({ subjects, saved }: { subjects: Subject[]; save
                   </option>
                 ))}
               </NativeSelect>
-              <span className="text-[13px] text-revio-text-readable">Moyenne générale</span>
-              <ResultPop value={side.value} className="text-[34px]" />
+              <span className="text-[13px] text-white/90">Moyenne générale</span>
+              <ResultPop value={side.value} className="text-[38px] font-black" />
               <span className="flex items-center gap-1.5 text-sm font-semibold">
-                {wins && <Trophy aria-hidden className="size-4" style={{ color }} />}
+                {wins && (
+                  <Trophy
+                    aria-hidden
+                    className="size-4 animate-in text-revio-lime duration-500 zoom-in-50 motion-reduce:animate-none"
+                  />
+                )}
                 {mentionOf(side.value) ? `Mention ${mentionOf(side.value)}` : "Sans mention"}
                 {wins && <span className="sr-only"> (le meilleur des deux)</span>}
               </span>
@@ -140,7 +150,7 @@ export function ScenarioCompare({ subjects, saved }: { subjects: Subject[]; save
         })}
       </div>
 
-      <p className="text-center font-heading text-base font-bold">
+      <p className="rounded-full bg-revio-primary-light px-4 py-2 text-center font-heading text-base font-bold text-revio-primary-hover dark:bg-white/10 dark:text-white">
         {result.overallDiff === null
           ? "Pas encore de moyenne à comparer."
           : result.better === "tie"

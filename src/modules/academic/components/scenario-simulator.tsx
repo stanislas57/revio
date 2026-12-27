@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/contracts";
+import { celebrate } from "@/components/revio/confetti";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -52,6 +53,7 @@ export function ScenarioSimulator({
   );
   const [name, setName] = useState(start0 && start0.length > 0 ? (initial?.name ?? "") : "");
   const [pending, startTransition] = useTransition();
+  const saveRef = useRef<HTMLButtonElement>(null);
 
   const parsed = useMemo(() => {
     const hypotheses: Hypothesis[] = [];
@@ -109,25 +111,35 @@ export function ScenarioSimulator({
       if (!res.ok) toast.error(res.error.message);
       else {
         toast.success("Scénario enregistré.");
+        void celebrate({ kind: "goal", element: saveRef.current });
         setName("");
       }
     });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Scénarios</CardTitle>
-        <CardDescription>
+    <Card className="relative gap-4 overflow-hidden rounded-[30px] border-0 bg-[linear-gradient(150deg,#c2187a_0%,#7b2ff7_52%,#2f5bd8_100%)] text-white shadow-[0_30px_60px_-30px_rgb(123_47_247/0.9)]">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-14 -right-12 size-44 rounded-full bg-white/10"
+      />
+      <CardHeader className="relative">
+        <CardTitle className="flex items-center gap-2 font-heading text-[22px] font-black">
+          <span aria-hidden className="grid size-10 place-items-center rounded-2xl bg-revio-lime text-xl">
+            🧪
+          </span>
+          Scénarios
+        </CardTitle>
+        <CardDescription className="text-white/90">
           Et si tu avais plusieurs notes ? Ce sont des hypothèses : tes vraies notes ne changent pas. Un
           scénario enregistré reste privé.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="relative space-y-4">
         <ul className="space-y-3">
           {rows.map((r, i) => (
             <li
               key={r.key}
-              className="grid items-end gap-2 rounded-lg border p-3 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]"
+              className="grid animate-in items-end gap-2 rounded-3xl bg-card p-3 text-foreground shadow-sm duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none sm:grid-cols-[2fr_1fr_1fr_1fr_auto]"
             >
               <div className="space-y-1.5">
                 <Label htmlFor={`sc-subject-${r.key}`}>Matière (note {i + 1})</Label>
@@ -175,7 +187,7 @@ export function ScenarioSimulator({
         <Button
           type="button"
           variant="outline"
-          className="min-h-11"
+          className="min-h-11 rounded-full border-2 border-dashed border-white/60 bg-white/10 font-heading font-bold text-white transition-transform hover:scale-105 hover:bg-white/20 hover:text-white active:scale-95 motion-reduce:transition-none"
           disabled={rows.length >= MAX_HYPOTHESES}
           onClick={() => {
             setRows((rs) => [
@@ -188,14 +200,17 @@ export function ScenarioSimulator({
           <Plus aria-hidden /> Ajouter une note
         </Button>
 
-        <div role="status" className="rounded-md bg-muted p-3 text-sm">
+        <div role="status" className="rounded-3xl bg-white/12 p-4 text-sm ring-1 ring-white/25">
           {projection === null ? (
-            <p className="text-muted-foreground">Renseigne au moins une note valide pour voir le résultat.</p>
+            <p className="text-white/90">Renseigne au moins une note valide pour voir le résultat.</p>
           ) : (
             <div className="space-y-2">
               <p>
                 Moyenne générale :{" "}
-                <strong>
+                <strong
+                  key={projection.overallAfter ?? "none"}
+                  className="inline-block animate-in rounded-full bg-revio-lime px-2.5 py-0.5 font-heading text-base text-revio-midnight duration-300 zoom-in-90 motion-reduce:animate-none"
+                >
                   {projection.overallBefore === null ? "—" : formatAverage(projection.overallBefore)} →{" "}
                   {projection.overallAfter === null ? "—" : formatAverage(projection.overallAfter)}
                 </strong>
@@ -209,7 +224,7 @@ export function ScenarioSimulator({
                 ))}
               </ul>
               {parsed.incomplete > 0 && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-white/90">
                   {parsed.incomplete} ligne{parsed.incomplete > 1 ? "s" : ""} incomplète
                   {parsed.incomplete > 1 ? "s" : ""} ignorée{parsed.incomplete > 1 ? "s" : ""}.
                 </p>
@@ -217,12 +232,12 @@ export function ScenarioSimulator({
             </div>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-white/90">
           Calcul selon la convention Revio (moyenne pondérée), pas une règle officielle de ton établissement.
         </p>
 
         <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-48 flex-1">
+          <div className="min-w-48 flex-1 rounded-2xl bg-card p-2 text-foreground">
             <Field
               id="sc-name"
               label="Nom du scénario"
@@ -232,8 +247,9 @@ export function ScenarioSimulator({
             />
           </div>
           <Button
+            ref={saveRef}
             type="button"
-            className="min-h-11"
+            className="min-h-12 rounded-2xl bg-revio-lime px-5 font-heading font-black text-revio-midnight shadow-[0_12px_26px_-10px_rgb(198_244_50/0.9)] transition-transform hover:-translate-y-0.5 hover:bg-revio-lime active:scale-[0.98] motion-reduce:transition-none"
             disabled={pending || name.trim() === "" || parsed.hypotheses.length === 0}
             onClick={save}
           >

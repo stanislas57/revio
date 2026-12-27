@@ -60,9 +60,21 @@ export default async function SimulatorPage({
                 initialSubjectId={first(raw.matiere)}
                 initialValue={Number.isFinite(note) && first(raw.note) !== undefined ? note : undefined}
               />
-              <details className="[border-radius:28px_22px_30px_24px/24px_30px_22px_28px] border bg-card px-5 py-3">
-                <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">
-                  Quelle note me faut-il pour atteindre un objectif ?
+              <details className="group rounded-[28px] border-2 border-revio-lilac-line bg-card px-5 py-3 shadow-sm transition-shadow open:shadow-[0_18px_40px_-26px_rgb(123_47_247/0.6)] dark:border-white/10">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 font-heading text-sm font-bold [&::-webkit-details-marker]:hidden">
+                  <span
+                    aria-hidden
+                    className="grid size-9 place-items-center rounded-xl bg-[#e3eeff] text-lg"
+                  >
+                    🧮
+                  </span>
+                  <span className="flex-1">Quelle note me faut-il pour atteindre un objectif ?</span>
+                  <span
+                    aria-hidden
+                    className="grid size-8 place-items-center rounded-full bg-revio-primary-light text-xl leading-none text-revio-primary-hover transition-transform duration-300 group-open:rotate-45 group-open:bg-revio-lime group-open:text-revio-midnight motion-reduce:transition-none"
+                  >
+                    +
+                  </span>
                 </summary>
                 <div className="pt-3">
                   <RequiredGrade subjects={subjects} defaultTarget={snapshot.targetAverage} />
