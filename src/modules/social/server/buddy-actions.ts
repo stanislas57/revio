@@ -46,6 +46,15 @@ export async function endBuddy(id: string): Promise<ActionResult<null>> {
   return run("end_buddy", { p_id: id });
 }
 
+/** « Encourager » (D-93): `sent: false` when the buddy was already cheered today. Nothing on the page changes. */
+export async function cheerBuddy(): Promise<ActionResult<{ sent: boolean }>> {
+  const { supabase, user } = await requireUser();
+  if (!(await hasUsername(supabase, user.id))) return fail({ code: "forbidden", message: USERNAME_REQUIRED });
+  const { data, error } = await supabase.rpc("cheer_buddy");
+  if (error) return fail(toActionError(error, ERRORS));
+  return succeed({ sent: data === true });
+}
+
 /** `meeting: null` removes it. */
 export async function setBuddyMeeting(
   id: string,

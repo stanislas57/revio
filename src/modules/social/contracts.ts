@@ -111,6 +111,7 @@ export type NotificationKind =
   | "buddy_accepted"
   | "duel_request"
   | "duel_finished"
+  | "buddy_cheer"
   | "group_challenge";
 
 export type NotificationItem = {

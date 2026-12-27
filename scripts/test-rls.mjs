@@ -1971,6 +1971,34 @@ ok(
     !!(await as(Q, `select * from _validated_days($1)`, [P])).error,
   );
 
+  // « Encourager » (D-93): the buddy only, once a day, no text
+  const cheer = async (uid) => {
+    const r = await as(uid, `select cheer_buddy() sent`);
+    return r.error ? "error" : r.rows?.[0]?.sent;
+  };
+  const cheers = async (uid) =>
+    (await as(uid, `select * from notifications where kind='buddy_cheer'`)).rows ?? [];
+  ok("P cheers Q", (await cheer(P)) === true);
+  ok("Q is notified, by P", (await cheers(Q)).length === 1 && (await cheers(Q))[0].actor_id === P);
+  ok(
+    "a second cheer the same day sends nothing",
+    (await cheer(P)) === false && (await cheers(Q)).length === 1,
+  );
+  ok("Q can cheer back", (await cheer(Q)) === true && (await cheers(P)).length === 1);
+  ok("someone without a buddy cannot cheer", (await cheer(R)) === "error");
+  ok("anon cannot cheer", !!(await as(null, `select cheer_buddy()`)).error);
+  ok("a third person is not notified", (await cheers(R)).length === 0);
+  ok(
+    "a cheer cannot be written by hand",
+    !!(
+      await as(
+        P,
+        `insert into notifications (user_id, kind, actor_id, dedupe_key) values ($1, 'buddy_cheer', $2, 'x')`,
+        [Q, P],
+      )
+    ).error,
+  );
+
   const meet = (uid, at, label) => as(uid, `select set_buddy_meeting($1, ${at}, $2)`, [pq, label]);
   ok("a partner sets a meeting", !(await meet(Q, "now() + interval '2 hours'", "Chimie")).error);
   ok("a third person cannot", !!(await meet(R, "now() + interval '2 hours'", "x")).error);

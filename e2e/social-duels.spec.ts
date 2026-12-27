@@ -51,6 +51,7 @@ test("challenge a friend, both play, the winner is shown, then a rematch", async
   await expect(a.getByText(`En attente de @${bob}`)).toBeVisible();
 
   await b.goto("/social");
+  await b.getByText("Plus : classement, duels, groupes, fiches").click();
   const card = b.getByRole("region", { name: `Duel avec @${alice} · Histoire` });
   await expect(card).toContainText(`@${alice} te défie`);
   // The duel is an arena: the fighters slide in, unless the person asked for reduced motion (then nothing moves).
