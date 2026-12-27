@@ -46,18 +46,24 @@ test("buddies cheer each other once a day and join a running session", async ({ 
   await b.goto("/social");
   const theirs = b.getByRole("region", { name: "Ton binôme" });
   await theirs.getByRole("button", { name: "Accepter le binôme" }).click();
-  await expect(theirs).toContainText("Série à deux · 0 j");
+  await expect(theirs).toContainText("0 jour de série à deux");
   await expect(theirs.getByRole("link", { name: "Réviser maintenant" })).toHaveAttribute("href", "/focus");
+  // Today's challenge for two (D-95): nobody has revised yet.
+  await expect(theirs).toContainText("Défi du jour à deux : 25 min chacun");
+  await expect(theirs.getByRole("progressbar", { name: "Toi : 0 min sur 25" })).toBeVisible();
+  await expect(theirs.getByRole("progressbar", { name: `@${alice} : 0 min sur 25` })).toBeVisible();
 
-  await theirs.getByRole("button", { name: "Encourager" }).click();
+  const cheers = theirs.getByRole("group", { name: `Encourager @${alice}` });
+  await cheers.getByRole("button", { name: `Envoyer 👏 à @${alice}` }).click();
   await expect(b.getByText(`@${alice} reçoit ton encouragement.`)).toBeVisible();
-  await expect(theirs.getByRole("button", { name: "Encouragement envoyé" })).toBeDisabled();
+  await expect(theirs).toContainText(`Envoyé ! @${alice} verra ton 👏.`);
+  await expect(cheers.getByRole("button", { name: `Envoyer 🔥 à @${alice}` })).toBeDisabled();
   await b.reload();
-  await theirs.getByRole("button", { name: "Encourager" }).click();
-  await expect(b.getByText(`Tu as déjà encouragé @${alice} aujourd'hui.`)).toBeVisible();
+  await cheers.getByRole("button", { name: `Envoyer 🔥 à @${alice}` }).click();
+  await expect(b.getByText(`Tu as déjà encouragé @${alice} aujourd'hui.`).first()).toBeVisible();
 
   await a.goto("/social/notifications");
-  await expect(a.getByText("t'encourage à réviser aujourd'hui.")).toHaveCount(1);
+  await expect(a.getByText("t'envoie 👏 pour réviser aujourd'hui.")).toHaveCount(1);
 
   await a.goto("/focus");
   await chooseFreeTimer(a);
@@ -65,7 +71,7 @@ test("buddies cheer each other once a day and join a running session", async ({ 
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
   await b.goto("/social");
   await expect(theirs).toContainText(`@${alice} révise en ce moment.`);
-  await theirs.getByRole("button", { name: `Rejoindre @${alice}` }).click();
+  await theirs.getByRole("button", { name: `@${alice} révise : rejoindre` }).click();
   await expect(b).toHaveURL(/\/focus$/);
   await expect(b.getByLabel("Séance en cours")).toBeVisible();
 });

@@ -17,7 +17,8 @@ const TEXT: Readonly<Record<NotificationKind, string>> = {
   buddy_cheer: "t'encourage à réviser aujourd'hui.",
 };
 
-export function notificationText(n: Pick<NotificationItem, "kind">): string {
+export function notificationText(n: Pick<NotificationItem, "kind" | "cheer">): string {
+  if (n.kind === "buddy_cheer" && n.cheer) return `t'envoie ${n.cheer} pour réviser aujourd'hui.`;
   return TEXT[n.kind];
 }
 

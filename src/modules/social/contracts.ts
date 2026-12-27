@@ -120,6 +120,8 @@ export type NotificationItem = {
   actor: PublicUser;
   createdAt: string;
   read: boolean;
+  /** The emoji of a buddy cheer (D-95), null otherwise. */
+  cheer?: string | null;
 };
 
 export type NotificationPrefs = {
@@ -202,6 +204,8 @@ export type BuddyState = {
     streakDays: number;
     /** Already worded in the caller's time zone; null once it is past. */
     meeting: { when: string; label: string | null } | null;
+    /** « Défi du jour à deux » (D-95): each one's minutes today, capped at the goal; null if it could not be read. */
+    today: { mine: number; partner: number; goal: number } | null;
   } | null;
   proposals: { id: Uuid; user: PublicUser; incoming: boolean }[];
 };

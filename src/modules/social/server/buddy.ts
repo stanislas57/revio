@@ -41,10 +41,15 @@ export async function getBuddyState(): Promise<BuddyState> {
   const partner = accepted ? profiles.get(other(accepted)) : undefined;
   if (!accepted || !partner) return { me, active: null, proposals };
 
-  const [streak, settings] = await Promise.all([
+  const [streak, settings, todayRes] = await Promise.all([
     supabase.rpc("buddy_streak"),
     supabase.from("user_settings").select("timezone").eq("user_id", user.id).maybeSingle(),
+    supabase.rpc("buddy_today"),
   ]);
+  // The challenge is a bonus: without it, the card still shows the streak.
+  const todayRow = z
+    .array(z.object({ mine: z.number(), partner: z.number(), goal: z.number() }))
+    .safeParse(todayRes.error ? null : todayRes.data).data?.[0];
   if (streak.error) throw new Error(FAILED);
   const timeZone =
     z.object({ timezone: z.string() }).safeParse(settings.data).data?.timezone ?? "Europe/Paris";
@@ -54,7 +59,13 @@ export async function getBuddyState(): Promise<BuddyState> {
       : null;
   return {
     me,
-    active: { id: accepted.id, partner, streakDays: z.number().parse(streak.data), meeting },
+    active: {
+      id: accepted.id,
+      partner,
+      streakDays: z.number().parse(streak.data),
+      meeting,
+      today: todayRow ?? null,
+    },
     proposals,
   };
 }

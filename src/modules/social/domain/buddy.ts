@@ -4,6 +4,14 @@ import { z } from "zod";
 import { hasLink } from "./comments";
 
 export const MEET_LABEL_MAX = 40;
+
+/** The four cheers a buddy can send (D-95): a gesture, never a text. Same list as the database check. */
+export const CHEERS = ["💪", "🔥", "👏", "🌱"] as const;
+export type Cheer = (typeof CHEERS)[number];
+export const cheerSchema = z.enum(CHEERS);
+
+/** The challenge of the day for two, in minutes (Revio convention). */
+export const DUO_GOAL_MINUTES = 25;
 export const MEET_MAX_DAYS = 30;
 
 export const meetingSchema = z.object({

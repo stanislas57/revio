@@ -32,7 +32,7 @@ test("propose, accept, fix a meeting, then end the pair", async ({ browser }) =>
   const theirs = b.getByRole("region", { name: "Ton binôme" });
   await expect(theirs).toContainText("même avec des séances privées");
   await theirs.getByRole("button", { name: "Accepter le binôme" }).click();
-  await expect(theirs).toContainText("Série à deux · 0 j");
+  await expect(theirs).toContainText("0 jour de série à deux");
   await expect(theirs).toContainText(`Avec @${alice}.`);
 
   await theirs.getByText("Rendez-vous et réglages").click();
