@@ -28,6 +28,13 @@ async function api(
 }
 
 /** A signed-in account with four subjects (overall average 13,80 on 20) and two exams. */
+/** « Mes matières » shows two subjects; the others come into the second tile from the dropdown (D-96). */
+async function showSubject(page: Page, name: string) {
+  const pick = page.getByLabel("Voir une autre matière");
+  const value = await pick.locator("option", { hasText: name }).getAttribute("value");
+  await pick.selectOption(value ?? "");
+}
+
 async function accountWithNotes(page: Page) {
   const email = `notes-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
   const password = "Test-Orbite-2026!";
@@ -97,7 +104,9 @@ async function accountWithNotes(page: Page) {
   await expect(page).toHaveURL(/\/notes/);
 }
 
-test("Mes notes: the average, the two tiles and the way to the other pages", async ({ page }) => {
+test("Mes notes: the average, two subjects and a dropdown, the exams tile and the simulator", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await accountWithNotes(page);
   await page.goto("/notes");
@@ -107,24 +116,28 @@ test("Mes notes: the average, the two tiles and the way to the other pages", asy
   await expect(average).toContainText("13,8");
   await expect(average).toContainText("Mention Bien à 0,2 pt");
   await expect(average).toContainText("Convention Revio");
-  // The two tiles of the phone, on a computer too (D-74): no « À réviser en priorité », no period switch.
+  // D-96: no « Matières et notes » tile any more, only the exams; no « À réviser en priorité », no period switch.
   const hub = page.getByRole("list", { name: "Mes notes" });
-  await expect(hub.getByRole("link")).toHaveCount(2);
-  await expect(hub.getByRole("link", { name: /Matières et notes 4 matières/ })).toBeVisible();
+  await expect(hub.getByRole("link")).toHaveCount(1);
   await expect(hub.getByRole("link", { name: /Examens à venir Dans 2 jours/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Matières et notes/ })).toHaveCount(0);
+  // Two subjects in tiles, the two others in the dropdown; picking one brings it into the second tile.
+  const tiles = page.getByRole("list", { name: "Mes matières" }).getByRole("link");
+  await expect(tiles).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "Mes matières" })).toContainText("4 matières");
+  await expect(page.getByLabel("Voir une autre matière").locator("option")).toHaveCount(3);
+  await showSubject(page, "Histoire-Géo");
+  await expect(tiles).toHaveCount(2);
+  await expect(tiles.filter({ hasText: "Histoire-Géo" })).toBeVisible();
   await expect(page.getByText("À réviser en priorité")).toHaveCount(0);
   await expect(page.getByText("Trimestre 1")).toHaveCount(0);
   await expect(page.getByText(/convention Revio/).first()).toBeVisible();
 
-  // The links lead to the sub-pages.
-  const more = page.getByRole("navigation", { name: "Aller plus loin" });
-  await more.getByRole("link", { name: "Quelle note viser ?" }).click();
+  // The three small links are gone (D-96); « Simulateur complet » stays in « Et si j'avais… ».
+  await expect(page.getByRole("navigation", { name: "Aller plus loin" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Quelle note viser ?" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Simulateur complet" }).click();
   await expect(page).toHaveURL(/\/notes\/simulateur$/);
-  await page.getByRole("link", { name: "Mes notes", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/notes$/);
-  await more.getByRole("link", { name: /Répartir mon temps/ }).click();
-  await expect(page).toHaveURL(/\/notes\/temps$/);
-  await expect(page.getByRole("heading", { name: "Répartir mon temps" })).toBeVisible();
   await page.goto("/notes");
   await page.getByRole("link", { name: "Importer un relevé" }).click();
   await expect(page).toHaveURL(/\/notes\/importer#importer$/);
@@ -132,12 +145,10 @@ test("Mes notes: the average, the two tiles and the way to the other pages", asy
 });
 
 for (const width of [390, 1440]) {
-  test(`${width} px: the « Matières et notes » tile lists every subject`, async ({ page }) => {
+  test(`${width} px: the subjects page still lists every subject`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await accountWithNotes(page);
-    await page.goto("/notes");
-    await page.getByRole("link", { name: /Matières et notes/ }).click();
-    await expect(page).toHaveURL(/\/notes\/matieres$/);
+    await page.goto("/notes/matieres");
     await expect(page.getByText("convention de calcul Revio").first()).toBeVisible();
     await expect(page.getByRole("list", { name: "Mes matières" }).getByRole("listitem")).toHaveCount(4);
     // The goal badge of the banner leads to the goal.
@@ -201,16 +212,13 @@ test("mobile: the Notes tab, no horizontal scroll, 44 px targets", async ({ page
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
-  // The two tiles of the tools are still there, at least 44 px high.
+  // The exams tile is still there, at least 44 px high.
   const tiles = page.getByRole("list", { name: "Mes notes" }).getByRole("link");
-  await expect(tiles).toHaveCount(2);
+  await expect(tiles).toHaveCount(1);
   const small = await tiles.evaluateAll(
     (els) => els.filter((e) => e.getBoundingClientRect().height < 44).length,
   );
   expect(small).toBe(0);
-  await tiles.filter({ hasText: "Matières et notes" }).click();
-  await expect(page).toHaveURL(/\/notes\/matieres$/);
-  await expect(page.getByRole("heading", { name: "Matières et notes" }).first()).toBeVisible();
 });
 
 test("variant B: the goal gives each subject a grade to aim for, and « Et si j'avais… » moves the averages", async ({
@@ -220,7 +228,7 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
   await accountWithNotes(page);
   await page.goto("/notes");
   const tiles = page.getByRole("list", { name: "Mes matières" }).getByRole("link");
-  await expect(tiles).toHaveCount(4);
+  await expect(tiles).toHaveCount(2);
   await expect(tiles.filter({ hasText: "Maths" })).toContainText("14,5");
 
   // A goal of 15: Maths 14,5 → (43,5 + x) / 4 = 15 → vise 16,5; SVT 15,75 reached; Philosophie 11 too far for one grade.
@@ -228,8 +236,9 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
   await page.getByLabel("Objectif de moyenne (/20)").fill("15");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(tiles.filter({ hasText: "Maths" })).toContainText("vise 16,5");
-  await expect(tiles.filter({ hasText: "SVT" })).toContainText("✓ atteint");
   await expect(tiles.filter({ hasText: "Philosophie" })).toContainText("objectif loin");
+  await showSubject(page, "SVT");
+  await expect(tiles.filter({ hasText: "SVT" })).toContainText("✓ atteint");
   await expect(page.getByRole("region", { name: "Ma moyenne générale" })).toContainText(
     "Il te manque 1,2 pt",
   );
@@ -244,7 +253,8 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
   await page.reload();
   await expect(tiles.filter({ hasText: "Maths" })).toContainText("14,5");
 
-  // Each tile opens its subject.
+  // The choice is not saved: after a reload the first two are back. Each tile opens its subject.
+  await showSubject(page, "SVT");
   await tiles.filter({ hasText: "SVT" }).click();
   await expect(page).toHaveURL(/\/notes\/matieres\/[0-9a-f-]+$/);
 });

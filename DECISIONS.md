@@ -894,6 +894,19 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Migration `20261228100000_buddy_duo.sql`, cas RLS ajoutés (emoji inconnu refusé, une fois par jour, sans binôme,
   anonyme, défi plafonné et symétrique, fonction interne non appelable).
 
+### D-96 — Notes épurée, Mes matières à deux tuiles, Réviser aux couleurs du site (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- **Mes notes** : la tuile « Matières et notes » et les trois petits liens (« Quelle note viser ? », « Mes scénarios »,
+  « Répartir mon temps ») sont retirés. « Et si j'avais… » et son lien « Simulateur complet » restent ; les scénarios
+  et le calcul de la note à viser restent dans le simulateur. Les pages `/notes/matieres` et `/notes/temps` existent
+  toujours (adresses directes, liens depuis d'autres pages).
+- **Mes matières** : deux matières en grandes tuiles (moyenne, courbe, note à viser), les autres dans un **menu
+  déroulant** « Voir une autre matière » qui amène la matière choisie dans la seconde tuile. Rien n'est enregistré.
+- **Menus déroulants aux couleurs de Revio** : `ThemedSelect` (`src/components/revio/themed-select.tsx`) enveloppe le
+  `NativeSelect` de shadcn, en lilas (cartes claires) ou en blanc translucide (cartes violettes). Plus de boîte blanche.
+- **Réviser** : « Quelle matière ? » n'est plus un encadré blanc ; « Conseils Revio pour 3 jours » devient une carte
+  violette (jour actuel cerclé de citron, raisons en pastilles de couleur, bouton « Lancer » citron).
+
 ### D-97 — Page d'une matière colorée et sobre, relevé supprimé en un clic (Charles, avec l'accord des deux fondateurs, 27/12/2026)
 
 - **Page d'une matière** : en-tête aux couleurs de sa tuile sur « Mes notes » (même teinte, emoji de la matière),

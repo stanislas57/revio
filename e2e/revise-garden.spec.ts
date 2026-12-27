@@ -27,7 +27,7 @@ test("Réviser suggests the subject furthest below its goal and shows the tree t
 
   await page.goto("/focus");
   const subject = page.getByLabel("Quelle matière ?");
-  await expect(subject.locator("option:checked")).toHaveText("Maths · suggérée");
+  await expect(subject.locator("option:checked")).toHaveText(/Maths · suggérée$/);
   const start = page.locator("#nouvelle-seance");
   await expect(start).toContainText("Séance pour Maths");
 

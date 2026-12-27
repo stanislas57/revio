@@ -7,9 +7,8 @@ import { Button } from "@/components/ui/button";
 import { FirstVisit } from "@/modules/academic/components/first-visit";
 import { NotesHub } from "@/modules/academic/components/notes-hub";
 import { NotesBanner } from "@/modules/academic/components/notes-banner";
-import { NotesActions } from "@/modules/academic/components/notes-actions";
 import { ConventionNote } from "@/modules/academic/components/convention-note";
-import { SubjectTiles } from "@/modules/academic/components/subject-tiles";
+import { MySubjects } from "@/modules/academic/components/my-subjects";
 import { TargetForm } from "@/modules/academic/components/target-form";
 import { WhatIfCard } from "@/modules/academic/components/what-if-card";
 import { formatShortDate } from "@/modules/academic/domain/dates";
@@ -49,13 +48,10 @@ export default async function NotesPage() {
       ) : (
         <>
           <NotesBanner dashboard={dashboard} progress={progressSinceSeptember(subjects, snapshot.today)} />
-          <SubjectTiles subjects={subjects} target={snapshot.targetAverage} />
+          <MySubjects subjects={subjects} target={snapshot.targetAverage} />
           <div className="grid items-start gap-6 lg:grid-cols-2">
             <WhatIfCard subjects={subjects} initialId={toWork} />
-            <div className="space-y-4">
-              <NotesHub data={data} />
-              <NotesActions />
-            </div>
+            <NotesHub data={data} />
           </div>
         </>
       )}
