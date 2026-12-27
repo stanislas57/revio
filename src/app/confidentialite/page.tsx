@@ -53,6 +53,12 @@ export default function PrivacyPage() {
             <strong>Social :</strong> amis, groupes, binôme, publications, réactions, commentaires, fiches,
             duels, notifications, signalements et personnes bloquées.
           </li>
+          <li>
+            <strong>Photo de fin de séance (facultative) :</strong> la photo que tu ajoutes à une séance
+            publiée et sa légende. Ton navigateur la redimensionne et la réenregistre avant l&apos;envoi, ce
+            qui retire les informations cachées du fichier (lieu, modèle du téléphone). Elle est effacée 24
+            heures après sa publication.
+          </li>
         </ul>
         <p>
           Quand tu importes un relevé ou une fiche de matières, le fichier est lu dans ton navigateur : il
@@ -75,9 +81,9 @@ export default function PrivacyPage() {
             trouver et t&apos;ajouter. Ne mets rien de personnel dans ces champs.
           </li>
           <li>
-            <strong>Tes amis</strong> peuvent voir ce que tu partages : séances publiées, statut « en train de
-            réviser », classement, fiches, commentaires. Des réglages de confidentialité permettent de limiter
-            le partage.
+            <strong>Tes amis</strong> peuvent voir ce que tu partages : séances publiées, photos de fin de
+            séance (pendant 24 heures), statut « en train de réviser », classement, fiches, commentaires. Des
+            réglages de confidentialité permettent de limiter le partage.
           </li>
           <li>
             <strong>Les membres de tes groupes</strong> voient ton pseudo et les minutes publiées. Ton binôme
@@ -143,9 +149,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="Durée de conservation">
         <p>
-          Tes données sont gardées tant que ton compte existe. Les comptes inutilisés ne sont pas encore
-          effacés automatiquement. La suppression du compte efface ton profil et tes contenus. Un groupe que
-          tu possédais passe à son plus ancien membre.
+          Une photo de fin de séance est effacée 24 heures après sa publication (ou avant, si tu la
+          supprimes). Tes autres données sont gardées tant que ton compte existe. Les comptes inutilisés ne
+          sont pas encore effacés automatiquement. La suppression du compte efface ton profil et tes contenus.
+          Un groupe que tu possédais passe à son plus ancien membre.
         </p>
       </LegalSection>
 

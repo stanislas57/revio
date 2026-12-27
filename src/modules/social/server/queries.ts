@@ -2,7 +2,15 @@ import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { today as todayInParis } from "@/modules/gamification/domain/streak-display";
-import type { FeedPage, FeedPost, Friend, FriendRequest, LiveFriend, PostComment } from "../contracts";
+import type {
+  FeedPage,
+  FeedPost,
+  Friend,
+  FriendRequest,
+  LiveFriend,
+  PostComment,
+  PostPhoto,
+} from "../contracts";
 import type { PublicUser } from "@/lib/contracts";
 import {
   PROFILE_COLUMNS,
@@ -17,6 +25,7 @@ import {
 } from "../schemas";
 import { toFriend, toPublicUser } from "./mappers";
 import { sheetsById } from "./sheets";
+import { canAddPhoto } from "../domain/photos";
 
 /** A shared session without heartbeat for 3 minutes is considered offline (decision D-19). */
 const ONLINE_WINDOW_MS = 3 * 60_000;
@@ -171,6 +180,37 @@ export async function getLiveFriends(): Promise<LiveFriend[]> {
 }
 
 /** Posts of the caller and their friends (RLS decides), newest first. */
+const photoRowSchema = z.object({
+  post_id: z.string(),
+  caption: z.string().nullable(),
+  expires_at: z.string(),
+});
+
+/**
+ * The photos of a page of posts (never the pictures: those are served one by one). Expired photos are purged first.
+ * A photo is an extra: if the table cannot be read (migration not applied yet), the feed still opens without them.
+ */
+async function loadPhotos(
+  supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
+  postIds: string[],
+): Promise<Map<string, PostPhoto>> {
+  const out = new Map<string, PostPhoto>();
+  if (postIds.length === 0) return out;
+  await supabase.rpc("purge_expired_post_photos");
+  const { data, error } = await supabase
+    .from("post_photos")
+    .select("post_id, caption, expires_at")
+    .in("post_id", postIds);
+  if (error) {
+    console.error("[feed] read post_photos failed:", error.code, error.message);
+    return out;
+  }
+  for (const p of photoRowSchema.array().parse(data ?? [])) {
+    out.set(p.post_id, { caption: p.caption, expiresAt: p.expires_at });
+  }
+  return out;
+}
+
 export async function getFeed(input: { cursor?: string; limit?: number } = {}): Promise<FeedPage> {
   const parsed = feedInputSchema.safeParse(input);
   const limit = parsed.success ? (parsed.data.limit ?? 20) : 20;
@@ -212,6 +252,7 @@ export async function getFeed(input: { cursor?: string; limit?: number } = {}): 
       commentsByPost.set(c.post_id, [...(commentsByPost.get(c.post_id) ?? []), c]);
     }
   }
+  const photosByPost = await loadPhotos(supabase, pageIds);
   const writers = await loadProfiles(supabase, [
     ...new Set([...commentsByPost.values()].flat().map((c) => c.user_id)),
   ]);
@@ -255,6 +296,12 @@ export async function getFeed(input: { cursor?: string; limit?: number } = {}): 
         author: toPublicUser(author),
         isMine: r.user_id === user.id,
         createdAt: r.created_at,
+        photo: photosByPost.get(r.id) ?? null,
+        canAddPhoto:
+          r.user_id === user.id &&
+          r.type === "study_session_completed" &&
+          !photosByPost.has(r.id) &&
+          canAddPhoto(r.created_at),
         subjectName: r.subject_name,
         durationMinutes: r.duration_minutes,
         earnedXp: r.earned_xp,
@@ -285,4 +332,25 @@ export async function listBlockedUsers(): Promise<PublicUser[]> {
     const profile = profiles.get(id);
     return profile ? [toPublicUser(profile)] : [];
   });
+}
+
+/**
+ * On the summary of one's own session: the post it published, when a photo can still be added to it (D-109). Null
+ * otherwise (no post, too late, already a photo, or the photos are unavailable).
+ */
+export async function getPhotoSlot(sessionId: string): Promise<{ postId: string } | null> {
+  if (!z.uuid().safeParse(sessionId).success) return null;
+  const { supabase, user } = await requireUser();
+  const { data, error } = await supabase
+    .from("posts")
+    .select("id, created_at")
+    .eq("study_session_id", sessionId)
+    .eq("user_id", user.id)
+    .eq("type", "study_session_completed")
+    .limit(1);
+  const post = data?.[0];
+  if (error || !post || !canAddPhoto(String(post.created_at))) return null;
+  const photo = await supabase.from("post_photos").select("post_id").eq("post_id", post.id).limit(1);
+  if (photo.error || (photo.data?.length ?? 0) > 0) return null;
+  return { postId: String(post.id) };
 }

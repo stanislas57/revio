@@ -57,7 +57,13 @@ export type FeedPost = {
   extras?: PostExtras;
   /** Only on a `sheet_shared` post. */
   sheet?: SheetSummary;
+  /** The end-of-session photo while it lives (D-109); the picture itself is served by /social/photo/<post id>. */
+  photo?: PostPhoto | null;
+  /** On one's own session post: a photo can still be added (the 30 minutes after the session). */
+  canAddPhoto?: boolean;
 };
+
+export type PostPhoto = { caption: string | null; expiresAt: IsoDateTime };
 
 export type ReactionKind = "bravo" | "bolt" | "heart";
 

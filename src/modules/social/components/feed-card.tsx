@@ -4,7 +4,10 @@ import { formatMinutes } from "@/modules/focus/domain/format";
 import { STREAK_MILESTONES } from "@/modules/gamification/domain/levels";
 import type { FeedPost } from "../contracts";
 import { initials, userLabel } from "../domain/names";
+import { photoTimeLeft } from "../domain/photos";
 import { CommentThread } from "./comment-thread";
+import { PhotoComposer } from "./photo-composer";
+import { PostPhotoMenu } from "./post-photo-menu";
 import { PostVisual } from "./post-visual";
 import { ReactionButton } from "./reaction-button";
 import { ReactionKindButton } from "./reaction-kind-button";
@@ -122,35 +125,66 @@ export function FeedCard({
         )}
       </header>
 
-      <PostVisual canCheer={!post.isMine && !onToggle}>
-        <div
-          className={cn(
-            "relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden text-white",
-            gradientOf(post.id),
+      {post.photo ? (
+        <div className="relative">
+          <PostVisual canCheer={!post.isMine && !onToggle}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- private picture served after an RLS check, never cached by a CDN */}
+            <img
+              src={`/social/photo/${post.id}`}
+              alt={post.isMine ? "Ta photo de fin de séance" : `Photo de fin de séance de ${name}`}
+              loading="lazy"
+              className="aspect-[4/3] w-full bg-revio-lilac-line object-cover"
+            />
+            <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 font-heading text-sm font-bold text-white backdrop-blur">
+              <span aria-hidden>{post.subjectName ? subjectEmoji(post.subjectName) : "📚"}</span>
+              {formatMinutes(post.durationMinutes)}
+              <span className="rounded-full bg-revio-lime px-2 text-xs font-black text-revio-midnight">
+                +{post.earnedXp} XP
+              </span>
+            </span>
+          </PostVisual>
+          <span className="absolute top-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
+            <span aria-hidden>⏳ </span>
+            <span className="sr-only">Photo visible </span>
+            {photoTimeLeft(post.photo.expiresAt)}
+          </span>
+          {!onToggle && (
+            <span className="absolute top-2 right-2">
+              <PostPhotoMenu postId={post.id} isMine={post.isMine} authorName={name} />
+            </span>
           )}
-        >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -top-12 -right-10 size-40 rounded-full bg-revio-lime/20"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -bottom-14 -left-10 size-44 rounded-full bg-white/10"
-          />
-          <span aria-hidden className="relative text-6xl drop-shadow-[0_10px_14px_rgb(0_0_0/0.3)]">
-            {milestone ? "🔥" : post.subjectName ? subjectEmoji(post.subjectName) : "📚"}
-          </span>
-          <strong className="relative mt-1 font-heading text-[44px] leading-none font-black tabular-nums">
-            {formatMinutes(post.durationMinutes)}
-          </strong>
-          <span className="relative mt-1 px-4 text-center font-heading text-base font-bold text-[#e6e0ff]">
-            {milestone ? `${post.streakDays} jours de série !` : (post.subjectName ?? "Séance terminée")}
-          </span>
-          <span className="relative mt-3 rounded-full bg-revio-lime px-3 py-1 font-heading text-sm font-black text-revio-midnight">
-            +{post.earnedXp} XP
-          </span>
         </div>
-      </PostVisual>
+      ) : (
+        <PostVisual canCheer={!post.isMine && !onToggle}>
+          <div
+            className={cn(
+              "relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden text-white",
+              gradientOf(post.id),
+            )}
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -top-12 -right-10 size-40 rounded-full bg-revio-lime/20"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -bottom-14 -left-10 size-44 rounded-full bg-white/10"
+            />
+            <span aria-hidden className="relative text-6xl drop-shadow-[0_10px_14px_rgb(0_0_0/0.3)]">
+              {milestone ? "🔥" : post.subjectName ? subjectEmoji(post.subjectName) : "📚"}
+            </span>
+            <strong className="relative mt-1 font-heading text-[44px] leading-none font-black tabular-nums">
+              {formatMinutes(post.durationMinutes)}
+            </strong>
+            <span className="relative mt-1 px-4 text-center font-heading text-base font-bold text-[#e6e0ff]">
+              {milestone ? `${post.streakDays} jours de série !` : (post.subjectName ?? "Séance terminée")}
+            </span>
+            <span className="relative mt-3 rounded-full bg-revio-lime px-3 py-1 font-heading text-sm font-black text-revio-midnight">
+              +{post.earnedXp} XP
+            </span>
+          </div>
+        </PostVisual>
+      )}
 
       <footer className="flex flex-wrap items-center gap-2 px-3 pt-3">
         {!post.isMine && (
@@ -170,7 +204,12 @@ export function FeedCard({
             {post.reactionsCount > 1 ? "s" : ""}
           </p>
         )}
-        <p>
+        {post.photo?.caption && (
+          <p className="break-words">
+            <span className="font-bold">{post.isMine ? "Toi" : name}</span> {post.photo.caption}
+          </p>
+        )}
+        <p className={cn(post.photo?.caption && "text-revio-text-readable")}>
           <span className="font-bold">{post.isMine ? "Tu" : name}</span>{" "}
           {post.isMine ? "as terminé" : "a terminé"} {formatMinutes(post.durationMinutes)}
           {post.subjectName && <> de {post.subjectName}</>}
@@ -181,6 +220,9 @@ export function FeedCard({
           )}
         </p>
       </div>
+      {post.canAddPhoto && !onToggle && (
+        <PhotoComposer postId={post.id} className="mx-3 mb-3 rounded-[22px]" />
+      )}
     </article>
   );
 }

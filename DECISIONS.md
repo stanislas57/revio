@@ -1042,3 +1042,25 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   - un double-tap sur l'image envoie le bravo, en appuyant sur le vrai bouton, qui reste le chemin accessible. Il ne le retire jamais.
 - **Inchangé :** jamais de note. Les fiches partagées gardent leur carte.
 - **Suite :** la photo de fin de séance (D-109), dans une PR séparée.
+
+### D-109 — Photo de fin de séance : amis seulement, 24 heures, signalable (Charles, avec l'accord des deux fondateurs, 28/12/2026)
+
+- **Le choix :** à la fin d'une séance, on peut ajouter une photo prise sur le moment (bureau, fiches) à sa publication du fil (D-108), avec une légende facultative de 120 caractères au plus.
+- **Où :**
+  - sur le bilan de la séance ;
+  - sur sa propre publication dans le fil, pendant 30 minutes.
+- **Protections, toutes dans la base (migration `20261229100000_post_photos.sql`) :** les utilisateurs peuvent être mineurs.
+  - **Qui la voit :** l'auteur et ses amis seulement, comme la publication ; jamais une personne bloquée.
+  - **Quand elle s'ajoute :** une seule photo par séance, par l'auteur, dans les 30 minutes qui suivent ; jamais sur une fiche.
+  - **Durée :** illisible au bout de 24 heures, puis effacée par `purge_expired_post_photos()`, appelée à chaque lecture du fil (pas de tâche planifiée). L'auteur peut la supprimer avant.
+  - **Signalement :** comme les commentaires. Elle disparaît aussitôt pour celui qui signale, puis pour tous sauf l'auteur après 2 signalements (convention Revio). Personne n'est alerté automatiquement.
+  - **Contenu :** pas de lien dans la légende. Le navigateur redimensionne la photo (1080 px) et la réenregistre en JPEG, ce qui retire les métadonnées (lieu, téléphone). Le serveur vérifie le vrai format (premiers octets) et la taille (≤ 300 Ko environ).
+- **Stockage :**
+  - **Le choix :** la photo est en base64 dans la ligne, pas dans Supabase Storage. Ainsi toute la règle tient dans la RLS, testée sur PGlite comme le reste, et la purge à 24 h garde la table petite.
+  - **Comment elle est servie :** par `/social/photo/<id>`, après la vérification RLS, avec `Cache-Control: private`.
+  - **Plus tard :** un passage à Storage reste possible sans changer les écrans.
+- **Textes et export :** la politique de confidentialité, les conditions et l'export de données sont mis à jour.
+- **Non vérifié :**
+  - les limites exactes de l'offre gratuite de Supabase ;
+  - la capture photo sur de vrais iPhone et Android ;
+  - le point légal du consentement parental pour les moins de 15 ans en France (à faire valider).

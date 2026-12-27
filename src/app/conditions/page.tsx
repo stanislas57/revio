@@ -43,17 +43,21 @@ export default function TermsPage() {
             Publier les informations personnelles d&apos;une autre personne, ou se faire passer pour elle.
           </li>
           <li>Copier dans une fiche un contenu que tu n&apos;as pas le droit de partager.</li>
+          <li>
+            Publier en photo une autre personne sans son accord, ou une photo qui montre ton adresse, ton
+            établissement ou d&apos;autres informations personnelles.
+          </li>
           <li>Tricher sur l&apos;XP, automatiser des actions ou chercher à contourner la sécurité.</li>
         </ul>
       </LegalSection>
 
       <LegalSection title="Signaler et modérer">
         <p>
-          Tu peux signaler un commentaire ou une fiche et bloquer une personne. Un contenu signalé disparaît
-          pour toi aussitôt, puis pour tous sauf son auteur après deux signalements. Les signalements sont
-          relus à la main : il n&apos;y a pas d&apos;alerte immédiate. Pour une urgence, écris à{" "}
-          {shown(PUBLISHER.contactEmail)} ; si quelqu&apos;un est en danger, appelle le 112. Un contenu ou un
-          compte qui enfreint ces règles peut être supprimé.
+          Tu peux signaler un commentaire, une fiche ou une photo et bloquer une personne. Un contenu signalé
+          disparaît pour toi aussitôt, puis pour tous sauf son auteur après deux signalements. Les
+          signalements sont relus à la main : il n&apos;y a pas d&apos;alerte immédiate. Pour une urgence,
+          écris à {shown(PUBLISHER.contactEmail)} ; si quelqu&apos;un est en danger, appelle le 112. Un
+          contenu ou un compte qui enfreint ces règles peut être supprimé.
         </p>
       </LegalSection>
 

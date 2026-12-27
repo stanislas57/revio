@@ -27,6 +27,8 @@ export const EXPORT_TABLES = [
   { key: "reactions", table: "post_reactions", column: "user_id" },
   { key: "comments", table: "post_comments", column: "user_id" },
   { key: "commentReports", table: "comment_reports", column: "user_id" },
+  { key: "postPhotos", table: "post_photos", column: "user_id" },
+  { key: "photoReports", table: "post_photo_reports", column: "user_id" },
   { key: "blocks", table: "user_blocks", column: "user_id" },
   { key: "ownedGroups", table: "groups", column: "owner_id" },
   { key: "groupMemberships", table: "group_members", column: "user_id" },
