@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 import { formatAverage1 } from "../domain/format";
 import { gradeToAim, type Aim } from "../domain/notes-play";
 import { lastGrades } from "../domain/overview";
@@ -8,14 +7,14 @@ import { weightedAverage } from "../domain/weighted-average";
 import { MiniCurve } from "./mini-curve";
 import { subjectEmoji, tileHue } from "../domain/subject-look";
 
-function aimLabel(aim: Aim): string | null {
+export function aimLabel(aim: Aim): string | null {
   if (aim.kind === "reached") return "✓ atteint";
   if (aim.kind === "aim") return `vise ${formatAverage1(aim.value)}`;
   if (aim.kind === "far") return "objectif loin : en plusieurs notes";
   return null;
 }
 
-/** One subject tile (variant B, D-90): the average, the last grades as a curve, the grade to aim for. Opens the subject. */
+/** One subject tile (variant B, D-90; sober since D-98): the average, the last grades as a curve, the grade to aim for. Opens the subject. */
 export function SubjectTile({
   subject: s,
   index: i,
@@ -32,10 +31,9 @@ export function SubjectTile({
   return (
     <Link
       href={`/notes/matieres/${s.id}`}
-      className={cn(
-        "flex h-full min-h-[148px] flex-col gap-1.5 rounded-[26px] border-2 border-transparent bg-(--tile-bg) p-4 text-(--tile-fg) transition-transform duration-200 outline-none hover:-translate-y-1 hover:rotate-[-1deg] focus-visible:ring-4 focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:rotate-0 dark:bg-(--tile-bg-dark) dark:text-(--tile-fg-dark)",
-        i % 2 && "hover:rotate-[1deg]",
-      )}
+      className={
+        "flex h-full min-h-[140px] flex-col gap-1.5 rounded-3xl border border-transparent bg-(--tile-bg) p-4 text-(--tile-fg) transition-[border-color,box-shadow] duration-200 outline-none hover:border-current/25 hover:shadow-[0_8px_24px_-16px_rgba(51,42,143,0.45)] focus-visible:ring-4 focus-visible:ring-ring/50 motion-reduce:transition-none dark:bg-(--tile-bg-dark) dark:text-(--tile-fg-dark)"
+      }
       style={
         {
           "--tile-bg": hue.bg,
@@ -46,17 +44,20 @@ export function SubjectTile({
       }
     >
       <span className="flex items-start justify-between gap-2">
-        <span aria-hidden className="text-2xl leading-none">
+        <span
+          aria-hidden
+          className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/70 text-lg leading-none dark:bg-black/25"
+        >
           {subjectEmoji(s.name)}
         </span>
         {label && (
-          <span className="rounded-full bg-white/80 px-2 py-0.5 text-right text-xs font-bold dark:bg-black/30">
+          <span className="rounded-full bg-white/80 px-2 py-0.5 text-right text-xs font-semibold dark:bg-black/30">
             {label}
           </span>
         )}
       </span>
       <span className="leading-tight font-semibold break-words">{s.name}</span>
-      <span className="font-heading text-3xl font-black tabular-nums">
+      <span className="font-heading text-3xl font-bold tabular-nums">
         {average === null ? "—" : formatAverage1(average)}
         {average === null && <span className="sr-only"> pas encore de note</span>}
       </span>

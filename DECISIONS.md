@@ -919,6 +919,21 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   et ce qui reste, et « Annuler » reste proposé 6 s (D-91). Les relevés qui ont touché la matière sont aussi listés sur
   sa page, supprimables de la même façon. Les suppressions d'une note ou d'une matière gardent leur confirmation.
 
+### D-98 — Tuiles de « Mes matières » sobres (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Même ton que la page d'une matière (D-97) : la tuile garde sa couleur pastel, la moyenne, la courbe et la note à
+  viser, avec un petit emoji dans un carré. Plus d'inclinaison ni de saut au survol (seuls un liseré et une ombre
+  légère), chiffres moins épais, et plus d'emoji dans le menu « Voir une autre matière ».
+
+### D-99 — « Toutes mes matières » en lignes dépliables, « Et si j'avais… » en couleurs (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- **Mes matières** : les deux premières matières restent en tuiles. Le menu déroulant « Voir une autre matière »
+  (D-96) est remplacé par une section dépliable « Toutes mes matières » : une ligne par matière, à sa couleur, avec le
+  nom, le coefficient, la note à viser, la moyenne et une barre sur 20. La liste défile si elle est longue ; chaque
+  ligne ouvre la matière.
+- **Et si j'avais…** : carte en dégradé rose → violet → bleu, comme le bandeau de la moyenne ; note essayée en citron,
+  curseur citron, résultats sur une pastille citron (moyenne générale) et blanche (matière).
+
 ### D-100 — « Lancer » d'un conseil démarre la séance tout de suite (Charles, avec l'accord des deux fondateurs, 27/12/2026)
 
 - Sur « Conseils Revio pour 3 jours », le bouton du jour devient « Lancer N min » : un appui démarre **immédiatement**

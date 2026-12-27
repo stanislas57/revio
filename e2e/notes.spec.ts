@@ -28,11 +28,10 @@ async function api(
 }
 
 /** A signed-in account with four subjects (overall average 13,80 on 20) and two exams. */
-/** « Mes matières » shows two subjects; the others come into the second tile from the dropdown (D-96). */
-async function showSubject(page: Page, name: string) {
-  const pick = page.getByLabel("Voir une autre matière");
-  const value = await pick.locator("option", { hasText: name }).getAttribute("value");
-  await pick.selectOption(value ?? "");
+/** « Mes matières » shows two subjects in tiles; « Toutes mes matières » unfolds one line per subject (D-99). */
+async function allSubjects(page: Page) {
+  await page.getByText(/^Toutes mes matières/).click();
+  return page.getByRole("list", { name: "Toutes mes matières" }).getByRole("link");
 }
 
 async function accountWithNotes(page: Page) {
@@ -121,14 +120,14 @@ test("Mes notes: the average, two subjects and a dropdown, the exams tile and th
   await expect(hub.getByRole("link")).toHaveCount(1);
   await expect(hub.getByRole("link", { name: /Examens à venir Dans 2 jours/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Matières et notes/ })).toHaveCount(0);
-  // Two subjects in tiles, the two others in the dropdown; picking one brings it into the second tile.
+  // Two subjects in tiles; « Toutes mes matières » unfolds a line per subject: name, coefficient, average.
   const tiles = page.getByRole("list", { name: "Mes matières" }).getByRole("link");
   await expect(tiles).toHaveCount(2);
   await expect(page.getByRole("region", { name: "Mes matières" })).toContainText("4 matières");
-  await expect(page.getByLabel("Voir une autre matière").locator("option")).toHaveCount(3);
-  await showSubject(page, "Histoire-Géo");
-  await expect(tiles).toHaveCount(2);
-  await expect(tiles.filter({ hasText: "Histoire-Géo" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Toutes mes matières" })).toBeHidden();
+  const lines = await allSubjects(page);
+  await expect(lines).toHaveCount(4);
+  await expect(lines.filter({ hasText: "Histoire-Géo" })).toContainText("coef.");
   await expect(page.getByText("À réviser en priorité")).toHaveCount(0);
   await expect(page.getByText("Trimestre 1")).toHaveCount(0);
   await expect(page.getByText(/convention Revio/).first()).toBeVisible();
@@ -237,8 +236,9 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(tiles.filter({ hasText: "Maths" })).toContainText("vise 16,5");
   await expect(tiles.filter({ hasText: "Philosophie" })).toContainText("objectif loin");
-  await showSubject(page, "SVT");
-  await expect(tiles.filter({ hasText: "SVT" })).toContainText("✓ atteint");
+  const lines = await allSubjects(page);
+  await expect(lines.filter({ hasText: "SVT" })).toContainText("✓ atteint");
+  await expect(lines.filter({ hasText: "SVT" })).toContainText("15,8");
   await expect(page.getByRole("region", { name: "Ma moyenne générale" })).toContainText(
     "Il te manque 1,2 pt",
   );
@@ -253,9 +253,8 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
   await page.reload();
   await expect(tiles.filter({ hasText: "Maths" })).toContainText("14,5");
 
-  // The choice is not saved: after a reload the first two are back. Each tile opens its subject.
-  await showSubject(page, "SVT");
-  await tiles.filter({ hasText: "SVT" }).click();
+  // Each line opens its subject.
+  await (await allSubjects(page)).filter({ hasText: "SVT" }).click();
   await expect(page).toHaveURL(/\/notes\/matieres\/[0-9a-f-]+$/);
 });
 

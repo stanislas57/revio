@@ -29,20 +29,32 @@ export function WhatIfCard({
   return (
     <section
       aria-labelledby={`${sliderId}-title`}
-      className="space-y-4 rounded-[28px] border border-revio-lilac-line bg-card p-5 shadow-[0_10px_30px_-18px_rgba(51,42,143,0.35)]"
+      className="relative space-y-4 overflow-hidden rounded-[32px] bg-[linear-gradient(150deg,#c2187a_0%,#7b2ff7_52%,#2f5bd8_100%)] p-5 text-white shadow-[0_20px_40px_-22px_rgba(123,47,247,0.85)] sm:p-6"
     >
-      <div>
-        <h2 id={`${sliderId}-title`} className="font-heading text-lg font-bold">
-          Et si j&apos;avais…
-        </h2>
-        <p className="text-sm text-muted-foreground">Essaie une note : rien n&apos;est enregistré.</p>
+      {/* D-99: in colour, like the banner — pink to violet to blue, two bubbles; all text stays white on it. */}
+      <span aria-hidden className="absolute -top-14 -right-10 size-40 rounded-full bg-revio-lime/25" />
+      <span aria-hidden className="absolute -bottom-16 -left-12 size-44 rounded-full bg-[#ff9ad5]/25" />
+      <div className="relative flex items-start gap-3">
+        <span
+          aria-hidden
+          className="grid size-11 shrink-0 place-items-center rounded-2xl bg-revio-lime text-xl text-revio-midnight"
+        >
+          ✨
+        </span>
+        <div>
+          <h2 id={`${sliderId}-title`} className="font-heading text-xl font-black">
+            Et si j&apos;avais…
+          </h2>
+          <p className="text-sm text-[#f3ecff]">Essaie une note : rien n&apos;est enregistré.</p>
+        </div>
       </div>
       {/* A list that grows with the subjects: a dropdown (D-94). */}
-      <div className="space-y-1.5">
+      <div className="relative space-y-1.5">
         <label htmlFor={`${sliderId}-subject`} className="text-sm font-semibold">
           Matière
         </label>
         <ThemedSelect
+          tone="violet"
           id={`${sliderId}-subject`}
           value={subject.id}
           onChange={(e) => setSubjectId(e.target.value)}
@@ -54,10 +66,10 @@ export function WhatIfCard({
           ))}
         </ThemedSelect>
       </div>
-      <div className="space-y-2">
+      <div className="relative space-y-2 rounded-3xl bg-white/12 p-3.5 ring-1 ring-white/25">
         <label htmlFor={sliderId} className="flex items-baseline justify-between gap-2 text-sm font-semibold">
           <span>Ma prochaine note en {subject.name}</span>
-          <span className="font-heading text-3xl font-black text-brand-text tabular-nums">
+          <span className="shrink-0 font-heading text-4xl font-black whitespace-nowrap text-revio-lime tabular-nums">
             {formatAverage1(value)}
             <span className="text-base font-semibold"> /20</span>
           </span>
@@ -71,11 +83,11 @@ export function WhatIfCard({
           value={value}
           onChange={(e) => setValue(Number(e.target.value))}
           aria-valuetext={`${formatAverage1(value)} sur 20`}
-          className="h-11 w-full cursor-pointer accent-[var(--revio-primary)]"
+          className="h-11 w-full cursor-pointer accent-revio-lime"
         />
       </div>
-      <dl className="grid grid-cols-2 gap-3" aria-live="polite">
-        <div className="rounded-2xl bg-brand-soft p-3">
+      <dl className="relative grid grid-cols-2 gap-3" aria-live="polite">
+        <div className="rounded-2xl bg-revio-lime p-3 text-revio-midnight">
           <dt className="text-xs font-semibold">Moyenne générale</dt>
           <dd className="font-heading text-2xl font-black tabular-nums">
             {r.after === null ? "—" : formatAverage1(r.after)}
@@ -84,16 +96,19 @@ export function WhatIfCard({
             )}
           </dd>
         </div>
-        <div className="rounded-2xl bg-brand-soft p-3">
+        <div className="rounded-2xl bg-white p-3 text-[#7a0b4c]">
           <dt className="text-xs font-semibold">En {subject.name}</dt>
           <dd className="font-heading text-2xl font-black tabular-nums">
             {r.subjectAfter === null ? "—" : formatAverage1(r.subjectAfter)}
           </dd>
         </div>
       </dl>
-      <p className="text-xs text-muted-foreground">
+      <p className="relative text-xs text-[#f3ecff]">
         Avec le coefficient habituel de la matière. Convention Revio.{" "}
-        <Link href="/notes/simulateur" className="font-bold text-brand-text underline underline-offset-4">
+        <Link
+          href="/notes/simulateur"
+          className="font-bold text-white underline underline-offset-4 hover:text-revio-lime"
+        >
           Simulateur complet
         </Link>
       </p>
