@@ -918,3 +918,9 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Relevé importé supprimé en un clic** : plus de fenêtre de confirmation pour un relevé. La ligne dit déjà ce qui part
   et ce qui reste, et « Annuler » reste proposé 6 s (D-91). Les relevés qui ont touché la matière sont aussi listés sur
   sa page, supprimables de la même façon. Les suppressions d'une note ou d'une matière gardent leur confirmation.
+
+### D-98 — Tuiles de « Mes matières » sobres (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Même ton que la page d'une matière (D-97) : la tuile garde sa couleur pastel, la moyenne, la courbe et la note à
+  viser, avec un petit emoji dans un carré. Plus d'inclinaison ni de saut au survol (seuls un liseré et une ombre
+  légère), chiffres moins épais, et plus d'emoji dans le menu « Voir une autre matière ».

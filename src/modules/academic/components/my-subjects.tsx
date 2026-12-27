@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 import { ThemedSelect } from "@/components/revio/themed-select";
 import { NativeSelectOption } from "@/components/ui/native-select";
 import { formatAverage1 } from "../domain/format";
-import { subjectEmoji } from "../domain/subject-look";
 import type { Subject } from "../domain/types";
 import { weightedAverage } from "../domain/weighted-average";
 import { SubjectTile } from "./subject-tiles";
@@ -37,7 +36,7 @@ export function MySubjects({ subjects, target }: { subjects: readonly Subject[];
       </div>
       <ul aria-label="Mes matières" className="grid grid-cols-2 gap-3">
         {shown.map((s) => (
-          <li key={s.id} className="animate-in duration-300 zoom-in-95 fade-in motion-reduce:animate-none">
+          <li key={s.id} className="animate-in duration-200 fade-in motion-reduce:animate-none">
             <SubjectTile subject={s} index={subjects.indexOf(s)} target={target} />
           </li>
         ))}
@@ -60,7 +59,7 @@ export function MySubjects({ subjects, target }: { subjects: readonly Subject[];
             </NativeSelectOption>
             {others.map((s) => (
               <NativeSelectOption key={s.id} value={s.id}>
-                {subjectEmoji(s.name)} {s.name} · {avg(s)}
+                {s.name} · {avg(s)}
               </NativeSelectOption>
             ))}
           </ThemedSelect>
