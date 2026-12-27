@@ -820,3 +820,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   affiché 7 jours. Une notification pour l'invitation seulement (« défie un de tes groupes »), rien pendant le défi.
 - Avec cette PR, plus aucun élément des groupes n'est marqué `<NotImplemented />` ; la photo de groupe n'est pas prévue
   (D-87).
+
+### D-91 — Supprimer sans peur : confirmer, puis 6 secondes pour annuler (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Variante B (D-90). Supprimer une note, une matière ou un relevé importé ouvre une confirmation qui liste **ce qui sera
+  effacé** et **ce qui reste**. Après « Supprimer », l'élément disparaît et un message propose « Annuler » pendant
+  **6 secondes** : l'appel au serveur n'a lieu qu'à la fin de ce délai. Quitter ou masquer la page exécute ce qui attend.
+- **Relevé importé** : chaque import devient une ligne de `grade_imports` (migration `20261227100000_grade_imports.sql`,
+  propriétaire seulement). Le supprimer efface les matières qu'il a créées, avec toutes leurs notes, et les notes qu'il a
+  ajoutées à des matières existantes ; les matières d'avant restent. Les imports faits avant cette migration ne sont pas
+  rattachés et ne peuvent donc pas être supprimés d'un coup.
+- Supprimer une matière retire aussi ses notes hypothétiques des scénarios ; un scénario vide est supprimé.

@@ -1,19 +1,31 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { Archive, ArchiveRestore, Pencil, Trash2 } from "lucide-react";
+import { ConfirmDeletion } from "@/components/revio/confirm-deletion";
+import { deleteWithUndo, undoDeletion } from "@/components/revio/undoable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatShortDate } from "../domain/dates";
 import { formatAverage, formatCoefficient, formatGrade } from "../domain/format";
-import { GRADE_KIND_LABELS, type Subject } from "../domain/types";
+import { GRADE_KIND_LABELS, type Grade, type Subject } from "../domain/types";
 import { weightedAverage } from "../domain/weighted-average";
 import { deleteGrade, deleteSubject, setSubjectArchived } from "../server/actions";
 import { FormMessage } from "./fields";
 import { GradeForm } from "./grade-form";
 import { SubjectForm } from "./subject-form";
+
+const count = (n: number, word: string) => (n === 0 ? `Aucune ${word}` : `${n} ${word}${n > 1 ? "s" : ""}`);
+
+function gradeLine(g: Grade): string {
+  return [formatGrade(g.value, g.maxValue), g.label, g.gradedOn ? formatShortDate(g.gradedOn) : null]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 /** Two soft tints, one subject out of two, so neighbouring subjects are easy to tell apart (as in the timetable). */
 const TINTS = ["bg-brand-soft/60", "bg-revio-social/10"] as const;
@@ -23,16 +35,73 @@ export function SubjectCard({ subject, tint = 0 }: { subject: Subject; tint?: nu
   const [editingGrade, setEditingGrade] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [gradeToDelete, setGradeToDelete] = useState<Grade | null>(null);
+  const [hiddenGrades, setHiddenGrades] = useState<ReadonlySet<string>>(new Set());
+  const [subjectUndo, setSubjectUndo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const average = weightedAverage(subject.grades);
+  const router = useRouter();
+  const pathname = usePathname();
+  const grades = subject.grades.filter((g) => !hiddenGrades.has(g.id));
+  const average = weightedAverage(grades);
 
   function run(action: () => Promise<{ ok: boolean; error?: { message: string } }>) {
     start(async () => {
       const res = await action();
       setError(res.ok ? null : (res.error?.message ?? "Erreur."));
-      if (res.ok) setConfirmDelete(false);
     });
+  }
+
+  const toggleGrade = (id: string, hidden: boolean) =>
+    setHiddenGrades((prev) => {
+      const next = new Set(prev);
+      if (hidden) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  function removeGrade(g: Grade) {
+    toggleGrade(g.id, true);
+    deleteWithUndo("Note supprimée", {
+      commit: () => deleteGrade(g.id),
+      onUndo: () => toggleGrade(g.id, false),
+      onFailed: () => toggleGrade(g.id, false),
+    });
+  }
+
+  function removeSubject() {
+    const here = pathname;
+    const id = deleteWithUndo(`Matière « ${subject.name} » supprimée`, {
+      commit: async () => {
+        const res = await deleteSubject(subject.id);
+        // The subject's page no longer exists: back to the list (or refresh wherever the person went meanwhile).
+        if (res.ok) {
+          if (window.location.pathname === here) router.replace("/notes/matieres");
+          else router.refresh();
+        }
+        return res;
+      },
+      onUndo: () => setSubjectUndo(null),
+      onFailed: () => setSubjectUndo(null),
+    });
+    setSubjectUndo(id);
+  }
+
+  if (subjectUndo) {
+    return (
+      <Card role="status" className="items-center p-6 text-center">
+        <p className="font-heading text-lg font-bold">Matière « {subject.name} » supprimée</p>
+        <p className="text-sm text-muted-foreground">Tu peux encore annuler pendant quelques secondes.</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button variant="outline" className="min-h-11" onClick={() => undoDeletion(subjectUndo)}>
+            Annuler
+          </Button>
+          <Button asChild variant="ghost" className="min-h-11">
+            <Link href="/notes/matieres">Mes matières</Link>
+          </Button>
+        </div>
+      </Card>
+    );
   }
 
   return (
@@ -68,7 +137,7 @@ export function SubjectCard({ subject, tint = 0 }: { subject: Subject; tint?: nu
             {average === null ? "—" : formatAverage(average)}
           </p>
           <p className="text-xs text-muted-foreground">
-            /20 · {subject.grades.length} note{subject.grades.length > 1 ? "s" : ""}
+            /20 · {grades.length} note{grades.length > 1 ? "s" : ""}
           </p>
         </div>
       </CardHeader>
@@ -77,11 +146,11 @@ export function SubjectCard({ subject, tint = 0 }: { subject: Subject; tint?: nu
           <SubjectForm subject={subject} onDone={() => setEditing(false)} />
         ) : (
           <>
-            {subject.grades.length === 0 ? (
+            {grades.length === 0 ? (
               <p className="text-sm text-muted-foreground">Aucune note pour l&apos;instant.</p>
             ) : (
               <ul className="divide-y rounded-md border">
-                {subject.grades.map((g) =>
+                {grades.map((g) =>
                   editingGrade === g.id ? (
                     <li key={g.id} className="p-3">
                       <GradeForm subjectId={subject.id} grade={g} onDone={() => setEditingGrade(null)} />
@@ -112,7 +181,7 @@ export function SubjectCard({ subject, tint = 0 }: { subject: Subject; tint?: nu
                           variant="ghost"
                           aria-label="Supprimer la note"
                           disabled={pending}
-                          onClick={() => run(() => deleteGrade(g.id))}
+                          onClick={() => setGradeToDelete(g)}
                         >
                           <Trash2 />
                         </Button>
@@ -146,31 +215,40 @@ export function SubjectCard({ subject, tint = 0 }: { subject: Subject; tint?: nu
               {subject.archived ? <ArchiveRestore /> : <Archive />}
               {subject.archived ? "Désarchiver" : "Archiver"}
             </Button>
-            {confirmDelete ? (
-              <>
-                <span className="text-sm text-destructive">
-                  Supprime aussi ses {subject.grades.length} note(s), définitivement.
-                </span>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  disabled={pending}
-                  onClick={() => run(() => deleteSubject(subject.id))}
-                >
-                  Confirmer
-                </Button>
-                <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
-                  Annuler
-                </Button>
-              </>
-            ) : (
-              <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
-                <Trash2 /> Supprimer
-              </Button>
-            )}
+            <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
+              <Trash2 /> Supprimer
+            </Button>
           </div>
         )}
         <FormMessage text={error} />
+        <ConfirmDeletion
+          open={gradeToDelete !== null}
+          onOpenChange={(open) => !open && setGradeToDelete(null)}
+          title={"Supprimer cette note\u00a0?"}
+          erased={gradeToDelete ? [gradeLine(gradeToDelete)] : []}
+          kept={[
+            `${count(grades.length - 1, "autre note")} en ${subject.name}`,
+            `La matière ${subject.name} (sa moyenne sera recalculée)`,
+          ]}
+          onConfirm={() => gradeToDelete && removeGrade(gradeToDelete)}
+        />
+        <ConfirmDeletion
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+          title={`Supprimer la matière « ${subject.name} »\u00a0?`}
+          erased={[
+            `La matière ${subject.name}`,
+            count(grades.length, "note"),
+            "Ses notes hypothétiques dans tes scénarios",
+          ]}
+          kept={[
+            "Tes autres matières et leurs notes",
+            "Tes séances de révision et ta forêt (sans le lien vers la matière)",
+            "Tes examens (sans le lien vers la matière)",
+          ]}
+          note={subject.archived ? undefined : "Pour la cacher sans rien effacer, archive-la plutôt."}
+          onConfirm={removeSubject}
+        />
       </CardContent>
     </Card>
   );

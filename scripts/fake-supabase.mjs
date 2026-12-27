@@ -365,7 +365,11 @@ async function handleRest(method, table, url, body, headers, claims) {
       });
       return `(${holders.join(", ")})`;
     });
-    sql = `insert into ${t} (${columns.map(ident).join(", ")}) values ${values.join(", ")}`;
+    // `{}` inserts a row of defaults, as PostgREST does (one row only: enough for the app).
+    sql =
+      columns.length === 0
+        ? `insert into ${t} default values`
+        : `insert into ${t} (${columns.map(ident).join(", ")}) values ${values.join(", ")}`;
     if (prefer.includes("resolution=merge-duplicates")) {
       const target = (url.searchParams.get("on_conflict") ?? "id").split(",").map(ident).join(", ");
       const updates = columns.map((c) => `${ident(c)} = excluded.${ident(c)}`).join(", ");
