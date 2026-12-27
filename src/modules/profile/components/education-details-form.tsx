@@ -2,15 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { ChoiceGrid } from "@/components/revio/choice-grid";
+import { StudyLevelSelect } from "./study-level-select";
 import { Button } from "@/components/ui/button";
-import {
-  GENDER_LABELS,
-  GENDERS,
-  STUDY_LEVEL_LABELS,
-  STUDY_LEVELS,
-  type Gender,
-  type StudyLevel,
-} from "../domain/education";
+import { GENDER_LABELS, GENDERS, type Gender, type StudyLevel } from "../domain/education";
 import { saveEducationDetails } from "../server/education-actions";
 
 /** "Mes informations": the study level and the (optional) gender, editable and erasable, seen by the user only. */
@@ -37,13 +31,7 @@ export function EducationDetailsForm({
 
   return (
     <div className="space-y-8">
-      <ChoiceGrid
-        label="Niveau d'études"
-        columns={4}
-        value={studyLevel}
-        onChange={setStudyLevel}
-        choices={STUDY_LEVELS.map((v) => ({ value: v, ...STUDY_LEVEL_LABELS[v] }))}
-      />
+      <StudyLevelSelect id="info-level" label="Niveau d'études" value={studyLevel} onChange={setStudyLevel} />
       <ChoiceGrid
         label="Sexe (facultatif)"
         description="Visible par toi seul. Tu peux effacer ta réponse à tout moment."

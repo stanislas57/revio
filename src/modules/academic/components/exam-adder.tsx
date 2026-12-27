@@ -20,6 +20,7 @@ import { canContinue, canGoBack, examReady, givenAnswers, STEP_TITLES } from "..
 import type { Subject } from "../domain/types";
 import { addExam } from "../server/actions";
 import { FormMessage } from "./fields";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 const longDay = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -182,45 +183,47 @@ export function ExamAdder({
         </div>
       )}
 
+      {/* Long lists are dropdowns (D-94): a tap that picks moves on, the keyboard only selects. */}
       <Step index={0} current={step} legendRef={legendRef}>
-        <div className="flex flex-wrap gap-2.5">
+        <NativeSelect
+          aria-label="Type d'examen"
+          value={kind ?? ""}
+          onPointerDown={markPointer}
+          onChange={(e) => {
+            const k = EXAM_KINDS.find((x) => x === e.target.value);
+            if (k) choose(1, () => setKind(k));
+          }}
+          className="h-12 w-full text-base font-semibold"
+        >
+          <NativeSelectOption value="" disabled>
+            Choisis le type
+          </NativeSelectOption>
           {EXAM_KINDS.map((k) => (
-            <label key={k} className="relative" onPointerDown={markPointer}>
-              <input
-                type="radio"
-                name="exam-kind"
-                className="peer sr-only"
-                checked={kind === k}
-                onChange={() => choose(1, () => setKind(k))}
-              />
-              <span className="leaf-chip flex min-h-11 items-center px-5 font-heading font-bold peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
-                {k}
-              </span>
-            </label>
+            <NativeSelectOption key={k} value={k}>
+              {k}
+            </NativeSelectOption>
           ))}
-        </div>
+        </NativeSelect>
       </Step>
 
       <Step index={1} current={step} legendRef={legendRef} optional>
-        <div className="flex flex-wrap gap-2.5">
-          {[{ id: "", name: "Aucune" }, ...subjects].map((s) => (
-            <label key={s.id || "none"} className="relative" onPointerDown={markPointer}>
-              <input
-                type="radio"
-                name="exam-subject"
-                className="peer sr-only"
-                checked={subjectId === s.id}
-                onChange={() => choose(2, () => setSubjectId(s.id))}
-              />
-              <span className="leaf-chip flex min-h-11 items-center gap-2 px-5 font-heading font-bold peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
-                {s.id !== "" && "color" in s && s.color && (
-                  <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: s.color }} />
-                )}
-                {s.name}
-              </span>
-            </label>
+        <NativeSelect
+          aria-label="Matière de l'examen"
+          value={subjectId}
+          onPointerDown={markPointer}
+          onChange={(e) => {
+            const id = e.target.value;
+            choose(2, () => setSubjectId(id));
+          }}
+          className="h-12 w-full text-base font-semibold"
+        >
+          <NativeSelectOption value="">Aucune</NativeSelectOption>
+          {subjects.map((s) => (
+            <NativeSelectOption key={s.id} value={s.id}>
+              {s.name}
+            </NativeSelectOption>
           ))}
-        </div>
+        </NativeSelect>
       </Step>
 
       <Step index={2} current={step} legendRef={legendRef}>

@@ -19,11 +19,11 @@ test("onboarding: one question per screen, then the answers are in « Mes inform
   await page.getByRole("button", { name: /Avignon Université/ }).click();
   await next.click();
 
-  // 2. Study level: big tiles in a radio group.
+  // 2. Study level: a dropdown (D-94, eight choices).
   await expect(page.getByRole("progressbar", { name: "Question 2 sur 3" })).toBeVisible();
-  const levels = page.getByRole("radiogroup", { name: "En quelle année es-tu ?" });
-  await levels.getByRole("radio", { name: /Terminale/ }).click();
-  await expect(levels.getByRole("radio", { name: /Terminale/ })).toHaveAttribute("aria-checked", "true");
+  const levels = page.getByRole("combobox", { name: "En quelle année es-tu ?" });
+  await levels.selectOption("terminale");
+  await expect(levels.locator("option:checked")).toHaveText("Terminale (Lycée, bac)");
   await next.click();
 
   // 3. Gender (optional): "Je ne veux pas répondre" is an answer, then "Terminer" opens the app.
@@ -42,7 +42,7 @@ test("onboarding: one question per screen, then the answers are in « Mes inform
   await page.goto("/profil#mes-informations");
   const info = page.locator("#mes-informations");
   await expect(info.getByText("École choisie :")).toContainText("Avignon Université");
-  await expect(info.getByRole("radio", { name: /Terminale/ })).toHaveAttribute("aria-checked", "true");
+  await expect(info.getByLabel("Niveau d'études")).toHaveValue("terminale");
   await expect(info.getByRole("radio", { name: "Je ne veux pas répondre" })).toHaveAttribute(
     "aria-checked",
     "true",
@@ -68,12 +68,10 @@ test("onboarding: every question can be left empty, with the keyboard too, and R
   await newAccountBeforeOnboarding(page, "onbskip");
   await page.getByRole("button", { name: "Continuer" }).click();
 
-  // Arrow keys move the choice in the grid; Retour goes back to the school.
-  const levels = page.getByRole("radiogroup", { name: "En quelle année es-tu ?" });
-  await levels.getByRole("radio", { name: /Seconde/ }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(levels.getByRole("radio", { name: /Première/ })).toHaveAttribute("aria-checked", "true");
-  await expect(levels.getByRole("radio", { name: /Première/ })).toBeFocused();
+  // The level is a dropdown; Retour goes back to the school.
+  const levels = page.getByRole("combobox", { name: "En quelle année es-tu ?" });
+  await levels.selectOption("premiere");
+  await expect(levels).toHaveValue("premiere");
   await page.getByRole("button", { name: "Retour" }).click();
   await expect(page.getByRole("progressbar", { name: "Question 1 sur 3" })).toBeVisible();
 
@@ -85,8 +83,8 @@ test("onboarding: every question can be left empty, with the keyboard too, and R
   await page.goto("/profil#mes-informations");
   const info = page.locator("#mes-informations");
   await expect(info.getByText("Aucune école choisie.")).toBeVisible();
-  // The level chosen with the keyboard before going back was kept (Première), the gender was skipped.
-  await expect(info.getByRole("radio", { name: /Première/ })).toHaveAttribute("aria-checked", "true");
+  // The level chosen before going back was kept (Première), the gender was skipped.
+  await expect(info.getByLabel("Niveau d'études")).toHaveValue("premiere");
   await expect(info.getByRole("radio", { name: "Je ne veux pas répondre" })).toHaveAttribute(
     "aria-checked",
     "false",

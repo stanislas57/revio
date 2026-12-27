@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
-import { addSubject, openSubject } from "./support/notes";
+import { addSubject, openSubject, pickExamChoice } from "./support/notes";
 import { chooseFreeTimer } from "./support/focus";
 
 // « Prêt à X % » (D-60): real Focus sessions against the advised time. Connected scenario: see docs/E2E.md.
@@ -15,8 +15,8 @@ test("an exam starts at 0 % and a Focus session in its subject raises it", async
   await page.goto("/notes/examens");
   await page.getByRole("button", { name: "Ajouter un examen" }).click();
   const form = page.locator("#exam-form");
-  await form.getByText("DS", { exact: true }).click();
-  await form.getByText("Maths", { exact: true }).click();
+  await pickExamChoice(form, "Type d'examen", "DS");
+  await pickExamChoice(form, "Matière de l'examen", "Maths");
   await form.getByText("Dans 1 semaine", { exact: true }).click();
   await page.getByRole("button", { name: "Ajouter l'examen" }).click();
 

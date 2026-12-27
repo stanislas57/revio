@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openSubject } from "./support/notes";
+import { openSubject, pickExamChoice } from "./support/notes";
 import { skipOnboarding } from "./support/new-account";
 
 // Connected scenario: needs the local fake Supabase server (scripts/fake-supabase.mjs)
@@ -77,8 +77,8 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
   await page.getByRole("button", { name: "Ajouter un examen" }).click();
   // Nothing is typed: a kind, a subject and a day are picked (D-51).
   const picker = page.locator("#exam-form");
-  await picker.getByText("Partiel", { exact: true }).click();
-  await picker.getByText("Maths", { exact: true }).click();
+  await pickExamChoice(picker, "Type d'examen", "Partiel");
+  await pickExamChoice(picker, "Matière de l'examen", "Maths");
   await picker.getByText("Dans 1 semaine", { exact: true }).click();
   await page.getByRole("button", { name: "Ajouter l'examen" }).click();
   // The exam is in the list, and the « Examens à venir » tile of Mes notes counts down to it.
