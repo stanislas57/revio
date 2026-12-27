@@ -22,6 +22,14 @@ describe("notifications", () => {
       expect(text).not.toMatch(/note|moyenne|matière/i);
     }
   });
+  it("names the emoji of a buddy cheer, and only that", () => {
+    expect(notificationText({ kind: "buddy_cheer", cheer: "👏" })).toBe(
+      "t'envoie 👏 pour réviser aujourd'hui.",
+    );
+    expect(notificationText({ kind: "buddy_cheer", cheer: null })).toBe("t'encourage à réviser aujourd'hui.");
+    expect(notificationText({ kind: "friend_request", cheer: "👏" })).not.toContain("👏");
+  });
+
   it("counts unread ones", () => {
     expect(unreadCount([{ read: false }, { read: true }, { read: false }])).toBe(2);
     expect(unreadCount([])).toBe(0);

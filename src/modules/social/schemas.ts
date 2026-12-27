@@ -109,6 +109,7 @@ export const notificationRowSchema = z.object({
   actor_id: z.string(),
   read_at: z.string().nullable(),
   created_at: z.string(),
+  cheer: z.string().nullable().optional(),
 });
 
 export const notificationPrefsRowSchema = z.object({

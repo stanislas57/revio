@@ -123,6 +123,11 @@ nombre sort de la base. « Révise en ce moment » vient du statut en direct hab
 et 40 caractères sans lien, vus des deux seulement, affichés jusqu'à une heure après (aucun rappel envoyé). Retirer l'ami ou
 le bloquer met fin au binôme. Conventions Revio.
 
+Carte du binôme (D-95) : carte violette de la maquette téléphone. **Défi du jour à deux** : `buddy_today()`
+(`security definer`) rend les minutes de séances terminées aujourd'hui de chacun, plafonnées à 25 ; seuls les deux
+binômes le voient. **Encourager** : un des quatre emojis 💪 🔥 👏 🌱 (`cheer_buddy(p_emoji)`), une fois par jour,
+jamais de texte ; la notification garde l'emoji (colonne `notifications.cheer`, non modifiable par le client).
+
 ## Fiches partagées (migration `20261129170000_social_sheets.sql`)
 
 `/social/fiches` : écrire une fiche (titre, matière **tapée à la main** et facultative, 1 à 50 cartes) ; la créer la partage avec
