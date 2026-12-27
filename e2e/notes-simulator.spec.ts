@@ -49,7 +49,7 @@ test("scenarios: proposals are cards computed from the grades; a card opens the 
     .locator("form", { has: page.locator("#target") })
     .getByRole("button", { name: "Enregistrer" })
     .click();
-  await expect(page.getByText(/Objectif 14,0 : il manque/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ma moyenne générale" })).toContainText("Il te manque");
 
   await page.goto("/notes/scenarios");
   const reach = page.getByRole("list", { name: "Note à obtenir" });
