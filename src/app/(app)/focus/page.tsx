@@ -70,7 +70,14 @@ export default async function FocusPage({
             suggestedId={suggestedId}
           />
         )}
-        {advice && <AdviceCard days={advice.days} hasSubjects={advice.hasSubjects} />}
+        {advice && (
+          <AdviceCard
+            days={advice.days}
+            hasSubjects={advice.hasSubjects}
+            canLaunch={!active}
+            share={settings.shareSessionsByDefault}
+          />
+        )}
         <ForestPrinciple />
         <MyForestSection trees={trees} progress={progress} />
         {/* The past sessions are one tap away (D-63): the screen is for starting. */}
