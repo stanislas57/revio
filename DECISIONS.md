@@ -933,3 +933,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   ligne ouvre la matière.
 - **Et si j'avais…** : carte en dégradé rose → violet → bleu, comme le bandeau de la moyenne ; note essayée en citron,
   curseur citron, résultats sur une pastille citron (moyenne générale) et blanche (matière).
+
+### D-100 — « Lancer » d'un conseil démarre la séance tout de suite (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Sur « Conseils Revio pour 3 jours », le bouton du jour devient « Lancer N min » : un appui démarre **immédiatement**
+  une séance minutée de la durée conseillée, sur la matière conseillée, sans repasser par le formulaire. Le partage suit
+  le réglage « Partager mes séances par défaut », comme le formulaire. L'écran de séance s'ouvre aussitôt.
+- Pendant une séance en cours, le bouton n'est pas proposé (une séance à la fois). Les durées conseillées restent une
+  convention Revio (D-84).

@@ -1,14 +1,7 @@
 import Link from "next/link";
-import {
-  CalendarClock,
-  Lightbulb,
-  Play,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-  type LucideIcon,
-} from "lucide-react";
+import { CalendarClock, Lightbulb, ShieldCheck, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LaunchAdvice } from "./launch-advice";
 import type { AdviceKind, DayAdvice } from "../domain/advice";
 import { subjectEmoji } from "@/modules/academic/domain/subject-look";
 
@@ -35,16 +28,22 @@ const DAY_RADII = [
 /**
  * Revio advice for today, tomorrow and the day after (D-84): for each day one or two subjects, a suggested duration and
  * why, from the goals, the averages and the exams of Notes. Suggestions computed by a Revio convention, never an
- * official method; only today's advice has a « Lancer » link (Réviser with the subject chosen).
+ * official method; only today's advice has « Lancer », which starts the suggested session at once (D-100).
  */
 export function AdviceCard({
   days,
   hasSubjects,
   headingLevel = 2,
+  canLaunch = true,
+  share = true,
 }: {
   days: DayAdvice[];
   hasSubjects: boolean;
   headingLevel?: 2 | 3;
+  /** False while a session runs: one session at a time. */
+  canLaunch?: boolean;
+  /** The person's setting « Partager mes séances par défaut ». */
+  share?: boolean;
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
@@ -134,14 +133,13 @@ export function AdviceCard({
                           {kind.label}
                         </span>
                         <p className="text-sm text-[#efeaff]">{item.reason}</p>
-                        {d === 0 && (
-                          <Link
-                            href={`/focus?matiere=${encodeURIComponent(item.subjectId)}#nouvelle-seance`}
-                            aria-label={`Lancer ${item.minutes} min : ${item.subjectName}`}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-revio-lime px-4 text-sm font-bold text-revio-midnight transition-transform outline-none hover:scale-105 focus-visible:ring-4 focus-visible:ring-white/60 motion-reduce:transition-none motion-reduce:hover:scale-100"
-                          >
-                            <Play className="size-4" aria-hidden /> Lancer
-                          </Link>
+                        {d === 0 && canLaunch && (
+                          <LaunchAdvice
+                            subjectId={item.subjectId}
+                            subjectName={item.subjectName}
+                            minutes={item.minutes}
+                            share={share}
+                          />
                         )}
                       </li>
                     );
