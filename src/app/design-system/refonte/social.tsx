@@ -320,7 +320,7 @@ function SocialCompass({ empty }: { empty: boolean }) {
 
 /* ---------- B. Terrain de jeu: the duo, a daily duo challenge, colourful bubbles ---------- */
 
-function SocialPlayground({ empty }: { empty: boolean }) {
+export function SocialPlayground({ empty }: { empty: boolean }) {
   const [mine, setMine] = useState(15);
   if (empty)
     return (

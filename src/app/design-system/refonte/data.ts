@@ -170,3 +170,71 @@ export function dayMonth(iso: string): string {
   const [, m, d] = iso.split("-").map(Number);
   return `${d} ${MONTHS[m - 1] ?? ""}`.trim();
 }
+
+/* ---------- Réviser et forêt (current Revio rules, a Revio convention) ---------- */
+
+export type TreeKind = "pousse" | "arbuste" | "arbre" | "cerisier" | "erable" | "sequoia";
+
+export const TREE_EMOJI: Record<TreeKind, string> = {
+  pousse: "🌱",
+  arbuste: "🌿",
+  arbre: "🌳",
+  cerisier: "🌸",
+  erable: "🍁",
+  sequoia: "🌲",
+};
+
+export const TREE_NAME: Record<TreeKind, string> = {
+  pousse: "Pousse",
+  arbuste: "Arbuste",
+  arbre: "Arbre",
+  cerisier: "Cerisier",
+  erable: "Érable rouge",
+  sequoia: "Séquoia",
+};
+
+/** The tree a finished session plants: pousse from 10 min, arbuste from 25, arbre from 45 (none below 10). */
+export function treeFor(minutes: number): TreeKind | null {
+  if (minutes >= 45) return "arbre";
+  if (minutes >= 25) return "arbuste";
+  if (minutes >= 10) return "pousse";
+  return null;
+}
+
+/** Rare trees unlocked by the streak (day 3, 7, 21). */
+export const RARE_TREES: { kind: TreeKind; day: number }[] = [
+  { kind: "cerisier", day: 3 },
+  { kind: "erable", day: 7 },
+  { kind: "sequoia", day: 21 },
+];
+
+export const DEMO_STREAK = 6;
+
+export const DEMO_TREES: TreeKind[] = [
+  "arbre",
+  "arbuste",
+  "pousse",
+  "arbre",
+  "cerisier",
+  "arbuste",
+  "arbuste",
+  "arbre",
+  "pousse",
+  "arbuste",
+  "arbre",
+  "arbuste",
+];
+
+/** The subject Revio suggests first: the furthest below its target (Revio convention, never an obligation). */
+export function suggestedSubject(subjects: DemoSubject[]): DemoSubject | undefined {
+  let best: DemoSubject | undefined;
+  let gap = -Infinity;
+  for (const s of subjects) {
+    const g = s.target - (subjectAverage(s) ?? 0);
+    if (g > gap) {
+      gap = g;
+      best = s;
+    }
+  }
+  return best;
+}

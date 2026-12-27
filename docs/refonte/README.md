@@ -78,15 +78,19 @@ Le détail de chaque variante (ce qui change, ce qui quitte le premier plan, est
 - **A · Boussole :**
   - L'objectif d'abord : un anneau de moyenne avec le repère de l'objectif, et « Vise 17,5 au prochain contrôle » par matière.
   - Le Binôme en grande carte Violet profond.
-  - Estimation : 6 à 8 jours.
+  - Réviser : l'anneau sert de chrono et l'arbre pousse au centre ; la forêt de la semaine juste à côté.
+  - Estimation : 7 à 9 jours.
 - **B · Terrain de jeu :**
   - Des tuiles colorées par matière, un bandeau dégradé, des célébrations.
   - Le Binôme en duo, avec flamme et défi du jour.
-  - Estimation : 8 à 10 jours.
+  - Réviser : grande carte violette, matière conseillée, durées avec l'arbre à gagner, arbre qui grandit pendant la séance, récolte avec confettis.
+  - Forêt : jardin en grille, objectif d'heures de la semaine, arbres rares débloqués par la série.
+  - Estimation : 10 à 12 jours.
 - **C · Fil du jour :**
   - Une colonne : la courbe mensuelle, puis le fil des notes, et « Et si j'avais [14] en [Maths] ? » écrit comme une phrase.
   - Un bandeau Binôme épinglé.
-  - Estimation : 5 à 7 jours.
+  - Réviser : « Réviser [SVT] pendant [25 min] », une ligne de progression, la forêt en bandeau qui défile.
+  - Estimation : 6 à 8 jours.
 
 Le thème est commun aux trois variantes :
 
@@ -95,7 +99,29 @@ Le thème est commun aux trois variantes :
 - **Couleurs de marque :** inchangées.
 - **Contrastes :** mesurés dans la page et vérifiés par `theme.test.ts` (11 paires par thème, toutes ≥ 4,5:1).
 
+## 5. Réviser et forêt
+
+La section 3 de la page est présente dans les trois variantes. Les règles sont celles de Revio aujourd'hui (convention Revio) :
+
+- **Arbre planté :** pousse dès 10 min, arbuste dès 25 min, arbre dès 45 min.
+- **Arrêt avant la fin :** si tu arrêtes une séance prévue avant la fin, seul l'arbre en cours meurt ; ta forêt reste.
+- **Arbres rares :** ils se débloquent avec la série (cerisier au jour 3, érable rouge au jour 7, séquoia au jour 21).
+
+La séance est simulée et accélérée (1 seconde = 1 minute). Un bouton « +5 min (aperçu) » permet d'aller plus vite.
+
+Côté serveur, rien de nouveau n'est nécessaire : tout cela existe déjà dans le Focus (séances, arbres, série).
+Seule la « matière conseillée » est nouvelle : c'est la matière la plus loin de son objectif. Elle se calcule avec les données existantes et doit être affichée comme une convention Revio.
+
+## 6. Variante B sur téléphone
+
+- **Galerie :** `/design-system/refonte/telephone` montre 7 écrans dans des cadres de téléphone : première ouverture, Notes, Réviser, séance en cours, récolte, Forêt, Amis et binôme. Chaque cadre est une vraie page utilisable.
+- **Plein écran :** `/design-system/refonte/telephone/app` affiche l'application en plein écran, à ouvrir directement sur un téléphone.
+  - Barre du bas : Notes · **Réviser** (bouton central citron) · Forêt · Amis.
+  - « Plus » (profil, trophées, classement, duels, groupes, réglages) est derrière l'avatar.
+  - Pendant une séance, la barre disparaît (plein écran).
+
 ## Captures
 
 Elles sont dans ce dossier : `{A,B,C}-{light,dark}-{390,1440}.jpg`. Les captures `dialog-*` et `undo-*` montrent la confirmation et la barre d'annulation.
+Les captures de l'application mobile (émulation iPhone 15) sont dans `telephone/` : `app-<écran>-{light,dark}.jpg`, et la galerie dans `gallery-*.jpg`.
 Elles ont été prises avec le mouvement réduit, pour figer l'état final des animations.

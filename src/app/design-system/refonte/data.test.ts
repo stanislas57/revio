@@ -18,3 +18,17 @@ describe("refonte demo data", () => {
     expect(maths.grades).toHaveLength(4);
   });
 });
+
+describe("refonte demo forest", () => {
+  it("plants the tree of the current Revio rules", async () => {
+    const { treeFor } = await import("./data");
+    expect(treeFor(5)).toBeNull();
+    expect(treeFor(10)).toBe("pousse");
+    expect(treeFor(25)).toBe("arbuste");
+    expect(treeFor(60)).toBe("arbre");
+  });
+  it("suggests the subject furthest below its target", async () => {
+    const { suggestedSubject } = await import("./data");
+    expect(suggestedSubject(DEMO_SUBJECTS)?.id).toBe("svt");
+  });
+});

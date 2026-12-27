@@ -6,6 +6,7 @@ import { MotionConfig } from "motion/react";
 import { MockBadge } from "@/components/states/not-implemented";
 import { cn } from "@/lib/utils";
 import { SectionTitle } from "./kit";
+import { FocusDemo } from "./focus";
 import { NotesDemo } from "./notes";
 import { SocialDemo } from "./social";
 import { THEMES, type ThemeName } from "./theme";
@@ -13,7 +14,7 @@ import { ThemeDemo } from "./theme-demo";
 import { RENAMES, VARIANT_INFO, VARIANTS, type Variant } from "./variants";
 import { WelcomeDemo } from "./welcome";
 
-function vars(name: ThemeName): CSSProperties {
+export function vars(name: ThemeName): CSSProperties {
   const t = THEMES[name];
   return {
     "--rf-surface": t.surface,
@@ -33,7 +34,7 @@ export function Refonte({ variant, theme }: { variant: Variant; theme: ThemeName
   const href = (v: Variant, th: ThemeName) => `/design-system/refonte?v=${v}&theme=${th}`;
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("min-h-dvh", theme === "dark" && "dark")} style={vars(theme)}>
+      <div className={cn("min-h-dvh overflow-x-clip", theme === "dark" && "dark")} style={vars(theme)}>
         <main className="mx-auto max-w-6xl space-y-14 px-4 pt-8 pb-28">
           <header className="space-y-4">
             <h1 className="font-heading text-4xl font-black tracking-[-0.04em] sm:text-5xl">
@@ -56,6 +57,10 @@ export function Refonte({ variant, theme }: { variant: Variant; theme: ThemeName
               </Pill>
               <Pill href={href(variant, "dark")} active={theme === "dark"}>
                 Sombre
+              </Pill>
+              <span className="mx-1 h-6 w-px bg-[var(--rf-line)]" aria-hidden />
+              <Pill href="/design-system/refonte/telephone" active={false}>
+                📱 B sur téléphone
               </Pill>
             </nav>
           </header>
@@ -100,10 +105,21 @@ export function Refonte({ variant, theme }: { variant: Variant; theme: ThemeName
             <NotesDemo key={variant} variant={variant} />
           </section>
 
+          <section aria-labelledby="rf-focus" className="space-y-5">
+            <div id="rf-focus">
+              <SectionTitle
+                kicker="3 · Réviser et forêt"
+                title="Lancer une séance, faire pousser un arbre"
+                hint="Choisis une matière et une durée, lance : l'arbre grandit avec les minutes (aperçu accéléré, 1 s = 1 min) puis rejoint ta forêt. Arrêter avant la fin ne fait mourir que l'arbre en cours."
+              />
+            </div>
+            <FocusDemo key={variant} variant={variant} />
+          </section>
+
           <section aria-labelledby="rf-social" className="space-y-5">
             <div id="rf-social">
               <SectionTitle
-                kicker="3 · Social"
+                kicker="4 · Social"
                 title="Le Binôme au premier plan"
                 hint="Série à deux, rejoindre une séance, encourager en un geste, prochain rendez-vous. Aucune note ni matière visible par un autre, aucun compteur public."
               />
@@ -114,7 +130,7 @@ export function Refonte({ variant, theme }: { variant: Variant; theme: ThemeName
           <section aria-labelledby="rf-theme" className="space-y-5">
             <div id="rf-theme">
               <SectionTitle
-                kicker="4 · Thème (commun aux 3 variantes)"
+                kicker="5 · Thème (commun aux 3 variantes)"
                 title="Blanc qui dérive vers un bleu très pâle"
                 hint="Contrastes mesurés (WCAG 2), arrondis vers le bas. Les animations s'arrêtent quand le mouvement réduit est demandé par le système."
               />

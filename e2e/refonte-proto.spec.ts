@@ -36,3 +36,37 @@ test("the redesign prototype shows each variant, with deletions that can be undo
   await page.getByRole("button", { name: "Supprimer la matière et ses notes" }).click();
   await expect(page.getByRole("button", { name: /Mathématiques/, expanded: true })).toHaveCount(0);
 });
+
+test("the prototype launches a revision session that plants a tree in the forest", async ({ page }) => {
+  await page.goto("/design-system/refonte?v=B");
+  const revise = page.getByRole("region", { name: "Réviser", exact: true });
+  await revise.getByRole("button", { name: "25 min", exact: true }).click();
+  await revise.getByRole("button", { name: "Lancer 25 min" }).click();
+  for (let i = 0; i < 5; i += 1) await revise.getByRole("button", { name: "+5 min (aperçu)" }).click();
+  await expect(revise).toContainText("Un arbuste rejoint ta forêt");
+  await expect(page.getByRole("list", { name: "13 arbres" })).toBeVisible();
+
+  await revise.getByRole("button", { name: "Encore une séance" }).click();
+  await revise.getByRole("button", { name: "Lancer 25 min" }).click();
+  await revise.getByRole("button", { name: "Arrêter" }).click();
+  await expect(revise).toContainText("Ta forêt, elle, est intacte");
+  await expect(page.getByRole("list", { name: "13 arbres" })).toBeVisible();
+});
+
+test("variant B opens as a phone app with its four tabs", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/design-system/refonte/telephone/app?ecran=notes");
+  await expect(page.getByRole("heading", { level: 1, name: "Mes notes" })).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Navigation principale" });
+  await nav.getByRole("button", { name: "Forêt" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Ma forêt" })).toBeVisible();
+  await page.getByRole("button", { name: "Planter un nouvel arbre" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Réviser" })).toBeVisible();
+  await page.getByRole("button", { name: "Lancer 25 min" }).click();
+  await expect(nav).toHaveCount(0);
+  await page.goto("/design-system/refonte/telephone");
+  await expect(page.getByRole("heading", { level: 1, name: "Revio sur téléphone" })).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBe(0);
+});

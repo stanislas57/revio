@@ -25,7 +25,7 @@ const CONVENTION =
   "Calcul selon la convention Revio (moyenne pondérée sur 20), pas la règle officielle de ton établissement.";
 
 /** State shared by the three Notes layouts: the subjects, the import, and the three deletions with undo. */
-function useNotes() {
+export function useNotes() {
   const [subjects, setSubjects] = useState<DemoSubject[]>(DEMO_SUBJECTS);
   const [hasImport, setHasImport] = useState(true);
   const deletion = useDeletion();
@@ -100,7 +100,7 @@ function useNotes() {
   return { subjects, general, hasImport, deletion, askGrade, askSubject, askImport };
 }
 
-type NotesState = ReturnType<typeof useNotes>;
+export type NotesState = ReturnType<typeof useNotes>;
 
 export function NotesDemo({ variant }: { variant: Variant }) {
   const notes = useNotes();
@@ -394,7 +394,7 @@ function NotesCompass({ notes }: { notes: NotesState }) {
 
 /* ---------- B. Terrain de jeu: colourful tiles, the target as a badge ---------- */
 
-function NotesPlayground({ notes }: { notes: NotesState }) {
+export function NotesPlayground({ notes }: { notes: NotesState }) {
   const [open, setOpen] = useState<string | null>(null);
   const selected = notes.subjects.find((s) => s.id === open);
   const avg = notes.general;

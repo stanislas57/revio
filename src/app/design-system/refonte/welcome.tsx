@@ -97,7 +97,7 @@ function WelcomeCompass() {
 }
 
 /* B. Three one-gesture steps; the preview on the side fills in as you answer. */
-function WelcomeSteps() {
+export function WelcomeSteps({ onDone, showNav = true }: { onDone?: () => void; showNav?: boolean } = {}) {
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<number | null>(null);
   const [subjects, setSubjects] = useState<string[]>([]);
@@ -166,7 +166,7 @@ function WelcomeSteps() {
         </AnimatePresence>
         <div className="flex flex-wrap gap-3">
           {step > 0 && <GhostButton onClick={() => setStep(step - 1)}>Retour</GhostButton>}
-          <PrimaryButton onClick={() => setStep(Math.min(2, step + 1))}>
+          <PrimaryButton onClick={() => (step < 2 ? setStep(step + 1) : onDone?.())}>
             {step < 2 ? "Suivant" : "C'est parti !"} <ArrowRight className="size-4" aria-hidden />
           </PrimaryButton>
         </div>
@@ -218,7 +218,7 @@ function WelcomeSteps() {
             </motion.span>
           ))}
         </div>
-        <NavPreview items={["Notes", "Réviser", "Forêt", "Amis"]} />
+        {showNav && <NavPreview items={["Notes", "Réviser", "Forêt", "Amis"]} />}
       </Panel>
     </div>
   );

@@ -20,6 +20,7 @@ export const VARIANT_INFO: Record<Variant, VariantInfo> = {
       "Première visite : une carte « Revio en 4 verbes » puis un seul bouton « Ajouter ma première note ».",
       "Notes : la moyenne dans un anneau avec le repère de l'objectif ; chaque matière dit « Vise 17,5 au prochain contrôle ».",
       "« Et si j'avais 14 ? » directement sur Notes (plus de page Scénarios à trouver).",
+      "Réviser : l'anneau devient le chrono, l'arbre pousse au centre ; la forêt de la semaine juste à côté.",
       "Social : le Binôme en grande carte tout en haut (série, rejoindre, encourager, rendez-vous).",
       "Navigation : Notes · Réviser · Amis · Plus (Accueil fusionné dans Notes).",
     ],
@@ -29,7 +30,7 @@ export const VARIANT_INFO: Record<Variant, VariantInfo> = {
       "Répartir mon temps → depuis Réviser (« Combien de temps pour chaque matière cette semaine ? »).",
     ],
     estimate:
-      "≈ 6 à 8 jours : tokens et fond (1 j), première visite (1 j), Notes (2-3 j, réutilise simulateur et required-grade), suppressions + relevé (1-2 j, dont une migration), Social/Binôme (1-2 j), e2e et axe (1 j).",
+      "≈ 7 à 9 jours : tokens et fond (1 j), première visite (1 j), Notes (2-3 j, réutilise simulateur et required-grade), suppressions + relevé (1-2 j, dont une migration), Réviser/forêt (1 j, sur le Focus existant), Social/Binôme (1-2 j), e2e et axe (1 j).",
   },
   B: {
     name: "Terrain de jeu",
@@ -39,6 +40,8 @@ export const VARIANT_INFO: Record<Variant, VariantInfo> = {
       "Première visite : 3 étapes d'un geste (objectif → matières → forêt), avec un aperçu qui se remplit en direct.",
       "Notes : grand bandeau dégradé avec la moyenne et l'objectif 🎯 ; tuiles par matière avec mini-courbe et badge « vise 13 ».",
       "Célébration (confettis légers) quand l'hypothèse atteint l'objectif ; progression depuis la rentrée en courbe.",
+      "Réviser : grande carte violette, matière conseillée, durées avec l'arbre à gagner (🌿 25 min, 🌳 45 min), l'arbre grandit pendant la séance, récolte avec confettis.",
+      "Forêt : jardin en grille où le nouvel arbre tombe en place, objectif d'heures de la semaine, arbres rares débloqués par la série.",
       "Social : duo Binôme avec flamme animée, défi du jour à deux, encouragement en un geste.",
       "Navigation : Notes · Réviser · Forêt · Amis (Plus dans l'avatar).",
     ],
@@ -48,7 +51,7 @@ export const VARIANT_INFO: Record<Variant, VariantInfo> = {
       "Examens à venir → badge sur la tuile de la matière, plus de carte dédiée.",
     ],
     estimate:
-      "≈ 8 à 10 jours : la plus riche en animations (tuiles, célébrations, flamme) et à tester en mouvement réduit ; mêmes besoins serveur que A, plus « défi du jour à deux » (nouvelle règle, à cadrer).",
+      "≈ 10 à 12 jours (Réviser et forêt inclus, ≈ 2 j : carte de lancement, arbre qui grandit, récolte, jardin) : la plus riche en animations (tuiles, célébrations, flamme) et à tester en mouvement réduit ; mêmes besoins serveur que A, plus « défi du jour à deux » (nouvelle règle, à cadrer).",
   },
   C: {
     name: "Fil du jour",
@@ -58,6 +61,7 @@ export const VARIANT_INFO: Record<Variant, VariantInfo> = {
       "Première visite : une phrase, quatre lignes « verbe + exemple », un bouton.",
       "Notes : courbe mois par mois en tête (suivi dans le temps), puis le fil de tes dernières notes, supprimables en un geste.",
       "« Et si j'avais [14] en [Maths] ? » écrit comme une phrase, avec − / +.",
+      "Réviser : « Réviser [SVT] pendant [25 min] » puis une seule ligne de progression ; la forêt en bandeau qui défile.",
       "Social : bandeau Binôme épinglé (compact) au-dessus du fil d'activité des amis.",
       "Navigation : Notes · Réviser · Amis, et « Plus » en bas de chaque page.",
     ],
@@ -67,7 +71,7 @@ export const VARIANT_INFO: Record<Variant, VariantInfo> = {
       "Import de relevé → bouton dans « Ajouter », plus en tête de Notes.",
     ],
     estimate:
-      "≈ 5 à 7 jours : la moins coûteuse (peu de nouveaux composants, surtout de la mise en page) ; la courbe mensuelle demande une requête d'historique (calcul serveur des moyennes par mois).",
+      "≈ 6 à 8 jours (Réviser et forêt inclus, ≈ 1 j) : la moins coûteuse (peu de nouveaux composants, surtout de la mise en page) ; la courbe mensuelle demande une requête d'historique (calcul serveur des moyennes par mois).",
   },
 };
 
