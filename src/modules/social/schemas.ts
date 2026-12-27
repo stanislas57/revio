@@ -104,6 +104,7 @@ export const notificationRowSchema = z.object({
     "duel_request",
     "duel_finished",
     "group_challenge",
+    "buddy_cheer",
   ]),
   actor_id: z.string(),
   read_at: z.string().nullable(),

@@ -150,6 +150,16 @@ export default async function SocialPage({
         )
       ) : (
         <div className="space-y-8">
+          {/* Variant B (D-93): the duo first; ranking, duels, sheets and groups wait in « Plus ». */}
+          <BuddyCard
+            state={buddy}
+            friends={friends.map((f) => f.user)}
+            live={live.map((f) => ({
+              userId: f.user.id,
+              sessionId: f.sessionId,
+              canJoin: f.canJoin === true,
+            }))}
+          />
           {profile.username && <ShareInvite username={profile.username} />}
           <FriendsStudying friends={live} />
 
@@ -198,18 +208,6 @@ export default async function SocialPage({
                   </EmptyState>
                 )}
               </SocialSection>
-
-              {duel && (
-                <DuelCard duel={duel} me={profile}>
-                  {duelPhase(duel) === "to_play" ? (
-                    <Button asChild className="min-h-11 self-start bg-revio-deep px-5 text-white">
-                      <Link href={`/social/duels/${duel.id}`}>Jouer</Link>
-                    </Button>
-                  ) : (
-                    <RematchButton opponentId={duel.other.id} sheetId={duel.sheetId} />
-                  )}
-                </DuelCard>
-              )}
 
               {incoming.length > 0 && (
                 <SocialSection
@@ -262,10 +260,9 @@ export default async function SocialPage({
             </div>
 
             <div className="min-w-0 space-y-5 lg:sticky lg:top-6">
-              {league && <LeagueCard league={league} />}
               <SectionLinks
                 single
-                label="Notifications, duels et classement"
+                label="Notifications"
                 links={[
                   {
                     href: "/social/notifications",
@@ -276,25 +273,49 @@ export default async function SocialPage({
                         : "Demandes d'ami, réactions et commentaires.",
                     icon: Bell,
                   },
-                  {
-                    href: "/social/duels",
-                    title: "Duels",
-                    description: "5 questions d'une fiche, contre un ami.",
-                    icon: Swords,
-                  },
-                  {
-                    href: "/social/classement",
-                    title: "Classement",
-                    description: "Tes XP de la semaine, comparés à ceux de tes amis.",
-                    icon: Medal,
-                  },
                 ]}
               />
               <details id="plus" className="group space-y-5">
                 <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-primary px-4 text-sm font-semibold text-brand-text">
-                  Plus : groupes, binôme, fiches
+                  Plus : classement, duels, groupes, fiches
                 </summary>
                 <div className="space-y-5 pt-5">
+                  {league && <LeagueCard league={league} />}
+                  {duel && (
+                    <DuelCard duel={duel} me={profile}>
+                      {duelPhase(duel) === "to_play" ? (
+                        <Button asChild className="min-h-11 self-start bg-revio-deep px-5 text-white">
+                          <Link href={`/social/duels/${duel.id}`}>Jouer</Link>
+                        </Button>
+                      ) : (
+                        <RematchButton opponentId={duel.other.id} sheetId={duel.sheetId} />
+                      )}
+                    </DuelCard>
+                  )}
+                  <SectionLinks
+                    single
+                    label="Classement, duels et fiches"
+                    links={[
+                      {
+                        href: "/social/duels",
+                        title: "Duels",
+                        description: "5 questions d'une fiche, contre un ami.",
+                        icon: Swords,
+                      },
+                      {
+                        href: "/social/classement",
+                        title: "Classement",
+                        description: "Tes XP de la semaine, comparés à ceux de tes amis.",
+                        icon: Medal,
+                      },
+                      {
+                        href: "/social/fiches",
+                        title: "Fiches",
+                        description: "Écrire une fiche et réviser celles de tes amis.",
+                        icon: BookOpen,
+                      },
+                    ]}
+                  />
                   {myGroups[0] && <GroupCard group={myGroups[0]} />}
                   <Link
                     href="/social?onglet=groupes"
@@ -306,23 +327,6 @@ export default async function SocialPage({
                         ? "Voir mes groupes"
                         : "Créer un groupe"}
                   </Link>
-                  <BuddyCard
-                    state={buddy}
-                    friends={friends.map((f) => f.user)}
-                    studyingIds={live.map((f) => f.user.id)}
-                  />
-                  <SectionLinks
-                    single
-                    label="Fiches"
-                    links={[
-                      {
-                        href: "/social/fiches",
-                        title: "Fiches",
-                        description: "Écrire une fiche et réviser celles de tes amis.",
-                        icon: BookOpen,
-                      },
-                    ]}
-                  />
                 </div>
               </details>
             </div>

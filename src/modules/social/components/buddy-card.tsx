@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
+import { Flame, HandHeart } from "lucide-react";
 import { toast } from "sonner";
 import type { ActionResult, PublicUser } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
@@ -10,7 +12,10 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import type { BuddyState } from "../contracts";
 import { MEET_LABEL_MAX } from "../domain/buddy";
 import { initials, userLabel } from "../domain/names";
-import { endBuddy, proposeBuddy, respondBuddy, setBuddyMeeting } from "../server/buddy-actions";
+import { TreeArt } from "@/modules/forest/components/tree-art";
+import { cheerBuddy, endBuddy, proposeBuddy, respondBuddy, setBuddyMeeting } from "../server/buddy-actions";
+import { JoinButton } from "./join-button";
+import { XP_RULES } from "@/modules/gamification/domain/xp";
 
 function useRun() {
   const [pending, startTransition] = useTransition();
@@ -25,6 +30,56 @@ function useRun() {
 
 const FRAME =
   "flex flex-col gap-3 [border-radius:34px_26px_32px_30px/28px_34px_26px_32px] border bg-card p-5 text-left";
+
+/** Two seedlings and a dotted path: the empty duo (decorative). */
+function DuoIllustration() {
+  return (
+    <div aria-hidden className="flex items-end justify-center gap-3 py-1">
+      <TreeArt size="sprout" seed="duo-a" className="h-24 w-auto" />
+      <svg viewBox="0 0 80 12" className="mb-4 h-3 w-24">
+        <path
+          d="M2 6 H78"
+          stroke="var(--revio-social)"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray="2 8"
+        />
+      </svg>
+      <TreeArt size={null} seed="duo-b" className="h-24 w-auto opacity-60" />
+    </div>
+  );
+}
+
+/** « Encourager »: one tap, once a day, no text (D-93). */
+function CheerButton({ name }: { name: string }) {
+  const [pending, startTransition] = useTransition();
+  const [sent, setSent] = useState(false);
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      className="min-h-11 rounded-full bg-card"
+      disabled={pending || sent}
+      onClick={() =>
+        startTransition(async () => {
+          const res = await cheerBuddy();
+          if (!res.ok) toast.error(res.error.message);
+          else {
+            setSent(true);
+            toast.success(
+              res.data.sent
+                ? `${name} reçoit ton encouragement.`
+                : `Tu as déjà encouragé ${name} aujourd'hui.`,
+            );
+          }
+        })
+      }
+    >
+      <HandHeart aria-hidden />
+      {sent ? "Encouragement envoyé" : "Encourager"}
+    </Button>
+  );
+}
 
 function Pair({ me, partner }: { me: PublicUser; partner: PublicUser }) {
   return (
@@ -120,12 +175,12 @@ function MeetingForm({ id, hasMeeting }: { id: string; hasMeeting: boolean }) {
 export function BuddyCard({
   state,
   friends,
-  studyingIds,
+  live = [],
 }: {
   state: BuddyState;
   friends: PublicUser[];
-  /** Friends currently in a shared session. */
-  studyingIds: string[];
+  /** Friends currently in a shared session: the buddy can be joined from here. */
+  live?: readonly { userId: string; sessionId: string; canJoin: boolean }[];
 }) {
   const { pending, run } = useRun();
   const [choice, setChoice] = useState("");
@@ -137,18 +192,19 @@ export function BuddyCard({
 
   if (active) {
     const name = userLabel(active.partner);
-    const live = studyingIds.includes(active.partner.id);
+    const session = live.find((l) => l.userId === active.partner.id);
     return (
-      <section aria-label="Ton binôme" className={FRAME}>
+      <section aria-label="Ton binôme" className={`${FRAME} bg-linear-to-br from-revio-blush/70 to-card`}>
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="font-heading text-lg font-bold">Ton binôme</h3>
-          <span className="text-[13px] font-semibold text-revio-social-text">
+          <h2 className="font-heading text-xl font-extrabold">Ton binôme</h2>
+          <span className="inline-flex items-center gap-1 rounded-full bg-card px-3 py-1 text-[13px] font-bold text-revio-social-text">
+            <Flame aria-hidden className="size-4" />
             Série à deux · {active.streakDays} j
           </span>
         </div>
         <Pair me={me} partner={active.partner} />
-        <p className="text-[13px] text-revio-text-readable">
-          {live ? `${name} révise en ce moment.` : `Avec ${name}.`}
+        <p className="text-sm text-revio-text-readable">
+          {session ? `${name} révise en ce moment.` : `Avec ${name}.`}
           {active.meeting && (
             <>
               {" "}
@@ -157,6 +213,19 @@ export function BuddyCard({
             </>
           )}
         </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {session?.canJoin ? (
+            <span className="inline-flex items-center gap-2 text-sm font-bold">
+              <JoinButton sessionId={session.sessionId} name={name} />
+              Rejoindre
+            </span>
+          ) : (
+            <Button asChild className="min-h-11 rounded-full bg-revio-deep px-5 text-white">
+              <Link href="/focus">Réviser maintenant</Link>
+            </Button>
+          )}
+          <CheerButton name={name} />
+        </div>
         <details className="rounded-2xl bg-brand-soft px-3.5">
           <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">
             Rendez-vous et réglages
@@ -187,7 +256,12 @@ export function BuddyCard({
 
   return (
     <section aria-label="Ton binôme" className={FRAME}>
-      <h3 className="font-heading text-lg font-bold">Ton binôme</h3>
+      <h2 className="font-heading text-xl font-extrabold">Ton binôme</h2>
+      <DuoIllustration />
+      <p className="text-sm text-revio-text-readable">
+        Révise à deux : chaque jour où vous faites tous les deux au moins {XP_RULES.streakDayMinutes} minutes,
+        votre série commune grandit.
+      </p>
       {incoming.map((p) => (
         <div key={p.id} className="space-y-2">
           <p className="text-sm">
@@ -262,9 +336,9 @@ export function BuddyCard({
         </form>
       ) : (
         incoming.length === 0 && (
-          <p className="text-sm text-revio-text-readable">
-            Ajoute un ami pour réviser en binôme et construire une série à deux.
-          </p>
+          <Button asChild variant="outline" className="min-h-11 self-start rounded-full">
+            <Link href="#ajouter-ami">Ajoute d&apos;abord un ami</Link>
+          </Button>
         )
       )}
     </section>

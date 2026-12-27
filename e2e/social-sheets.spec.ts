@@ -62,5 +62,6 @@ test("a shared sheet appears in the feed; reviewing it earns XP, once and not to
   await b.goto("/social");
   await expect(post).toContainText("révisée par 1 ami");
   await expect(post).not.toContainText("+40 XP si révisée");
+  await b.getByText("Plus : classement, duels, groupes, fiches").click();
   await expect(b.getByRole("region", { name: "Ligue Bronze" })).toContainText("40 XP");
 });

@@ -856,3 +856,16 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - « Ma forêt » devient un onglet à part entière : plus de lien « Retour au profil ». En tête, **« Mon jardin cette
   semaine »** (lundi à dimanche, arbres et temps par jour) et **le prochain arbre rare** avec les jours de série qui
   manquent. Aucune donnée nouvelle : tout vient des séances existantes.
+
+### D-93 — Social : le binôme en tête, « Encourager », le reste dans « Plus » (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Variante B (D-90). Sur Social, **« Ton binôme »** passe en tête de page : série à deux, « Rejoindre » quand le binôme
+  révise (même règle que D-62), sinon « Réviser maintenant », et **« Encourager »**. Sans binôme : une illustration, la
+  règle de la série, puis la proposition (ou « Ajoute d'abord un ami »).
+- **Encourager** : une notification `buddy_cheer` « t'encourage à réviser aujourd'hui. », **sans texte libre**
+  (utilisateurs potentiellement mineurs), envoyée par la fonction `cheer_buddy()` (`security definer`), au binôme
+  accepté seulement, **une fois par jour** et par personne (clé `cheer:<binôme>:<expéditeur>:<jour local>`).
+  Migration `20261227110000_buddy_cheer.sql`, cas RLS ajoutés.
+- Le classement (ligue), le duel en cours, les liens Duels / Classement / Fiches et les groupes vont dans le pli
+  **« Plus : classement, duels, groupes, fiches »**. Les notifications restent visibles.
+- Le « défi du jour à deux » du prototype n'est **pas** construit (pas de faux bouton).

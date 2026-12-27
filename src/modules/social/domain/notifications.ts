@@ -14,6 +14,7 @@ const TEXT: Readonly<Record<NotificationKind, string>> = {
   duel_request: "te défie en duel.",
   duel_finished: "a terminé votre duel.",
   group_challenge: "défie un de tes groupes.",
+  buddy_cheer: "t'encourage à réviser aujourd'hui.",
 };
 
 export function notificationText(n: Pick<NotificationItem, "kind">): string {

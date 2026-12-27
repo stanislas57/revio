@@ -49,7 +49,9 @@ test.describe("links between the screens", () => {
     },
     {
       from: "/social",
-      nav: "Notifications, duels et classement",
+      nav: "Classement, duels et fiches",
+      // Variant B (D-93): behind the fold « Plus ».
+      fold: "Plus : classement, duels, groupes, fiches",
       link: /^Classement/,
       to: /\/social\/classement$/,
       title: "Classement",
@@ -60,6 +62,7 @@ test.describe("links between the screens", () => {
     await signUpWithUsername(page);
     for (const c of CASES) {
       await page.goto(c.from);
+      if ("fold" in c && c.fold) await page.getByText(c.fold).click();
       const link = page.getByRole("navigation", { name: c.nav }).getByRole("link", { name: c.link });
       await expect(link).toBeVisible();
       const box = await link.boundingBox();
