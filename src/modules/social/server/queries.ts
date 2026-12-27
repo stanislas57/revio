@@ -188,12 +188,13 @@ const photoRowSchema = z.object({
 
 /**
  * The photos of a page of posts (never the pictures: those are served one by one). Expired photos are purged first.
- * A photo is an extra: if the table cannot be read (migration not applied yet), the feed still opens without them.
+ * A photo is an extra: if the table cannot be read (migration not applied yet), the feed still opens without them and
+ * offers none (null).
  */
 async function loadPhotos(
   supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
   postIds: string[],
-): Promise<Map<string, PostPhoto>> {
+): Promise<Map<string, PostPhoto> | null> {
   const out = new Map<string, PostPhoto>();
   if (postIds.length === 0) return out;
   await supabase.rpc("purge_expired_post_photos");
@@ -203,7 +204,7 @@ async function loadPhotos(
     .in("post_id", postIds);
   if (error) {
     console.error("[feed] read post_photos failed:", error.code, error.message);
-    return out;
+    return null;
   }
   for (const p of photoRowSchema.array().parse(data ?? [])) {
     out.set(p.post_id, { caption: p.caption, expiresAt: p.expires_at });
@@ -296,8 +297,9 @@ export async function getFeed(input: { cursor?: string; limit?: number } = {}): 
         author: toPublicUser(author),
         isMine: r.user_id === user.id,
         createdAt: r.created_at,
-        photo: photosByPost.get(r.id) ?? null,
+        photo: photosByPost?.get(r.id) ?? null,
         canAddPhoto:
+          photosByPost !== null &&
           r.user_id === user.id &&
           r.type === "study_session_completed" &&
           !photosByPost.has(r.id) &&
