@@ -1,3 +1,4 @@
+import { HOME_PATH } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -25,7 +26,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           </div>
           <div className="flex items-center gap-2">
             <Link
-              href="/accueil"
+              href={HOME_PATH}
               className="text-sm text-muted-foreground underline-offset-4 hover:underline"
             >
               Retour à l&apos;app

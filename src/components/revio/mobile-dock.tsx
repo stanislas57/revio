@@ -24,17 +24,19 @@ export function MobileDock({
   activeHref,
   reviseHref,
   reviseActive = false,
+  splitAt,
   className,
 }: {
-  /** An even number of tabs: the first half before the central button, the second half after it. */
+  /** The tabs: the first `splitAt` before the central button (half of them by default), the rest after it. */
   items: readonly NavItem[];
   activeHref: string;
   reviseHref: string;
   /** The revise button leads to the current page: marks it `aria-current`. */
   reviseActive?: boolean;
+  splitAt?: number;
   className?: string;
 }) {
-  const half = Math.ceil(items.length / 2);
+  const half = splitAt ?? Math.ceil(items.length / 2);
   const tab = (item: NavItem) => {
     const active = item.href === activeHref;
     return (
