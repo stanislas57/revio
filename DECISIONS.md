@@ -845,3 +845,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   ajoutées à des matières existantes ; les matières d'avant restent. Les imports faits avant cette migration ne sont pas
   rattachés et ne peuvent donc pas être supprimés d'un coup.
 - Supprimer une matière retire aussi ses notes hypothétiques des scénarios ; un scénario vide est supprimé.
+
+### D-92 — Réviser suggère une matière, la forêt montre la semaine (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Variante B (D-90). Remplace en partie D-71 (« aucune matière n'est demandée ») : la matière reste **facultative**, mais
+  Réviser propose de la choisir. Revio présélectionne la matière **la plus loin de son objectif** (même règle que
+  « Matière à travailler », convention Revio), ou « Sans matière » quand il n'a rien à suggérer.
+- Chaque durée montre l'arbre qu'une séance terminée fait pousser (mêmes seuils que D-70 : pousse 10 min, arbuste
+  25 min, arbre 45 min).
+- « Ma forêt » devient un onglet à part entière : plus de lien « Retour au profil ». En tête, **« Mon jardin cette
+  semaine »** (lundi à dimanche, arbres et temps par jour) et **le prochain arbre rare** avec les jours de série qui
+  manquent. Aucune donnée nouvelle : tout vient des séances existantes.
