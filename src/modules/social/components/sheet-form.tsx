@@ -5,7 +5,7 @@ import { PartyPopper, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { SubjectPicker } from "@/modules/academic/components/subject-picker";
 import { Label } from "@/components/ui/label";
 import { blobRadius, cardRadius } from "@/components/revio/organic-radius";
 import { cn } from "@/lib/utils";
@@ -110,24 +110,20 @@ export function SheetForm() {
       {/* A dropdown of usual subjects (D-94), or « Autre » to type one: never read from the person's own subjects. */}
       <div className="space-y-1">
         <Label htmlFor="sheet-subject-pick">Matière (facultatif, visible par tes amis)</Label>
-        <NativeSelect
+        {/* The coloured subject dropdown (D-105), as everywhere a subject is picked. */}
+        <SubjectPicker
           id="sheet-subject-pick"
           value={isIdea ? subjectLabel : subjectLabel === "" && !typing ? "" : OTHER}
-          onChange={(e) => {
-            const v = e.target.value;
+          onValueChange={(v) => {
             setTyping(v === OTHER);
             setSubjectLabel(v === OTHER ? "" : v);
           }}
-          className="h-11 w-full"
-        >
-          <NativeSelectOption value="">Aucune</NativeSelectOption>
-          {SUBJECT_IDEAS.map((label) => (
-            <NativeSelectOption key={label} value={label}>
-              {label}
-            </NativeSelectOption>
-          ))}
-          <NativeSelectOption value={OTHER}>Autre (à écrire)</NativeSelectOption>
-        </NativeSelect>
+          none={{ label: "Aucune" }}
+          subjects={[
+            ...SUBJECT_IDEAS.map((label) => ({ id: label, name: label })),
+            { id: OTHER, name: "Autre (à écrire)", emoji: "✏️", hint: "Tu écris son nom juste en dessous" },
+          ]}
+        />
         {(typing || (!isIdea && subjectLabel !== "")) && (
           <div className="space-y-1 pt-1">
             <Label htmlFor="sheet-subject">Nom de la matière</Label>

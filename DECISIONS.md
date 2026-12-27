@@ -977,3 +977,9 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Les conseils étaient déjà calculés à chaque affichage à partir des examens. Désormais, chaque jour affiche aussi les
   examens de « Examens à venir » prévus ce jour-là (lien vers le calendrier), et la page se relit quand on revient sur
   l'onglet : un examen ajouté, déplacé ou supprimé ailleurs se voit sans recharger.
+
+### D-105 — Menu coloré aussi pour la matière des fiches (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Le choix de matière des fiches de révision (Amis › Fiches) utilise lui aussi `SubjectPicker` (D-103) : « Aucune »,
+  les matières usuelles en couleurs, puis « ✏️ Autre (à écrire) », qui ouvre le champ pour écrire son nom.
+- La liste reste générique (jamais lue dans les matières de la personne) : les fiches sont visibles des amis.

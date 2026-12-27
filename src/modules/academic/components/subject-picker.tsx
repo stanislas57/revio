@@ -13,6 +13,8 @@ export type PickerSubject = {
   hint?: string;
   /** Its place in « Mes matières », so it keeps the colour of its tile; defaults to its place in this list. */
   hue?: number;
+  /** Replaces the emoji found from the name (e.g. ✏️ for « Autre (à écrire) »). */
+  emoji?: string;
 };
 
 /** Radix forbids an empty value: « no subject » travels as this. */
@@ -80,7 +82,7 @@ export function SubjectPicker({
               key={s.id}
               value={s.id}
               name={s.name}
-              emoji={subjectEmoji(s.name)}
+              emoji={s.emoji ?? subjectEmoji(s.name)}
               hint={s.hint}
               hue={{ bg: hue.bg, fg: hue.fg, bgDark: hue.bgDark, fgDark: hue.fgDark }}
             />
