@@ -70,12 +70,12 @@ test("a subject: the dialog lists its grades, the page says it can still be undo
 
   await page.getByRole("button", { name: "Supprimer", exact: true }).click();
   await dialog(page).getByRole("button", { name: "Supprimer" }).click();
-  await expect(page).toHaveURL(/\/notes\/matieres$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/notes$/, { timeout: 15_000 });
   await expect(page.getByRole("link", { name: /^Physique/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /^Anglais/ })).toHaveCount(1);
 });
 
-test("an imported report is deleted in one go: what it created goes, what was there before stays", async ({
+test("an imported report is deleted in one click: what it created goes, what was there before stays", async ({
   page,
 }) => {
   await newAccount(page, "deli");
@@ -91,11 +91,21 @@ test("an imported report is deleted in one go: what it created goes, what was th
   const reports = page.getByRole("region", { name: "Mes relevés importés" });
   await expect(reports).toContainText("La matière Philosophie (1 note)");
   await expect(reports).toContainText("1 note ajoutée en Mathématiques");
-  await reports.getByRole("button", { name: "Supprimer ce relevé" }).click();
-  await expect(dialog(page).getByRole("region", { name: "Ce qui reste" })).toContainText(
-    "Les matières que tu avais avant",
+  await expect(reports).toContainText("Tes autres matières et notes restent");
+  // The subject page lists the reports that touched it, also deletable from there (D-97).
+  const philo = await openSubject(page, "Philosophie");
+  await expect(philo).toBeVisible();
+  await expect(page.getByRole("region", { name: "Relevés importés de cette matière" })).toContainText(
+    "La matière Philosophie (1 note)",
   );
-  await dialog(page).getByRole("button", { name: "Supprimer" }).click();
+  await page.goto("/notes/importer");
+  // One click, no dialog (D-97); « Annuler » brings it back.
+  await reports.getByRole("button", { name: "Supprimer ce relevé" }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(reports).toHaveCount(0);
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await expect(reports).toBeVisible();
+  await reports.getByRole("button", { name: "Supprimer ce relevé" }).click();
   await expect(reports).toHaveCount(0);
   await page.waitForTimeout(7000);
 

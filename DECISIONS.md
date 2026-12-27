@@ -893,3 +893,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   nouvelle colonne `notifications.cheer` (contrainte sur la liste ; le client ne peut modifier que `read_at`).
 - Migration `20261228100000_buddy_duo.sql`, cas RLS ajoutés (emoji inconnu refusé, une fois par jour, sans binôme,
   anonyme, défi plafonné et symétrique, fonction interne non appelable).
+
+### D-97 — Page d'une matière ludique, relevé supprimé en un clic (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- **Page d'une matière** : en-tête aux couleurs de sa tuile sur « Mes notes » (même teinte, emoji), grande moyenne,
+  courbe et « Vise X au prochain » ; chaque note est une pastille colorée avec un emoji selon sa valeur (💪 sous 10,
+  🙂 de 10 à 12, 👍 de 12 à 16, 🌟 dès 16). **Ces seuils sont une convention Revio**, décorative : la note reste écrite.
+  Boutons colorés (citron « Ajouter une note », lilas, bleu, rose). Le retour mène à « Mes notes », y compris après la
+  suppression de la matière.
+- **Relevé importé supprimé en un clic** : plus de fenêtre de confirmation pour un relevé. La ligne dit déjà ce qui part
+  et ce qui reste, et « Annuler » reste proposé 6 s (D-91). Les relevés qui ont touché la matière sont aussi listés sur
+  sa page, supprimables de la même façon. Les suppressions d'une note ou d'une matière gardent leur confirmation.

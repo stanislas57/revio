@@ -99,8 +99,8 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
   const again = await openSubject(page, "Maths");
   await again.getByRole("button", { name: "Supprimer", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click();
-  // Deleted for real after the 6 s left to undo (D-91): then back to the list.
-  await expect(page).toHaveURL(/\/notes\/matieres$/, { timeout: 15_000 });
+  // Deleted for real after the 6 s left to undo (D-91): then back to « Mes notes » (D-97).
+  await expect(page).toHaveURL(/\/notes$/, { timeout: 15_000 });
   await page.goto("/notes");
   // Back to the first visit (D-90): no subject left.
   await expect(page.getByRole("region", { name: "Quelle moyenne vises-tu ?" })).toBeVisible();
