@@ -44,6 +44,34 @@ const FEED_VISIBLE = 3;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+/** Logs why a bonus part of the page failed (visible in the server logs) and returns a fallback. */
+function reportAndReturn<T>(part: string, fallback: T) {
+  return (error: unknown): T => {
+    console.error(`[social] ${part} could not be loaded:`, error instanceof Error ? error.message : error);
+    return fallback;
+  };
+}
+
+function GroupsUnavailable() {
+  return (
+    <div
+      role="alert"
+      className="mx-auto max-w-xl space-y-2 [border-radius:30px_24px_32px_26px] border-[1.5px] border-revio-lilac-line bg-card p-6 text-center"
+    >
+      <p className="font-heading text-lg font-bold">Les groupes ne se chargent pas pour l&apos;instant</p>
+      <p className="text-sm text-revio-text-readable">
+        Le reste de Social fonctionne. Réessaie dans un moment ; si ça dure, préviens l&apos;équipe Revio.
+      </p>
+      <Link
+        href="/social"
+        className="inline-flex min-h-11 items-center font-semibold text-brand-text underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        Revenir à mes amis
+      </Link>
+    </div>
+  );
+}
+
 export default async function SocialPage({
   searchParams,
 }: {
@@ -53,22 +81,37 @@ export default async function SocialPage({
   const tab: SocialTab = first(raw.onglet) === "groupes" ? "groupes" : "amis";
   const q = (first(raw.q) ?? "").trim().slice(0, 24);
 
-  const [profile, feed, live, friends, requests, unread, league, blocked, groups, buddy, duels, challenges] =
-    await Promise.all([
-      getMyProfile(),
-      getFeed(),
-      getLiveFriends(),
-      listFriends(),
-      listFriendRequests(),
-      countUnreadNotifications(),
-      // The league card is a bonus: if it cannot be read, the rest of the page still opens.
-      getLeague().catch(() => null),
-      listBlockedUsers(),
-      listMyGroups(),
-      getBuddyState(),
-      listDuels(),
-      listChallengeInvitations(),
-    ]);
+  const [
+    profile,
+    feed,
+    live,
+    friends,
+    requests,
+    unread,
+    league,
+    blocked,
+    loadedGroups,
+    buddy,
+    duels,
+    challenges,
+  ] = await Promise.all([
+    getMyProfile(),
+    getFeed(),
+    getLiveFriends(),
+    listFriends(),
+    listFriendRequests(),
+    countUnreadNotifications(),
+    // The league card is a bonus: if it cannot be read, the rest of the page still opens.
+    getLeague().catch(() => null),
+    listBlockedUsers(),
+    // Groups too: if they cannot be read (e.g. a migration not yet applied), the page opens without them.
+    listMyGroups().catch(reportAndReturn("groups", null)),
+    getBuddyState(),
+    listDuels(),
+    listChallengeInvitations().catch(reportAndReturn("group challenges", [])),
+  ]);
+  const groupsFailed = loadedGroups === null;
+  const groups = loadedGroups ?? [];
   const duel = featuredDuel(duels);
   const myGroups = groups.filter((g) => g.status === "member");
   const groupInvites = groups.length - myGroups.length;
@@ -96,7 +139,15 @@ export default async function SocialPage({
         }
       />
       {tab === "groupes" ? (
-        <GroupsPanel groups={groups} friends={friends.map((f) => f.user)} challengeInvitations={challenges} />
+        groupsFailed ? (
+          <GroupsUnavailable />
+        ) : (
+          <GroupsPanel
+            groups={groups}
+            friends={friends.map((f) => f.user)}
+            challengeInvitations={challenges}
+          />
+        )
       ) : (
         <div className="space-y-8">
           {profile.username && <ShareInvite username={profile.username} />}
