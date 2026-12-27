@@ -228,7 +228,7 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
   await page.getByLabel("Objectif de moyenne (/20)").fill("15");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(tiles.filter({ hasText: "Maths" })).toContainText("vise 16,5");
-  await expect(tiles.filter({ hasText: "SVT" })).toContainText("objectif atteint");
+  await expect(tiles.filter({ hasText: "SVT" })).toContainText("✓ atteint");
   await expect(tiles.filter({ hasText: "Philosophie" })).toContainText("objectif loin");
   await expect(page.getByRole("region", { name: "Ma moyenne générale" })).toContainText(
     "Il te manque 1,2 pt",
@@ -236,7 +236,7 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
 
   // Et si j'avais 16,5 en Maths: Maths 15, overall (60 + 80) / 10 = 14, so +0,2.
   const whatIf = page.getByRole("region", { name: "Et si j'avais…" });
-  await whatIf.getByRole("radio", { name: "Maths" }).click();
+  await whatIf.getByLabel("Matière", { exact: true }).selectOption({ label: "Maths" });
   await whatIf.getByLabel(/Ma prochaine note en Maths/).fill("16.5");
   await expect(whatIf.getByText("Moyenne générale").locator("..")).toContainText("14,0(+0,2)");
   await expect(whatIf.getByText("En Maths", { exact: true }).locator("..")).toContainText("15,0");

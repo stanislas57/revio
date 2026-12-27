@@ -42,28 +42,7 @@ export default async function NotesPage() {
   // « Et si j'avais… », then the other tools. With no subject yet: the first visit, in three steps.
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Mes notes"
-        description={eyebrow}
-        actions={
-          <>
-            <ChunkyButton asChild size="lg" className="min-h-12 [border-radius:18px_26px_20px_24px] px-5">
-              <Link href="/notes/importer#importer">
-                <Upload aria-hidden /> Importer un relevé
-              </Link>
-            </ChunkyButton>
-            <Button
-              asChild
-              variant="outline"
-              className="min-h-12 [border-radius:26px_18px_24px_20px] border-2 border-primary px-[18px] text-brand-text"
-            >
-              <Link href="/notes/importer#ajouter-matiere">
-                <Plus aria-hidden /> Ajouter une matière
-              </Link>
-            </Button>
-          </>
-        }
-      />
+      <PageHeader title="Mes notes" description={eyebrow} />
 
       {subjects.length === 0 ? (
         <FirstVisit target={snapshot.targetAverage} />
@@ -81,6 +60,23 @@ export default async function NotesPage() {
         </>
       )}
 
+      {/* The phone mockup keeps the header to the title (D-94): adding a report or a subject comes after. */}
+      <nav aria-label="Ajouter des notes" className="flex flex-wrap gap-2.5">
+        <ChunkyButton asChild size="lg" className="min-h-12 [border-radius:18px_26px_20px_24px] px-5">
+          <Link href="/notes/importer#importer">
+            <Upload aria-hidden /> Importer un relevé
+          </Link>
+        </ChunkyButton>
+        <Button
+          asChild
+          variant="outline"
+          className="min-h-12 [border-radius:26px_18px_24px_20px] border-2 border-primary px-[18px] text-brand-text"
+        >
+          <Link href="/notes/importer#ajouter-matiere">
+            <Plus aria-hidden /> Ajouter une matière
+          </Link>
+        </Button>
+      </nav>
       {subjects.length > 0 && (
         <details className="group [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
           <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 font-heading text-sm font-bold">

@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { cn } from "@/lib/utils";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { formatAverage1, formatDelta1 } from "../domain/format";
 import { whatIf } from "../domain/notes-play";
 import type { Subject } from "../domain/types";
-import { subjectTint } from "./tints";
 
 /**
  * « Et si j'avais… » right on « Mes notes » (variant B, D-90): pick a subject, slide a grade, and see the subject and
@@ -29,7 +28,7 @@ export function WhatIfCard({
   return (
     <section
       aria-labelledby={`${sliderId}-title`}
-      className="space-y-4 [border-radius:30px_24px_32px_26px] border-[1.5px] border-revio-lilac-line bg-card p-5"
+      className="space-y-4 rounded-[28px] border border-revio-lilac-line bg-card p-5 shadow-[0_10px_30px_-18px_rgba(51,42,143,0.35)]"
     >
       <div>
         <h2 id={`${sliderId}-title`} className="font-heading text-lg font-bold">
@@ -37,23 +36,22 @@ export function WhatIfCard({
         </h2>
         <p className="text-sm text-muted-foreground">Essaie une note : rien n&apos;est enregistré.</p>
       </div>
-      <div role="radiogroup" aria-label="Matière" className="flex flex-wrap gap-2">
-        {subjects.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            role="radio"
-            aria-checked={s.id === subject.id}
-            onClick={() => setSubjectId(s.id)}
-            className={cn(
-              "inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-3 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              s.id === subject.id ? "border-primary bg-brand-soft" : "border-border",
-            )}
-          >
-            <span aria-hidden className="size-2.5 rounded-full" style={{ background: subjectTint(s, i) }} />
-            {s.name}
-          </button>
-        ))}
+      {/* A list that grows with the subjects: a dropdown (D-94). */}
+      <div className="space-y-1.5">
+        <label htmlFor={`${sliderId}-subject`} className="text-sm font-semibold">
+          Matière
+        </label>
+        <NativeSelect
+          id={`${sliderId}-subject`}
+          value={subject.id}
+          onChange={(e) => setSubjectId(e.target.value)}
+        >
+          {subjects.map((s) => (
+            <NativeSelectOption key={s.id} value={s.id}>
+              {s.name}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
       </div>
       <div className="space-y-2">
         <label htmlFor={sliderId} className="flex items-baseline justify-between gap-2 text-sm font-semibold">

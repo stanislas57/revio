@@ -6,10 +6,10 @@ import { lastGrades } from "../domain/overview";
 import type { Subject } from "../domain/types";
 import { weightedAverage } from "../domain/weighted-average";
 import { MiniCurve } from "./mini-curve";
-import { softBg, subjectTint } from "./tints";
+import { subjectEmoji, tileHue } from "../domain/subject-look";
 
 function aimLabel(aim: Aim): string | null {
-  if (aim.kind === "reached") return "✓ objectif atteint";
+  if (aim.kind === "reached") return "✓ atteint";
   if (aim.kind === "aim") return `vise ${formatAverage1(aim.value)}`;
   if (aim.kind === "far") return "objectif loin : en plusieurs notes";
   return null;
@@ -27,7 +27,7 @@ export function SubjectTiles({ subjects, target }: { subjects: readonly Subject[
       </h2>
       <ul aria-label="Mes matières" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {subjects.map((s, i) => {
-          const tint = subjectTint(s, i);
+          const hue = tileHue(i);
           const average = weightedAverage(s.grades);
           const label = aimLabel(gradeToAim(s, target));
           return (
@@ -35,29 +35,39 @@ export function SubjectTiles({ subjects, target }: { subjects: readonly Subject[
               <Link
                 href={`/notes/matieres/${s.id}`}
                 className={cn(
-                  "flex h-full min-h-[132px] flex-col gap-1.5 border-2 border-transparent p-4 transition-transform duration-200 outline-none hover:-translate-y-1 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-                  i % 2 ? "[border-radius:26px_20px_28px_22px]" : "[border-radius:20px_28px_22px_26px]",
+                  "flex h-full min-h-[148px] flex-col gap-1.5 rounded-[26px] border-2 border-transparent bg-(--tile-bg) p-4 text-(--tile-fg) transition-transform duration-200 outline-none hover:-translate-y-1 hover:rotate-[-1deg] focus-visible:ring-4 focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:rotate-0 dark:bg-(--tile-bg-dark) dark:text-(--tile-fg-dark)",
+                  i % 2 && "hover:rotate-[1deg]",
                 )}
-                style={{ background: softBg(tint) }}
+                style={
+                  {
+                    "--tile-bg": hue.bg,
+                    "--tile-fg": hue.fg,
+                    "--tile-bg-dark": hue.bgDark,
+                    "--tile-fg-dark": hue.fgDark,
+                  } as React.CSSProperties
+                }
               >
                 <span className="flex items-start justify-between gap-2">
-                  <span className="leading-tight font-semibold break-words">{s.name}</span>
-                  <span
-                    aria-hidden
-                    className="mt-1 size-3 shrink-0 rounded-full"
-                    style={{ background: tint }}
-                  />
+                  <span aria-hidden className="text-2xl leading-none">
+                    {subjectEmoji(s.name)}
+                  </span>
+                  {label && (
+                    <span className="rounded-full bg-white/80 px-2 py-0.5 text-right text-xs font-bold dark:bg-black/30">
+                      {label}
+                    </span>
+                  )}
                 </span>
+                <span className="leading-tight font-semibold break-words">{s.name}</span>
                 <span className="font-heading text-3xl font-black tabular-nums">
                   {average === null ? "—" : formatAverage1(average)}
                   {average === null && <span className="sr-only"> pas encore de note</span>}
                 </span>
-                <MiniCurve values={lastGrades(s, 6).map((g) => (g.value / g.maxValue) * 20)} color={tint} />
-                {label && (
-                  <span className="mt-auto self-start rounded-full bg-card px-2 py-0.5 text-xs font-bold">
-                    {label}
-                  </span>
-                )}
+                <span className="mt-auto">
+                  <MiniCurve
+                    values={lastGrades(s, 6).map((g) => (g.value / g.maxValue) * 20)}
+                    color="currentColor"
+                  />
+                </span>
               </Link>
             </li>
           );
