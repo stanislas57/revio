@@ -1,5 +1,6 @@
 "use client";
 
+import { HOME_PATH } from "@/lib/routes";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, LogOut } from "lucide-react";
@@ -71,11 +72,11 @@ export function OnboardingFlow({ email, username }: { email: string; username: s
       try {
         const res = await continueWithoutSaving();
         if (!res.ok) throw new Error(res.error.message);
-        router.replace("/accueil");
+        router.replace(HOME_PATH);
         router.refresh();
       } catch {
         // The cookie could not be set (request lost): try the app anyway, the message stays reachable on failure.
-        router.replace("/accueil");
+        router.replace(HOME_PATH);
       }
     });
   }
