@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type { ActionResult } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { tileHue } from "../domain/subject-look";
 import { formatAverage1 } from "../domain/format";
 import { MENTIONS } from "../domain/overview";
 import type { Proposals, ReachProposal, WhatIfProposal } from "../domain/proposals";
@@ -20,24 +21,26 @@ const g = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
 function ReachCard({ p }: { p: ReachProposal }) {
   const r = p.result;
   return (
-    <li className="flex flex-col gap-2 [border-radius:26px_22px_28px_24px/22px_28px_22px_26px] bg-brand-soft p-4 text-left">
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-text">
+    <li className="relative flex flex-col gap-2 overflow-hidden rounded-[26px] bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] p-4 text-left text-white shadow-[0_18px_36px_-22px_rgb(51_42_143/0.9)] transition-transform hover:-translate-y-1 motion-reduce:transition-none">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-10 -right-8 size-28 rounded-full bg-revio-lime/15"
+      />
+      <span className="relative inline-flex items-center gap-1.5 text-xs font-semibold text-[#e6e0ff]">
         <Target className="size-3.5" aria-hidden /> Pour atteindre {g(p.target)}
         {p.scope === "overall" ? " de moyenne générale" : ` en ${p.subjectName}`}
       </span>
       <strong className="font-heading text-base leading-tight font-bold">{p.subjectName}</strong>
       {r.status === "reachable" ? (
         <>
-          <span className="font-heading text-[32px] leading-none font-bold tabular-nums">
+          <span className="font-heading text-[36px] leading-none font-black text-revio-lime tabular-nums">
             {g(r.requiredValue)}
-            <span className="text-base font-medium text-revio-text-readable"> /20</span>
+            <span className="text-base font-bold text-white"> /20</span>
           </span>
-          <span className="text-xs text-revio-text-readable">
-            à obtenir au prochain contrôle (coefficient 1)
-          </span>
+          <span className="text-xs text-[#e6e0ff]">à obtenir au prochain contrôle (coefficient 1)</span>
           <Link
             href={`/notes/simulateur?matiere=${p.subjectId}&note=${r.requiredValue}`}
-            className="mt-auto inline-flex min-h-11 items-center gap-1 self-start rounded-full text-sm font-semibold text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="mt-auto inline-flex min-h-11 items-center gap-1 self-start rounded-full bg-revio-lime px-4 font-heading text-sm font-bold text-revio-midnight transition-transform outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-white/70 active:scale-95 motion-reduce:transition-none"
           >
             Essayer dans le simulateur <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -60,10 +63,12 @@ function ReachCard({ p }: { p: ReachProposal }) {
 
 function WhatIfCard({
   p,
+  index,
   today,
   onSave,
 }: {
   p: WhatIfProposal;
+  index: number;
   today: number | null;
   onSave: (input: ScenarioInput) => Promise<ActionResult<{ id: string }>>;
 }) {
@@ -71,15 +76,18 @@ function WhatIfCard({
   const mention = mentionOf(p.overallAfter);
   const diff = p.overallAfter !== null && today !== null ? p.overallAfter - today : null;
   return (
-    <li className="flex flex-col gap-2 [border-radius:22px_26px_24px_28px/28px_22px_26px_24px] border-[1.5px] border-revio-lilac-line bg-card p-4 text-left">
-      <span className="text-xs font-semibold text-revio-text-readable">
-        Si tu as {g(p.value)}/20 en {p.subjectName}
+    <li
+      className="flex flex-col gap-2 rounded-[26px] p-4 text-left shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md motion-reduce:transition-none"
+      style={{ background: tileHue(index + 1).bg, color: tileHue(index + 1).fg }}
+    >
+      <span className="text-xs font-semibold">
+        <span aria-hidden>✨ </span>Si tu as {g(p.value)}/20 en {p.subjectName}
       </span>
-      <span className="font-heading text-[32px] leading-none font-bold tabular-nums">
+      <span className="font-heading text-[34px] leading-none font-black tabular-nums">
         {p.overallAfter === null ? "—" : formatAverage1(p.overallAfter)}
       </span>
       <span className="text-xs font-semibold">de moyenne générale</span>
-      <span className="text-xs text-revio-text-readable">
+      <span className="text-xs font-medium">
         {diff === null
           ? ""
           : `${diff >= 0.05 ? "+" : diff <= -0.05 ? "−" : ""}${formatAverage1(Math.abs(diff))} par rapport à aujourd'hui`}
@@ -90,7 +98,7 @@ function WhatIfCard({
         variant="outline"
         disabled={pending}
         aria-label="Enregistrer comme scénario"
-        className="mt-auto min-h-11 self-start"
+        className="mt-auto min-h-11 self-start rounded-full border-0 bg-white font-heading font-bold text-revio-midnight transition-transform hover:scale-105 hover:bg-white active:scale-95 motion-reduce:transition-none"
         onClick={() =>
           start(async () => {
             const res = await onSave({
@@ -125,10 +133,10 @@ export function ProposalCards({
   return (
     <section aria-labelledby="propositions" className="flex flex-col gap-2.5">
       <h3 id="propositions" className="font-heading text-base font-bold">
-        Propositions pour toi
+        <span aria-hidden>💡 </span>Propositions pour toi
       </h3>
       {reach.length === 0 && whatIf.length === 0 ? (
-        <p className="[border-radius:28px_22px_30px_24px/24px_30px_22px_28px] border border-dashed p-4 text-sm text-revio-text-readable">
+        <p className="rounded-[28px] border-2 border-dashed border-revio-lilac-line p-4 text-sm text-revio-text-readable">
           Ajoute une matière et une note pour voir des propositions.
         </p>
       ) : (
@@ -153,8 +161,8 @@ export function ProposalCards({
           )}
           {whatIf.length > 0 && (
             <ul aria-label="Et si tu avais…" className="grid gap-3 sm:grid-cols-2">
-              {whatIf.map((p) => (
-                <WhatIfCard key={p.value} p={p} today={today} onSave={onSave} />
+              {whatIf.map((p, i) => (
+                <WhatIfCard key={p.value} p={p} index={i} today={today} onSave={onSave} />
               ))}
             </ul>
           )}

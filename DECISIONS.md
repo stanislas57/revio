@@ -1007,3 +1007,21 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   - ce qui boucle se met en pause avec un bouton (WCAG 2.2.2), et le choix est retenu ;
   - avec `prefers-reduced-motion`, rien ne boucle ni ne flotte.
 - **Contenu inchangé :** mêmes textes, mêmes promesses (une seule prochaine évaluation, convention Revio), aucun tarif ni témoignage.
+
+### D-107 — Simulateur et scénarios avec l'ADN de l'accueil (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- **Simulateur :**
+  - carte en dégradé violet, menu de matière coloré ;
+  - la note dans une bulle à la couleur de la matière, qui rebondit à chaque changement ;
+  - curseur citron et notes toutes prêtes en un geste (8, 10, 12, 14, 16, 18) ;
+  - résultats en tuiles : la matière en pastel, la moyenne générale en citron, la mention en rose ;
+  - confettis à l'enregistrement, selon le réglage des célébrations.
+- **Scénarios :**
+  - piste en dégradé ;
+  - propositions « note à obtenir » en cartes violettes avec le chiffre en citron, « Et si » en tuiles pastel ;
+  - mes scénarios en tuiles pastel qui se soulèvent au survol ;
+  - « Nouveau scénario » en carte rose → violet → bleu, avec confettis à l'enregistrement.
+- **Comparaison :** A en violet, B en rose ; la meilleure est entourée de citron.
+- **Calcul de la note à viser :** résultat en carte bleu → violet.
+- **Rien ne boucle dans l'application :** les animations jouent une fois (au changement, au survol) et suivent les animations réduites.
+- **Calculs, textes et mentions inchangés :** convention Revio, une seule évaluation à la fois.

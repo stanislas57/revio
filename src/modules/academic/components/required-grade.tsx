@@ -97,13 +97,22 @@ export function RequiredGrade({
             <Field id="sim-max" label="Barème" value={raw.max} onChange={set("max")} inputMode="decimal" />
           </div>
         </div>
-        <div role="status" className="rounded-md bg-muted p-3 text-sm">
+        <div
+          role="status"
+          className="rounded-3xl bg-[linear-gradient(150deg,#2f5bd8,#5b1bc4)] p-4 text-sm text-white shadow-[0_16px_32px_-20px_rgb(51_42_143/0.9)]"
+        >
           {"error" in outcome ? (
-            <p className="text-muted-foreground">{outcome.error}</p>
+            <p className="text-white/90">{outcome.error}</p>
           ) : outcome.result.status === "reachable" ? (
             <p>
+              <span aria-hidden className="mr-1">
+                🎯
+              </span>
               Il te faut au moins{" "}
-              <strong>
+              <strong
+                key={outcome.result.requiredValue}
+                className="inline-block animate-in rounded-full bg-revio-lime px-2.5 py-0.5 font-heading text-lg font-black text-revio-midnight duration-300 zoom-in-90 motion-reduce:animate-none"
+              >
                 {formatCoefficient(outcome.result.requiredValue)}/{formatCoefficient(outcome.maxValue)}
               </strong>{" "}
               pour atteindre {formatAverage(outcome.target)} de moyenne.

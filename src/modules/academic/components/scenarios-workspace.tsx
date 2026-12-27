@@ -15,7 +15,8 @@ import type { SavedScenario } from "../server/scenarios";
 import { buildProposals } from "../domain/proposals";
 import { ProposalCards } from "./proposal-cards";
 import { ScenarioSimulator } from "./scenario-simulator";
-import { scenarioTint, softBg } from "./tints";
+import { tileHue } from "../domain/subject-look";
+import { scenarioTint } from "./tints";
 
 const MIN = 10;
 const MAX = 18;
@@ -66,13 +67,21 @@ export function ScenariosWorkspace({
   return (
     <section aria-labelledby="sc-titre" id="scenarios" className="flex min-w-0 scroll-mt-20 flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="sc-titre" className="font-heading text-[22px] font-bold">
-            Scénarios
-          </h2>
-          <p className="text-[13px] text-revio-text-readable">
-            Des propositions calculées avec tes notes, et tes scénarios enregistrés
-          </p>
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(150deg,#c2187a,#7b2ff7_52%,#2f5bd8)] text-2xl shadow-[0_10px_20px_-10px_rgb(123_47_247/0.9)]"
+          >
+            🔮
+          </span>
+          <div>
+            <h2 id="sc-titre" className="font-heading text-[24px] font-black">
+              Scénarios
+            </h2>
+            <p className="text-[13px] text-revio-text-readable">
+              Des propositions calculées avec tes notes, et tes scénarios enregistrés
+            </p>
+          </div>
         </div>
         <Button
           type="button"
@@ -80,7 +89,7 @@ export function ScenariosWorkspace({
           aria-expanded={open}
           aria-controls="nouveau-scenario"
           onClick={() => setOpen((v) => !v)}
-          className="min-h-11 [border-radius:22px_16px_20px_18px] border-2 border-dashed border-primary px-4 text-[13px] font-semibold text-brand-text"
+          className="min-h-11 rounded-full border-0 bg-[linear-gradient(135deg,#7b2ff7,#a322d0_55%,#c0157a)] px-4 font-heading text-[13px] font-bold text-white shadow-[0_10px_22px_-12px_rgb(123_47_247/0.9)] transition-transform hover:-translate-y-0.5 hover:text-white active:scale-95 motion-reduce:transition-none"
         >
           <Plus aria-hidden /> Nouveau scénario
         </Button>
@@ -89,7 +98,7 @@ export function ScenariosWorkspace({
       <div
         role="img"
         aria-label={`Moyenne générale aujourd'hui : ${today === null ? "inconnue" : formatAverage1(today)}. ${projected.length} scénario${projected.length > 1 ? "s" : ""} enregistré${projected.length > 1 ? "s" : ""}.`}
-        className="relative h-[130px] overflow-hidden [border-radius:30px_26px_32px_28px/26px_32px_26px_30px] border bg-card px-5"
+        className="relative h-[130px] overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#ede4ff,#ffe3f2_50%,#e3eeff)] px-5 dark:bg-[linear-gradient(120deg,#2a1f55,#3d1630_50%,#16264d)]"
       >
         <svg
           aria-hidden
@@ -97,10 +106,17 @@ export function ScenariosWorkspace({
           preserveAspectRatio="none"
           className="absolute inset-x-5 top-[64px] h-5 w-[calc(100%-40px)]"
         >
+          <defs>
+            <linearGradient id="sc-track" x1="0" x2="1">
+              <stop offset="0" stopColor="#7b2ff7" />
+              <stop offset="0.5" stopColor="#c0157a" />
+              <stop offset="1" stopColor="#c6f432" />
+            </linearGradient>
+          </defs>
           <path
             d="M0 10 C 60 0, 100 20, 160 10 S 260 0, 320 10 S 380 18, 400 8"
             fill="none"
-            stroke="var(--revio-lilac)"
+            stroke="url(#sc-track)"
             strokeWidth="5"
             strokeLinecap="round"
           />
@@ -125,13 +141,13 @@ export function ScenariosWorkspace({
           {today !== null && (
             <>
               <span
-                className="absolute top-[26px] -translate-x-1/2 rounded-full bg-revio-deep px-2 py-0.5 text-[11px] font-bold text-white tabular-nums"
+                className="absolute top-[22px] -translate-x-1/2 rounded-full bg-revio-deep px-2.5 py-0.5 font-heading text-[12px] font-bold text-white tabular-nums shadow-md"
                 style={{ left: pos(today) }}
               >
                 {formatAverage1(today)}
               </span>
               <span
-                className="absolute top-[58px] size-[30px] -translate-x-1/2 rounded-full border-[3px] border-card bg-revio-deep shadow-md"
+                className="absolute top-[58px] size-[30px] -translate-x-1/2 rounded-full border-[3px] border-white bg-revio-deep shadow-md"
                 style={{ left: pos(today) }}
               />
             </>
@@ -161,7 +177,10 @@ export function ScenariosWorkspace({
           Mes scénarios ({saved.length}/20)
         </h3>
         {projected.length === 0 ? (
-          <p className="[border-radius:28px_22px_30px_24px/24px_30px_22px_28px] border border-dashed p-4 text-sm text-revio-text-readable">
+          <p className="rounded-[28px] border-2 border-dashed border-revio-lilac-line bg-card/70 p-4 text-sm text-revio-text-readable">
+            <span aria-hidden className="mr-1">
+              🌱
+            </span>
             Aucun scénario enregistré. Essaie une proposition ci-dessus, ou le simulateur, puis « Enregistrer
             comme scénario ».
           </p>
@@ -169,12 +188,13 @@ export function ScenariosWorkspace({
           <ul className="grid gap-3 sm:grid-cols-2">
             {projected.map(({ s, after }, i) => {
               const tint = scenarioTint(i);
+              const hue = tileHue(i);
               const mention = mentionOf(after);
               return (
                 <li
                   key={s.id}
-                  className="flex animate-in flex-col gap-3 [border-radius:26px_22px_28px_24px/22px_28px_22px_26px] border-l-[6px] p-4 text-left duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none motion-reduce:transition-none"
-                  style={{ borderLeftColor: tint, backgroundColor: softBg(tint) }}
+                  className="flex animate-in flex-col gap-3 rounded-[26px] p-4 text-left shadow-sm transition-transform duration-300 fade-in slide-in-from-bottom-2 hover:-translate-y-1 hover:shadow-md motion-reduce:animate-none motion-reduce:transition-none"
+                  style={{ background: hue.bg, color: hue.fg }}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -186,7 +206,7 @@ export function ScenariosWorkspace({
                         />
                         {s.name}
                       </strong>
-                      <span className="mt-1 block text-xs text-revio-text-readable">
+                      <span className="mt-1 block text-xs font-medium">
                         {`${s.hypotheses.length} note${s.hypotheses.length > 1 ? "s" : ""} : ${s.hypotheses
                           .slice(0, 3)
                           .map(
@@ -197,17 +217,17 @@ export function ScenariosWorkspace({
                       </span>
                     </div>
                     <div className="shrink-0 text-right">
-                      <strong className="block font-heading text-[26px] leading-none font-bold tabular-nums">
+                      <strong className="block rounded-2xl bg-white/80 px-2.5 py-1 font-heading text-[26px] leading-none font-black tabular-nums">
                         {after === null ? "—" : formatAverage1(after)}
                       </strong>
-                      <span className="text-xs text-revio-text-readable">{mention}</span>
+                      <span className="text-xs font-semibold">{mention}</span>
                     </div>
                   </div>
                   <div className="mt-auto flex gap-1.5">
                     <Button
                       type="button"
                       variant="secondary"
-                      className="min-h-11 grow shadow-none"
+                      className="min-h-11 grow rounded-full bg-white font-heading font-bold text-revio-midnight shadow-none hover:bg-white/80"
                       onClick={() => {
                         setOpen(true);
                         setSignal((p) => ({ scenario: s, n: (p?.n ?? 0) + 1 }));
@@ -219,7 +239,7 @@ export function ScenariosWorkspace({
                       type="button"
                       variant="secondary"
                       size="icon-lg"
-                      className="shadow-none"
+                      className="rounded-full bg-white/70 text-revio-midnight shadow-none hover:bg-white"
                       aria-label={`Supprimer le scénario ${s.name}`}
                       disabled={pending}
                       onClick={() =>
