@@ -5,6 +5,7 @@ import { NotImplemented } from "@/components/states/not-implemented";
 import { getPublicEnv } from "@/lib/env";
 import { LOGIN_PATH } from "@/lib/routes";
 import { isPasswordResetEnabled } from "@/modules/profile/domain/password-reset";
+import { AuthShell } from "@/modules/landing/components/auth-shell";
 import { ResetRequestForm } from "./reset-request-form";
 
 export const metadata: Metadata = { title: "Mot de passe oublié" };
@@ -15,10 +16,7 @@ export default async function ForgotPasswordPage({ searchParams }: PageProps<"/m
   const enabled = getPublicEnv() !== null && isPasswordResetEnabled(process.env.PASSWORD_RESET_ENABLED);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4">
-      <Link href="/" className="text-2xl font-bold tracking-tight">
-        Revio
-      </Link>
+    <AuthShell>
       {params.erreur === "lien" && (
         <p role="alert" className="max-w-sm text-center text-sm text-destructive">
           Lien de réinitialisation invalide, expiré ou déjà utilisé. Il doit aussi être ouvert dans le
@@ -32,9 +30,12 @@ export default async function ForgotPasswordPage({ searchParams }: PageProps<"/m
           <NotImplemented feature="La réinitialisation du mot de passe par e-mail n'est pas encore activée." />
         </div>
       )}
-      <Link href={LOGIN_PATH} className="text-sm text-muted-foreground underline underline-offset-4">
+      <Link
+        href={LOGIN_PATH}
+        className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-revio-primary-hover underline underline-offset-4 dark:text-[#cdb8ff]"
+      >
         Retour à la connexion
       </Link>
-    </main>
+    </AuthShell>
   );
 }

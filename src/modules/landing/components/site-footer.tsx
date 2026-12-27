@@ -3,7 +3,7 @@ import { RevioLogo } from "@/components/revio/logo";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t py-8">
+    <footer className="border-t border-revio-lilac-line/60 py-8 dark:border-white/10">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <p>
           <RevioLogo className="text-lg text-foreground" /> · Version de démonstration, en cours de

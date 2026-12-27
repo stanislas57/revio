@@ -12,9 +12,9 @@ export function ResetRequestForm() {
   const [state, action, pending] = useActionState(requestPasswordReset, undefined);
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="relative w-full max-w-md overflow-hidden rounded-[28px] border-2 border-revio-lilac-line bg-white/90 shadow-[0_30px_60px_-34px_rgb(51_42_143/0.7)] backdrop-blur-xl dark:border-white/15 dark:bg-[#1a1530]/90">
       <CardHeader>
-        <CardTitle>Mot de passe oublié</CardTitle>
+        <CardTitle className="font-heading text-2xl font-black">Mot de passe oublié</CardTitle>
         <CardDescription>Saisis ton adresse e-mail pour recevoir un lien.</CardDescription>
       </CardHeader>
       <CardContent>

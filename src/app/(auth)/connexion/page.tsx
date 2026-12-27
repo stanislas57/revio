@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicEnv } from "@/lib/env";
 import { isPasswordResetEnabled } from "@/modules/profile/domain/password-reset";
+import { AuthShell } from "@/modules/landing/components/auth-shell";
 import { AuthForm } from "./auth-form";
 
 export const metadata: Metadata = { title: "Connexion" };
@@ -12,13 +13,7 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
   const configured = getPublicEnv() !== null;
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4">
-      <Link href="/" className="text-2xl font-bold tracking-tight">
-        Revio
-      </Link>
-      <p className="max-w-sm text-center text-sm text-pretty text-muted-foreground">
-        Calcule ta moyenne et sache quelle note viser au prochain contrôle.
-      </p>
+    <AuthShell>
       {configured ? (
         <AuthForm
           next={next}
@@ -26,7 +21,10 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
           resetEnabled={isPasswordResetEnabled(process.env.PASSWORD_RESET_ENABLED)}
         />
       ) : (
-        <p role="alert" className="max-w-sm text-center text-sm text-muted-foreground">
+        <p
+          role="alert"
+          className="max-w-sm rounded-2xl bg-white/85 p-4 text-center text-sm text-revio-text-readable dark:bg-white/10 dark:text-[#cfc6e6]"
+        >
           Supabase n&apos;est pas encore configuré sur cet environnement. Voir README, section « Configurer
           Supabase ». En attendant, la{" "}
           <Link href="/demo" className="underline underline-offset-4">
@@ -36,20 +34,26 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
         </p>
       )}
       {params.compte === "supprime" && (
-        <p role="status" className="max-w-sm text-center text-sm">
+        <p
+          role="status"
+          className="max-w-sm rounded-2xl bg-[#efffc4] px-4 py-2 text-center text-sm font-semibold text-[#3f5a00]"
+        >
           Ton compte et toutes tes données ont été supprimés.
         </p>
       )}
       {params.motdepasse === "modifie" && (
-        <p role="status" className="max-w-sm text-center text-sm">
+        <p
+          role="status"
+          className="max-w-sm rounded-2xl bg-[#efffc4] px-4 py-2 text-center text-sm font-semibold text-[#3f5a00]"
+        >
           Mot de passe modifié. Connecte-toi avec le nouveau.
         </p>
       )}
       {params.erreur === "lien" && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="rounded-2xl bg-[#ffe3f2] px-4 py-2 text-sm font-semibold text-[#9c0f62]">
           Lien de confirmation invalide ou expiré.
         </p>
       )}
-    </main>
+    </AuthShell>
   );
 }

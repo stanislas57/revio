@@ -35,26 +35,39 @@ const QUESTIONS = [
   },
 ];
 
+const DOTS = ["#7b2ff7", "#c0157a", "#2f5bd8", "#9bd10f"];
+
+/** The questions, each with its colour; an answer slides in when it opens (D-106). */
 export function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 border-t py-16 sm:py-24">
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 py-16 sm:py-24">
       <Reveal className="mx-auto max-w-3xl px-4">
         <h2 id="faq-title" className="landing-display text-center text-4xl sm:text-5xl">
-          Questions <em className="text-brand-text">fréquentes</em>
+          Questions <em className="landing-gradient-text landing-shimmer not-italic">fréquentes</em>
         </h2>
-        <div className="mt-10 divide-y rounded-2xl border bg-card">
-          {QUESTIONS.map(({ q, a }) => (
-            <details key={q} className="group px-5 py-4">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-4 rounded-md font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-                {q}
+        <div className="mt-10 space-y-3">
+          {QUESTIONS.map(({ q, a }, i) => (
+            <details
+              key={q}
+              className="group rounded-3xl border-2 border-revio-lilac-line bg-white/85 px-5 py-3 shadow-sm backdrop-blur transition-[border-color,box-shadow,transform] open:border-revio-primary open:shadow-[0_16px_36px_-20px_rgb(123_47_247/0.6)] hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none dark:border-white/15 dark:bg-white/5 dark:open:border-[#cdb8ff]"
+            >
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-4 rounded-xl text-left font-heading font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
                 <span
                   aria-hidden
-                  className="text-xl leading-none text-muted-foreground transition-transform group-open:rotate-45 motion-reduce:transition-none"
+                  className="size-3 shrink-0 rounded-full"
+                  style={{ background: DOTS[i % 4] }}
+                />
+                <span className="flex-1">{q}</span>
+                <span
+                  aria-hidden
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-revio-primary-light text-xl leading-none text-revio-primary-hover transition-[transform,background-color] duration-300 group-open:rotate-45 group-open:bg-revio-lime group-open:text-revio-midnight motion-reduce:transition-none dark:bg-white/10 dark:text-white"
                 >
                   +
                 </span>
               </summary>
-              <p className="px-4 pt-2 text-sm text-muted-foreground">{a}</p>
+              <p className="pt-2 pr-2 pb-2 pl-7 text-left text-sm text-revio-text-readable motion-safe:group-open:animate-[landing-rise_0.45s_cubic-bezier(0.2,0.7,0.2,1)_both] dark:text-[#cfc6e6]">
+                {a}
+              </p>
             </details>
           ))}
         </div>

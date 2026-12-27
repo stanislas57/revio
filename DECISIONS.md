@@ -983,3 +983,27 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Le choix de matière des fiches de révision (Amis › Fiches) utilise lui aussi `SubjectPicker` (D-103) : « Aucune »,
   les matières usuelles en couleurs, puis « ✏️ Autre (à écrire) », qui ouvre le champ pour écrire son nom.
 - La liste reste générique (jamais lue dans les matières de la personne) : les fiches sont visibles des amis.
+
+### D-106 — Accueil et connexion au style de l'application, très animés (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- **Pages concernées :** la page d'accueil publique et les pages de connexion (connexion, mot de passe oublié, nouveau mot de passe).
+- **Style de l'application repris :**
+  - fond blanc → bleu pâle ;
+  - cartes en dégradé violet ;
+  - citron pour les récompenses ;
+  - tuiles pastel des matières ;
+  - titres en dégradé.
+- **Interactions :**
+  - cartes qui s'inclinent vers la souris ;
+  - confettis ;
+  - matières qui défilent ;
+  - ciel qui dérive et suit la souris ;
+  - barre de lecture en haut de page.
+- **Nouvelles démos :**
+  - « Chaque séance, un arbre » sur l'accueil : choisir une matière et une durée, l'arbre pousse, le planter ;
+  - sur la connexion, toucher une matière donne sa note à viser.
+  - Ce sont des exemples marqués « Données d'exemple ». Les tailles d'arbre et l'XP viennent du vrai moteur.
+- **Remplace la règle « rien ne bouge en boucle »** qui figurait dans le README du module `landing` :
+  - ce qui boucle se met en pause avec un bouton (WCAG 2.2.2), et le choix est retenu ;
+  - avec `prefers-reduced-motion`, rien ne boucle ni ne flotte.
+- **Contenu inchangé :** mêmes textes, mêmes promesses (une seule prochaine évaluation, convention Revio), aucun tarif ni témoignage.
