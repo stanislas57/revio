@@ -129,7 +129,7 @@ export default async function SocialPage({
     <>
       <AutoRefresh seconds={30} />
       <PageHeader
-        title="Social"
+        title="Mes amis"
         description={eyebrow}
         actions={
           <>
