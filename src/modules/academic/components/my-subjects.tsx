@@ -1,30 +1,20 @@
-"use client";
-
-import { useId, useState } from "react";
-import { ThemedSelect } from "@/components/revio/themed-select";
-import { NativeSelectOption } from "@/components/ui/native-select";
-import { formatAverage1 } from "../domain/format";
-import { subjectEmoji } from "../domain/subject-look";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+import { formatAverage1, formatCoefficient } from "../domain/format";
+import { gradeToAim } from "../domain/notes-play";
+import { subjectEmoji, tileHue } from "../domain/subject-look";
 import type { Subject } from "../domain/types";
 import { weightedAverage } from "../domain/weighted-average";
-import { SubjectTile } from "./subject-tiles";
+import { aimLabel, SubjectTile } from "./subject-tiles";
 
 /**
- * « Mes matières » (D-96): two subjects in big tiles, the others in a dropdown. Picking one in the dropdown brings
- * it into the second tile; each tile opens its subject. Nothing is saved: it only changes what is shown.
+ * « Mes matières » (D-96, D-99): two subjects in big tiles, then « Toutes mes matières », a section that unfolds into
+ * one line per subject (name, coefficient, average and a bar out of 20), in the colour of its tile. Each tile and each
+ * line opens its subject. The list scrolls when it is long.
  */
 export function MySubjects({ subjects, target }: { subjects: readonly Subject[]; target: number | null }) {
-  const selectId = useId();
-  const [secondId, setSecondId] = useState(subjects[1]?.id ?? null);
-  const first = subjects[0];
-  if (!first) return null;
-  const second = subjects.find((s) => s.id === secondId && s.id !== first.id) ?? subjects[1];
-  const shown = second ? [first, second] : [first];
-  const others = subjects.filter((s) => !shown.some((x) => x.id === s.id));
-  const avg = (s: Subject) => {
-    const a = weightedAverage(s.grades);
-    return a === null ? "pas de note" : formatAverage1(a);
-  };
+  const shown = subjects.slice(0, 2);
+  if (shown.length === 0) return null;
   return (
     <section aria-labelledby="mes-matieres-title" className="space-y-3">
       <div className="flex items-baseline justify-between gap-2">
@@ -36,36 +26,88 @@ export function MySubjects({ subjects, target }: { subjects: readonly Subject[];
         </span>
       </div>
       <ul aria-label="Mes matières" className="grid grid-cols-2 gap-3">
-        {shown.map((s) => (
-          <li key={s.id} className="animate-in duration-300 zoom-in-95 fade-in motion-reduce:animate-none">
-            <SubjectTile subject={s} index={subjects.indexOf(s)} target={target} />
+        {shown.map((s, i) => (
+          <li key={s.id}>
+            <SubjectTile subject={s} index={i} target={target} />
           </li>
         ))}
       </ul>
-      {others.length > 0 && (
-        <div className="space-y-1.5">
-          <label htmlFor={selectId} className="text-sm font-semibold">
-            Voir une autre matière
-          </label>
-          <ThemedSelect
-            id={selectId}
-            value=""
-            onChange={(e) => {
-              if (e.target.value) setSecondId(e.target.value);
-            }}
+      {subjects.length > 2 && (
+        <details className="group rounded-3xl border border-revio-lilac-line bg-card shadow-[0_10px_30px_-18px_rgba(51,42,143,0.35)]">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-3xl px-4 font-heading text-sm font-bold text-brand-text outline-none focus-visible:ring-4 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+            <span>Toutes mes matières ({subjects.length})</span>
+            <ChevronDown
+              className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              aria-hidden
+            />
+          </summary>
+          <ul
+            aria-label="Toutes mes matières"
+            className="max-h-[22rem] space-y-1.5 overflow-y-auto overscroll-contain px-2 pb-2"
           >
-            <NativeSelectOption value="">
-              {others.length} autre{others.length > 1 ? "s" : ""} matière{others.length > 1 ? "s" : ""} :
-              choisis
-            </NativeSelectOption>
-            {others.map((s) => (
-              <NativeSelectOption key={s.id} value={s.id}>
-                {subjectEmoji(s.name)} {s.name} · {avg(s)}
-              </NativeSelectOption>
+            {subjects.map((s, i) => (
+              <li key={s.id}>
+                <SubjectLine subject={s} index={i} target={target} />
+              </li>
             ))}
-          </ThemedSelect>
-        </div>
+          </ul>
+        </details>
       )}
     </section>
+  );
+}
+
+function SubjectLine({
+  subject: s,
+  index,
+  target,
+}: {
+  subject: Subject;
+  index: number;
+  target: number | null;
+}) {
+  const hue = tileHue(index);
+  const average = weightedAverage(s.grades);
+  const aim = aimLabel(gradeToAim(s, target));
+  return (
+    <Link
+      href={`/notes/matieres/${s.id}`}
+      className="block rounded-2xl bg-(--line-bg) px-3 py-2.5 text-(--line-fg) transition-[filter] outline-none hover:brightness-[0.97] focus-visible:ring-4 focus-visible:ring-ring/50 dark:bg-(--line-bg-dark) dark:text-(--line-fg-dark) dark:hover:brightness-110"
+      style={
+        {
+          "--line-bg": hue.bg,
+          "--line-fg": hue.fg,
+          "--line-bg-dark": hue.bgDark,
+          "--line-fg-dark": hue.fgDark,
+        } as React.CSSProperties
+      }
+    >
+      <span className="flex items-center gap-3">
+        <span aria-hidden className="text-lg leading-none">
+          {subjectEmoji(s.name)}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-bold">{s.name}</span>
+          <span className="block text-xs font-medium opacity-90">
+            coef. {formatCoefficient(s.coefficient)}
+            {aim ? ` · ${aim}` : ""}
+          </span>
+        </span>
+        <span className="font-heading text-xl font-bold tabular-nums">
+          {average === null ? "—" : formatAverage1(average)}
+          {average === null && <span className="sr-only"> pas encore de note</span>}
+        </span>
+      </span>
+      {/* The average out of 20, as a bar: decorative, the figure is written. */}
+      <span
+        aria-hidden
+        className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/70 dark:bg-black/30"
+      >
+        <span
+          className="block h-full rounded-full bg-current"
+          style={{ width: `${average === null ? 0 : Math.min(100, (average / 20) * 100)}%` }}
+        />
+      </span>
+    </Link>
   );
 }
