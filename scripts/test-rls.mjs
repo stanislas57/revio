@@ -2718,6 +2718,172 @@ ok(
     .rows[0].n == 0,
 );
 
+// ---------------------------------------------------------------------------
+// post_photos (D-109): friends only, on the moment, 24 hours, reports
+// ---------------------------------------------------------------------------
+{
+  const [PA, PF, PG, PX] = ["d1", "d2", "d3", "d4"].map((n) => `00000000-0000-0000-0000-0000000000${n}`);
+  for (const [id, name] of [
+    [PA, "pha"],
+    [PF, "phf"],
+    [PG, "phg"],
+    [PX, "phx"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${name}@x.fr`]);
+  }
+  for (const other of [PF, PG]) {
+    await db.query(
+      `insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`,
+      [PA, other],
+    );
+  }
+  const newPost = async (uid, ago = "0 minutes") =>
+    (
+      await db.query(
+        `insert into posts (user_id, duration_minutes, earned_xp, streak_days, created_at)
+         values ($1, 30, 30, 1, now() - $2::interval) returning id`,
+        [uid, ago],
+      )
+    ).rows[0].id;
+  const pic = "A".repeat(200);
+  const addPhoto = (uid, postId) =>
+    as(
+      uid,
+      `insert into post_photos (post_id, mime, data_base64, caption) values ($1, 'image/jpeg', '${pic}', 'mon bureau') returning post_id`,
+      [postId],
+    );
+  const count = async (uid, sql, params) => (await as(uid, sql, params)).rows?.length;
+
+  const p1 = await newPost(PA);
+  ok("the author adds a photo to their fresh session post", !(await addPhoto(PA, p1)).error);
+  ok("only one photo per post", !!(await addPhoto(PA, p1)).error);
+  ok(
+    "the author and their friends read it",
+    (await count(PA, `select post_id from post_photos`)) === 1 &&
+      (await count(PF, `select post_id from post_photos`)) === 1 &&
+      (await count(PG, `select post_id from post_photos`)) === 1,
+  );
+  ok("a stranger reads no photo", (await count(PX, `select post_id from post_photos`)) === 0);
+  ok("anon cannot read photos", !!(await as(null, `select * from post_photos`)).error);
+  ok("a friend cannot add a photo to someone else's post", !!(await addPhoto(PF, await newPost(PA))).error);
+  ok(
+    "a photo cannot be added 31 minutes after the session",
+    !!(await addPhoto(PA, await newPost(PA, "31 minutes"))).error,
+  );
+  ok(
+    "the user id cannot be forced",
+    !!(
+      await as(
+        PF,
+        `insert into post_photos (post_id, user_id, mime, data_base64) values ($1, '${PA}', 'image/jpeg', '${pic}')`,
+        [await newPost(PF)],
+      )
+    ).error,
+  );
+  ok(
+    "an unknown format is refused",
+    !!(
+      await as(
+        PA,
+        `insert into post_photos (post_id, mime, data_base64) values ($1, 'image/gif', '${pic}')`,
+        [await newPost(PA)],
+      )
+    ).error,
+  );
+  ok(
+    "a too big picture is refused",
+    !!(
+      await as(
+        PA,
+        `insert into post_photos (post_id, mime, data_base64) values ($1, 'image/jpeg', repeat('A', 400001))`,
+        [await newPost(PA)],
+      )
+    ).error,
+  );
+  ok(
+    "a link in the caption is refused",
+    !!(
+      await as(
+        PA,
+        `insert into post_photos (post_id, mime, data_base64, caption) values ($1, 'image/jpeg', '${pic}', 'viens sur discord.gg/abc')`,
+        [await newPost(PA)],
+      )
+    ).error,
+  );
+  ok(
+    "the expiry date cannot be chosen",
+    !!(
+      await as(
+        PA,
+        `insert into post_photos (post_id, mime, data_base64, expires_at) values ($1, 'image/jpeg', '${pic}', now() + interval '30 days')`,
+        [await newPost(PA)],
+      )
+    ).error,
+  );
+  ok("a photo cannot be edited", !!(await as(PA, `update post_photos set caption = 'autre'`)).error);
+  ok(
+    "a friend cannot delete it",
+    (await count(PF, `delete from post_photos where post_id=$1 returning post_id`, [p1])) === 0,
+  );
+
+  // reports
+  ok(
+    "the author cannot report their own photo",
+    !!(await as(PA, `insert into post_photo_reports (post_id) values ($1)`, [p1])).error,
+  );
+  ok(
+    "a stranger cannot report it",
+    !!(await as(PX, `insert into post_photo_reports (post_id) values ($1)`, [p1])).error,
+  );
+  ok(
+    "a friend reports it",
+    !(await as(PF, `insert into post_photo_reports (post_id) values ($1)`, [p1])).error,
+  );
+  ok(
+    "the reporter no longer sees it; the others still do",
+    (await count(PF, `select post_id from post_photos`)) === 0 &&
+      (await count(PG, `select post_id from post_photos`)) === 1,
+  );
+  ok("reports are private to the reporter", (await count(PA, `select * from post_photo_reports`)) === 0);
+  ok(
+    "a second reporter hides it for everyone but the author",
+    !(await as(PG, `insert into post_photo_reports (post_id) values ($1)`, [p1])).error,
+  );
+  ok(
+    "after 2 reports only the author sees it",
+    (await count(PG, `select post_id from post_photos`)) === 0 &&
+      (await count(PA, `select post_id from post_photos`)) === 1,
+  );
+
+  // 24 hours
+  const p2 = await newPost(PA);
+  await addPhoto(PA, p2);
+  await db.query(`update post_photos set expires_at = now() - interval '1 minute' where post_id=$1`, [p2]);
+  ok(
+    "an expired photo is unreadable, even by its author",
+    (await count(PA, `select post_id from post_photos where post_id=$1`, [p2])) === 0 &&
+      (await count(PF, `select post_id from post_photos where post_id=$1`, [p2])) === 0,
+  );
+  ok(
+    "a stranger may run the purge",
+    (await as(PX, `select purge_expired_post_photos() n`)).rows?.[0]?.n === 1,
+  );
+  ok(
+    "the purge deleted the expired photo only",
+    (await db.query(`select post_id from post_photos`)).rows.length === 1,
+  );
+  ok("anon cannot run the purge", !!(await as(null, `select purge_expired_post_photos()`)).error);
+  ok(
+    "the author deletes their photo",
+    (await count(PA, `delete from post_photos where post_id=$1 returning post_id`, [p1])) === 1,
+  );
+  ok(
+    "the photo's reports went with it",
+    (await db.query(`select * from post_photo_reports`)).rows.length === 0,
+  );
+  await db.exec(`delete from auth.users where id in ('${PA}', '${PF}', '${PG}', '${PX}')`);
+}
+
 await db.exec(`delete from auth.users where id in ('${B}', '${C}')`);
 ok(
   "user deletion cascades to forest trees",
