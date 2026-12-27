@@ -62,7 +62,7 @@ test.describe("the menu (connected)", () => {
     expect(new Set(radii).size).toBeGreaterThan(1);
 
     // The title is on the left of the page column, in Space Grotesk.
-    const title = page.getByRole("heading", { level: 1, name: "Social" });
+    const title = page.getByRole("heading", { level: 1, name: "Mes amis" });
     const titleBox = (await title.boundingBox())!;
     expect(titleBox.x).toBeLessThan((1440 - 1152) / 2 + 80);
     expect(await title.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(

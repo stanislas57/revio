@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { fail, succeed, toActionError } from "@/lib/action-errors";
 import type { ActionResult } from "@/lib/contracts";
 import { requireUser } from "@/lib/auth";
-import { meetingSchema } from "../domain/buddy";
+import { cheerSchema, meetingSchema } from "../domain/buddy";
 import { uuidSchema } from "../schemas";
 import { USERNAME_REQUIRED, hasUsername } from "./guards";
 
@@ -47,10 +47,12 @@ export async function endBuddy(id: string): Promise<ActionResult<null>> {
 }
 
 /** « Encourager » (D-93): `sent: false` when the buddy was already cheered today. Nothing on the page changes. */
-export async function cheerBuddy(): Promise<ActionResult<{ sent: boolean }>> {
+export async function cheerBuddy(emoji: unknown = "💪"): Promise<ActionResult<{ sent: boolean }>> {
   const { supabase, user } = await requireUser();
+  const cheer = cheerSchema.safeParse(emoji);
+  if (!cheer.success) return fail({ code: "validation", message: "Encouragement inconnu." });
   if (!(await hasUsername(supabase, user.id))) return fail({ code: "forbidden", message: USERNAME_REQUIRED });
-  const { data, error } = await supabase.rpc("cheer_buddy");
+  const { data, error } = await supabase.rpc("cheer_buddy", { p_emoji: cheer.data });
   if (error) return fail(toActionError(error, ERRORS));
   return succeed({ sent: data === true });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMeeting, isMeetingCurrent, meetingSchema } from "./buddy";
+import { CHEERS, cheerSchema, formatMeeting, isMeetingCurrent, meetingSchema } from "./buddy";
 
 const now = new Date("2026-11-29T10:00:00Z");
 
@@ -27,5 +27,13 @@ describe("meetings", () => {
     expect(meetingSchema.safeParse({ at, label: "meet.gg/x" }).success).toBe(false);
     expect(meetingSchema.safeParse({ at, label: "a".repeat(41) }).success).toBe(false);
     expect(meetingSchema.safeParse({ at: "demain", label: "" }).success).toBe(false);
+  });
+});
+
+describe("cheerSchema", () => {
+  it("accepts the four cheers only", () => {
+    for (const c of CHEERS) expect(cheerSchema.safeParse(c).success).toBe(true);
+    expect(cheerSchema.safeParse("💩").success).toBe(false);
+    expect(cheerSchema.safeParse("bravo").success).toBe(false);
   });
 });

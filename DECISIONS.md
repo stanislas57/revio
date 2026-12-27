@@ -869,3 +869,27 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Le classement (ligue), le duel en cours, les liens Duels / Classement / Fiches et les groupes vont dans le pli
   **« Plus : classement, duels, groupes, fiches »**. Les notifications restent visibles.
 - Le « défi du jour à deux » du prototype n'est **pas** construit (pas de faux bouton).
+
+### D-94 — Tout le site selon la maquette téléphone de la variante B (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Charles demande que toute l'application suive la maquette « Revio sur téléphone » (#180), en 6 PR : coque, Notes,
+  Réviser, Forêt, Amis, menus déroulants.
+- **Coque** : l'en-tête n'a plus le logo « Revio », l'avatar, le thème et la déconnexion côte à côte. À gauche, le rond
+  « R » (retour à Mes notes) ; au milieu, **le titre de la page sur la même ligne** ; à droite, **« TOI »**, qui ouvre un
+  menu avec tout ce qui n'a pas d'onglet : notifications, profil et niveau, trophées, statistiques, classement, duels,
+  fiches, groupes, réglages, thème, déconnexion. Le titre de Social devient « Mes amis ».
+- **Choix** : menu déroulant quand la liste est longue ou variable (matière, ami, coefficient, type…) ; pastilles
+  gardées pour 2 à 5 choix fixes (durée, objectif), comme sur la maquette.
+
+### D-95 — Binôme : carte violette, défi du jour à deux, encouragement en emoji (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Maquette téléphone (D-94). « Ton binôme » devient la **carte violette** : les deux avatars, « 🔥 N jours de série à
+  deux », le bouton citron « X révise : rejoindre » (ou « Réviser maintenant »), le rendez-vous, l'encouragement.
+- **Défi du jour à deux : 25 min chacun.** Calculé en vrai par `buddy_today()` (`security definer`) à partir des séances
+  **terminées** aujourd'hui (fuseau de l'appelant) de chacun, **plafonnées à 25 min** : l'autre ne voit que « fait » ou
+  la distance au but, pas son temps total. Aucune donnée nouvelle n'est stockée. 25 min est une convention Revio.
+- **Encourager** : un emoji parmi 💪 🔥 👏 🌱, toujours une fois par jour, jamais de texte libre (utilisateurs
+  potentiellement mineurs). `cheer_buddy(p_emoji)` remplace `cheer_buddy()` ; la notification garde l'emoji dans la
+  nouvelle colonne `notifications.cheer` (contrainte sur la liste ; le client ne peut modifier que `read_at`).
+- Migration `20261228100000_buddy_duo.sql`, cas RLS ajoutés (emoji inconnu refusé, une fois par jour, sans binôme,
+  anonyme, défi plafonné et symétrique, fonction interne non appelable).

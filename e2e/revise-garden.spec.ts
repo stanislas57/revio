@@ -26,20 +26,21 @@ test("Réviser suggests the subject furthest below its goal and shows the tree t
   await grade(page, "Anglais", "15");
 
   await page.goto("/focus");
-  const subjects = page.getByRole("radiogroup", { name: "Pour quelle matière ?" });
-  const maths = subjects.getByRole("radio", { name: /Maths/ });
-  await expect(maths).toHaveAttribute("aria-checked", "true");
-  await expect(maths).toContainText("suggérée");
-  await expect(page.locator("#nouvelle-seance")).toContainText("Séance pour Maths");
+  const subject = page.getByLabel("Quelle matière ?");
+  await expect(subject.locator("option:checked")).toHaveText("Maths · suggérée");
+  const start = page.locator("#nouvelle-seance");
+  await expect(start).toContainText("Séance pour Maths");
 
+  // The tree each duration grows, said under the tiles (D-94).
   const durations = page.getByRole("group", { name: "Combien de temps ?" });
-  await expect(durations.locator("label").filter({ hasText: "25 min" })).toContainText("Arbuste");
-  await expect(durations.locator("label").filter({ hasText: "45 min" })).toContainText("Arbre");
-  await expect(durations.locator("label").filter({ hasText: "Chrono libre" })).toContainText(
-    "Pousse dès 10 min",
-  );
+  await expect(start).toContainText("À la fin : arbre dans ta forêt.");
+  await durations.getByText("25 min", { exact: true }).click();
+  await expect(start).toContainText("À la fin : arbuste dans ta forêt.");
+  await expect(page.getByRole("button", { name: "Lancer 25 min" })).toBeVisible();
+  await durations.getByText("Libre", { exact: true }).click();
+  await expect(start).toContainText("pousse dès 10 min");
 
-  await subjects.getByRole("radio", { name: "Sans matière" }).click();
+  await subject.selectOption({ label: "Sans matière" });
   await expect(page.locator("#nouvelle-seance")).toContainText("Séance sans matière");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
@@ -71,6 +72,13 @@ test("a finished session plants a tree in this week's garden, with the next rare
   ).toHaveCount(7);
   await expect(garden.locator('[aria-current="date"]')).toHaveCount(1);
   await expect(garden).toContainText("Prochain arbre rare");
-  await expect(garden.getByRole("link", { name: "Planter un arbre" })).toHaveAttribute("href", "/focus");
+  await expect(page.getByRole("link", { name: "Planter un nouvel arbre" })).toHaveAttribute("href", "/focus");
+  // The forest card of the phone mockup (D-94).
+  const card = page.getByRole("region", { name: "Ma forêt" });
+  await expect(card).toContainText("1 arbre");
+  await expect(card.getByRole("list", { name: "Mes 1 arbres" }).getByRole("listitem")).toHaveCount(1);
+  await expect(card).toContainText("Cette semaine");
+  await expect(card.getByRole("progressbar")).toBeVisible();
+  await expect(card).toContainText("Cerisier");
   await expect(page.getByRole("link", { name: "Retour au profil" })).toHaveCount(0);
 });

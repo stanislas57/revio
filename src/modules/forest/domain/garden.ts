@@ -74,3 +74,27 @@ export function treeForPlan(plannedMinutes: number | null): TreeSize | null {
 
 /** Minutes needed for the smallest tree (the free stopwatch). */
 export const FIRST_TREE_MINUTES = TREE_TIERS[0]!.minutes;
+
+/** The week goal of the forest card: the daily goal of the settings, seven times (Revio convention). */
+export function weekGoalMinutes(dailyGoalMinutes: number): number {
+  return Math.max(0, Math.round(dailyGoalMinutes)) * 7;
+}
+
+export type RareStatus = {
+  species: Species;
+  name: string;
+  streakDays: number;
+  planted: number;
+  daysLeft: number;
+};
+
+/** Each rare tree: how many are planted, and the streak days still missing to plant the next one. */
+export function rareStatus(trees: readonly Tree[], currentStreak: number): RareStatus[] {
+  return RARE_SPECIES.map(({ species, streakDays }) => ({
+    species,
+    name: SPECIES_NAMES[species],
+    streakDays,
+    planted: trees.filter((t) => t.species === species).length,
+    daysLeft: Math.max(0, streakDays - currentStreak),
+  }));
+}

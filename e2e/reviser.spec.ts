@@ -12,7 +12,7 @@ test("the start screen keeps only what is needed, and the level card gives clear
   await newAccount(page, "rev");
   await page.goto("/focus");
   const start = page.locator("#nouvelle-seance");
-  await expect(start.getByRole("heading", { name: "Prêt à réviser ?" })).toBeVisible();
+  await expect(start.getByRole("heading", { name: "Prêt à faire pousser un arbre ?" })).toBeVisible();
   await expect(start.getByText("Combien de temps ?")).toBeVisible();
   await expect(start).not.toContainText("Nouvelle session de focus");
 

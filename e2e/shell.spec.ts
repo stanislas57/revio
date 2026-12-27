@@ -80,16 +80,24 @@ test("the header holds the avatar (profile), the theme and sign out", async ({ p
   await page.setViewportSize({ width: 1440, height: 900 });
   await newAccount(page, "dock");
   await page.goto("/notes");
+  // Variant B (D-94): everything without a tab is in the menu behind « TOI ».
   const header = page.getByRole("banner");
-  await header.getByRole("link", { name: /Mon profil/ }).click();
+  const plus = header.getByRole("button", { name: /^Plus/ });
+  await expect(plus).toHaveText("TOI");
+  await plus.click();
+  await page.getByRole("menuitem", { name: "Mon profil et mon niveau" }).click();
   await expect(page).toHaveURL(/\/profil$/);
   // The profile has no tab: none is marked.
   await expect(dock(page).locator('a[aria-current="page"]')).toHaveCount(0);
   // Nothing left to choose about the menu.
   await expect(page.getByRole("group", { name: "Disposition du menu" })).toHaveCount(0);
-  await header.getByRole("button", { name: /mode sombre/ }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await plus.click();
+  await page.getByRole("menuitem", { name: /mode sombre/ }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await header.getByRole("button", { name: "Se déconnecter" }).click();
+  await plus.click();
+  await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(/\/(connexion|$)/);
 });
 

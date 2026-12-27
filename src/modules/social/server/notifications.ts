@@ -14,7 +14,7 @@ export async function listNotifications(): Promise<NotificationItem[]> {
   const { supabase } = await requireUser();
   const { data, error } = await supabase
     .from("notifications")
-    .select("id, kind, actor_id, read_at, created_at")
+    .select("id, kind, actor_id, read_at, created_at, cheer")
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw new Error("Impossible de charger tes notifications.");
@@ -41,6 +41,7 @@ export async function listNotifications(): Promise<NotificationItem[]> {
             actor: toPublicUser(actor),
             createdAt: r.created_at,
             read: r.read_at !== null,
+            cheer: r.cheer ?? null,
           },
         ]
       : [];

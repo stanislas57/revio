@@ -1999,6 +1999,47 @@ ok(
     ).error,
   );
 
+  // The duo of the phone mockup (D-95): a cheer keeps its emoji; the challenge of the day is capped at 25 min
+  const cheerWith = async (uid, emoji) => {
+    const r = await as(uid, `select cheer_buddy($1) sent`, [emoji]);
+    return r.error ? "error" : r.rows?.[0]?.sent;
+  };
+  // A new day for the cheers above: their notifications are gone.
+  await db.query(`delete from notifications where kind = 'buddy_cheer'`);
+  ok("a cheer with an unknown emoji is refused", (await cheerWith(P, "💩")) === "error");
+  ok("P cheers Q with an emoji", (await cheerWith(P, "👏")) === true);
+  ok(
+    "Q sees which emoji",
+    (await as(Q, `select cheer from notifications where kind='buddy_cheer'`)).rows?.[0]?.cheer === "👏",
+  );
+  ok("once a day", (await cheerWith(P, "🔥")) === false);
+  ok("someone without a buddy cannot cheer", (await cheerWith(R, "💪")) === "error");
+  ok("anon cannot cheer", !!(await as(null, `select cheer_buddy('💪')`)).error);
+  ok(
+    "the client cannot change the emoji",
+    !!(await as(Q, `update notifications set cheer = '🌱' where kind='buddy_cheer'`)).error,
+  );
+  const challenge = async (uid) => (await as(uid, `select * from buddy_today()`)).rows ?? [];
+  await db.query(
+    `insert into study_sessions (user_id, mode, visibility, status, started_at, ended_at)
+     values ($1, 'free', 'private', 'completed', now() - interval '40 minutes', now() - interval '1 minute'),
+            ($2, 'free', 'private', 'completed', now() - interval '13 minutes', now() - interval '1 minute')`,
+    [P, Q],
+  );
+  const pt = (await challenge(P))[0];
+  ok(
+    "P's challenge: capped at 25 for P, Q's 12 minutes",
+    pt?.mine === 25 && pt?.partner === 12 && pt?.goal === 25,
+  );
+  const qt = (await challenge(Q))[0];
+  ok("Q sees the same, from the other side", qt?.mine === 12 && qt?.partner === 25);
+  ok("no challenge without a buddy", (await challenge(R)).length === 0);
+  ok("anon has no challenge", !!(await as(null, `select * from buddy_today()`)).error);
+  ok(
+    "the minutes helper is not callable",
+    !!(await as(P, `select _minutes_on($1, current_date, 'UTC')`, [Q])).error,
+  );
+
   const meet = (uid, at, label) => as(uid, `select set_buddy_meeting($1, ${at}, $2)`, [pq, label]);
   ok("a partner sets a meeting", !(await meet(Q, "now() + interval '2 hours'", "Chimie")).error);
   ok("a third person cannot", !!(await meet(R, "now() + interval '2 hours'", "x")).error);
