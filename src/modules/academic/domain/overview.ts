@@ -20,7 +20,8 @@ export function gradeChip(grade: Pick<Grade, "value" | "maxValue">): string {
   return grade.maxValue === 20 ? n(grade.value) : `${n(grade.value)}/${n(grade.maxValue)}`;
 }
 
-function averageAsOf(subjects: readonly Subject[], date: string | null): number | null {
+/** The overall average counting only the grades given on `date` or before (all of them for null). */
+export function averageAsOf(subjects: readonly Subject[], date: string | null): number | null {
   const counted = subjects.map((s) => ({
     id: s.id,
     coefficient: s.coefficient,

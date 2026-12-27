@@ -92,9 +92,6 @@ test("a too short search asks for more letters, a nonsense one finds nothing", a
 
 test("the summary cards of the notes lead to their section", async ({ page }) => {
   await newAccount(page, "liens");
-  await page.goto("/notes");
-  await page.getByRole("link", { name: "Modifier mon objectif" }).click();
-  await expect(page).toHaveURL(/\/notes#target$/);
   await page.goto("/profil#mes-informations");
   await page.getByRole("link", { name: "Voir mes statistiques", exact: true }).click();
   await expect(page).toHaveURL(/\/profil\/statistiques/);

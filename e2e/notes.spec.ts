@@ -103,10 +103,10 @@ test("Mes notes: the average, the two tiles and the way to the other pages", asy
   await page.goto("/notes");
 
   await expect(page.getByRole("heading", { name: "Mes notes" })).toBeVisible();
-  const average = page.getByRole("group", { name: "Moyenne générale" });
+  const average = page.getByRole("region", { name: "Ma moyenne générale" });
   await expect(average).toContainText("13,8");
   await expect(average).toContainText("Mention Bien à 0,2 pt");
-  await expect(average).toContainText("Convention de calcul Revio");
+  await expect(average).toContainText("Convention Revio");
   // The two tiles of the phone, on a computer too (D-74): no « À réviser en priorité », no period switch.
   const hub = page.getByRole("list", { name: "Mes notes" });
   await expect(hub.getByRole("link")).toHaveCount(2);
@@ -117,7 +117,7 @@ test("Mes notes: the average, the two tiles and the way to the other pages", asy
   await expect(page.getByText(/convention Revio/).first()).toBeVisible();
 
   // The links lead to the sub-pages.
-  const more = page.getByRole("group", { name: "Aller plus loin" });
+  const more = page.getByRole("navigation", { name: "Aller plus loin" });
   await more.getByRole("link", { name: "Quelle note viser ?" }).click();
   await expect(page).toHaveURL(/\/notes\/simulateur$/);
   await page.getByRole("link", { name: "Mes notes", exact: true }).first().click();
@@ -132,17 +132,15 @@ test("Mes notes: the average, the two tiles and the way to the other pages", asy
 });
 
 for (const width of [390, 1440]) {
-  test(`${width} px: the average card leads to « Matières et notes », every subject listed`, async ({
-    page,
-  }) => {
+  test(`${width} px: the « Matières et notes » tile lists every subject`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await accountWithNotes(page);
     await page.goto("/notes");
-    await page.getByRole("link", { name: "Voir mes matières et notes" }).click();
+    await page.getByRole("link", { name: /Matières et notes/ }).click();
     await expect(page).toHaveURL(/\/notes\/matieres$/);
     await expect(page.getByText("convention de calcul Revio").first()).toBeVisible();
     await expect(page.getByRole("list", { name: "Mes matières" }).getByRole("listitem")).toHaveCount(4);
-    // « Modifier mon objectif » is still a link of its own.
+    // The goal badge of the banner leads to the goal.
     await page.goto("/notes");
     await page.getByRole("link", { name: "Modifier mon objectif" }).click();
     await expect(page).toHaveURL(/\/notes#target$/);
@@ -203,7 +201,7 @@ test("mobile: the Notes tab, no horizontal scroll, 44 px targets", async ({ page
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
-  // The page is the average, one big button and two tiles (on every screen, D-74).
+  // The two tiles of the tools are still there, at least 44 px high.
   const tiles = page.getByRole("list", { name: "Mes notes" }).getByRole("link");
   await expect(tiles).toHaveCount(2);
   const small = await tiles.evaluateAll(
@@ -213,4 +211,72 @@ test("mobile: the Notes tab, no horizontal scroll, 44 px targets", async ({ page
   await tiles.filter({ hasText: "Matières et notes" }).click();
   await expect(page).toHaveURL(/\/notes\/matieres$/);
   await expect(page.getByRole("heading", { name: "Matières et notes" }).first()).toBeVisible();
+});
+
+test("variant B: the goal gives each subject a grade to aim for, and « Et si j'avais… » moves the averages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await accountWithNotes(page);
+  await page.goto("/notes");
+  const tiles = page.getByRole("list", { name: "Mes matières" }).getByRole("link");
+  await expect(tiles).toHaveCount(4);
+  await expect(tiles.filter({ hasText: "Maths" })).toContainText("14,5");
+
+  // A goal of 15: Maths 14,5 → (43,5 + x) / 4 = 15 → vise 16,5; SVT 15,75 reached; Philosophie 11 too far for one grade.
+  await page.getByText("Mon objectif de moyenne").click();
+  await page.getByLabel("Objectif de moyenne (/20)").fill("15");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(tiles.filter({ hasText: "Maths" })).toContainText("vise 16,5");
+  await expect(tiles.filter({ hasText: "SVT" })).toContainText("objectif atteint");
+  await expect(tiles.filter({ hasText: "Philosophie" })).toContainText("objectif loin");
+  await expect(page.getByRole("region", { name: "Ma moyenne générale" })).toContainText(
+    "Il te manque 1,2 pt",
+  );
+
+  // Et si j'avais 16,5 en Maths: Maths 15, overall (60 + 80) / 10 = 14, so +0,2.
+  const whatIf = page.getByRole("region", { name: "Et si j'avais…" });
+  await whatIf.getByRole("radio", { name: "Maths" }).click();
+  await whatIf.getByLabel(/Ma prochaine note en Maths/).fill("16.5");
+  await expect(whatIf.getByText("Moyenne générale").locator("..")).toContainText("14,0(+0,2)");
+  await expect(whatIf.getByText("En Maths", { exact: true }).locator("..")).toContainText("15,0");
+  // Nothing was saved.
+  await page.reload();
+  await expect(tiles.filter({ hasText: "Maths" })).toContainText("14,5");
+
+  // Each tile opens its subject.
+  await tiles.filter({ hasText: "SVT" }).click();
+  await expect(page).toHaveURL(/\/notes\/matieres\/[0-9a-f-]+$/);
+});
+
+test("variant B: the first visit sets the goal, adds the subjects and shows the forest", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await newAccount(page, "first");
+  await page.goto("/notes");
+  const visit = page.getByRole("region", { name: "Quelle moyenne vises-tu ?" });
+  await visit.getByRole("radio", { name: "14" }).click();
+  await visit.getByRole("button", { name: "Continuer" }).click();
+
+  const subjects = page.getByRole("region", { name: "Quelles matières as-tu ?" });
+  await subjects.getByRole("button", { name: "Mathématiques" }).click();
+  await subjects.getByRole("button", { name: "Anglais" }).click();
+  await expect(subjects.getByRole("button", { name: "Mathématiques" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await subjects.getByRole("button", { name: "Ajouter 2 matières" }).click();
+
+  const forest = page.getByRole("region", { name: "Révise, et ta forêt pousse" });
+  await expect(forest.getByRole("list", { name: "Les arbres de la forêt" })).toContainText("dès 25 min");
+  await expect(forest.getByRole("link", { name: "Lancer ma première séance" })).toHaveAttribute(
+    "href",
+    "/focus",
+  );
+  await forest.getByRole("button", { name: "Voir mes notes" }).click();
+
+  await expect(page.getByRole("list", { name: "Mes matières" }).getByRole("link")).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "Ma moyenne générale" })).toContainText("14,0");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBe(0);
 });
