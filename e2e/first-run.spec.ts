@@ -22,11 +22,13 @@ async function newAccount(page: Page) {
 }
 
 test.describe("first run", () => {
-  test("Notes: no subject yet, the button leads to the subject form", async ({ page }) => {
+  test("Notes: no subject yet, the first visit leads to the subject form for another subject", async ({
+    page,
+  }) => {
     await newAccount(page);
     await page.goto("/notes");
-    await expect(page.getByText("Aucune matière pour l'instant")).toBeVisible();
-    await page.getByRole("link", { name: "Ajouter ma première matière" }).click();
+    await page.getByRole("button", { name: "Plus tard" }).click();
+    await page.getByRole("link", { name: "Une autre matière" }).click();
     await expect(page).toHaveURL(/\/notes\/importer#ajouter-matiere$/);
     await expect(page.locator("#ajouter-matiere")).toContainText("Ajouter une matière"); // the anchor exists
     await expect(page.getByRole("heading", { name: "Ajouter une matière" })).toBeInViewport();

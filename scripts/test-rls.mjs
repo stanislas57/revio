@@ -2606,6 +2606,68 @@ ok(
   await db.exec(`delete from auth.users where id in ('${D}', '${P}')`);
 }
 
+// grade_imports (D-91): an import deletes what it created, and only that; owner only.
+{
+  const imp = (await as(A, `insert into grade_imports default values returning id`)).rows?.[0]?.id;
+  ok("A creates an import", !!imp);
+  const before = (await as(A, `insert into subjects (name) values ('Avant import') returning id`)).rows?.[0]
+    ?.id;
+  await as(A, `insert into grades (subject_id, value) values ($1, 12)`, [before]);
+  const created = (
+    await as(A, `insert into subjects (name, import_id) values ('Importée', $1) returning id`, [imp])
+  ).rows?.[0]?.id;
+  ok("A links a created subject to the import", !!created);
+  ok(
+    "A links grades to the import",
+    !(
+      await as(A, `insert into grades (subject_id, value, import_id) values ($1, 14, $2), ($3, 9, $2)`, [
+        created,
+        imp,
+        before,
+      ])
+    ).error,
+  );
+  // A grade added by hand later to the created subject.
+  await as(A, `insert into grades (subject_id, value) values ($1, 17)`, [created]);
+  ok("B cannot see A imports", (await as(B, `select * from grade_imports`)).rows.length === 0);
+  ok("anon cannot read imports", !!(await as(null, `select * from grade_imports`)).error);
+  const bSubj = (await as(B, `insert into subjects (name) values ('B') returning id`)).rows?.[0]?.id;
+  ok(
+    "B cannot attach a subject to A's import",
+    !!(await as(B, `insert into subjects (name, import_id) values ('x', $1)`, [imp])).error,
+  );
+  ok(
+    "B cannot attach a grade to A's import",
+    !!(await as(B, `insert into grades (subject_id, value, import_id) values ($1, 10, $2)`, [bSubj, imp]))
+      .error,
+  );
+  ok(
+    "B cannot create an import as A",
+    !!(await as(B, `insert into grade_imports (user_id) values ('${A}')`)).error,
+  );
+  await as(B, `delete from grade_imports where id = $1`, [imp]);
+  ok(
+    "B cannot delete A's import",
+    (await as(A, `select id from grade_imports where id = $1`, [imp])).rows.length === 1,
+  );
+  ok(
+    "an import cannot be updated",
+    !!(await as(A, `update grade_imports set created_at = now() where id = $1`, [imp])).error,
+  );
+  ok("A deletes the import", !(await as(A, `delete from grade_imports where id = $1`, [imp])).error);
+  ok(
+    "the created subject goes, with all its grades",
+    (await as(A, `select id from subjects where id = $1`, [created])).rows.length === 0 &&
+      (await as(A, `select id from grades where subject_id = $1`, [created])).rows.length === 0,
+  );
+  const left = (await as(A, `select value::float8 v from grades where subject_id = $1`, [before])).rows.map(
+    (r) => r.v,
+  );
+  ok("the subject from before stays, without the imported grade", left.length === 1 && left[0] === 12);
+  await as(A, `delete from subjects where id = $1`, [before]);
+  await as(B, `delete from subjects where id = $1`, [bSubj]);
+}
+
 // delete cascade
 await db.exec(`delete from auth.users where id='${A}'`);
 ok("user deletion cascades", (await db.query(`select count(*)::int n from grades`)).rows[0].n === 0);

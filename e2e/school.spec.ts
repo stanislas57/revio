@@ -72,11 +72,12 @@ test("typing a school sends one search, not one per letter", async ({ page }) =>
   expect(searches.length).toBeLessThanOrEqual(2);
 });
 
-test("the home screen shows no personal information block", async ({ page }) => {
+test("the first screen (Notes, D-90) shows no personal information block", async ({ page }) => {
   await newAccount(page, "accueil");
   await page.goto("/accueil");
-  // The home asks for ONE thing (D-63): a new account has no subject yet.
-  await expect(page.getByRole("heading", { level: 1, name: "Ajoute ta première matière" })).toBeVisible();
+  // The old home redirects to Notes, the screen the app opens on.
+  await expect(page).toHaveURL(/\/notes$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Mes notes" })).toBeVisible();
   await expect(page.locator("[aria-labelledby=first-run-title]")).toHaveCount(0);
   await expect(page.getByText("Type d'établissement")).toHaveCount(0);
 });
@@ -91,9 +92,6 @@ test("a too short search asks for more letters, a nonsense one finds nothing", a
 
 test("the summary cards of the notes lead to their section", async ({ page }) => {
   await newAccount(page, "liens");
-  await page.goto("/notes");
-  await page.getByRole("link", { name: "Modifier mon objectif" }).click();
-  await expect(page).toHaveURL(/\/notes#target$/);
   await page.goto("/profil#mes-informations");
   await page.getByRole("link", { name: "Voir mes statistiques", exact: true }).click();
   await expect(page).toHaveURL(/\/profil\/statistiques/);

@@ -5,8 +5,16 @@ import { fail, succeed, toActionError } from "@/lib/action-errors";
 import { requireUser } from "@/lib/auth";
 import type { ActionResult } from "@/lib/contracts";
 import { TEMPLATES } from "../domain/templates";
-import { examSchema, gradeSchema, idSchema, subjectSchema, targetSchema } from "../schemas";
+import {
+  examSchema,
+  gradeSchema,
+  idSchema,
+  starterSubjectsSchema,
+  subjectSchema,
+  targetSchema,
+} from "../schemas";
 import type { ExamInput, GradeFormInput, SubjectInput } from "../schemas";
+import { pruneScenarios } from "./imports";
 import { validate } from "./validate";
 
 type Done = ActionResult<{ id: string }>;
@@ -42,6 +50,27 @@ export async function addSubject(input: SubjectInput): Promise<Done> {
   return done(String(data.id));
 }
 
+/**
+ * The first visit (D-90): adds the chosen subjects (coefficient 1) in one go, skipping a name the person already has.
+ * No refresh: the first visit shows its last step, then reloads the page itself.
+ */
+export async function addStarterSubjects(names: string[]): Promise<ActionResult<{ count: number }>> {
+  const v = validate(starterSubjectsSchema, names);
+  if (!v.ok) return v.result;
+  const { supabase } = await requireUser();
+  const { data: existing, error: readError } = await supabase.from("subjects").select("name");
+  if (readError) return fail(toActionError(readError));
+  const taken = new Set((existing ?? []).map((r) => String(r.name).toLocaleLowerCase("fr")));
+  const rows = [...new Set(v.data)]
+    .filter((name) => !taken.has(name.toLocaleLowerCase("fr")))
+    .map((name) => ({ name, coefficient: 1 }));
+  if (rows.length > 0) {
+    const { error } = await supabase.from("subjects").insert(rows);
+    if (error) return fail(toActionError(error));
+  }
+  return succeed({ count: rows.length });
+}
+
 export async function updateSubject(id: string, input: SubjectInput): Promise<Done> {
   const idCheck = validate(idSchema, id);
   if (!idCheck.ok) return idCheck.result;
@@ -73,14 +102,19 @@ export async function setSubjectArchived(id: string, archived: boolean): Promise
   return done(String(data.id));
 }
 
-/** Deletes the subject and (cascade) its grades. Irreversible: the UI asks for confirmation. */
+/**
+ * Deletes the subject, (cascade) its grades and its hypotheses in the scenarios (D-91). The UI confirms and leaves 6 s
+ * to undo before calling this. No refresh: the subject's own page would turn into « not found » under the person;
+ * the caller navigates or refreshes.
+ */
 export async function deleteSubject(id: string): Promise<Done> {
   const idCheck = validate(idSchema, id);
   if (!idCheck.ok) return idCheck.result;
   const { supabase } = await requireUser();
   const { error } = await supabase.from("subjects").delete().eq("id", id);
   if (error) return fail(toActionError(error));
-  return done(id);
+  await pruneScenarios(supabase, [id]);
+  return succeed({ id });
 }
 
 function gradeColumns(d: ReturnType<typeof gradeSchema.parse>) {

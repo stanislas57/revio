@@ -29,7 +29,7 @@ test("a failed read is not « onboarding not done »: the app opens, Mes informa
   await expect(onboarding(page)).toBeAttached();
 
   await breakEducation(username, "missing-columns");
-  await page.goto("/accueil");
+  await page.goto("/notes");
   await expect(onboarding(page)).toHaveCount(0);
   await expect(appNav(page)).toBeVisible();
 
@@ -40,7 +40,7 @@ test("a failed read is not « onboarding not done »: the app opens, Mes informa
   await expect(page.getByRole("heading", { name: "Mon école" })).toHaveCount(0);
 });
 
-test("saving the answers fails: a clear message, then « Continuer sans enregistrer » opens /accueil", async ({
+test("saving the answers fails: a clear message, then « Continuer sans enregistrer » opens the app (Notes)", async ({
   page,
 }) => {
   const username = await newAccountBeforeOnboarding(page, "savefail");
@@ -68,7 +68,7 @@ test("saving the answers fails: a clear message, then « Continuer sans enregist
   await expect(page.getByRole("button", { name: "Terminer" })).toBeEnabled();
 
   await alert.getByRole("button", { name: "Continuer sans enregistrer" }).click();
-  await expect(page).toHaveURL(/\/accueil$/);
+  await expect(page).toHaveURL(/\/notes$/);
   await expect(onboarding(page)).toHaveCount(0);
   await expect(appNav(page)).toBeVisible();
 
@@ -86,7 +86,7 @@ test("even « Plus tard » failing leaves a way into the app", async ({ page }) 
   await page.getByRole("button", { name: "Plus tard" }).click();
   await expect(failure(page)).toContainText("Impossible d'enregistrer tes informations pour le moment");
   await page.getByRole("button", { name: "Continuer sans enregistrer" }).click();
-  await expect(page).toHaveURL(/\/accueil$/);
+  await expect(page).toHaveURL(/\/notes$/);
   await expect(appNav(page)).toBeVisible();
 });
 
