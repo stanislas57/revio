@@ -28,12 +28,18 @@ export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
 
   return (
     <section
-      className="flex flex-col gap-3.5 [border-radius:36px_28px_40px_30px/30px_38px_28px_36px] border bg-card px-5 py-[18px] text-left shadow-[0_18px_44px_rgba(123,47,247,0.05)]"
+      className="relative flex flex-col gap-3.5 overflow-hidden [border-radius:36px_28px_40px_30px/30px_38px_28px_36px] bg-[linear-gradient(150deg,#c2187a_0%,#7b2ff7_60%,#4b2fd0_100%)] px-5 py-[18px] text-left text-white shadow-[0_20px_40px_-22px_rgba(194,24,122,0.85)]"
       aria-label="En révision maintenant"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-heading text-xl font-bold">En révision maintenant</h2>
-        <p className="text-[13px] font-semibold text-revio-social-text">
+        <h2 className="flex items-center gap-2 font-heading text-xl font-bold">
+          <span aria-hidden className="relative flex size-2.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-revio-lime opacity-75 motion-reduce:animate-none" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-revio-lime" />
+          </span>
+          En révision maintenant
+        </h2>
+        <p className="rounded-full bg-white/20 px-2.5 py-0.5 text-[13px] font-semibold">
           {friends.length} ami{friends.length > 1 ? "s révisent" : " révise"} en ce moment
         </p>
       </div>
@@ -47,7 +53,7 @@ export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
             <li
               key={f.sessionId}
               style={cardRadius(i)}
-              className="flex w-[84px] flex-col items-center gap-1.5 text-center md:w-auto md:flex-row md:gap-2.5 md:bg-brand-soft md:px-3 md:py-2.5 md:text-left"
+              className="flex w-[84px] flex-col items-center gap-1.5 text-center md:w-auto md:flex-row md:gap-2.5 md:bg-white/15 md:px-3 md:py-2.5 md:text-left md:ring-1 md:ring-white/20"
             >
               {/* One turn of the ring is one hour of study. */}
               <RevioRing variant="presence" value={Math.min(1, minutes / 60)} size={52} stroke={4} live>
@@ -55,7 +61,7 @@ export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
                   style={blobRadius(i)}
                   className={cn(
                     "flex size-full items-center justify-center text-[13px] font-bold",
-                    i % 2 ? "bg-revio-lilac text-foreground" : "bg-revio-blush text-foreground",
+                    i % 2 ? "bg-[#efffc4] text-revio-midnight" : "bg-white text-[#7a0b4c]",
                   )}
                 >
                   {initials(f.user)}
@@ -63,7 +69,7 @@ export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
               </RevioRing>
               <span className="min-w-0">
                 <strong className="block truncate text-sm">{name}</strong>
-                <span className="block truncate text-xs text-revio-text-readable">
+                <span className="block truncate text-xs text-[#f3ecff]">
                   {subject ? `${subject} · ` : ""}
                   {minutes} min{f.status === "paused" ? " (pause)" : ""}
                 </span>

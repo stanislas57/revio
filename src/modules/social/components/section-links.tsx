@@ -17,6 +17,14 @@ export type SectionLink = {
  * Links to the sub-pages of a tab. Each link is a block of at least 44 px whose accessible name is its
  * title followed by its description, so a screen reader announces where it leads.
  */
+/** A coloured square per link (D-101), in the four hues of the app. */
+const LINK_HUES = [
+  "bg-[#ffe3f2] text-[#9c0f62] dark:bg-[#3d1630] dark:text-[#ffaedb]",
+  "bg-[#e3eeff] text-[#1d4ed8] dark:bg-[#16264d] dark:text-[#a9c6ff]",
+  "bg-[#efffc4] text-[#3f5a00] dark:bg-[#25330a] dark:text-[#d4f07a]",
+  "bg-[#ede4ff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
+] as const;
+
 export function SectionLinks({
   label,
   links,
@@ -30,13 +38,21 @@ export function SectionLinks({
   return (
     <nav aria-label={label}>
       <ul className={cn("grid gap-2", !single && "sm:grid-cols-2")}>
-        {links.map(({ href, title, description, icon: Icon, mock }) => (
+        {links.map(({ href, title, description, icon: Icon, mock }, i) => (
           <li key={href}>
             <Link
               href={href}
               className="flex min-h-11 items-center gap-3 [border-radius:24px_20px_26px_22px/22px_26px_20px_24px] border bg-card px-3.5 py-2 transition-colors outline-none hover:bg-brand-soft/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              <Icon className="size-5 shrink-0 text-brand-text" aria-hidden />
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-9 shrink-0 place-items-center rounded-xl",
+                  LINK_HUES[i % LINK_HUES.length],
+                )}
+              >
+                <Icon className="size-5" />
+              </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium">{title}</span>
                 <span className="block text-xs text-revio-text-readable">{description}</span>

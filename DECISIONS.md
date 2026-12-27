@@ -918,3 +918,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Relevé importé supprimé en un clic** : plus de fenêtre de confirmation pour un relevé. La ligne dit déjà ce qui part
   et ce qui reste, et « Annuler » reste proposé 6 s (D-91). Les relevés qui ont touché la matière sont aussi listés sur
   sa page, supprimables de la même façon. Les suppressions d'une note ou d'une matière gardent leur confirmation.
+
+### D-101 — Amis en couleurs (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Chaque section de « Mes amis » a sa teinte, celles des tuiles de matières : fil d'activité en bleu, demandes reçues en
+  rose, mes amis en violet, ajouter un ami en citron ; l'icône dans un carré de la couleur forte, le titre dans le foncé
+  de la teinte. « En révision maintenant » devient une carte en dégradé rose → violet, avec un point citron qui pulse
+  (immobile si l'appareil réduit les animations). Les liens (notifications, duels, classement, fiches) ont chacun une
+  pastille de couleur ; « Plus » est un bouton en dégradé.
+- Purement visuel : aucune donnée, règle ou visibilité ne change.

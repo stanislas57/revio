@@ -3,12 +3,36 @@ import type { ReactNode } from "react";
 import { cardRadius, blobRadius } from "@/components/revio/organic-radius";
 import { cn } from "@/lib/utils";
 
-/** Backgrounds of the sections, as the design's cards: outlined, lilac, blush, soft. */
+/**
+ * The colours of the sections (D-101): each one its pastel, its icon square in the strong colour of that hue, the title
+ * in the dark of that hue — the four hues of the subject tiles, so the app keeps one palette. Text reaches 4.5:1.
+ */
 const TONES = {
-  outline: "border-[1.5px] border-revio-lilac-line bg-card",
-  lilac: "bg-revio-lilac",
-  blush: "bg-revio-blush",
-  soft: "bg-brand-soft",
+  outline: {
+    section: "border-[1.5px] border-revio-lilac-line bg-card",
+    icon: "bg-revio-deep text-white",
+    title: "",
+  },
+  sky: {
+    section: "bg-[#e3eeff] dark:bg-[#16264d]",
+    icon: "bg-[#2f5bd8] text-white",
+    title: "text-[#173a8a] dark:text-[#a9c6ff]",
+  },
+  pink: {
+    section: "bg-[#ffe3f2] dark:bg-[#3d1630]",
+    icon: "bg-[#c2187a] text-white",
+    title: "text-[#7a0b4c] dark:text-[#ffaedb]",
+  },
+  violet: {
+    section: "bg-[#ede4ff] dark:bg-[#2a1f55]",
+    icon: "bg-[#7b2ff7] text-white",
+    title: "text-[#4a17a8] dark:text-[#cdb8ff]",
+  },
+  lime: {
+    section: "bg-[#efffc4] dark:bg-[#25330a]",
+    icon: "bg-revio-lime text-revio-midnight",
+    title: "text-[#3f5a00] dark:text-[#d4f07a]",
+  },
 } as const;
 
 /**
@@ -38,17 +62,17 @@ export function SocialSection({
       id={id}
       aria-labelledby={titleId}
       style={cardRadius(n)}
-      className={cn("scroll-mt-20 space-y-4 p-5 sm:p-6", TONES[tone])}
+      className={cn("scroll-mt-20 space-y-4 p-5 sm:p-6", TONES[tone].section)}
     >
       <header className="flex items-center gap-3">
         <span
           aria-hidden
           style={blobRadius(n)}
-          className="grid size-11 shrink-0 place-items-center bg-revio-deep text-white"
+          className={cn("grid size-11 shrink-0 place-items-center shadow-sm", TONES[tone].icon)}
         >
           <Icon className="size-5" />
         </span>
-        <h2 id={titleId} className="font-heading text-xl font-extrabold">
+        <h2 id={titleId} className={cn("font-heading text-xl font-extrabold", TONES[tone].title)}>
           {title}
         </h2>
       </header>
