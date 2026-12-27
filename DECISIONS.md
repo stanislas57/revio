@@ -941,3 +941,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   le réglage « Partager mes séances par défaut », comme le formulaire. L'écran de séance s'ouvre aussitôt.
 - Pendant une séance en cours, le bouton n'est pas proposé (une séance à la fois). Les durées conseillées restent une
   convention Revio (D-84).
+
+### D-101 — Amis en couleurs (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- Chaque section de « Mes amis » a sa teinte, celles des tuiles de matières : fil d'activité en bleu, demandes reçues en
+  rose, mes amis en violet, ajouter un ami en citron ; l'icône dans un carré de la couleur forte, le titre dans le foncé
+  de la teinte. « En révision maintenant » devient une carte en dégradé rose → violet, avec un point citron qui pulse
+  (immobile si l'appareil réduit les animations). Les liens (notifications, duels, classement, fiches) ont chacun une
+  pastille de couleur ; « Plus » est un bouton en dégradé.
+- Purement visuel : aucune donnée, règle ou visibilité ne change.

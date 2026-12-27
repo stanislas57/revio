@@ -165,7 +165,7 @@ export default async function SocialPage({
 
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
             <div className="min-w-0 space-y-8">
-              <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="outline" n={0}>
+              <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="sky" n={0}>
                 {feed.posts.length > 0 ? (
                   <div className="space-y-4">
                     {feed.posts.slice(0, FEED_VISIBLE).map((post) => (
@@ -214,7 +214,7 @@ export default async function SocialPage({
                   titleId="received-title"
                   title={`Demandes reçues (${incoming.length})`}
                   icon={Bell}
-                  tone="blush"
+                  tone="pink"
                   n={1}
                 >
                   <FriendRequests requests={incoming} />
@@ -225,7 +225,7 @@ export default async function SocialPage({
                 titleId="friends-title"
                 title={`Mes amis (${friends.length})`}
                 icon={Users}
-                tone="lilac"
+                tone="violet"
                 n={2}
               >
                 {friends.length > 0 ? (
@@ -241,7 +241,7 @@ export default async function SocialPage({
                 titleId="add-title"
                 title="Ajouter un ami"
                 icon={UserPlus}
-                tone="soft"
+                tone="lime"
                 n={3}
               >
                 <FriendSearch
@@ -276,7 +276,7 @@ export default async function SocialPage({
                 ]}
               />
               <details id="plus" className="group space-y-5">
-                <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-primary px-4 text-sm font-semibold text-brand-text">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center rounded-full bg-[linear-gradient(100deg,#7b2ff7,#c2187a)] px-4 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(123,47,247,0.9)] outline-none focus-visible:ring-4 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
                   Plus : classement, duels, groupes, fiches
                 </summary>
                 <div className="space-y-5 pt-5">
