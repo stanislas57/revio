@@ -51,12 +51,17 @@ export default function TermsPage() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="Connexion à Pronote">
+      <LegalSection title="Connexion à Pronote ou École Directe">
         <p>
           Revio peut lire tes notes depuis ton propre compte Pronote, si tu le connectes. Cette connexion
           n&apos;est ni proposée ni garantie par Index Education, l&apos;éditeur de Pronote : elle peut
           s&apos;arrêter à tout moment. Ne connecte que ton propre compte. Les notes récupérées restent
           privées, et ta moyenne officielle reste celle de ton établissement.
+        </p>
+        <p>
+          De même pour École Directe : cette connexion n&apos;est ni proposée ni garantie par Aplim, son
+          éditeur. Pour relire tes notes, Revio garde ton identifiant et ton mot de passe École Directe,
+          chiffrés ; ne la connecte que si tu acceptes cela, et avec ton propre compte.
         </p>
       </LegalSection>
 

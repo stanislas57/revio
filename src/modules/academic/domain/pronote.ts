@@ -97,8 +97,8 @@ export function pronoteSubjectName(raw: string): string {
     : clean;
 }
 
-const externalSubject = (id: string) => `pronote:subject:${id}`.slice(0, 200);
-const externalGrade = (id: string) => `pronote:grade:${id}`.slice(0, 200);
+/** The school service a synchronised row comes from: the first part of its external id. */
+export type SchoolSource = "pronote" | "ecoledirecte";
 
 /**
  * What a sync changes. `complete` is false when part of Pronote could not be read: then nothing is removed.
@@ -108,7 +108,12 @@ export function planPronoteSync(input: {
   grades: readonly ExistingGrade[];
   pronote: readonly PronoteGradeInput[];
   complete: boolean;
+  /** Pronote by default; École Directe uses the same rules (D-111). */
+  source?: SchoolSource;
 }): SyncPlan {
+  const source = input.source ?? "pronote";
+  const externalSubject = (id: string) => `${source}:subject:${id}`.slice(0, 200);
+  const externalGrade = (id: string) => `${source}:grade:${id}`.slice(0, 200);
   const plan: SyncPlan = { link: [], create: [], upsert: [], remove: [], skipped: 0 };
   const linked = new Set(input.subjects.flatMap((s) => (s.externalId ? [s.externalId] : [])));
   const byKey = new Map<string, ExistingSubject>();

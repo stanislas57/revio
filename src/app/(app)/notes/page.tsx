@@ -19,13 +19,14 @@ import { getPronoteStatus } from "@/modules/academic/server/pronote-queries";
 import { STUDY_LEVEL_LABELS } from "@/modules/profile/domain/education";
 
 export const metadata: Metadata = { title: "Mes notes" };
-// The Pronote sync runs from this page when it is stale (D-110).
+// The Pronote and École Directe syncs run from this page when they are stale (D-110, D-111).
 export const maxDuration = 60;
 
 export default async function NotesPage() {
-  const [data, pronote] = await Promise.all([
+  const [data, pronote, ecoledirecte] = await Promise.all([
     loadNotesOverview(),
     getPronoteStatus().catch(() => ({ state: "unavailable" }) as const),
+    getPronoteStatus("ecoledirecte").catch(() => ({ state: "unavailable" }) as const),
   ]);
   const { snapshot, dashboard, education, toWork } = data;
   const subjects = dashboard.activeSubjects;
@@ -90,8 +91,23 @@ export default async function NotesPage() {
             </Link>
           </Button>
         )}
+        {ecoledirecte.state !== "unavailable" && (
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-12 [border-radius:20px_26px_18px_24px] border-2 border-[#c6f432] bg-[#efffc4] px-[18px] font-heading font-bold text-[#3f5a00] hover:bg-[#e4fbad] hover:text-[#3f5a00]"
+          >
+            <Link href="/notes/ecoledirecte">
+              <Link2 aria-hidden />{" "}
+              {ecoledirecte.state === "connected" ? "École Directe connecté" : "Connecter École Directe"}
+            </Link>
+          </Button>
+        )}
       </nav>
       {pronote.state === "connected" && <PronoteAutoSync lastSyncedAt={pronote.lastSyncedAt} />}
+      {ecoledirecte.state === "connected" && (
+        <PronoteAutoSync service="ecoledirecte" lastSyncedAt={ecoledirecte.lastSyncedAt} />
+      )}
       {subjects.length > 0 && (
         <details className="group [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
           <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 font-heading text-sm font-bold">

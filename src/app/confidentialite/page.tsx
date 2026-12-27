@@ -61,6 +61,13 @@ export default function PrivacyPage() {
             déconnexion efface la clé ; tu choisis de garder ou d&apos;effacer les notes récupérées.
           </li>
           <li>
+            <strong>École Directe (facultatif) :</strong> si tu connectes ton compte École Directe, Revio
+            garde ton identifiant, ton mot de passe et ta réponse à sa question de sécurité, chiffrés (École
+            Directe ne donne pas de clé durable), ainsi que le numéro de ton compte et le nom de
+            l&apos;établissement. Il lit seulement tes notes, comme pour Pronote. La déconnexion efface tout
+            cela ; tu choisis de garder ou d&apos;effacer les notes récupérées.
+          </li>
+          <li>
             <strong>Photo de fin de séance (facultative) :</strong> la photo que tu ajoutes à une séance
             publiée et sa légende. Ton navigateur la redimensionne et la réenregistre avant l&apos;envoi, ce
             qui retire les informations cachées du fichier (lieu, modèle du téléphone). Elle est effacée 24

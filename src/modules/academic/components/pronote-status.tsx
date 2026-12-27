@@ -15,7 +15,19 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { isSyncStale } from "../domain/pronote";
+import { disconnectEcoleDirecte, syncEcoleDirecte } from "../server/ecoledirecte-actions";
 import { disconnectPronote, syncPronote } from "../server/pronote-actions";
+
+export type SchoolService = "pronote" | "ecoledirecte";
+const SERVICE = {
+  pronote: { name: "Pronote", sync: syncPronote, disconnect: disconnectPronote, extra: "" },
+  ecoledirecte: {
+    name: "École Directe",
+    sync: syncEcoleDirecte,
+    disconnect: disconnectEcoleDirecte,
+    extra: " Ton mot de passe est gardé chiffré pour pouvoir relire tes notes.",
+  },
+} as const;
 
 const rtf = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
 function ago(iso: string): string {
@@ -26,23 +38,26 @@ function ago(iso: string): string {
   return hours < 24 ? rtf.format(-hours, "hour") : rtf.format(-Math.round(hours / 24), "day");
 }
 
-/** The linked Pronote account: when it was last read, « Synchroniser », « Déconnecter » (D-110). */
+/** The linked school account: when it was last read, « Synchroniser », « Déconnecter » (D-110, D-111). */
 export function PronoteStatusCard({
+  service = "pronote",
   establishment,
   lastSyncedAt,
   lastError,
   grades,
 }: {
+  service?: SchoolService;
   establishment: string | null;
   lastSyncedAt: string | null;
   lastError: string | null;
   grades: number;
 }) {
   const [pending, startTransition] = useTransition();
+  const { name, extra } = SERVICE[service];
 
   const sync = () =>
     startTransition(async () => {
-      const res = await syncPronote({ force: true });
+      const res = await SERVICE[service].sync({ force: true });
       if (!res.ok) toast.error(res.error.message);
       else if (res.data)
         toast.success(
@@ -54,11 +69,11 @@ export function PronoteStatusCard({
     });
   const disconnect = (erase: boolean) =>
     startTransition(async () => {
-      const res = await disconnectPronote({ erase });
+      const res = await SERVICE[service].disconnect({ erase });
       if (!res.ok) toast.error(res.error.message);
       else
         toast.success(
-          erase ? "Pronote déconnecté, ses notes sont effacées." : "Pronote déconnecté, tes notes restent.",
+          erase ? `${name} déconnecté, ses notes sont effacées.` : `${name} déconnecté, tes notes restent.`,
         );
     });
 
@@ -74,7 +89,7 @@ export function PronoteStatusCard({
       <div className="relative">
         <p className="text-sm font-semibold text-[#e6e0ff]">Compte école</p>
         <h2 id="pronote-status-title" className="font-heading text-3xl font-black">
-          Pronote est connecté
+          {name} est connecté
         </h2>
         {establishment && <p className="mt-1 text-[#e6e0ff]">{establishment}</p>}
       </div>
@@ -121,9 +136,9 @@ export function PronoteStatusCard({
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Déconnecter Pronote ?</AlertDialogTitle>
+              <AlertDialogTitle>Déconnecter {name} ?</AlertDialogTitle>
               <AlertDialogDescription>
-                Revio oublie la connexion à ton compte Pronote. Tu choisis ce que deviennent les notes déjà
+                Revio oublie la connexion à ton compte {name}. Tu choisis ce que deviennent les notes déjà
                 récupérées.
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -137,7 +152,7 @@ export function PronoteStatusCard({
                 className="min-h-11"
                 onClick={() => disconnect(true)}
               >
-                Déconnecter et effacer les notes Pronote
+                Déconnecter et effacer les notes {name}
               </Button>
               <AlertDialogCancel className="min-h-11">Annuler</AlertDialogCancel>
             </AlertDialogFooter>
@@ -146,22 +161,29 @@ export function PronoteStatusCard({
       </div>
       <p className="relative text-xs text-[#e6e0ff]">
         Revio relit tes notes quand tu ouvres Mes notes, au plus toutes les 2 heures. Connexion non officielle
-        : elle peut s&apos;arrêter si Pronote change.
+        : elle peut s&apos;arrêter si {name} change.{extra}
       </p>
     </section>
   );
 }
 
 /** On Mes notes: reads Pronote again in the background when the last sync is older than 2 hours. Shows nothing. */
-export function PronoteAutoSync({ lastSyncedAt }: { lastSyncedAt: string | null }) {
+export function PronoteAutoSync({
+  lastSyncedAt,
+  service = "pronote",
+}: {
+  lastSyncedAt: string | null;
+  service?: SchoolService;
+}) {
   const started = useRef(false);
   const [status, setStatus] = useState("");
   useEffect(() => {
     if (started.current || !isSyncStale(lastSyncedAt)) return;
     started.current = true;
-    setStatus("Synchronisation avec Pronote…");
-    void syncPronote().then((res) => setStatus(res.ok ? "Notes Pronote à jour." : ""));
-  }, [lastSyncedAt]);
+    const { name, sync } = SERVICE[service];
+    setStatus(`Synchronisation avec ${name}…`);
+    void sync().then((res) => setStatus(res.ok ? `Notes ${name} à jour.` : ""));
+  }, [lastSyncedAt, service]);
   return (
     <p role="status" className="sr-only">
       {status}
