@@ -15,11 +15,12 @@ test("the subject is optional: preset durations, the forest explained, then my f
   // The subject can be picked (D-92), « Sans matière » by default when Revio has nothing to suggest.
   // A dropdown, since the list grows with the subjects (D-94).
   const subject = page.getByLabel("Quelle matière ?");
-  await expect(subject.locator("option:checked")).toHaveText("Sans matière");
+  await expect(subject).toContainText("Sans matière");
   const durations = page.getByRole("group", { name: "Combien de temps ?" });
   await expect(durations.getByRole("radio")).toHaveCount(5);
   await expect(durations.getByRole("radio", { name: "45 min" })).toBeChecked();
-  await expect(page.getByRole("region", { name: "Le principe de la forêt" })).toContainText("dès 45 min");
+  // « Le principe de la forêt » is gone from Réviser (D-104).
+  await expect(page.getByRole("region", { name: "Le principe de la forêt" })).toHaveCount(0);
   const forest = page.getByRole("region", { name: "Ma forêt" });
   await expect(forest).toContainText("0 XP");
   await expect(forest).toContainText("Ta clairière attend son premier arbre");

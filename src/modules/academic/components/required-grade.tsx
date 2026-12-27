@@ -9,6 +9,8 @@ import { formatAverage, formatCoefficient, parseDecimal } from "../domain/format
 import { requiredGrade, type SimulationScope } from "../domain/simulator";
 import type { Subject } from "../domain/types";
 import { Field } from "./fields";
+import { SubjectPicker } from "./subject-picker";
+import { hintOf } from "./what-if-card";
 
 /** "Quelle note me faut-il ?": the grade to get for a goal. Hypothesis only, nothing is saved. */
 export function RequiredGrade({
@@ -58,18 +60,12 @@ export function RequiredGrade({
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="sim-subject">Matière de la prochaine note</Label>
-            <NativeSelect
+            <SubjectPicker
               id="sim-subject"
-              className="w-full"
               value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-            >
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </NativeSelect>
+              onValueChange={setSubjectId}
+              subjects={subjects.map((s) => ({ id: s.id, name: s.name, hint: hintOf(s) }))}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sim-scope">Objectif porté sur</Label>

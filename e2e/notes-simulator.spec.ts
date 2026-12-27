@@ -22,10 +22,13 @@ test("simulator: the subjects are a grid of radio tiles, one is chosen at a time
   await page.goto("/notes/simulateur");
 
   // A dropdown (D-94): each option says the average and the coefficient.
+  // The coloured subject dropdown (D-103): each line says the average and the coefficient.
   const pick = page.getByLabel("Matière du prochain contrôle");
-  await expect(pick.locator("option:checked")).toHaveText(/^Maths · /);
-  await pick.selectOption({ label: (await pick.locator("option", { hasText: "Anglais" }).textContent())! });
-  await expect(pick.locator("option:checked")).toHaveText(/^Anglais · .* · coef\. /);
+  await expect(pick).toContainText("Maths");
+  await pick.click();
+  await expect(page.getByRole("option", { name: /Anglais$/ })).toContainText(/coef\. /);
+  await page.getByRole("option", { name: /Anglais$/ }).click();
+  await expect(pick).toContainText("Anglais");
   await expect(page.getByLabel(/^Ta note au prochain contrôle de Anglais/)).toBeVisible();
   // Nothing overflows on a phone.
   expect(
@@ -69,8 +72,6 @@ test("scenarios: proposals are cards computed from the grades; a card opens the 
   // « Essayer dans le simulateur » opens the simulator on that subject and that grade.
   await card.getByRole("link", { name: /Essayer dans le simulateur/ }).click();
   await expect(page).toHaveURL(/\/notes\/simulateur\?matiere=.*&note=/);
-  await expect(page.getByLabel("Matière du prochain contrôle").locator("option:checked")).toHaveText(
-    /^Maths · /,
-  );
+  await expect(page.getByLabel("Matière du prochain contrôle")).toContainText("Maths");
   await expect(page.getByLabel(/^Ta note au prochain contrôle/)).toHaveAttribute("aria-valuetext", /sur 20/);
 });

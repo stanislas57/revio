@@ -7,13 +7,13 @@ import type { ActionResult } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { formatAverage, parseDecimal } from "../domain/format";
 import { MAX_HYPOTHESES, projectScenario, type Hypothesis } from "../domain/scenario";
 import type { Subject } from "../domain/types";
 import type { ScenarioInput } from "../schemas";
 import type { SavedScenario } from "../server/scenarios";
 import { Field } from "./fields";
+import { SubjectPicker } from "./subject-picker";
 
 type Row = { key: number; subjectId: string; value: string; max: string; coef: string };
 
@@ -131,18 +131,12 @@ export function ScenarioSimulator({
             >
               <div className="space-y-1.5">
                 <Label htmlFor={`sc-subject-${r.key}`}>Matière (note {i + 1})</Label>
-                <NativeSelect
+                <SubjectPicker
                   id={`sc-subject-${r.key}`}
-                  className="w-full"
                   value={r.subjectId}
-                  onChange={(e) => update(r.key, { subjectId: e.target.value })}
-                >
-                  {subjects.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+                  onValueChange={(id) => update(r.key, { subjectId: id })}
+                  subjects={subjects.map((s) => ({ id: s.id, name: s.name }))}
+                />
               </div>
               <Field
                 id={`sc-value-${r.key}`}

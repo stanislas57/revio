@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import type { ActionResult } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { formatAverage1, formatCoefficient } from "../domain/format";
 import { nextMention } from "../domain/overview";
 import { projectAverage } from "../domain/simulator";
@@ -15,6 +14,8 @@ import { overallAverage, weightedAverage } from "../domain/weighted-average";
 import type { ScenarioInput } from "../schemas";
 import { ResultPop } from "./result-pop";
 import { softBg, subjectTint } from "./tints";
+import { SubjectPicker } from "./subject-picker";
+import { hintOf } from "./what-if-card";
 
 /**
  * « Et si j'avais… ? » as in the design: pick a subject, slide the grade of the next test, and read the new averages
@@ -83,22 +84,12 @@ export function Simulator({
         <Label htmlFor="sim-subject" className="text-sm font-semibold">
           Matière du prochain contrôle
         </Label>
-        <NativeSelect
+        <SubjectPicker
           id="sim-subject"
           value={subjectId}
-          onChange={(e) => setSubjectId(e.target.value)}
-          className="h-12 w-full text-base font-semibold"
-        >
-          {subjects.map((s) => {
-            const avg = weightedAverage(s.grades);
-            return (
-              <NativeSelectOption key={s.id} value={s.id}>
-                {s.name} · {avg === null ? "pas de note" : `moy. ${formatAverage1(avg)}`} · coef.{" "}
-                {formatCoefficient(s.coefficient)}
-              </NativeSelectOption>
-            );
-          })}
-        </NativeSelect>
+          onValueChange={setSubjectId}
+          subjects={subjects.map((s) => ({ id: s.id, name: s.name, hint: hintOf(s) }))}
+        />
       </div>
 
       <div className="grid items-center gap-5 sm:grid-cols-[auto_1fr]">

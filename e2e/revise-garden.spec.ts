@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { chooseFreeTimer } from "./support/focus";
 import { newAccount } from "./support/new-account";
-import { addSubject, openSubject } from "./support/notes";
+import { addSubject, openSubject, pickSubject } from "./support/notes";
 
 // Variant B (D-92): Réviser suggests a subject and shows the tree each duration grows; the forest shows this week's
 // garden and the next rare tree. Connected scenario: see docs/E2E.md.
@@ -27,7 +27,10 @@ test("Réviser suggests the subject furthest below its goal and shows the tree t
 
   await page.goto("/focus");
   const subject = page.getByLabel("Quelle matière ?");
-  await expect(subject.locator("option:checked")).toHaveText(/Maths · suggérée$/);
+  await expect(subject).toContainText("Maths");
+  await subject.click();
+  await expect(page.getByRole("option", { name: /Maths$/ })).toContainText("Suggérée");
+  await page.keyboard.press("Escape");
   const start = page.locator("#nouvelle-seance");
   await expect(start).toContainText("Séance pour Maths");
 
@@ -40,7 +43,7 @@ test("Réviser suggests the subject furthest below its goal and shows the tree t
   await durations.getByText("Libre", { exact: true }).click();
   await expect(start).toContainText("pousse dès 10 min");
 
-  await subject.selectOption({ label: "Sans matière" });
+  await pickSubject(page, "Quelle matière ?", "Sans matière");
   await expect(page.locator("#nouvelle-seance")).toContainText("Séance sans matière");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarClock, Lightbulb, ShieldCheck, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LaunchAdvice } from "./launch-advice";
+import { RefreshOnReturn } from "./refresh-on-return";
 import type { AdviceKind, DayAdvice } from "../domain/advice";
 import { subjectEmoji } from "@/modules/academic/domain/subject-look";
 
@@ -36,6 +37,7 @@ export function AdviceCard({
   headingLevel = 2,
   canLaunch = true,
   share = true,
+  exams = {},
 }: {
   days: DayAdvice[];
   hasSubjects: boolean;
@@ -44,6 +46,8 @@ export function AdviceCard({
   canLaunch?: boolean;
   /** The person's setting « Partager mes séances par défaut ». */
   share?: boolean;
+  /** The exams of each day, from « Examens à venir » (D-104). */
+  exams?: Record<string, readonly { id: string; title: string; subjectName: string | null }[]>;
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
@@ -52,6 +56,7 @@ export function AdviceCard({
       className="relative space-y-4 overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#7b2ff7_0%,#5b1bc4_45%,#332a8f_100%)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(51,42,143,0.8)] sm:p-6"
     >
       <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-revio-lime/15" />
+      <RefreshOnReturn />
       <div className="relative flex items-start gap-3">
         <span
           aria-hidden
@@ -63,10 +68,8 @@ export function AdviceCard({
           <H id="advice-title" className="font-heading text-xl font-black">
             Conseils Revio pour 3 jours
           </H>
-          <p className="text-sm text-[#e6e0ff]">
-            Des suggestions Revio, calculées à partir de tes objectifs, de tes moyennes et de tes examens. Une
-            convention Revio, pas une méthode officielle : tu restes libre.
-          </p>
+          {/* The rule stays said, in two words (CLAUDE.md: never presented as an official method). */}
+          <p className="text-xs font-semibold text-[#e6e0ff]">Convention Revio</p>
         </div>
       </div>
 
@@ -102,6 +105,23 @@ export function AdviceCard({
                   {dayName.format(new Date(`${day.date}T00:00:00Z`))}
                 </span>
               </p>
+              {(exams[day.date] ?? []).length > 0 && (
+                // The exams of « Examens à venir » on that day (D-104), one tap from the calendar.
+                <ul aria-label={`Examens : ${day.label}`} className="flex flex-wrap gap-1.5">
+                  {(exams[day.date] ?? []).map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        href="/notes/examens"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#ffd6ec] px-3 text-xs font-bold text-[#7a0b4c] outline-none hover:bg-white focus-visible:ring-4 focus-visible:ring-white/60"
+                      >
+                        <span aria-hidden>📅</span>
+                        {e.title}
+                        {e.subjectName ? ` · ${e.subjectName}` : ""}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {day.items.length === 0 ? (
                 <p className="text-sm text-[#e6e0ff]">
                   <span aria-hidden>🌿 </span>Rien d&apos;urgent : tes objectifs sont atteints. Une séance

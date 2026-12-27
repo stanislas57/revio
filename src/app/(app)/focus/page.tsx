@@ -9,7 +9,6 @@ import { RecentSessions } from "@/modules/focus/components/recent-sessions";
 import { StartSessionForm } from "@/modules/focus/components/start-session-form";
 import { getMySettings } from "@/modules/profile/server/queries";
 import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/focus/server/queries";
-import { ForestPrinciple } from "@/modules/forest/components/forest-principle";
 import { MyForestSection } from "@/modules/forest/components/my-forest-section";
 import { getMyForest } from "@/modules/forest/server/queries";
 import { AdviceCard } from "@/modules/planning/components/advice-card";
@@ -68,6 +67,7 @@ export default async function FocusPage({
             subject={subjects.find((x) => x.id === wanted) ?? null}
             subjects={subjects}
             suggestedId={suggestedId}
+            hueOrder={snapshot?.subjects.filter((s) => !s.archived).map((s) => s.id) ?? []}
           />
         )}
         {advice && (
@@ -76,9 +76,9 @@ export default async function FocusPage({
             hasSubjects={advice.hasSubjects}
             canLaunch={!active}
             share={settings.shareSessionsByDefault}
+            exams={advice.examsByDay}
           />
         )}
-        <ForestPrinciple />
         <MyForestSection trees={trees} progress={progress} />
         {/* The past sessions are one tap away (D-63): the screen is for starting. */}
         <details className="group space-y-3 [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
