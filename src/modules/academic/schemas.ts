@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { GRADE_KINDS, SUBJECT_KINDS } from "./domain/types";
 import { isIsoDate } from "./domain/dates";
+import { STARTER_SUBJECTS } from "./domain/starter-subjects";
 
 const optionalText = (max: number) =>
   z
@@ -34,6 +35,12 @@ export const subjectSchema = z.object({
     .nullish(),
 });
 export type SubjectInput = z.input<typeof subjectSchema>;
+
+/** The first visit adds subjects by name only, from a fixed list (D-90). */
+export const starterSubjectsSchema = z
+  .array(z.enum(STARTER_SUBJECTS), { error: "Choix invalide." })
+  .min(1, { error: "Choisis au moins une matière." })
+  .max(STARTER_SUBJECTS.length);
 
 export const gradeSchema = z
   .object({

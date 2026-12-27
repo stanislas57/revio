@@ -36,7 +36,7 @@ describe("updateSession", () => {
     auth.getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
     const res = await updateSession(request("/connexion"));
     expect(res.status).toBe(307);
-    expect(new URL(res.headers.get("location")!).pathname).toBe("/accueil");
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/notes");
     expect(auth.signOut).not.toHaveBeenCalled();
   });
 

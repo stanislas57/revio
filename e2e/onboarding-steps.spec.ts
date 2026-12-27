@@ -35,7 +35,7 @@ test("onboarding: one question per screen, then the answers are in « Mes inform
   await expect(page.getByRole("navigation", { name: "Navigation principale" }).first()).toBeVisible();
 
   // Never again.
-  await page.goto("/accueil");
+  await page.goto("/notes");
   await expect(page.getByRole("heading", { name: "Personnalise Revio" })).toHaveCount(0);
 
   // Réglages > Mes informations: the three answers, editable.
