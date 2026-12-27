@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { subjectEmoji, TILE_HUES, tileHue } from "./subject-look";
+import { gradeMood, subjectEmoji, TILE_HUES, tileHue } from "./subject-look";
 
 function luminance(hex: string): number {
   const n = Number.parseInt(hex.slice(1), 16);
@@ -38,5 +38,14 @@ describe("tile hues", () => {
       expect(contrast("#1a1030", h.bg)).toBeGreaterThanOrEqual(4.5);
       expect(contrast("#f4f1ff", h.bgDark)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe("gradeMood", () => {
+  it("goes from pink to lime with the grade", () => {
+    expect(gradeMood(8).fg).toBe("#9c0f62");
+    expect(gradeMood(10).fg).toBe("#4a17a8");
+    expect(gradeMood(12).fg).toBe("#1d4ed8");
+    expect(gradeMood(16).fg).toBe("#3f5a00");
   });
 });

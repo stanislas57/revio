@@ -3,15 +3,18 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Archive, ArchiveRestore, Pencil, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "lucide-react";
 import { ConfirmDeletion } from "@/components/revio/confirm-deletion";
 import { deleteWithUndo, undoDeletion } from "@/components/revio/undoable";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatShortDate } from "../domain/dates";
-import { formatAverage, formatCoefficient, formatGrade } from "../domain/format";
+import { formatAverage, formatAverage1, formatCoefficient, formatGrade } from "../domain/format";
+import { gradeToAim } from "../domain/notes-play";
+import { lastGrades } from "../domain/overview";
+import { gradeMood, subjectEmoji, tileHue } from "../domain/subject-look";
+import { MiniCurve } from "./mini-curve";
 import { GRADE_KIND_LABELS, type Grade, type Subject } from "../domain/types";
 import { weightedAverage } from "../domain/weighted-average";
 import { deleteGrade, deleteSubject, setSubjectArchived } from "../server/actions";
@@ -27,10 +30,16 @@ function gradeLine(g: Grade): string {
     .join(" · ");
 }
 
-/** Two soft tints, one subject out of two, so neighbouring subjects are easy to tell apart (as in the timetable). */
-const TINTS = ["bg-brand-soft/60", "bg-revio-social/10"] as const;
-
-export function SubjectCard({ subject, tint = 0 }: { subject: Subject; tint?: number }) {
+export function SubjectCard({
+  subject,
+  tint = 0,
+  target = null,
+}: {
+  subject: Subject;
+  tint?: number;
+  /** The overall goal: the subject's own goal comes first (« Vise X au prochain »). */
+  target?: number | null;
+}) {
   const [editing, setEditing] = useState(false);
   const [editingGrade, setEditingGrade] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -76,7 +85,7 @@ export function SubjectCard({ subject, tint = 0 }: { subject: Subject; tint?: nu
         const res = await deleteSubject(subject.id);
         // The subject's page no longer exists: back to the list (or refresh wherever the person went meanwhile).
         if (res.ok) {
-          if (window.location.pathname === here) router.replace("/notes/matieres");
+          if (window.location.pathname === here) router.replace("/notes");
           else router.refresh();
         }
         return res;
@@ -97,127 +106,228 @@ export function SubjectCard({ subject, tint = 0 }: { subject: Subject; tint?: nu
             Annuler
           </Button>
           <Button asChild variant="ghost" className="min-h-11">
-            <Link href="/notes/matieres">Mes matières</Link>
+            <Link href="/notes">Mes notes</Link>
           </Button>
         </div>
       </Card>
     );
   }
 
+  const hue = tileHue(tint);
+  const aim = gradeToAim({ ...subject, grades }, target);
+  const curve = lastGrades({ ...subject, grades }, 8).map((g) => (g.value / g.maxValue) * 20);
+  const pill =
+    "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-4 focus-visible:ring-ring/50 disabled:opacity-60";
+
+  // D-97: the subject page in the colours of its tile, the grades as coloured pills, every action a coloured button.
   return (
     <Card
       id={`matiere-${subject.id}`}
-      className={cn("scroll-mt-20", TINTS[tint % 2], subject.archived && "opacity-70")}
+      className={cn(
+        "scroll-mt-20 gap-0 overflow-hidden rounded-[32px] border-0 p-0 shadow-[0_10px_30px_-18px_rgba(51,42,143,0.35)]",
+        subject.archived && "opacity-80",
+      )}
     >
-      <CardHeader className="flex flex-col items-center gap-2 text-center">
-        <div className="min-w-0 space-y-1">
-          <CardTitle className="flex flex-wrap items-center gap-2 break-words">
-            {subject.color && (
-              <span
-                aria-hidden
-                className="size-3 shrink-0 rounded-full"
-                style={{ backgroundColor: subject.color }}
-              />
-            )}
-            {subject.name}
-          </CardTitle>
-          <div className="flex flex-wrap gap-1.5 text-xs">
-            <Badge variant="secondary">Coef. {formatCoefficient(subject.coefficient)}</Badge>
-            {subject.teachingUnit && <Badge variant="outline">{subject.teachingUnit}</Badge>}
-            {subject.semester && <Badge variant="outline">{subject.semester}</Badge>}
-            {subject.targetAverage !== null && (
-              <Badge variant="outline">Objectif {formatAverage(subject.targetAverage)}</Badge>
-            )}
-            {subject.isTemplate && <Badge variant="outline">Exemple à vérifier</Badge>}
-            {subject.archived && <Badge variant="outline">Archivée</Badge>}
+      <CardHeader
+        className="relative gap-3 bg-(--hue-bg) p-5 text-(--hue-fg) sm:p-6 dark:bg-(--hue-bg-dark) dark:text-(--hue-fg-dark)"
+        style={
+          {
+            "--hue-bg": hue.bg,
+            "--hue-fg": hue.fg,
+            "--hue-bg-dark": hue.bgDark,
+            "--hue-fg-dark": hue.fgDark,
+          } as React.CSSProperties
+        }
+      >
+        <div className="relative flex items-start gap-3">
+          <span
+            aria-hidden
+            className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/70 text-xl dark:bg-black/25"
+          >
+            {subjectEmoji(subject.name)}
+          </span>
+          <div className="min-w-0 space-y-1.5">
+            <CardTitle className="font-heading text-xl font-bold break-words">{subject.name}</CardTitle>
+            <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+              <span className="rounded-full bg-white/80 px-2.5 py-0.5 dark:bg-black/30">
+                Coef. {formatCoefficient(subject.coefficient)}
+              </span>
+              {subject.teachingUnit && (
+                <span className="rounded-full bg-white/60 px-2.5 py-0.5 dark:bg-black/20">
+                  {subject.teachingUnit}
+                </span>
+              )}
+              {subject.semester && (
+                <span className="rounded-full bg-white/60 px-2.5 py-0.5 dark:bg-black/20">
+                  {subject.semester}
+                </span>
+              )}
+              {subject.targetAverage !== null && (
+                <span className="rounded-full bg-white/60 px-2.5 py-0.5 dark:bg-black/20">
+                  Objectif {formatAverage(subject.targetAverage)}
+                </span>
+              )}
+              {subject.isTemplate && (
+                <span className="rounded-full bg-white/60 px-2.5 py-0.5 dark:bg-black/20">
+                  Exemple à vérifier
+                </span>
+              )}
+              {subject.archived && (
+                <span className="rounded-full bg-white/60 px-2.5 py-0.5 dark:bg-black/20">Archivée</span>
+              )}
+            </div>
           </div>
         </div>
-        <div className="text-right">
-          <p className="font-heading text-3xl font-extrabold tabular-nums">
-            {average === null ? "—" : formatAverage(average)}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            /20 · {grades.length} note{grades.length > 1 ? "s" : ""}
-          </p>
+        <div className="relative flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-heading text-4xl font-bold tabular-nums">
+              <span>{average === null ? "—" : formatAverage(average)}</span>
+              <span className="text-lg font-bold"> /20</span>
+            </p>
+            <p className="text-sm font-semibold">
+              {grades.length === 0
+                ? "Pas encore de note"
+                : `${grades.length} note${grades.length > 1 ? "s" : ""}`}
+            </p>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            {aim.kind !== "none" && (
+              <span className="rounded-full bg-white/80 px-3 py-1 text-sm font-semibold dark:bg-black/30">
+                {aim.kind === "reached"
+                  ? "✓ Objectif atteint"
+                  : aim.kind === "aim"
+                    ? `Vise ${formatAverage1(aim.value)} au prochain`
+                    : "Objectif loin : en plusieurs notes"}
+              </span>
+            )}
+            {curve.length > 1 && <MiniCurve values={curve} color="currentColor" width={140} />}
+          </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 bg-card p-5 sm:p-6">
         {editing ? (
           <SubjectForm subject={subject} onDone={() => setEditing(false)} />
         ) : (
           <>
             {grades.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucune note pour l&apos;instant.</p>
+              <p className="rounded-2xl bg-brand-soft p-4 text-center text-sm text-brand-text">
+                Aucune note pour l&apos;instant.
+              </p>
             ) : (
-              <ul className="divide-y rounded-md border">
-                {grades.map((g) =>
-                  editingGrade === g.id ? (
-                    <li key={g.id} className="p-3">
-                      <GradeForm subjectId={subject.id} grade={g} onDone={() => setEditingGrade(null)} />
-                    </li>
-                  ) : (
-                    <li key={g.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-                      <div className="min-w-0">
-                        <p className="font-medium break-words">
-                          {formatGrade(g.value, g.maxValue)}
-                          {g.label ? ` · ${g.label}` : ""}
+              <ul aria-label={`Notes en ${subject.name}`} className="space-y-1.5">
+                {grades.map((g) => {
+                  if (editingGrade === g.id)
+                    return (
+                      <li key={g.id} className="rounded-3xl bg-brand-soft p-3">
+                        <GradeForm subjectId={subject.id} grade={g} onDone={() => setEditingGrade(null)} />
+                      </li>
+                    );
+                  const mood = gradeMood((g.value / g.maxValue) * 20);
+                  return (
+                    <li
+                      key={g.id}
+                      className="flex items-center gap-3 rounded-2xl border border-revio-lilac-line/70 bg-card p-2.5 pr-2"
+                    >
+                      <span
+                        className="min-w-[4.5rem] shrink-0 rounded-xl bg-(--mood-bg) px-2 py-2 text-center font-heading text-base font-bold text-(--mood-fg) tabular-nums dark:bg-(--mood-bg-dark) dark:text-(--mood-fg-dark)"
+                        style={
+                          {
+                            "--mood-bg": mood.bg,
+                            "--mood-fg": mood.fg,
+                            "--mood-bg-dark": mood.bgDark,
+                            "--mood-fg-dark": mood.fgDark,
+                          } as React.CSSProperties
+                        }
+                      >
+                        {formatGrade(g.value, g.maxValue)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold break-words">
+                          {g.label ?? GRADE_KIND_LABELS[g.kind]}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {GRADE_KIND_LABELS[g.kind]} · coef. {formatCoefficient(g.coefficient)}
+                          {g.label ? `${GRADE_KIND_LABELS[g.kind]} · ` : ""}coef.{" "}
+                          {formatCoefficient(g.coefficient)}
                           {g.gradedOn ? ` · ${formatShortDate(g.gradedOn)}` : ""}
                         </p>
                       </div>
-                      <div className="flex gap-1">
+                      <div className="flex shrink-0 gap-1.5">
                         <Button
                           size="icon"
-                          variant="ghost"
                           aria-label="Modifier la note"
+                          variant="ghost"
+                          className="size-11 rounded-full text-muted-foreground hover:bg-brand-soft hover:text-brand-text"
                           onClick={() => setEditingGrade(g.id)}
                         >
                           <Pencil />
                         </Button>
                         <Button
                           size="icon"
-                          variant="ghost"
                           aria-label="Supprimer la note"
                           disabled={pending}
+                          variant="ghost"
+                          className="size-11 rounded-full text-muted-foreground hover:bg-[#ffe3f2] hover:text-[#9c0f62] dark:hover:bg-[#3d1630] dark:hover:text-[#ffaedb]"
                           onClick={() => setGradeToDelete(g)}
                         >
                           <Trash2 />
                         </Button>
                       </div>
                     </li>
-                  ),
-                )}
+                  );
+                })}
               </ul>
             )}
             {adding ? (
-              <GradeForm subjectId={subject.id} onDone={() => setAdding(false)} />
+              <div className="rounded-3xl bg-brand-soft p-3">
+                <GradeForm subjectId={subject.id} onDone={() => setAdding(false)} />
+              </div>
             ) : (
-              <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
-                Ajouter une note
-              </Button>
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                className={cn(
+                  pill,
+                  "min-h-12 w-full justify-center bg-primary text-base text-primary-foreground hover:bg-primary/90",
+                )}
+              >
+                <Plus className="size-5" aria-hidden /> Ajouter une note
+              </button>
             )}
           </>
         )}
 
         {!editing && (
-          <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-            <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
-              <Pencil /> Modifier la matière
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
+          <div className="flex flex-wrap items-center gap-2 border-t border-revio-lilac-line pt-4">
+            <button
+              type="button"
+              className={cn(pill, "border border-revio-lilac-line text-foreground hover:bg-brand-soft")}
+              onClick={() => setEditing(true)}
+            >
+              <Pencil className="size-4" aria-hidden /> Modifier la matière
+            </button>
+            <button
+              type="button"
               disabled={pending}
+              className={cn(pill, "border border-revio-lilac-line text-foreground hover:bg-brand-soft")}
               onClick={() => run(() => setSubjectArchived(subject.id, !subject.archived))}
             >
-              {subject.archived ? <ArchiveRestore /> : <Archive />}
+              {subject.archived ? (
+                <ArchiveRestore className="size-4" aria-hidden />
+              ) : (
+                <Archive className="size-4" aria-hidden />
+              )}
               {subject.archived ? "Désarchiver" : "Archiver"}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
-              <Trash2 /> Supprimer
-            </Button>
+            </button>
+            <button
+              type="button"
+              className={cn(
+                pill,
+                "text-[#9c0f62] hover:bg-[#ffe3f2] dark:text-[#ffaedb] dark:hover:bg-[#3d1630]",
+              )}
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 className="size-4" aria-hidden /> Supprimer
+            </button>
           </div>
         )}
         <FormMessage text={error} />

@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { ConfirmDeletion } from "@/components/revio/confirm-deletion";
 import { deleteWithUndo } from "@/components/revio/undoable";
-import { Button } from "@/components/ui/button";
 import type { ImportSummary } from "../domain/deletion";
 import { deleteImport } from "../server/import-actions";
 
@@ -24,65 +22,69 @@ function erasedLines(i: ImportSummary): string[] {
 }
 
 /**
- * « Mes relevés importés » (D-91): each import can be deleted in one go, with what it created; the subjects the person
- * had before stay, with their other grades.
+ * « Mes relevés importés » (D-91, D-97): each import is deleted **in one click**, with what it created; the subjects the
+ * person had before stay, with their other grades. No dialog: the list says what goes, and « Annuler » stays 6 s.
  */
-export function ImportedReports({ imports }: { imports: readonly ImportSummary[] }) {
+export function ImportedReports({
+  imports,
+  title = "Mes relevés importés",
+  id = "releves-title",
+}: {
+  imports: readonly ImportSummary[];
+  title?: string;
+  id?: string;
+}) {
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
-  const [asking, setAsking] = useState<ImportSummary | null>(null);
   const visible = imports.filter((i) => !hidden.has(i.id));
   if (visible.length === 0) return null;
 
-  const show = (id: string, on: boolean) =>
+  const show = (importId: string, on: boolean) =>
     setHidden((prev) => {
       const next = new Set(prev);
-      if (on) next.delete(id);
-      else next.add(id);
+      if (on) next.delete(importId);
+      else next.add(importId);
       return next;
     });
 
+  const remove = (importId: string) => {
+    show(importId, false);
+    deleteWithUndo("Relevé supprimé", {
+      commit: () => deleteImport(importId),
+      onUndo: () => show(importId, true),
+      onFailed: () => show(importId, true),
+    });
+  };
+
   return (
     <section
-      aria-labelledby="releves-title"
-      className="space-y-3 [border-radius:30px_24px_32px_26px] border-[1.5px] border-revio-lilac-line bg-card p-5"
+      aria-labelledby={id}
+      className="space-y-3 rounded-[28px] border border-revio-lilac-line bg-card p-5 shadow-[0_10px_30px_-18px_rgba(51,42,143,0.35)]"
     >
-      <h2 id="releves-title" className="font-heading text-lg font-bold">
-        Mes relevés importés
+      <h2 id={id} className="font-heading text-lg font-bold">
+        {title}
       </h2>
-      <ul className="divide-y">
+      <ul className="space-y-2">
         {visible.map((i) => (
-          <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <li
+            key={i.id}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-revio-lilac-line/70 p-3 pl-4"
+          >
             <div className="min-w-0 text-sm">
-              <p className="font-semibold">Importé le {day.format(new Date(i.createdAt))}</p>
-              <p className="text-muted-foreground">{erasedLines(i).join(" · ")}</p>
+              <p className="font-heading font-bold">Importé le {day.format(new Date(i.createdAt))}</p>
+              <p className="text-revio-text-readable">
+                Supprime en un clic : {erasedLines(i).join(" · ")}. Tes autres matières et notes restent.
+              </p>
             </div>
-            <Button variant="ghost" className="min-h-11" onClick={() => setAsking(i)}>
-              <Trash2 aria-hidden /> Supprimer ce relevé
-            </Button>
+            <button
+              type="button"
+              onClick={() => remove(i.id)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#9c0f62]/40 bg-card px-4 text-sm font-semibold text-[#9c0f62] transition-colors outline-none hover:bg-[#ffe3f2] focus-visible:ring-4 focus-visible:ring-ring/50 dark:border-[#ffaedb]/40 dark:text-[#ffaedb] dark:hover:bg-[#3d1630]"
+            >
+              <Trash2 className="size-4" aria-hidden /> Supprimer ce relevé
+            </button>
           </li>
         ))}
       </ul>
-      <ConfirmDeletion
-        open={asking !== null}
-        onOpenChange={(open) => !open && setAsking(null)}
-        title={"Supprimer ce relevé importé\u00a0?"}
-        erased={asking ? erasedLines(asking) : []}
-        kept={[
-          "Les matières que tu avais avant, et leurs autres notes",
-          "Tes séances de révision et ta forêt",
-          "Tes examens (sans le lien vers une matière effacée)",
-        ]}
-        onConfirm={() => {
-          if (!asking) return;
-          const id = asking.id;
-          show(id, false);
-          deleteWithUndo("Relevé supprimé", {
-            commit: () => deleteImport(id),
-            onUndo: () => show(id, true),
-            onFailed: () => show(id, true),
-          });
-        }}
-      />
     </section>
   );
 }

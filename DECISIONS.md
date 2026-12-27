@@ -906,3 +906,15 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   `NativeSelect` de shadcn, en lilas (cartes claires) ou en blanc translucide (cartes violettes). Plus de boîte blanche.
 - **Réviser** : « Quelle matière ? » n'est plus un encadré blanc ; « Conseils Revio pour 3 jours » devient une carte
   violette (jour actuel cerclé de citron, raisons en pastilles de couleur, bouton « Lancer » citron).
+
+### D-97 — Page d'une matière colorée et sobre, relevé supprimé en un clic (Charles, avec l'accord des deux fondateurs, 27/12/2026)
+
+- **Page d'une matière** : en-tête aux couleurs de sa tuile sur « Mes notes » (même teinte, emoji de la matière),
+  moyenne, courbe et « Vise X au prochain ». Chaque note est une ligne simple dont la valeur est dans une pastille de
+  couleur selon la note (rose sous 10, lilas de 10 à 12, bleu de 12 à 16, citron dès 16). **Ces seuils sont une
+  convention Revio**, décorative : la note reste écrite. Ton volontairement sobre (pas d'emoji par note, pas
+  d'animation de rebond), un seul bouton plein « Ajouter une note ». Le retour mène à « Mes notes », y compris après
+  la suppression de la matière.
+- **Relevé importé supprimé en un clic** : plus de fenêtre de confirmation pour un relevé. La ligne dit déjà ce qui part
+  et ce qui reste, et « Annuler » reste proposé 6 s (D-91). Les relevés qui ont touché la matière sont aussi listés sur
+  sa page, supprimables de la même façon. Les suppressions d'une note ou d'une matière gardent leur confirmation.
