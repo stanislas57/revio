@@ -68,6 +68,12 @@ export default function PrivacyPage() {
             cela ; tu choisis de garder ou d&apos;effacer les notes récupérées.
           </li>
           <li>
+            <strong>Relecture automatique :</strong> une fois un compte Pronote ou École Directe connecté, le
+            serveur de Revio peut relire tes notes environ toutes les heures, même quand l&apos;application
+            est fermée. Il ne lit que tes notes et s&apos;arrête dès que le service refuse la connexion ou que
+            tu déconnectes ton compte.
+          </li>
+          <li>
             <strong>Photo de fin de séance (facultative) :</strong> la photo que tu ajoutes à une séance
             publiée et sa légende. Ton navigateur la redimensionne et la réenregistre avant l&apos;envoi, ce
             qui retire les informations cachées du fichier (lieu, modèle du téléphone). Elle est effacée 24

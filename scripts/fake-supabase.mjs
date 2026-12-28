@@ -28,6 +28,7 @@
 //   And POST /__test/pronote-link {"username": "…"}: a Pronote link as a real sync leaves it (D-110): an import, a
 //   linked subject with two grades, and a token the app cannot open (no Pronote server is reachable in tests).
 //   With "provider": "ecoledirecte", the same for École Directe (D-111).
+//   And POST /__test/school-links {"username": "…"}: the state the scheduled sync left on that person's links (D-112).
 //   Off by default; it exists only in this fake server (the app has no test hook at all).
 // Then in .env.local: NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:<port>
 //                     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=local-fake-key
@@ -48,6 +49,10 @@ const DATA_DIR = option("--data", null);
 const TEST_CLOCK = args.includes("--test-clock");
 const MIGRATIONS = option("--migrations", "supabase/migrations");
 const JWT_SECRET = randomBytes(32);
+// The stand-in for Supabase's SECRET key (D-112): with --test-clock only, this exact made-up value acts as
+// service_role (bypasses RLS), like the real secret key. Not a real key: it opens nothing but this local server.
+const FAKE_SECRET_KEY = "sb_secret_local-fake-key-for-tests-only";
+const SERVICE_CLAIMS = { role: "service_role", sub: "" };
 const ACCESS_TTL = 3600;
 
 // Return values the way PostgREST serialises them in JSON.
@@ -94,6 +99,8 @@ function verifyJwt(token) {
   const payload = JSON.parse(Buffer.from(body, "base64url").toString());
   return payload.exp > Date.now() / 1000 ? payload : null;
 }
+
+const claimsOf = (bearer) => (TEST_CLOCK && bearer === FAKE_SECRET_KEY ? SERVICE_CLAIMS : verifyJwt(bearer));
 
 // --- Auth -------------------------------------------------------------------
 const refreshTokens = new Map(); // token -> user id
@@ -397,7 +404,9 @@ async function handleRest(method, table, url, body, headers, claims) {
 
   const result = await db.transaction(async (tx) => {
     await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [claims?.sub ?? ""]);
-    await tx.exec(`set local role ${claims ? "authenticated" : "anon"}`);
+    await tx.exec(
+      `set local role ${claims?.role === "service_role" ? "service_role" : claims ? "authenticated" : "anon"}`,
+    );
     return tx.query(sql, params, { parsers });
   });
   const rows = result.rows;
@@ -438,7 +447,9 @@ async function handleRpc(fn, body, claims) {
       : `select public.${ident(fn)}(${list}) as value`;
   const result = await db.transaction(async (tx) => {
     await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [claims?.sub ?? ""]);
-    await tx.exec(`set local role ${claims ? "authenticated" : "anon"}`);
+    await tx.exec(
+      `set local role ${claims?.role === "service_role" ? "service_role" : claims ? "authenticated" : "anon"}`,
+    );
     return tx.query(sql, params, { parsers });
   });
   if (info.set) return [200, result.rows];
@@ -490,12 +501,12 @@ const server = createServer(async (req, res) => {
     }
     const rpc = url.pathname.match(/^\/rest\/v1\/rpc\/([a-z_][a-z0-9_]*)$/);
     if (rpc && method === "POST") {
-      const [status, payload] = await handleRpc(rpc[1], body, verifyJwt(bearer));
+      const [status, payload] = await handleRpc(rpc[1], body, claimsOf(bearer));
       return send(res, status, payload);
     }
     const rest = url.pathname.match(/^\/rest\/v1\/([a-z_][a-z0-9_]*)$/);
     if (rest) {
-      const claims = verifyJwt(bearer); // invalid or missing token → anon, like PostgREST with the publishable key
+      const claims = claimsOf(bearer); // invalid or missing token → anon, like PostgREST with the publishable key
       const [status, payload, extra] = await handleRest(method, rest[1], url, body, req.headers, claims);
       return send(res, status, payload, extra);
     }
@@ -565,6 +576,16 @@ const server = createServer(async (req, res) => {
         [id, importId, p, ed ? "https://api.ecoledirecte.com/" : "https://demo.index-education.net/pronote/"],
       );
       return send(res, 200, { id, importId });
+    }
+    if (TEST_CLOCK && url.pathname === "/__test/school-links" && method === "POST") {
+      // What the scheduled sync left on one person's links (D-112): never the encrypted credentials.
+      const found = await db.query(
+        `select c.provider, c.needs_relink, c.sync_claimed_at is not null as claimed, c.last_synced_at
+           from public.school_connections c join public.profiles p on p.id = c.user_id
+          where p.username = $1 order by c.provider`,
+        [String(body?.username ?? "")],
+      );
+      return send(res, 200, { links: found.rows });
     }
     if (TEST_CLOCK && url.pathname === "/__test/recovery-link" && method === "POST") {
       // No e-mail is sent here: the test reads the link that Supabase would have e-mailed.

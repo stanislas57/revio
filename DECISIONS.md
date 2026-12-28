@@ -1116,3 +1116,24 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Notes :** « Abs », « Disp », lettres et notes « non significatives » ne comptent pas (convention Revio).
 - **Points juridiques à faire valider :** conditions d'utilisation d'Aplim (éditeur d'École Directe), RGPD pour la
   conservation chiffrée de mots de passe de mineurs.
+
+### D-112 — Synchro programmée des notes, application fermée (Charles, avec l'accord des deux fondateurs, 28/12/2026)
+
+- **Choix :** une tâche programmée de Supabase (`pg_cron` + `pg_net`, gratuite) appelle toutes les heures la route
+  `POST /api/cron/school-sync`, protégée par `CRON_SECRET` (comparaison à temps constant). Mise en place :
+  `docs/SYNC.md`. Écartés : Vercel Cron (une fois par jour sur l'offre gratuite) et GitHub Actions (toucher la CI).
+- **Clé secrète Supabase (choix de Charles) :** l'élève n'est pas connecté quand la tâche tourne, donc la route utilise
+  `SUPABASE_SECRET_KEY`, qui passe outre les RLS. Revio n'en avait aucune jusqu'ici (voir la décision sur la
+  suppression de compte). Garde-fous :
+  - `src/lib/supabase/admin.ts` (`server-only`), utilisé par cette seule route ;
+  - chaque requête de la synchro nomme `user_id` (`applyPronoteGrades`, `syncLink`), même avec la session de l'élève ;
+  - les comptes à relire sont pris par la fonction SQL `claim_school_syncs`, exécutable seulement par `service_role`
+    (cas dans `test-rls.mjs`) ;
+  - la route ne renvoie que des nombres.
+  - Risque accepté : une fuite de cette clé donnerait accès à toute la base.
+- **Pas de verrouillage de compte :** un refus des identifiants marque le lien `needs_relink`, et il n'est plus relu
+  automatiquement jusqu'à la reconnexion. `sync_claimed_at` évite que deux exécutions se connectent en même temps avec
+  le même jeton Pronote.
+- **Capacité :** 24 comptes par exécution, 4 à la fois, 45 s au plus ; le reste passe à l'heure suivante.
+- **Non vérifié :** la tâche `pg_cron` réelle et l'appel depuis Supabase vers Vercel (testé seulement avec le faux
+  serveur), et toujours la connexion à de vrais comptes Pronote / École Directe (D-110, D-111).

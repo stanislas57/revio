@@ -1,6 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
+// Made once in the main process; the test workers inherit it to call the scheduled route (e2e/school-cron.spec.ts).
+process.env.E2E_CRON_SECRET ??= randomBytes(24).toString("hex");
+const CRON_SECRET = process.env.E2E_CRON_SECRET;
+
 // Connected end-to-end tests: starts its own fake Supabase server (scripts/fake-supabase.mjs, in-memory,
 // with the test clock enabled) and builds the app against it. Nothing to launch by hand:
 //   npm run test:e2e:connected
@@ -42,6 +46,9 @@ export default defineConfig({
         PASSWORD_RESET_ENABLED: "true",
         // A throwaway key made for this run, so the Pronote screens are on (D-110). Never a real key.
         SCHOOL_TOKEN_KEY: randomBytes(32).toString("base64"),
+        // The scheduled sync (D-112): the fake server's made-up secret key and a code made for this run.
+        SUPABASE_SECRET_KEY: "sb_secret_local-fake-key-for-tests-only",
+        CRON_SECRET: CRON_SECRET,
       },
     },
   ],
