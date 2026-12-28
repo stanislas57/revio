@@ -337,22 +337,39 @@ export async function listBlockedUsers(): Promise<PublicUser[]> {
 }
 
 /**
- * On the summary of one's own session: the post it published, when a photo can still be added to it (D-109). Null
- * otherwise (no post, too late, already a photo, or the photos are unavailable).
+ * Why a photo can, or cannot, be added on the summary of one's own session (D-109). Before, the summary just showed
+ * nothing when it could not; now it says why, so a person is never left looking for a missing button.
+ * - ready: the post of this session is there, less than 30 minutes old, without a photo yet;
+ * - private: the session was not shared with friends, so it published nothing;
+ * - not-posted: shared, but « Publier mes séances dans le fil » is off (or too short to publish);
+ * - expired: published more than 30 minutes ago;
+ * - added: it already has its photo;
+ * - unavailable: the photos could not be read (e.g. the database is not up to date).
  */
-export async function getPhotoSlot(sessionId: string): Promise<{ postId: string } | null> {
-  if (!z.uuid().safeParse(sessionId).success) return null;
+export type PhotoState =
+  | { state: "ready"; postId: string }
+  | { state: "private" | "not-posted" | "expired" | "added" | "unavailable" };
+
+export async function getPhotoState(sessionId: string): Promise<PhotoState> {
+  if (!z.uuid().safeParse(sessionId).success) return { state: "unavailable" };
   const { supabase, user } = await requireUser();
-  const { data, error } = await supabase
-    .from("posts")
-    .select("id, created_at")
-    .eq("study_session_id", sessionId)
-    .eq("user_id", user.id)
-    .eq("type", "study_session_completed")
-    .limit(1);
-  const post = data?.[0];
-  if (error || !post || !canAddPhoto(String(post.created_at))) return null;
+  const [posts, session] = await Promise.all([
+    supabase
+      .from("posts")
+      .select("id, created_at")
+      .eq("study_session_id", sessionId)
+      .eq("user_id", user.id)
+      .eq("type", "study_session_completed")
+      .limit(1),
+    supabase.from("study_sessions").select("visibility").eq("id", sessionId).eq("user_id", user.id).limit(1),
+  ]);
+  if (posts.error) return { state: "unavailable" };
+  const post = posts.data?.[0];
+  if (!post)
+    return session.data?.[0]?.visibility === "private" ? { state: "private" } : { state: "not-posted" };
+  if (!canAddPhoto(String(post.created_at))) return { state: "expired" };
   const photo = await supabase.from("post_photos").select("post_id").eq("post_id", post.id).limit(1);
-  if (photo.error || (photo.data?.length ?? 0) > 0) return null;
-  return { postId: String(post.id) };
+  if (photo.error) return { state: "unavailable" };
+  if ((photo.data?.length ?? 0) > 0) return { state: "added" };
+  return { state: "ready", postId: String(post.id) };
 }
