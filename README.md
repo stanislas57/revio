@@ -36,6 +36,8 @@ pages protégées restent inaccessibles.
    npx supabase link --project-ref <ref-du-projet>
    npx supabase db push
    ```
+   Ensuite, chaque fusion dans `main` peut appliquer les nouvelles migrations toute seule : voir
+   `docs/MIGRATIONS.md` (D-113).
 3. Dans _Project Settings > API_ : copier l'URL et la clé **publishable** dans `.env.local`.
 4. Dans _Authentication > URL Configuration_ : `Site URL` = URL de l'app, et ajouter
    `http://localhost:3000/auth/callback` (+ l'URL Vercel `/auth/callback`) aux _Redirect URLs_.
