@@ -25,6 +25,7 @@ export default async function PronotePage() {
           lastSyncedAt={status.lastSyncedAt}
           lastError={status.lastError}
           grades={status.grades}
+          scheduled={status.scheduled}
         />
       ) : status.state === "disconnected" ? (
         <PronoteConnect />

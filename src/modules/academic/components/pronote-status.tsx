@@ -45,8 +45,10 @@ export function PronoteStatusCard({
   lastSyncedAt,
   lastError,
   grades,
+  scheduled = false,
 }: {
   service?: SchoolService;
+  scheduled?: boolean;
   establishment: string | null;
   lastSyncedAt: string | null;
   lastError: string | null;
@@ -160,8 +162,10 @@ export function PronoteStatusCard({
         </AlertDialog>
       </div>
       <p className="relative text-xs text-[#e6e0ff]">
-        Revio relit tes notes quand tu ouvres Mes notes, au plus toutes les 2 heures. Connexion non officielle
-        : elle peut s&apos;arrêter si {name} change.{extra}
+        {scheduled
+          ? "Revio relit tes notes toutes les heures, même quand l'application est fermée."
+          : "Revio relit tes notes quand tu ouvres Mes notes, au plus toutes les 2 heures."}{" "}
+        Connexion non officielle : elle peut s&apos;arrêter si {name} change.{extra}
       </p>
     </section>
   );

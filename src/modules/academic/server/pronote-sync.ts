@@ -1,9 +1,10 @@
 import "server-only";
-import { requireUser } from "@/lib/auth";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { planPronoteSync, type PronoteGradeInput, type SchoolSource } from "../domain/pronote";
 import { readGrades } from "./pronote-client";
 
-type Db = Awaited<ReturnType<typeof requireUser>>["supabase"];
+/** The person's own session, or the server's secret-key client in the scheduled sync (D-112). */
+export type Db = SupabaseClient;
 
 export type SyncResult = {
   created: number;
@@ -14,19 +15,25 @@ export type SyncResult = {
 };
 
 /**
- * Applies the grades read from Pronote to the person's subjects and grades (D-110). Everything goes through their own
- * session: RLS keeps it owner-only. The synchronised rows point to the connection's import, so « Déconnecter et
+ * Applies the grades read from Pronote to the person's subjects and grades (D-110). Every request names `userId`: with
+ * the person's own session RLS checks it too; with the server's secret key (scheduled sync, D-112) it is the only
+ * filter, so it is never left out. The synchronised rows point to the connection's import, so « Déconnecter et
  * effacer » removes them in one go.
  */
 export async function applyPronoteGrades(
   supabase: Db,
+  userId: string,
   importId: string,
   read: { grades: PronoteGradeInput[]; complete: boolean },
   source: SchoolSource = "pronote",
 ): Promise<SyncResult> {
   const [subjects, grades] = await Promise.all([
-    supabase.from("subjects").select("id, name, external_id, archived_at"),
-    supabase.from("grades").select("id, external_id").like("external_id", `${source}:%`),
+    supabase.from("subjects").select("id, name, external_id, archived_at").eq("user_id", userId),
+    supabase
+      .from("grades")
+      .select("id, external_id")
+      .eq("user_id", userId)
+      .like("external_id", `${source}:%`),
   ]);
   if (subjects.error || grades.error) throw new Error("read failed");
   const plan = planPronoteSync({
@@ -46,16 +53,26 @@ export async function applyPronoteGrades(
     const { error } = await supabase
       .from("subjects")
       .update({ external_id: l.externalId })
+      .eq("user_id", userId)
       .eq("id", l.subjectId);
     if (error) throw new Error("link failed");
   }
   if (plan.create.length > 0) {
-    const { error } = await supabase
-      .from("subjects")
-      .insert(plan.create.map((s) => ({ name: s.name, external_id: s.externalId, import_id: importId })));
+    const { error } = await supabase.from("subjects").insert(
+      plan.create.map((s) => ({
+        user_id: userId,
+        name: s.name,
+        external_id: s.externalId,
+        import_id: importId,
+      })),
+    );
     if (error) throw new Error("create failed");
   }
-  const linked = await supabase.from("subjects").select("id, external_id").like("external_id", `${source}:%`);
+  const linked = await supabase
+    .from("subjects")
+    .select("id, external_id")
+    .eq("user_id", userId)
+    .like("external_id", `${source}:%`);
   if (linked.error) throw new Error("read failed");
   const subjectIds = new Map(linked.data.map((s) => [String(s.external_id), String(s.id)]));
 
@@ -65,6 +82,7 @@ export async function applyPronoteGrades(
     if (!subjectId) return [];
     return [
       {
+        user_id: userId,
         subject_id: subjectId,
         value: g.value,
         max_value: g.maxValue,
@@ -84,7 +102,7 @@ export async function applyPronoteGrades(
     if (error) throw new Error("upsert failed");
   }
   if (plan.remove.length > 0) {
-    const { error } = await supabase.from("grades").delete().in("id", plan.remove);
+    const { error } = await supabase.from("grades").delete().eq("user_id", userId).in("id", plan.remove);
     if (error) throw new Error("remove failed");
   }
   const created = rows.filter((r) => !known.has(r.external_id)).length;

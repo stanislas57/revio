@@ -28,6 +28,7 @@ export default async function EcoleDirectePage() {
           lastSyncedAt={status.lastSyncedAt}
           lastError={status.lastError}
           grades={status.grades}
+          scheduled={status.scheduled}
         />
       ) : status.state === "disconnected" ? (
         <EcoleDirecteConnect />

@@ -11,6 +11,8 @@ export type PronoteStatus =
       lastSyncedAt: string | null;
       lastError: string | null;
       grades: number;
+      /** The hourly scheduled sync is set up on this server (D-112). */
+      scheduled: boolean;
     };
 
 /** The person's Pronote (or École Directe, D-111) link, never its token (D-110). « unavailable »: the server has no key to keep a token. */
@@ -33,5 +35,6 @@ export async function getPronoteStatus(
     lastSyncedAt: conn.last_synced_at ? String(conn.last_synced_at) : null,
     lastError: conn.last_error ? String(conn.last_error) : null,
     grades: grades.data?.length ?? 0,
+    scheduled: Boolean(process.env.SUPABASE_SECRET_KEY && (process.env.CRON_SECRET ?? "").length >= 32),
   };
 }

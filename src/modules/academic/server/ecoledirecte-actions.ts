@@ -10,29 +10,22 @@ import {
   ED_API,
   edCredentialsSchema,
   edErrorMessage,
-  edFaSchema,
-  parseEdGrades,
   parseEdQuestion,
   type EdCredentials,
   type EdFa,
 } from "../domain/ecoledirecte";
-import { EdError, edAnswer, edGrades, edLogin, edQuestion, type EdSession } from "./ecoledirecte-client";
-import { applyPronoteGrades, type SyncResult } from "./pronote-sync";
-import { canStoreSchoolTokens, openToken, sealToken } from "./token-box";
+import { EdError, edAnswer, edLogin, edQuestion } from "./ecoledirecte-client";
+import type { SyncResult } from "./pronote-sync";
+import { openJson, readEd, sealEd, syncLink, type EdSecret } from "./school-sync-core";
+import { canStoreSchoolTokens, sealToken } from "./token-box";
 
 const UNAVAILABLE = "La connexion à École Directe n'est pas encore activée sur Revio.";
-const PROVIDER = "ecoledirecte";
+const PROVIDER = "ecoledirecte" as const;
 const MIN_GAP_MS = 2 * 60_000;
 /** The security question must be answered within this time. */
 const PENDING_MS = 10 * 60_000;
 
 type Db = Awaited<ReturnType<typeof requireUser>>["supabase"];
-type Secret = EdCredentials & { fa: EdFa | null; accountId: string };
-
-const secretSchema = edCredentialsSchema.extend({
-  fa: edFaSchema.nullable(),
-  accountId: z.string().regex(/^\d{1,12}$/),
-});
 const pendingSchema = z.object({
   at: z.number(),
   session: z.object({ cookies: z.string(), gtk: z.string().nullable(), token: z.string().min(1) }),
@@ -40,31 +33,9 @@ const pendingSchema = z.object({
 
 const message = (e: unknown) => edErrorMessage(e instanceof EdError ? e.code : null);
 
-function openJson<T>(sealed: string, schema: z.ZodType<T>): T | null {
-  const plain = openToken(sealed);
-  if (!plain) return null;
-  try {
-    const parsed = schema.safeParse(JSON.parse(plain));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
-
 export type EdConnectResult =
   | { state: "connected"; sync: SyncResult | null }
   | { state: "question"; question: string; choices: { label: string; value: string }[]; pending: string };
-
-async function readAndApply(
-  db: Db,
-  importId: string,
-  session: EdSession,
-  accountId: string,
-): Promise<SyncResult> {
-  const grades = parseEdGrades(await edGrades(session, accountId));
-  // École Directe answers for the whole year at once: complete, unless the answer was unreadable.
-  return applyPronoteGrades(db, importId, { grades, complete: grades.length > 0 }, "ecoledirecte");
-}
 
 /** Saves the link (credentials ENCRYPTED, D-111) and reads the grades once. */
 async function store(
@@ -77,14 +48,14 @@ async function store(
   const batch = await db.from("grade_imports").insert({ source: PROVIDER }).select("id").single();
   if (batch.error) return fail(toActionError(batch.error));
   const importId = String(batch.data.id);
-  const secret: Secret = { ...creds, fa, accountId: login.accountId };
+  const secret: EdSecret = { ...creds, fa, accountId: login.accountId };
   const { error } = await db.from("school_connections").insert({
     provider: PROVIDER,
     instance_url: ED_API,
     username: login.accountId,
     account_kind: 1,
     device_uuid: randomUUID(),
-    token_ciphertext: sealToken(JSON.stringify(secret)),
+    token_ciphertext: sealEd(secret),
     establishment: login.establishment,
     import_id: importId,
   });
@@ -93,7 +64,7 @@ async function store(
     return fail(toActionError(error, { "23505": "Ton compte École Directe est déjà connecté." }));
   }
   try {
-    const sync = await readAndApply(db, importId, login.session, login.accountId);
+    const sync = await readEd(db, userId, importId, login.session, login.accountId);
     await db
       .from("school_connections")
       .update({ last_synced_at: new Date().toISOString(), last_error: null })
@@ -182,7 +153,8 @@ export async function syncEcoleDirecte(
   const { supabase, user } = await requireUser();
   const row = await supabase
     .from("school_connections")
-    .select("token_ciphertext, import_id, last_synced_at")
+    .select("instance_url, username, account_kind, device_uuid, token_ciphertext, import_id, last_synced_at")
+    .eq("user_id", user.id)
     .eq("provider", PROVIDER)
     .limit(1);
   if (row.error) return fail(toActionError(row.error));
@@ -191,48 +163,18 @@ export async function syncEcoleDirecte(
   const last = conn.last_synced_at ? Date.parse(String(conn.last_synced_at)) : 0;
   if (Date.now() - last < (options.force ? 20_000 : MIN_GAP_MS)) return succeed(null);
 
-  const setError = async (text: string) => {
-    await supabase
-      .from("school_connections")
-      .update({ last_error: text })
-      .eq("user_id", user.id)
-      .eq("provider", PROVIDER);
-    refresh();
-    return fail<SyncResult | null>({ code: "internal", message: text });
-  };
-  const secret = openJson(String(conn.token_ciphertext), secretSchema);
-  if (!secret)
-    return setError("La connexion à École Directe a expiré. Déconnecte puis reconnecte ton compte.");
-  let importId = conn.import_id ? String(conn.import_id) : null;
-  try {
-    const login = await edLogin(secret, secret.fa ?? undefined);
-    if (login.kind !== "ok")
-      return setError("École Directe repose sa question de sécurité. Déconnecte puis reconnecte ton compte.");
-    if (!importId) {
-      const batch = await supabase.from("grade_imports").insert({ source: PROVIDER }).select("id").single();
-      if (batch.error) return fail(toActionError(batch.error));
-      importId = String(batch.data.id);
-      await supabase
-        .from("school_connections")
-        .update({ import_id: importId })
-        .eq("user_id", user.id)
-        .eq("provider", PROVIDER);
-    }
-    const result = await readAndApply(supabase, importId, login.session, login.accountId);
-    await supabase
-      .from("school_connections")
-      .update({ last_synced_at: new Date().toISOString(), last_error: null })
-      .eq("user_id", user.id)
-      .eq("provider", PROVIDER);
-    refresh();
-    return succeed(result);
-  } catch (e) {
-    return setError(
-      e instanceof EdError && e.code === 505
-        ? "École Directe refuse le mot de passe : s'il a changé, déconnecte puis reconnecte ton compte."
-        : message(e),
-    );
-  }
+  const outcome = await syncLink(supabase, {
+    user_id: user.id,
+    provider: PROVIDER,
+    instance_url: String(conn.instance_url),
+    username: String(conn.username),
+    account_kind: Number(conn.account_kind),
+    device_uuid: String(conn.device_uuid),
+    token_ciphertext: String(conn.token_ciphertext),
+    import_id: conn.import_id ? String(conn.import_id) : null,
+  });
+  refresh();
+  return outcome.ok ? succeed(outcome.result) : fail({ code: "internal", message: outcome.message });
 }
 
 /** Removes the link and the encrypted credentials. With `erase`, the grades the sync brought go too. */

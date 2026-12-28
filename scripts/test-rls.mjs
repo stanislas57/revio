@@ -3031,6 +3031,46 @@ ok(
     "an import of source ecoledirecte is created",
     !(await as(SA, `insert into grade_imports (source) values ('ecoledirecte')`)).error,
   );
+  // Scheduled sync (D-112): only the server's secret key may take the links that are due.
+  const svc = async (sql, params) => {
+    await db.exec("reset role; set role service_role;");
+    try {
+      return { rows: (await db.query(sql, params)).rows };
+    } catch (e) {
+      return { error: e.message };
+    } finally {
+      await db.exec("reset role;");
+    }
+  };
+  ok(
+    "a person cannot take the due links (everyone's tokens)",
+    !!(await as(SA, `select * from claim_school_syncs(10, 60)`)).error,
+  );
+  ok("anon cannot take the due links", !!(await as(null, `select * from claim_school_syncs(10, 60)`)).error);
+  await db.query(`update school_connections set last_synced_at = null`);
+  const first = await svc(`select user_id, provider from claim_school_syncs(10, 60)`);
+  ok("the server takes the due links", !first.error && first.rows.length === 2);
+  ok(
+    "a taken link is not taken again by the next run",
+    (await svc(`select * from claim_school_syncs(10, 60)`)).rows?.length === 0,
+  );
+  await db.query(
+    `update school_connections set sync_claimed_at = null, last_synced_at = now() where provider = 'pronote'`,
+  );
+  await db.query(
+    `update school_connections set sync_claimed_at = null, needs_relink = true where provider = 'ecoledirecte'`,
+  );
+  ok(
+    "a link read recently or marked « reconnect » is not taken",
+    (await svc(`select * from claim_school_syncs(10, 60)`)).rows?.length === 0,
+  );
+  await db.query(
+    `update school_connections set last_synced_at = now() - interval '2 hours' where provider = 'pronote'`,
+  );
+  ok(
+    "an old link is taken again",
+    (await svc(`select * from claim_school_syncs(10, 60)`)).rows?.length === 1,
+  );
   ok(
     "the owner disconnects both",
     (await count(SA, `delete from school_connections returning user_id`)) === 2,
