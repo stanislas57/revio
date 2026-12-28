@@ -14,7 +14,11 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
     const node = ref.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (node.getBoundingClientRect().top < window.innerHeight) return;
+    // Already on screen: nothing is hidden, but its arrival effects (underline, bars, cascade) still play.
+    if (node.getBoundingClientRect().top < window.innerHeight) {
+      node.dataset.reveal = "shown";
+      return;
+    }
     node.dataset.reveal = "hidden";
     const observer = new IntersectionObserver(
       (entries) => {

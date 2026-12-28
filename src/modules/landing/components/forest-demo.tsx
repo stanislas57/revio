@@ -3,7 +3,7 @@
 import { Sprout, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { tileHue } from "@/modules/academic/domain/subject-look";
+import { calmHue } from "./calm-hue";
 import { TreeArt, treeLabel } from "@/modules/forest/components/tree-art";
 import { treeSize, type Species } from "@/modules/forest/domain/forest";
 import { XP_RULES } from "@/modules/gamification/domain/xp";
@@ -83,7 +83,7 @@ export function ForestDemo() {
                   className="grid grid-cols-2 gap-2 sm:grid-cols-4"
                 >
                   {SUBJECTS.map((s, i) => {
-                    const hue = tileHue(i);
+                    const hue = calmHue(i);
                     const on = s.id === subject;
                     return (
                       <button
@@ -132,7 +132,7 @@ export function ForestDemo() {
               </div>
 
               <div className="relative flex items-end gap-4 rounded-3xl bg-white/12 p-4 ring-1 ring-white/25">
-                <div className="grid size-28 shrink-0 place-items-end rounded-2xl bg-[linear-gradient(180deg,#a9c6ff33,#c6f43233)] p-1">
+                <div className="grid size-28 shrink-0 place-items-end rounded-2xl bg-[linear-gradient(180deg,#e4d4ff66,#f3eeff66)] p-1">
                   {/* `key`: the tree grows again at each change of length. */}
                   <div key={minutes} className="landing-grow size-full">
                     <TreeArt size={size} seed={`demo-${minutes}`} className="landing-sway size-full" />
@@ -162,7 +162,7 @@ export function ForestDemo() {
 
           <article
             aria-labelledby="forest-garden-title"
-            className="flex flex-col gap-4 rounded-[28px] bg-[#efffc4] p-5 text-[#3f5a00] shadow-sm sm:p-6 dark:bg-[#25330a] dark:text-[#d4f07a]"
+            className="flex flex-col gap-4 rounded-[28px] bg-white p-5 text-[#4a17a8] shadow-sm ring-1 ring-[#e7ddfb] sm:p-6 dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10"
           >
             <header className="flex flex-wrap items-center justify-between gap-2">
               <h3 id="forest-garden-title" className="font-heading text-2xl font-black">
@@ -193,7 +193,7 @@ export function ForestDemo() {
                     key={p.key}
                     aria-label={`${treeLabel(tree, SPECIES_OF_PLOT[i])}, ${SUBJECTS[s].name}, ${p.minutes} min`}
                     className="pillar-pop relative grid aspect-square place-items-end rounded-2xl p-1"
-                    style={{ background: tileHue(s).bg }}
+                    style={{ background: calmHue(0).bg }}
                   >
                     <TreeArt
                       size={tree}

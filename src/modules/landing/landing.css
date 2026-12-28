@@ -1,7 +1,8 @@
 /*
  * Styles of the public pages (landing and sign-in), imported by them only. Everything is scoped to `.landing-root`
  * or to a `landing-*` / `pillar-*` class, so no app page is affected. Since D-106 they wear the app's look: white to
- * pale blue background, violet gradient cards, lime rewards, pastel subject tiles, and they move a lot.
+ * pale lavender background, violet gradient cards, lime only for the main reward and call (D-114: fewer colours,
+ * more movement).
  *
  * Motion rules (D-106):
  * - Everything that loops can be paused with the « Mettre les animations en pause » button (WCAG 2.2.2), which sets
@@ -10,12 +11,13 @@
  */
 
 .landing-root {
-  background: linear-gradient(180deg, #ffffff 0%, #f7f3ff 30%, #eef5ff 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #faf8ff 35%, #f4f0ff 100%);
   color: var(--foreground);
   overflow-x: clip;
+  isolation: isolate;
 }
 .dark .landing-root {
-  background: linear-gradient(180deg, #14141e 0%, #171329 35%, #101a30 100%);
+  background: linear-gradient(180deg, #14141e 0%, #171329 35%, #161230 100%);
 }
 .landing-header {
   background: color-mix(in oklab, #ffffff 72%, transparent);
@@ -25,16 +27,16 @@
 }
 /* `.landing-display` (the hero title's typography) lives in globals.css: the home page uses it too. */
 
-/* ---- The violet → pink → blue text of the titles ---- */
+/* ---- The violet text of the titles (one hue, light to deep: D-114) ---- */
 .landing-gradient-text {
-  background: linear-gradient(100deg, #7b2ff7 0%, #c0157a 45%, #2f5bd8 90%, #7b2ff7 135%);
+  background: linear-gradient(100deg, #7b2ff7 0%, #4a17a8 45%, #7b2ff7 90%, #4a17a8 135%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .dark .landing-gradient-text {
-  background-image: linear-gradient(100deg, #cdb8ff 0%, #ffaedb 45%, #a9c6ff 90%, #cdb8ff 135%);
+  background-image: linear-gradient(100deg, #cdb8ff 0%, #a99bff 45%, #cdb8ff 90%, #a99bff 135%);
 }
 
 /* ---- Soft appearance on scroll (the component only hides what is below the fold) ---- */
@@ -108,10 +110,10 @@
 }
 @keyframes landing-pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgb(198 244 50 / 0.7);
+    box-shadow: 0 0 0 0 var(--pulse, rgb(198 244 50 / 0.7));
   }
   100% {
-    box-shadow: 0 0 0 14px rgb(198 244 50 / 0);
+    box-shadow: 0 0 0 14px transparent;
   }
 }
 @keyframes landing-glow-step {
@@ -175,6 +177,50 @@
   from {
     opacity: 0;
     transform: translateY(18px);
+  }
+}
+
+@keyframes landing-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(4deg);
+    filter: blur(8px);
+  }
+}
+@keyframes landing-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes landing-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes landing-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes landing-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  25% {
+    transform: translate3d(12vw, 8vh, 0) scale(1.15);
+  }
+  50% {
+    transform: translate3d(-6vw, 18vh, 0) scale(0.9);
+  }
+  75% {
+    transform: translate3d(-12vw, 4vh, 0) scale(1.05);
+  }
+}
+@keyframes landing-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }
 
@@ -250,6 +296,61 @@
     animation-delay: 0.3s;
   }
 
+  /* D-114. The hero title arrives word by word, once. */
+  .landing-word {
+    animation: landing-word 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 0.1s);
+  }
+  /* The halos drift across the whole page. */
+  .landing-drift {
+    animation: landing-drift var(--d, 40s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  /* The second row of subjects goes the other way. */
+  .landing-marquee-track.landing-reverse {
+    animation-direction: reverse;
+    animation-duration: 38s;
+  }
+  /* The halo that turns around the last call. */
+  .landing-spin {
+    animation: landing-spin 9s linear infinite;
+  }
+  /* The coloured word of each section title is underlined, drawn when the section arrives. */
+  .landing-reveal[data-reveal="shown"] h2 .landing-gradient-text::after {
+    animation: landing-draw 0.9s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* The bars of the example chart grow from the bottom. */
+  .landing-reveal[data-reveal="shown"] .landing-bar {
+    animation: landing-bar 0.9s 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transform-origin: bottom;
+  }
+  /* An answer of the FAQ unfolds. */
+  details[open] > .landing-answer {
+    animation: landing-unfold 0.35s ease-out both;
+  }
+  /* Cards and items rise up a little under the pointer. */
+  .landing-lift {
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.3s ease;
+  }
+  .landing-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px -24px rgb(91 27 196 / 0.55);
+  }
+  .landing-reveal[data-reveal="shown"] .landing-stagger > :nth-child(5) {
+    animation-delay: 0.4s;
+  }
+  .landing-reveal[data-reveal="shown"] .landing-stagger > :nth-child(6) {
+    animation-delay: 0.5s;
+  }
+  .landing-reveal[data-reveal="shown"] .landing-stagger > :nth-child(7) {
+    animation-delay: 0.6s;
+  }
+  .landing-reveal[data-reveal="shown"] .landing-stagger > :nth-child(n + 8) {
+    animation-delay: 0.7s;
+  }
+
   /* Once: on a click or an appearance. */
   .landing-burst-piece {
     animation: landing-burst 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
@@ -294,4 +395,26 @@
 .landing-progress {
   transform-origin: 0 50%;
   transform: scaleX(var(--progress, 0));
+}
+
+/* The page's halos (D-114): in the dark theme, a deep violet glow instead of a pale one. */
+.dark .landing-halo {
+  background: #4b1fa8 !important;
+  opacity: 0.22;
+}
+
+/* The underline of the coloured word of the section titles (D-114). */
+.landing-root h2 .landing-gradient-text {
+  position: relative;
+  display: inline-block;
+}
+.landing-root h2 .landing-gradient-text::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.05em;
+  bottom: -0.08em;
+  height: 0.12em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7b2ff7, #a99bff);
+  transform-origin: left;
 }

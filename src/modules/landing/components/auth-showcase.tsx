@@ -2,7 +2,8 @@
 
 import { useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { subjectEmoji, tileHue } from "@/modules/academic/domain/subject-look";
+import { subjectEmoji } from "@/modules/academic/domain/subject-look";
+import { calmHue } from "./calm-hue";
 import { TreeArt } from "@/modules/forest/components/tree-art";
 import { MockChip, Tilt, useBurst } from "./motion";
 
@@ -31,7 +32,7 @@ export function AuthShowcase() {
       >
         {burst}
         <span aria-hidden className="absolute -top-20 -right-16 size-56 rounded-full bg-revio-lime/15" />
-        <span aria-hidden className="absolute -bottom-24 -left-16 size-56 rounded-full bg-[#c0157a]/30" />
+        <span aria-hidden className="absolute -bottom-24 -left-16 size-56 rounded-full bg-white/10" />
         <span
           aria-hidden
           className="landing-float absolute top-6 right-6 hidden rounded-2xl bg-revio-lime px-3 py-1.5 font-heading text-sm font-black text-revio-midnight shadow-lg sm:block"
@@ -63,7 +64,7 @@ export function AuthShowcase() {
             className="grid grid-cols-2 gap-2 sm:grid-cols-4"
           >
             {EXAMPLES.map((s, i) => {
-              const hue = tileHue(i);
+              const hue = calmHue(i);
               return (
                 <button
                   key={s.name}

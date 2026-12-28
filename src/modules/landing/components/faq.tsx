@@ -35,9 +35,9 @@ const QUESTIONS = [
   },
 ];
 
-const DOTS = ["#7b2ff7", "#c0157a", "#2f5bd8", "#9bd10f"];
+const DOTS = ["#7b2ff7", "#a99bff", "#7b2ff7", "#a99bff"];
 
-/** The questions, each with its colour; an answer slides in when it opens (D-106). */
+/** The questions, in the brand violet; an answer slides in when it opens (D-106). */
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 py-16 sm:py-24">
@@ -45,7 +45,7 @@ export function Faq() {
         <h2 id="faq-title" className="landing-display text-center text-4xl sm:text-5xl">
           Questions <em className="landing-gradient-text landing-shimmer not-italic">fréquentes</em>
         </h2>
-        <div className="mt-10 space-y-3">
+        <div className="landing-stagger mt-10 space-y-3">
           {QUESTIONS.map(({ q, a }, i) => (
             <details
               key={q}

@@ -38,7 +38,7 @@ export function SiteHeader() {
               {item.label}
               <span
                 aria-hidden
-                className="absolute inset-x-3 bottom-2 h-0.5 origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,#7b2ff7,#c0157a)] transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
+                className="absolute inset-x-3 bottom-2 h-0.5 origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,#7b2ff7,#a99bff)] transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
               />
             </a>
           ))}

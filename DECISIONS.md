@@ -1152,3 +1152,17 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **La CI existante n'est pas modifiée** : ce workflow ne tourne jamais sur une PR.
 - **Risque accepté :** une migration fusionnée part en production sans geste humain. La relecture de la PR et
   `npm run test:db` sont les garde-fous ; une migration ratée se corrige par une nouvelle migration.
+
+### D-114 — Accueil public : moins de couleurs, plus d'animations (Charles, avec l'accord des deux fondateurs, 28/12/2026)
+
+- **Demande de Charles :** la page d'accueil publique (`/`) avec un peu moins de couleurs et beaucoup plus d'animations.
+- **Couleurs :** une seule teinte, le violet, plus le blanc. Le citron est réservé à l'XP et aux boutons d'appel ; le
+  rose, le bleu et l'orange disparaissent des pages publiques (titres, cartes, tuiles, barre de lecture, FAQ). Les
+  tuiles de matières passent par `calm-hue.ts`, propre au site public : l'application garde ses quatre teintes (D-94).
+- **Animations ajoutées :** le titre du hero mot par mot, des halos violets qui dérivent
+  derrière la page, une seconde bande de matières en sens inverse, le soulignement des titres de section, les barres
+  du graphique qui poussent, la FAQ en cascade, une lumière qui tourne autour de l'appel final, une pulsation sur le
+  bouton « Rejoindre la bêta ».
+- **Garde-fous inchangés (D-106) :** tout ce qui boucle s'arrête avec le bouton de pause (WCAG 2.2.2) ; avec
+  « réduire les animations », rien ne bouge et rien n'est caché. Uniquement du CSS et un `IntersectionObserver` déjà
+  présent : aucune librairie ajoutée.

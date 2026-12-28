@@ -5,6 +5,7 @@ import { ForestDemo } from "@/modules/landing/components/forest-demo";
 import { ScrollProgress } from "@/modules/landing/components/motion";
 import { Hero } from "@/modules/landing/components/hero";
 import { NotesFocus } from "@/modules/landing/components/notes-focus";
+import { PageGlow } from "@/modules/landing/components/page-glow";
 import { Pillars } from "@/modules/landing/components/pillars";
 import { Preview } from "@/modules/landing/components/preview";
 import { SiteFooter } from "@/modules/landing/components/site-footer";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <div id="top" className="landing-root relative text-center">
+      <PageGlow />
       <ScrollProgress />
       <SiteHeader />
       <main>

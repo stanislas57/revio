@@ -112,9 +112,9 @@ export function LandingSky({ stickers = true, className }: { stickers?: boolean;
     >
       <div className="absolute inset-0 opacity-70 dark:opacity-40">
         <span className="landing-aurora absolute -top-24 -left-24 size-[26rem] rounded-full bg-[#d9c4ff] blur-3xl" />
-        <span className="landing-aurora absolute top-10 -right-28 size-[24rem] rounded-full bg-[#ffd0ea] blur-3xl" />
-        <span className="landing-aurora absolute top-[45%] left-[30%] size-[22rem] rounded-full bg-[#cfe0ff] blur-3xl" />
-        <span className="landing-aurora absolute -bottom-24 left-[8%] size-[18rem] rounded-full bg-[#e6ffa8] blur-3xl" />
+        <span className="landing-aurora absolute top-10 -right-28 size-[24rem] rounded-full bg-[#e9ddff] blur-3xl" />
+        <span className="landing-aurora absolute top-[45%] left-[30%] size-[22rem] rounded-full bg-[#d9c4ff] blur-3xl" />
+        <span className="landing-aurora absolute -bottom-24 left-[8%] size-[18rem] rounded-full bg-[#f1eaff] blur-3xl" />
       </div>
       {stickers &&
         STICKERS.map((s) => (
@@ -163,7 +163,7 @@ export function ScrollProgress() {
     <div
       ref={ref}
       aria-hidden
-      className="landing-progress fixed inset-x-0 top-0 z-50 h-1 bg-[linear-gradient(90deg,#7b2ff7,#c0157a,#2f5bd8,#c6f432)]"
+      className="landing-progress fixed inset-x-0 top-0 z-50 h-1 bg-[linear-gradient(90deg,#7b2ff7,#a99bff)]"
     />
   );
 }
@@ -217,7 +217,7 @@ export function Tilt({
 type Piece = { id: number; x: number; y: number; dx: string; dy: string; rot: string; char: string };
 
 const CONFETTI = ["✦", "★", "●", "▲", "✿"];
-const CONFETTI_COLOURS = ["#7b2ff7", "#c0157a", "#2f5bd8", "#9bd10f", "#f59e0b"];
+const CONFETTI_COLOURS = ["#7b2ff7", "#a99bff", "#c6f432", "#5b1bc4", "#e4d4ff"];
 
 /**
  * Confetti from a point, once per call. `fire(event)` shoots from the clicked element (or the pointer). Returns the
