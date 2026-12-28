@@ -1137,3 +1137,18 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Capacité :** 24 comptes par exécution, 4 à la fois, 45 s au plus ; le reste passe à l'heure suivante.
 - **Non vérifié :** la tâche `pg_cron` réelle et l'appel depuis Supabase vers Vercel (testé seulement avec le faux
   serveur), et toujours la connexion à de vrais comptes Pronote / École Directe (D-110, D-111).
+
+### D-113 — La base Supabase se met à jour à chaque fusion (Charles, avec l'accord des deux fondateurs, 28/12/2026)
+
+- **Constat :** les fusions déployaient le code sur Vercel, mais les migrations n'arrivaient sur la base que si
+  quelqu'un lançait `supabase db push`. La photo de fin de séance (D-109) affichait donc « pas disponibles » en
+  production.
+- **Choix :** un workflow GitHub Actions séparé, `.github/workflows/db-migrations.yml`, lance `supabase db push`
+  après chaque fusion dans `main` qui touche `supabase/migrations/**`, et à la demande (rattrapage). Il rejoue
+  d'abord les migrations et les RLS sur PGlite, puis affiche un `--dry-run`. Gratuit (minutes Actions du dépôt).
+  Mise en place : `docs/MIGRATIONS.md`.
+- **Secrets :** `SUPABASE_ACCESS_TOKEN` et `SUPABASE_PROJECT_REF` (obligatoires), `SUPABASE_DB_PASSWORD`
+  (facultatif), seulement dans les secrets GitHub. Sans eux, le workflow ne fait rien et reste vert.
+- **La CI existante n'est pas modifiée** : ce workflow ne tourne jamais sur une PR.
+- **Risque accepté :** une migration fusionnée part en production sans geste humain. La relecture de la PR et
+  `npm run test:db` sont les garde-fous ; une migration ratée se corrige par une nouvelle migration.
