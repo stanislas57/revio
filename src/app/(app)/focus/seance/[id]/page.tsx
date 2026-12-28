@@ -5,7 +5,8 @@ import { getSessionResult } from "@/modules/focus/server/queries";
 import { PlantedTree } from "@/modules/forest/components/planted-tree";
 import { getMyForest } from "@/modules/forest/server/queries";
 import { PhotoComposer } from "@/modules/social/components/photo-composer";
-import { getPhotoSlot } from "@/modules/social/server/queries";
+import { PhotoUnavailable } from "@/modules/social/components/photo-unavailable";
+import { getPhotoState } from "@/modules/social/server/queries";
 
 export const metadata: Metadata = { title: "Séance terminée" };
 
@@ -18,12 +19,18 @@ export default async function SessionSummaryPage({ params }: PageProps<"/focus/s
   // The photo is an extra too (D-109).
   const [forest, slot] = await Promise.all([
     getMyForest().catch(() => null),
-    getPhotoSlot(id).catch(() => null),
+    getPhotoState(id).catch(() => ({ state: "unavailable" }) as const),
   ]);
   return (
     <SessionSummary
       result={result}
-      photo={slot && <PhotoComposer postId={slot.postId} />}
+      photo={
+        slot.state === "ready" ? (
+          <PhotoComposer postId={slot.postId} />
+        ) : slot.state === "added" || result.belowMinimum ? null : (
+          <PhotoUnavailable state={slot.state} />
+        )
+      }
       tree={forest && <PlantedTree tree={forest.find((t) => t.sessionId === id) ?? null} />}
     />
   );
