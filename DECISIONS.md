@@ -1166,3 +1166,39 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Garde-fous inchangés (D-106) :** tout ce qui boucle s'arrête avec le bouton de pause (WCAG 2.2.2) ; avec
   « réduire les animations », rien ne bouge et rien n'est caché. Uniquement du CSS et un `IntersectionObserver` déjà
   présent : aucune librairie ajoutée.
+
+### D-115 — Un dégradé par carte (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** remplacer le violet → magenta qui revenait sur toutes les grandes cartes par un dégradé propre
+  à chaque carte, pour les reconnaître d'un coup d'œil.
+- **Attribution :** moyenne générale en violet nuit, « Et si j'avais… » en bleu océan, examens à venir en corail, binôme
+  en framboise, carte « Réviser » en vert forêt (bouton blanc, le citron s'y lit mal), bilan de séance en lagon. Jetons
+  `--revio-card-*` et `--revio-exam-gradient` dans `globals.css`.
+- **Lisibilité :** chaque dégradé commence assez foncé pour du petit texte blanc (4,5:1 au point le plus clair).
+- **Hors champ :** les boutons et petits éléments en `--revio-cta-gradient` restent violet → magenta ; le corail
+  s'applique aussi aux autres usages de `--revio-exam-gradient` (fiches, duel, podium).
+
+### D-116 — Ranger sa forêt en glissant les arbres (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** pouvoir déplacer et organiser sa forêt comme on veut, en glissant les arbres.
+- **Fonctionnement (simplifié à la demande de Charles) :** sur « Ma forêt », on appuie sur un arbre avec le doigt ou la
+  souris et on le glisse ; la place est enregistrée quand on le lâche. Aucun bouton ni mode à ouvrir. Un appui sans
+  glisser affiche toujours les détails de l'arbre. La carte de « Réviser » montre la même disposition, sans glisser.
+- **Limites assumées :** pas d'alternative sans glissement ni au clavier (la liste « Voir la liste de mes arbres » garde
+  toutes les informations) ; pas de bouton pour rendre sa place automatique à un arbre. Sur téléphone, un défilement
+  qui commence sur un arbre déplace l'arbre au lieu de faire défiler la page.
+- **Données :** nouvelle table `forest_spots` (une ligne par arbre déplacé : séance, x, y dans les unités de la scène,
+  360 de large). Pas de ligne = place automatique (`spotFor`). RLS : propriétaire seulement, et seulement sur une séance
+  à soi ; supprimée avec la séance ou le compte. Aucune XP en jeu. Migration `20270102100000_forest_spots.sql`, à pousser
+  sur Supabase. Sans elle, la forêt s'affiche comme avant, mais déplacer un arbre affiche une erreur.
+- **Profondeur :** un arbre posé plus bas (au premier plan) grandit un peu, comme dans la disposition automatique.
+
+### D-117 — Profondeur de champ dans la forêt (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** pouvoir déplacer un arbre aussi dans la profondeur de la scène.
+- **Changement :** on peut maintenant glisser un arbre jusque sur les collines, au fond. Avant, il ne pouvait pas aller
+  plus loin qu'un peu sous l'horizon. Sa taille suit la profondeur en continu : 40 % au fond, taille habituelle au
+  premier rang de la prairie, jusqu'à 130 % au premier plan. Avant, la taille ne variait qu'entre 94 % et 118 %.
+  L'ordre de dessin suit toujours la profondeur (un arbre devant cache celui de derrière).
+- **Toucher :** la zone qu'on touche rétrécit moins que l'arbre, pour qu'un arbre du fond reste facile à attraper.
+- **Données :** aucune nouvelle migration ; `forest_spots` (D-116) garde x et y.

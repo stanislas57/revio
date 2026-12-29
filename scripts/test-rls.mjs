@@ -2647,6 +2647,55 @@ ok(
   await db.exec(`delete from auth.users where id in ('${D}', '${P}')`);
 }
 
+// forest_spots (D-116): where the owner dragged a tree. Owner only, and only on a session of their own.
+{
+  const S1 = "00000000-0000-0000-0000-0000000000a6";
+  const S2 = "00000000-0000-0000-0000-0000000000b6";
+  await db.exec(
+    `insert into auth.users (id, email, raw_user_meta_data) values ('${S1}','s1@x.fr','{}'), ('${S2}','s2@x.fr','{}');`,
+  );
+  const mine = (await as(S1, `select id from public.start_study_session('free')`)).rows?.[0]?.id;
+  const theirs = (await as(S2, `select id from public.start_study_session('free')`)).rows?.[0]?.id;
+  const place = (uid, sid, x = 100, y = 200) =>
+    as(uid, `insert into forest_spots (session_id, x, y) values ($1, $2, $3)`, [sid, x, y]);
+  ok("the owner places their tree", !(await place(S1, mine)).error);
+  ok(
+    "the owner moves it again (upsert)",
+    !(
+      await as(
+        S1,
+        `insert into forest_spots (session_id, x, y) values ($1, 50, 260) on conflict (session_id) do update set x = excluded.x, y = excluded.y`,
+        [mine],
+      )
+    ).error,
+  );
+  ok("the owner reads the new place", (await as(S1, `select x from forest_spots`)).rows?.[0]?.x === 50);
+  ok("another person cannot read it", (await as(S2, `select * from forest_spots`)).rows?.length === 0);
+  ok("nobody can place someone else's tree", !!(await place(S2, mine)).error);
+  ok(
+    "nobody can claim a spot in someone else's name",
+    !!(
+      await as(S2, `insert into forest_spots (session_id, user_id, x, y) values ($1, $2, 1, 1)`, [theirs, S1])
+    ).error,
+  );
+  await as(S2, `update forest_spots set x = 1`);
+  ok("another person cannot move it", (await as(S1, `select x from forest_spots`)).rows?.[0]?.x === 50);
+  await as(S2, `delete from forest_spots`);
+  ok("another person cannot reset it", (await as(S1, `select * from forest_spots`)).rows?.length === 1);
+  ok("a place out of the scene is refused", !!(await place(S2, theirs, 999, 10)).error);
+  ok("anonymous cannot read spots", !!(await as(null, `select * from forest_spots`)).error);
+  ok(
+    "the owner resets it",
+    (await as(S1, `delete from forest_spots returning session_id`)).rows?.length === 1,
+  );
+  await place(S1, mine);
+  await db.exec(`delete from auth.users where id in ('${S1}', '${S2}')`);
+  ok(
+    "user deletion cascades to forest spots",
+    (await db.query(`select count(*)::int n from forest_spots`)).rows[0].n === 0,
+  );
+}
+
 // grade_imports (D-91): an import deletes what it created, and only that; owner only.
 {
   const imp = (await as(A, `insert into grade_imports default values returning id`)).rows?.[0]?.id;

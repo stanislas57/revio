@@ -36,7 +36,7 @@ export function WhatIfCard({
   return (
     <section
       aria-labelledby={`${sliderId}-title`}
-      className="relative space-y-4 overflow-hidden rounded-[32px] bg-[linear-gradient(150deg,#c2187a_0%,#7b2ff7_52%,#2f5bd8_100%)] p-5 text-white shadow-[0_20px_40px_-22px_rgba(123,47,247,0.85)] sm:p-6"
+      className="relative space-y-4 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-whatif)] p-5 text-white shadow-[0_20px_40px_-22px_rgba(123,47,247,0.85)] sm:p-6"
     >
       {/* D-99: in colour, like the banner — pink to violet to blue, two bubbles; all text stays white on it. */}
       <span aria-hidden className="absolute -top-14 -right-10 size-40 rounded-full bg-revio-lime/25" />

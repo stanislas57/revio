@@ -56,3 +56,24 @@ export async function getMyForest(): Promise<Tree[]> {
   }));
   return buildForest(sessions, settings.timezone);
 }
+
+const spotSchema = z.object({ session_id: z.string(), x: z.number(), y: z.number() });
+
+/**
+ * The places the owner chose for their trees (D-116), by session. A help, not the forest: if it cannot be read, every
+ * tree stands at its automatic place.
+ */
+export async function getMyForestSpots(): Promise<Record<string, { x: number; y: number }>> {
+  const { supabase, user } = await requireUser();
+  const { data, error } = await supabase
+    .from("forest_spots")
+    .select("session_id, x, y")
+    .eq("user_id", user.id)
+    .limit(5000);
+  if (error) return {};
+  const rows = z
+    .array(spotSchema)
+    .catch([])
+    .parse(data ?? []);
+  return Object.fromEntries(rows.map((r) => [r.session_id, { x: r.x, y: r.y }]));
+}
