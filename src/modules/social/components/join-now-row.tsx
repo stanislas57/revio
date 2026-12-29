@@ -18,10 +18,10 @@ export function JoinNowRow({ friends }: { friends: readonly LiveFriend[] }) {
   const name = userLabel(first.user);
   const others = joinable.length - 1;
   return (
-    <p className="flex min-h-11 items-center gap-2 rounded-full bg-[#fde7f3] py-1 pr-1 pl-4 text-sm text-[#7a0b4c] dark:bg-[#3a1030] dark:text-[#ffd6ec]">
+    <p className="flex min-h-11 items-center gap-2 rounded-full bg-[#d9f0e9] py-1 pr-1 pl-4 text-sm text-[#12503d] dark:bg-[#0b3b33] dark:text-[#d9f0e9]">
       <span aria-hidden className="relative flex size-2 shrink-0">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-revio-social opacity-70 motion-reduce:animate-none" />
-        <span className="relative inline-flex size-2 rounded-full bg-revio-social" />
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#137c58] opacity-70 motion-reduce:animate-none" />
+        <span className="relative inline-flex size-2 rounded-full bg-[#137c58]" />
       </span>
       <span className="min-w-0 flex-1 truncate">
         <strong className="font-heading">{name}</strong> révise maintenant
@@ -38,7 +38,7 @@ export function JoinNowRow({ friends }: { friends: readonly LiveFriend[] }) {
           })
         }
         aria-label={`Rejoindre ${name}`}
-        className="min-h-9 shrink-0 rounded-full bg-revio-social px-4 font-heading text-sm font-bold text-white disabled:opacity-60"
+        className="min-h-9 shrink-0 rounded-full bg-[#137c58] px-4 font-heading text-sm font-bold text-white disabled:opacity-60"
       >
         {pending ? "…" : "Rejoindre"}
       </button>

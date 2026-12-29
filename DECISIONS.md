@@ -1251,3 +1251,16 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   défiler jusqu'à lui.
 - **Effet tambour :** chaque chiffre rétrécit, s'efface et s'incline selon sa distance au centre, sur une courbe douce
   sans à-coup, recalculé à chaque image du défilement. Le carré des matières profite du même réglage.
+
+### D-121 — Réviser en « Forêt marine » (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** des couleurs accordées sur toute la page Réviser. Sur les maquettes, il a choisi la teinte
+  A/D 1 « Forêt marine » (entre le camaïeu forêt et l'océan) et, pour les priorités, la version « Menthe ».
+- **Carte de séance :** dégradé `#14806b → #0b4c46 → #062725`. Le bouton ▶, les points et les contours de focus sont en
+  citron doux `#aef368`.
+- **Ligne « Rejoindre » :** vert d'eau `#d9f0e9`, bouton `#137c58`.
+- **Ma soirée organisée** (bouton « Générer », la carte ouverte et l'étape suivante sur le bilan) : dégradé
+  `#1b9f7a → #0d6150 → #0b4c46`, avec le citron doux.
+- **Conseils Revio · Priorités :** carte menthe `#e3f2ed`, chaque matière sur une pastille blanche. Seul « urgent »
+  reste chaud (corail doux `#f07b55`) pour ressortir ; « bientôt » est en vert marin. Il y a aussi une version sombre.
+- **Non changé :** le fond de page commun à l'app, la forêt et le reste de l'application.

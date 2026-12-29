@@ -45,11 +45,11 @@ export function EveningPlan({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-14 w-full items-center gap-3 rounded-full bg-[linear-gradient(160deg,#7b2ff7_0%,#5b1bc4_45%,#332a8f_100%)] py-2 pr-5 pl-2 text-left text-white shadow-[0_14px_30px_-18px_rgba(51,42,143,0.9)] outline-none focus-visible:ring-4 focus-visible:ring-revio-lime motion-safe:active:scale-[0.99]"
+        className="flex min-h-14 w-full items-center gap-3 rounded-full bg-[linear-gradient(160deg,#1b9f7a_0%,#0d6150_55%,#0b4c46_100%)] py-2 pr-5 pl-2 text-left text-white shadow-[0_14px_30px_-18px_rgba(11,76,70,0.9)] outline-none focus-visible:ring-4 focus-visible:ring-[#aef368] motion-safe:active:scale-[0.99]"
       >
         <span
           aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-revio-lime text-revio-midnight"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-[#aef368] text-[#0a3734]"
         >
           <Sparkles className="size-5" />
         </span>
@@ -62,12 +62,12 @@ export function EveningPlan({
   return (
     <section
       aria-labelledby="evening-title"
-      className="relative space-y-4 overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#7b2ff7_0%,#5b1bc4_45%,#332a8f_100%)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(51,42,143,0.8)] sm:p-6"
+      className="relative space-y-4 overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#1b9f7a_0%,#0d6150_55%,#0b4c46_100%)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(11,76,70,0.8)] sm:p-6"
     >
-      <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-revio-lime/15" />
+      <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-[#aef368]/15" />
       <div className="relative flex items-start justify-between gap-3">
         <div>
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-[#e6e0ff]">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-[#d9f0e9]">
             <Sparkles className="size-4" aria-hidden /> Organisée par Revio
           </p>
           <h2
@@ -96,7 +96,7 @@ export function EveningPlan({
         {EVENING_LENGTHS.map((l) => (
           <label
             key={l}
-            className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-full bg-white/12 px-2 font-heading text-sm font-bold ring-1 ring-white/25 has-checked:bg-revio-lime has-checked:text-revio-midnight has-focus-visible:ring-4 has-focus-visible:ring-white/60"
+            className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-full bg-white/12 px-2 font-heading text-sm font-bold ring-1 ring-white/25 has-checked:bg-[#aef368] has-checked:text-[#0a3734] has-focus-visible:ring-4 has-focus-visible:ring-white/60"
           >
             <input
               type="radio"
@@ -129,7 +129,7 @@ export function EveningPlan({
                 <span className="block font-heading text-sm font-bold">
                   {pause ? "Pause" : (b.subjectName ?? "Révision libre")} · {b.minutes} min
                 </span>
-                <span className="block truncate text-xs text-[#e6e0ff]">{b.what}</span>
+                <span className="block truncate text-xs text-[#d9f0e9]">{b.what}</span>
               </span>
               <span aria-hidden className="shrink-0 text-xs text-white/60 tabular-nums">
                 {from}′
@@ -157,12 +157,12 @@ export function EveningPlan({
             if (!message) router.refresh();
           })
         }
-        className="relative flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-revio-lime px-6 font-heading text-base font-black text-revio-midnight outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60 motion-safe:active:scale-[0.98]"
+        className="relative flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-[#aef368] px-6 font-heading text-base font-black text-[#0a3734] outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60 motion-safe:active:scale-[0.98]"
       >
         <Play aria-hidden className="size-5 fill-current" />
         {pending ? "Démarrage…" : "Lancer ma soirée"}
       </button>
-      <p className="relative text-xs text-[#e6e0ff]">
+      <p className="relative text-xs text-[#d9f0e9]">
         {canLaunch
           ? "Chaque étape est une séance : à la fin, Revio te propose la pause puis l'étape suivante."
           : "Une séance est en cours : termine-la avant de lancer ta soirée."}{" "}

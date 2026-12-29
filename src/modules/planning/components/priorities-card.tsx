@@ -4,9 +4,10 @@ import type { Priority, PriorityLevel } from "../domain/tonight";
 import { RefreshOnReturn } from "./refresh-on-return";
 
 const LEVEL: Record<PriorityLevel, { label: string; chip: string; bar: string }> = {
-  urgent: { label: "🔥 urgent", chip: "bg-[#ffe1e1] text-[#9b1c1c]", bar: "bg-[#ef4444]" },
-  soon: { label: "bientôt", chip: "bg-[#fff1c7] text-[#7a4a00]", bar: "bg-[#f59e0b]" },
-  ok: { label: "✓ ok", chip: "bg-[#dcfce7] text-[#14532d]", bar: "bg-[#22c55e]" },
+  // Forêt marine, version « Menthe » (D-121): only « urgent » stays warm (soft coral), to stand out.
+  urgent: { label: "🔥 urgent", chip: "bg-[#ffe0d6] text-[#9b3412]", bar: "bg-[#f07b55]" },
+  soon: { label: "bientôt", chip: "bg-[#d9f0e9] text-[#12503d]", bar: "bg-[#3fa88a]" },
+  ok: { label: "✓ ok", chip: "bg-[#d9f0e9] text-[#12503d]", bar: "bg-[#3fa88a]" },
 };
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString().replace(".", ",");
@@ -34,19 +35,19 @@ export function PrioritiesCard({ priorities }: { priorities: readonly Priority[]
   return (
     <section
       aria-labelledby="priorities-title"
-      className="space-y-3 rounded-[28px] border-[1.5px] border-revio-lilac-line bg-card p-5 sm:p-6"
+      className="space-y-3 rounded-[28px] border-[1.5px] border-[#c9e8dc] bg-[#e3f2ed] p-5 text-[#0a3734] sm:p-6 dark:border-[#1d4a42] dark:bg-[#0f2f2b] dark:text-[#e3f2ed]"
     >
       <RefreshOnReturn />
       <div>
         <h2 id="priorities-title" className="font-heading text-xl font-black">
           Conseils Revio · Priorités
         </h2>
-        <p className="text-xs text-revio-text-readable">
+        <p className="text-xs text-[#3e6965] dark:text-[#a9d6c8]">
           Les matières à travailler, de la plus urgente à la moins urgente. Calcul : convention Revio.
         </p>
       </div>
       {priorities.length === 0 ? (
-        <p className="text-sm text-revio-text-readable">
+        <p className="text-sm text-[#3e6965] dark:text-[#a9d6c8]">
           Ajoute tes matières et tes notes dans{" "}
           <Link href="/notes" className="font-semibold underline underline-offset-4">
             Notes
@@ -54,7 +55,7 @@ export function PrioritiesCard({ priorities }: { priorities: readonly Priority[]
           : Revio te dira par quoi commencer.
         </p>
       ) : todo.length === 0 ? (
-        <p className="text-sm text-revio-text-readable">
+        <p className="text-sm text-[#3e6965] dark:text-[#a9d6c8]">
           ✓ Toutes tes matières sont à leur objectif, sans examen proche. Bravo !
         </p>
       ) : (
@@ -62,10 +63,13 @@ export function PrioritiesCard({ priorities }: { priorities: readonly Priority[]
           {todo.map((p, i) => {
             const look = LEVEL[p.level];
             return (
-              <li key={p.id} className="flex items-center gap-3">
+              <li
+                key={p.id}
+                className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 dark:bg-white/8"
+              >
                 <span
                   aria-hidden
-                  className="w-5 shrink-0 text-center font-heading text-sm font-black text-revio-text-readable"
+                  className="w-5 shrink-0 text-center font-heading text-sm font-black text-[#3e6965] dark:text-[#a9d6c8]"
                 >
                   {i + 1}
                 </span>
@@ -79,14 +83,14 @@ export function PrioritiesCard({ priorities }: { priorities: readonly Priority[]
                       {look.label}
                     </span>
                   </div>
-                  <p className="truncate text-xs text-revio-text-readable">{detail(p)}</p>
+                  <p className="truncate text-xs text-[#3e6965] dark:text-[#a9d6c8]">{detail(p)}</p>
                   <div
                     role="meter"
                     aria-label={`Urgence ${p.name}`}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(p.urgency * 100)}
-                    className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted"
+                    className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#e3f2ed] dark:bg-white/12"
                   >
                     <div
                       className={`h-full rounded-full ${look.bar}`}

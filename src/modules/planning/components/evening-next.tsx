@@ -41,14 +41,14 @@ export function EveningNext({ sessionId, share = true }: { sessionId: string; sh
     return (
       <section
         aria-label="Ma soirée organisée"
-        className="rounded-[28px] bg-revio-lime p-5 text-center text-revio-midnight"
+        className="rounded-[28px] bg-[#aef368] p-5 text-center text-[#0a3734]"
       >
         <p className="font-heading text-xl font-black">Soirée terminée 🎉</p>
         <p className="mt-1 text-sm">{total} min organisées par Revio, toutes faites.</p>
         <button
           type="button"
           onClick={clearEvening}
-          className="mt-3 min-h-11 rounded-full bg-revio-midnight px-5 font-heading text-sm font-bold text-white"
+          className="mt-3 min-h-11 rounded-full bg-[#0a3734] px-5 font-heading text-sm font-bold text-white"
         >
           Fermer
         </button>
@@ -65,16 +65,16 @@ export function EveningNext({ sessionId, share = true }: { sessionId: string; sh
   return (
     <section
       aria-label="Ma soirée organisée"
-      className="space-y-3 rounded-[28px] bg-[linear-gradient(160deg,#7b2ff7_0%,#5b1bc4_45%,#332a8f_100%)] p-5 text-white"
+      className="space-y-3 rounded-[28px] bg-[linear-gradient(160deg,#1b9f7a_0%,#0d6150_55%,#0b4c46_100%)] p-5 text-white"
     >
       <div className="flex items-baseline justify-between gap-2">
         <p className="font-heading text-lg font-black">Ma soirée organisée</p>
-        <p className="text-sm text-[#e6e0ff] tabular-nums">
+        <p className="text-sm text-[#d9f0e9] tabular-nums">
           {done} / {total} min
         </p>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-white/20" aria-hidden>
-        <div className="h-full rounded-full bg-revio-lime" style={{ width: `${(done / total) * 100}%` }} />
+        <div className="h-full rounded-full bg-[#aef368]" style={{ width: `${(done / total) * 100}%` }} />
       </div>
       {next.kind === "pause" && (
         <p className="flex items-center gap-2 rounded-2xl bg-white/12 px-3 py-2.5 text-sm" aria-live="polite">
@@ -84,7 +84,7 @@ export function EveningNext({ sessionId, share = true }: { sessionId: string; sh
             : "Pause finie : on reprend."}
         </p>
       )}
-      <p className="text-sm text-[#e6e0ff]">
+      <p className="text-sm text-[#d9f0e9]">
         Ensuite : <strong className="font-heading text-white">{name}</strong>, {block.minutes} min.{" "}
         {block.kind === "study" && block.what}
       </p>
@@ -104,7 +104,7 @@ export function EveningNext({ sessionId, share = true }: { sessionId: string; sh
               if (!message) router.push("/focus");
             })
           }
-          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-revio-lime px-5 font-heading text-sm font-black text-revio-midnight disabled:opacity-60"
+          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#aef368] px-5 font-heading text-sm font-black text-[#0a3734] disabled:opacity-60"
         >
           <Play aria-hidden className="size-4 fill-current" />
           {pending ? "Démarrage…" : resting ? `Passer la pause · ${label}` : label}

@@ -191,7 +191,7 @@ export function StartSessionForm({
     <section
       id="nouvelle-seance"
       aria-labelledby="start-title"
-      className="relative scroll-mt-20 overflow-hidden rounded-[32px] bg-[radial-gradient(120%_80%_at_50%_0%,#167a4d_0%,#0b4a33_55%,#06281c_100%)] px-5 pt-5 pb-6 text-white shadow-[0_20px_40px_-20px_rgba(6,40,28,0.9)] sm:px-6"
+      className="relative scroll-mt-20 overflow-hidden rounded-[32px] bg-[radial-gradient(120%_80%_at_50%_0%,#14806b_0%,#0b4c46_55%,#062725_100%)] px-5 pt-5 pb-6 text-white shadow-[0_20px_40px_-20px_rgba(6,39,37,0.9)] sm:px-6"
     >
       <form
         className="relative"
@@ -225,7 +225,7 @@ export function StartSessionForm({
               role="radiogroup"
               aria-label="Quelle matière ?"
               onScroll={onSquareScroll}
-              className="flex size-full snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overflow-y-hidden rounded-[22px] bg-white/12 ring-2 ring-white/30 has-focus-visible:ring-4 has-focus-visible:ring-revio-lime [&::-webkit-scrollbar]:hidden"
+              className="flex size-full snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overflow-y-hidden rounded-[22px] bg-white/12 ring-2 ring-white/30 has-focus-visible:ring-4 has-focus-visible:ring-[#aef368] [&::-webkit-scrollbar]:hidden"
             >
               {squares.map((s) => (
                 <label
@@ -257,7 +257,7 @@ export function StartSessionForm({
                   type="button"
                   onClick={() => step(-1)}
                   aria-label="Matière précédente"
-                  className="absolute top-1/2 -left-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-[#0b4a33] text-white/85 ring-1 ring-white/30 outline-none focus-visible:ring-4 focus-visible:ring-revio-lime"
+                  className="absolute top-1/2 -left-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-[#0b4c46] text-white/85 ring-1 ring-white/30 outline-none focus-visible:ring-4 focus-visible:ring-[#aef368]"
                 >
                   <ChevronLeft className="size-4" aria-hidden />
                 </button>
@@ -265,7 +265,7 @@ export function StartSessionForm({
                   type="button"
                   onClick={() => step(1)}
                   aria-label="Matière suivante"
-                  className="absolute top-1/2 -right-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-[#0b4a33] text-white/85 ring-1 ring-white/30 outline-none focus-visible:ring-4 focus-visible:ring-revio-lime"
+                  className="absolute top-1/2 -right-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-[#0b4c46] text-white/85 ring-1 ring-white/30 outline-none focus-visible:ring-4 focus-visible:ring-[#aef368]"
                 >
                   <ChevronRight className="size-4" aria-hidden />
                 </button>
@@ -276,7 +276,7 @@ export function StartSessionForm({
                   {squares.map((s, i) => (
                     <i
                       key={s.id || "free"}
-                      className={`h-1.5 rounded-full ${i === subjectIndex ? "w-3 bg-revio-lime" : "w-1.5 bg-white/40"}`}
+                      className={`h-1.5 rounded-full ${i === subjectIndex ? "w-3 bg-[#aef368]" : "w-1.5 bg-white/40"}`}
                     />
                   ))}
                 </span>
@@ -312,7 +312,7 @@ export function StartSessionForm({
               return (
                 <label
                   key={d.value || "free"}
-                  className="flex cursor-pointer snap-center items-center justify-center rounded-3xl has-focus-visible:ring-4 has-focus-visible:ring-revio-lime"
+                  className="flex cursor-pointer snap-center items-center justify-center rounded-3xl has-focus-visible:ring-4 has-focus-visible:ring-[#aef368]"
                   style={{ height: ROW }}
                 >
                   <input
@@ -350,7 +350,7 @@ export function StartSessionForm({
           type="submit"
           disabled={pending}
           aria-label={pending ? "Démarrage…" : label}
-          className="mx-auto mt-5 grid size-26 place-items-center rounded-full border-[3px] border-revio-lime text-revio-lime shadow-[0_0_0_10px_rgba(198,244,50,0.08)] transition-transform outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60 motion-safe:active:scale-95"
+          className="mx-auto mt-5 grid size-26 place-items-center rounded-full border-[3px] border-[#aef368] text-[#aef368] shadow-[0_0_0_10px_rgba(174,243,104,0.1)] transition-transform outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60 motion-safe:active:scale-95"
         >
           {pending ? (
             <Loader2 aria-hidden className="size-9 animate-spin" />
