@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { HORIZON, sceneHeight, SCENE_WIDTH, seeded, spotFor } from "./scene";
+import {
+  clampSpot,
+  HORIZON,
+  placeTrees,
+  sceneHeight,
+  SCENE_WIDTH,
+  seeded,
+  spotAt,
+  spotFor,
+  TOP_SPOT,
+} from "./scene";
 
 const many = Array.from({ length: 200 }, (_, i) => spotFor(i, `s${i}`));
 
@@ -26,5 +36,31 @@ describe("the forest scene", () => {
   it("grows with the forest", () => {
     expect(sceneHeight(0)).toBe(sceneHeight(11));
     expect(sceneHeight(120)).toBeGreaterThan(sceneHeight(30));
+  });
+});
+
+describe("a forest arranged by its owner (D-116)", () => {
+  const h = sceneHeight(6);
+
+  it("keeps a dragged tree in the meadow: not in the sky, not cut on a side, not under the scene", () => {
+    expect(clampSpot(-40, 10, h)).toEqual({ x: 22, y: TOP_SPOT });
+    expect(clampSpot(900, 9999, h)).toEqual({ x: SCENE_WIDTH - 22, y: h - 8 });
+    expect(clampSpot(120.04, 200.06, h)).toEqual({ x: 120, y: 200.1 });
+  });
+
+  it("makes a tree dragged to the front a little bigger than one at the back", () => {
+    expect(spotAt(100, h - 10, "t", h).scale).toBeGreaterThan(spotAt(100, TOP_SPOT, "t", h).scale);
+  });
+
+  it("uses the owner's place when there is one, the automatic one otherwise, and draws the back first", () => {
+    const trees = [{ sessionId: "a" }, { sessionId: "b" }, { sessionId: "c" }];
+    const placed = placeTrees(trees, { c: { x: 40, y: TOP_SPOT } }, h);
+    const c = placed.find((p) => p.tree.sessionId === "c")!;
+    expect(c.spot.x).toBe(40);
+    expect(c.spot.y).toBe(TOP_SPOT);
+    expect(placed.find((p) => p.tree.sessionId === "a")!.spot).toEqual(spotFor(0, "a"));
+    expect(placed[0]!.tree.sessionId).toBe("c");
+    const ys = placed.map((p) => p.spot.y);
+    expect([...ys].sort((x, y) => x - y)).toEqual(ys);
   });
 });

@@ -40,3 +40,44 @@ export function sceneHeight(count: number): number {
   const rows = Math.max(MIN_ROWS, Math.ceil(count / PER_ROW) + 1);
   return HORIZON + FIRST_ROW + rows * ROW_HEIGHT;
 }
+
+/** The highest a tree can stand (its foot just under the horizon) and the side margins, in scene units. */
+export const TOP_SPOT = HORIZON + 26;
+const SIDE = 22;
+
+/**
+ * Keeps a place chosen by the owner (D-116) inside the meadow of a scene of `height`: not in the sky, not cut on a side.
+ * Rounded to a tenth, so a stored place does not carry noise from the pointer.
+ */
+export function clampSpot(x: number, y: number, height: number): { x: number; y: number } {
+  const round = (n: number) => Math.round(n * 10) / 10;
+  return {
+    x: round(Math.min(SCENE_WIDTH - SIDE, Math.max(SIDE, x))),
+    y: round(Math.min(height - 8, Math.max(TOP_SPOT, y))),
+  };
+}
+
+/**
+ * The spot of a tree the owner moved: the place they chose (kept in the meadow), and the same depth rule as spotFor,
+ * so a tree dragged to the front grows a little and one dragged to the back shrinks.
+ */
+export function spotAt(x: number, y: number, key: string, height: number): Spot {
+  const c = clampSpot(x, y, height);
+  const rows = Math.max(0, (c.y - HORIZON - FIRST_ROW) / ROW_HEIGHT);
+  const scale = Math.min(1.18, Math.max(0.94, 1 + rows * 0.03)) * (0.92 + seeded(key, 3) * 0.16);
+  return { x: c.x, y: c.y, scale };
+}
+
+/** Where each tree stands: the owner's place when there is one (D-116), otherwise the automatic one. */
+export function placeTrees<T extends { sessionId: string }>(
+  oldestFirst: readonly T[],
+  spots: Readonly<Record<string, { x: number; y: number }>>,
+  height: number,
+): { tree: T; spot: Spot }[] {
+  return oldestFirst
+    .map((tree, i) => {
+      const own = spots[tree.sessionId];
+      return { tree, spot: own ? spotAt(own.x, own.y, tree.sessionId, height) : spotFor(i, tree.sessionId) };
+    })
+    .sort((a, b) => a.spot.y - b.spot.y);
+}

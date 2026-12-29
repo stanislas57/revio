@@ -1163,3 +1163,17 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Lisibilité :** chaque dégradé commence assez foncé pour du petit texte blanc (4,5:1 au point le plus clair).
 - **Hors champ :** les boutons et petits éléments en `--revio-cta-gradient` restent violet → magenta ; le corail
   s'applique aussi aux autres usages de `--revio-exam-gradient` (fiches, duel, podium).
+
+### D-116 — Ranger sa forêt en glissant les arbres (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** pouvoir déplacer et organiser sa forêt comme on veut, en glissant les arbres.
+- **Fonctionnement :** sur « Ma forêt », le bouton « Déplacer mes arbres » ouvre un mode rangement. On peut glisser un
+  arbre, ou le toucher puis toucher l'endroit voulu (sans glisser, WCAG 2.5.7), ou le déplacer au clavier avec les
+  flèches. Chaque place est enregistrée tout de suite ; « Remettre à sa place » rend sa place automatique à un arbre.
+  En mode rangement, les arbres ne se balancent plus. Hors de ce mode, toucher un arbre affiche toujours ses détails.
+  La carte de « Réviser » affiche la même disposition, sans mode rangement.
+- **Données :** nouvelle table `forest_spots` (une ligne par arbre déplacé : séance, x, y dans les unités de la scène,
+  360 de large). Pas de ligne = place automatique (`spotFor`). RLS : propriétaire seulement, et seulement sur une séance
+  à soi ; supprimée avec la séance ou le compte. Aucune XP en jeu. Migration `20270102100000_forest_spots.sql`, à pousser
+  sur Supabase. Sans elle, la forêt s'affiche comme avant, mais déplacer un arbre affiche une erreur.
+- **Profondeur :** un arbre posé plus bas (au premier plan) grandit un peu, comme dans la disposition automatique.

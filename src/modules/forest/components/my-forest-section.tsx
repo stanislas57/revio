@@ -21,9 +21,12 @@ export type ForestProgress = {
 export function MyForestSection({
   trees,
   progress,
+  spots,
 }: {
   trees: Tree[] | null;
   progress: ForestProgress | null;
+  /** Where the owner arranged the trees on « Ma forêt » (D-116); arranging is done there. */
+  spots?: Record<string, { x: number; y: number }>;
 }) {
   const days = progress?.streakDays ?? 0;
   return (
@@ -52,7 +55,7 @@ export function MyForestSection({
         </p>
       ) : (
         <>
-          <ForestScene trees={trees} />
+          <ForestScene trees={trees} spots={spots} />
           {trees.length === 0 && (
             <p className="text-center text-base text-revio-text-readable">
               Ta clairière attend son premier arbre : révise 10 minutes.

@@ -10,7 +10,7 @@ import { StartSessionForm } from "@/modules/focus/components/start-session-form"
 import { getMySettings } from "@/modules/profile/server/queries";
 import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/focus/server/queries";
 import { MyForestSection } from "@/modules/forest/components/my-forest-section";
-import { getMyForest } from "@/modules/forest/server/queries";
+import { getMyForest, getMyForestSpots } from "@/modules/forest/server/queries";
 import { AdviceCard } from "@/modules/planning/components/advice-card";
 import { getMyAdvice } from "@/modules/planning/server/queries";
 import { getMyGamification } from "@/modules/gamification/server/queries";
@@ -26,7 +26,7 @@ export default async function FocusPage({
 }) {
   const raw = await searchParams;
   const wanted = Array.isArray(raw.matiere) ? raw.matiere[0] : raw.matiere;
-  const [active, recent, subjects, settings, trees, progress, advice, snapshot] = await Promise.all([
+  const [active, recent, subjects, settings, trees, progress, advice, snapshot, spots] = await Promise.all([
     getActiveSession(),
     getRecentSessions(),
     listMySubjects(),
@@ -45,6 +45,8 @@ export default async function FocusPage({
     getMyAdvice().catch(() => null),
     // The suggested subject is a help too (D-92).
     getAcademicSnapshot().catch(() => null),
+    // Where the owner arranged the trees (D-116); the automatic places otherwise.
+    getMyForestSpots().catch(() => ({})),
   ]);
   const suggestedId = snapshot
     ? subjectToWork(
@@ -79,7 +81,7 @@ export default async function FocusPage({
             exams={advice.examsByDay}
           />
         )}
-        <MyForestSection trees={trees} progress={progress} />
+        <MyForestSection trees={trees} progress={progress} spots={spots} />
         {/* The past sessions are one tap away (D-63): the screen is for starting. */}
         <details className="group space-y-3 [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
