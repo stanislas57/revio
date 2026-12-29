@@ -23,7 +23,7 @@ async function startAndAdvance(page: Page) {
   await page.goto("/focus");
   // The start screen preselects 45 min (D-63); these tests are about the free stopwatch, one tap away.
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(page.getByRole("timer")).toBeVisible();
   await advanceClock(MINUTES, username);
   await page.reload();
@@ -151,7 +151,7 @@ test.describe("full-screen Focus", () => {
     const username = await newAccount(page, "immzero");
     await page.goto("/focus");
     await chooseFreeTimer(page);
-    await page.getByRole("button", { name: /^Lancer/ }).click();
+    await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
     const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText("L'XP commence à la 5e minute.")).toBeVisible();

@@ -1,52 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type RefObject } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Play } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Loader2, Play } from "lucide-react";
 import { subjectEmoji } from "@/modules/academic/domain/subject-look";
 import { SIZE_NAMES } from "@/modules/forest/domain/forest";
 import { FIRST_TREE_MINUTES, treeForPlan } from "@/modules/forest/domain/garden";
-import { TreeArt } from "@/modules/forest/components/tree-art";
 import type { SubjectRef } from "../domain/session-row";
 import { startSession } from "../server/actions";
-import { SubjectPicker } from "@/modules/academic/components/subject-picker";
 
-/** The preset durations, all shown at once (D-71). An empty value is the free stopwatch. */
+/** The durations of the wheel (D-118). An empty value is the free stopwatch. */
 const DURATIONS = [
-  { value: "25", label: "25 min" },
-  { value: "45", label: "45 min" },
-  { value: "60", label: "1 h" },
-  { value: "90", label: "1 h 30" },
-  { value: "", label: "Libre" },
+  { value: "25", label: "25 min", big: "25" },
+  { value: "30", label: "30 min", big: "30" },
+  { value: "45", label: "45 min", big: "45" },
+  { value: "60", label: "1 h", big: "60" },
+  { value: "90", label: "1 h 30", big: "90" },
+  { value: "", label: "Libre", big: "Libre" },
 ];
-
-function DurationTile({
-  d,
-  checked,
-  onChange,
-}: {
-  d: { value: string; label: string };
-  checked: boolean;
-  onChange: () => void;
-}) {
-  return (
-    <label className="flex min-h-[4.5rem] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-white/15 bg-white/10 px-1 text-center font-heading text-sm font-bold text-white has-checked:border-revio-lime has-checked:bg-white/20 has-focus-visible:ring-4 has-focus-visible:ring-white/60">
-      <input
-        type="radio"
-        name="plannedMinutes"
-        value={d.value}
-        checked={checked}
-        onChange={onChange}
-        aria-label={d.value ? d.label : "Chrono libre"}
-        className="sr-only"
-      />
-      {/* The tree a completed session grows (D-92): decorative, the sentence under the tiles names it. */}
-      <TreeArt size={treeForPlan(d.value ? Number(d.value) : null) ?? "sprout"} className="h-7 w-auto" />
-      <span aria-hidden>{d.label}</span>
-    </label>
-  );
-}
+/** Height of a line of the wheel, and width of the subject square, in px. */
+const ROW = 80;
+const SQUARE = 88;
 
 function harvestSentence(value: string): string {
   const size = treeForPlan(value ? Number(value) : null);
@@ -55,17 +30,59 @@ function harvestSentence(value: string): string {
     : `Tu t'arrêtes quand tu veux : pousse dès ${FIRST_TREE_MINUTES} min, l'arbre dépend du temps révisé.`;
 }
 
+const reducedMotion = () =>
+  typeof window !== "undefined" &&
+  (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.motion === "reduce");
+
 /**
- * The start of a Focus session, as the « Réviser » card of the phone mockup (D-71, D-92, D-94): on the violet card,
- * the subject in a dropdown (optional, the suggested one preselected), the five durations with the tree each grows,
- * and the lime « Lancer » button. « Options », closed, says how sharing is set, with a link to change it.
+ * A scroller that snaps on one item: scrolling (finger, wheel, trackpad) picks the item in the middle, and picking an
+ * item (click, keyboard) scrolls to it. `axis` is the direction, `size` the size of an item in px.
+ */
+function useSnapPicker(
+  ref: RefObject<HTMLDivElement | null>,
+  index: number,
+  count: number,
+  size: number,
+  axis: "x" | "y",
+  onPick: (i: number) => void,
+) {
+  const timer = useRef<number | undefined>(undefined);
+  const first = useRef(true);
+  // Follow the chosen item (first paint: at once; later: smoothly). A scroll settles 90 ms after its last event, so a
+  // smooth scroll towards the chosen item ends on it.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const instant = first.current || reducedMotion();
+    first.current = false;
+    // A pick wins over a scroll still settling (a tap on a number scrolls the wheel first).
+    window.clearTimeout(timer.current);
+    const target = index * size;
+    if (Math.abs((axis === "y" ? el.scrollTop : el.scrollLeft) - target) < 2) return;
+    el.scrollTo({ [axis === "y" ? "top" : "left"]: target, behavior: instant ? "auto" : "smooth" });
+  }, [ref, index, size, axis]);
+  return () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      const el = ref.current;
+      if (!el) return;
+      const i = Math.round((axis === "y" ? el.scrollTop : el.scrollLeft) / size);
+      onPick(Math.min(count - 1, Math.max(0, i)));
+    }, 90);
+  };
+}
+
+/**
+ * The start of a session in zen mode (D-118): a big number to choose the time (scroll it up or down, or tap a number),
+ * the subject in a small square at the top right (swipe it sideways, or use its arrows), and one round « Lancer »
+ * button. Revio puts the suggested subject first. « Options », closed, keeps the sharing state and the stop rule.
  */
 export function StartSessionForm({
   defaultShare = true,
   subject = null,
   subjects = [],
   suggestedId = null,
-  hueOrder = [],
 }: {
   /** Whether the session is shared with friends: the user's setting « Partager mes séances par défaut ». */
   defaultShare?: boolean;
@@ -75,39 +92,53 @@ export function StartSessionForm({
   subjects?: readonly SubjectRef[];
   /** The subject Revio suggests: the one furthest below its goal (Revio convention). */
   suggestedId?: string | null;
-  /** The ids in the order of « Mes matières »: each subject keeps the colour of its tile (D-103). */
-  hueOrder?: readonly string[];
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [planned, setPlanned] = useState("45");
-  const [subjectId, setSubjectId] = useState<string>(subject?.id ?? suggestedId ?? "");
-  const chosen = subjects.find((s) => s.id === subjectId) ?? (subject?.id === subjectId ? subject : null);
-  const choices = subject && !subjects.some((s) => s.id === subject.id) ? [subject, ...subjects] : subjects;
-  const duration = DURATIONS.find((d) => d.value === planned);
-  const label = planned ? `Lancer ${duration?.label}` : "Lancer le chrono libre";
-  const tree = treeForPlan(planned ? Number(planned) : null);
+
+  // The subjects of the square: the one asked or suggested first, then the others, then « Libre » (no subject).
+  const all = subject && !subjects.some((s) => s.id === subject.id) ? [subject, ...subjects] : [...subjects];
+  const lead = subject?.id ?? suggestedId;
+  const ordered = [...all.filter((s) => s.id === lead), ...all.filter((s) => s.id !== lead)];
+  const squares: { id: string; name: string; emoji: string }[] = [
+    ...ordered.map((s) => ({ id: s.id, name: s.name, emoji: subjectEmoji(s.name) })),
+    { id: "", name: "Libre", emoji: "🌱" },
+  ];
+  // Without a suggestion, « Libre » (as before D-118: no subject unless Revio has one to suggest).
+  const [subjectId, setSubjectId] = useState<string>(lead && all.some((s) => s.id === lead) ? lead : "");
+  const chosen = all.find((s) => s.id === subjectId) ?? null;
+  const subjectIndex = Math.max(
+    0,
+    squares.findIndex((s) => s.id === subjectId),
+  );
+  const durationIndex = Math.max(
+    0,
+    DURATIONS.findIndex((d) => d.value === planned),
+  );
+  const duration = DURATIONS[durationIndex]!;
+  const label = planned ? `Lancer ${duration.label}` : "Lancer le chrono libre";
+
+  const wheel = useRef<HTMLDivElement>(null);
+  const square = useRef<HTMLDivElement>(null);
+  const onWheelScroll = useSnapPicker(wheel, durationIndex, DURATIONS.length, ROW, "y", (i) =>
+    setPlanned(DURATIONS[i]!.value),
+  );
+  const onSquareScroll = useSnapPicker(square, subjectIndex, squares.length, SQUARE, "x", (i) =>
+    setSubjectId(squares[i]!.id),
+  );
+  const step = (by: number) =>
+    setSubjectId(squares[(subjectIndex + by + squares.length) % squares.length]!.id);
 
   return (
     <section
       id="nouvelle-seance"
       aria-labelledby="start-title"
-      className="relative scroll-mt-20 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-session)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(11,74,51,0.8)] sm:p-6"
+      className="relative scroll-mt-20 overflow-hidden rounded-[32px] bg-[radial-gradient(120%_80%_at_50%_0%,#167a4d_0%,#0b4a33_55%,#06281c_100%)] px-5 pt-5 pb-6 text-white shadow-[0_20px_40px_-20px_rgba(6,40,28,0.9)] sm:px-6"
     >
-      <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-revio-lime/15" />
-      <div className="relative flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-[#e6e0ff]">Réviser</p>
-          <h2 id="start-title" className="font-heading text-2xl leading-tight font-black tracking-[-0.02em]">
-            Prêt à faire pousser un arbre&nbsp;?
-          </h2>
-        </div>
-        <TreeArt size={tree ?? "sprout"} className="h-16 w-auto shrink-0 drop-shadow-lg" />
-      </div>
-
       <form
-        className="relative mt-4 space-y-4"
+        className="relative"
         onSubmit={(e) => {
           e.preventDefault();
           startTransition(async () => {
@@ -123,94 +154,176 @@ export function StartSessionForm({
           });
         }}
       >
-        {choices.length > 0 && (
-          // In the colours of the card (D-96): translucent, white text, the chosen subject in a lime badge.
-          <div className="space-y-2.5 rounded-3xl bg-white/12 p-3.5 ring-1 ring-white/25">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <label htmlFor="start-subject" className="font-heading text-sm font-bold">
-                Quelle matière ?
-              </label>
-              <span
-                aria-hidden
-                className="inline-flex items-center gap-1 rounded-full bg-revio-lime px-2.5 py-0.5 text-xs font-black text-revio-midnight"
-              >
-                {chosen ? `${subjectEmoji(chosen.name)} ${chosen.name}` : "🌱 Libre"}
-              </span>
-            </div>
-            {/* A list that grows with the subjects: the coloured subject dropdown (D-94, D-103). */}
-            <SubjectPicker
-              tone="violet"
-              id="start-subject"
-              value={subjectId}
-              onValueChange={setSubjectId}
-              none={{ label: "Sans matière", hint: "Compte quand même pour ta forêt" }}
-              subjects={choices.map((s) => ({
-                id: s.id,
-                name: s.name,
-                hue: hueOrder.includes(s.id) ? hueOrder.indexOf(s.id) : undefined,
-                hint: s.id === suggestedId ? "Suggérée : la plus loin de ton objectif" : undefined,
-              }))}
-            />
-            <p className="px-1 text-sm text-[#e6e0ff]" aria-live="polite">
-              {chosen ? (
-                <>
-                  Séance pour <strong className="font-heading text-white">{chosen.name}</strong>
-                  {chosen.id === suggestedId && " : la plus loin de ton objectif (convention Revio)."}
-                </>
-              ) : (
-                "Séance sans matière : elle compte quand même pour ta forêt."
-              )}
-            </p>
+        <div className="flex items-start justify-between gap-7">
+          <div className="min-w-0 pt-1">
+            <p className="text-sm font-semibold text-white/70">Réviser</p>
+            <h2 id="start-title" className="font-heading text-xl leading-tight font-black tracking-[-0.02em]">
+              Prêt à faire pousser un arbre&nbsp;?
+            </h2>
           </div>
-        )}
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold text-[#e6e0ff]">Combien de temps ?</legend>
-          <div className="grid grid-cols-5 gap-2">
-            {DURATIONS.map((d) => (
-              <DurationTile
-                key={d.value || "free"}
-                d={d}
-                checked={planned === d.value}
-                onChange={() => setPlanned(d.value)}
-              />
-            ))}
+          {/* The small square of the subjects (D-118): swipe it sideways; the arrows do the same. */}
+          <div className="relative mr-2 shrink-0" style={{ width: SQUARE, height: SQUARE }}>
+            <div
+              ref={square}
+              role="radiogroup"
+              aria-label="Quelle matière ?"
+              onScroll={onSquareScroll}
+              className="flex size-full snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overflow-y-hidden rounded-[22px] bg-white/12 ring-2 ring-white/30 has-focus-visible:ring-4 has-focus-visible:ring-revio-lime [&::-webkit-scrollbar]:hidden"
+            >
+              {squares.map((s) => (
+                <label
+                  key={s.id || "free"}
+                  className="flex shrink-0 cursor-pointer snap-center flex-col items-center justify-center gap-0.5 px-1.5 pb-2 text-center"
+                  style={{ width: SQUARE, height: SQUARE }}
+                >
+                  <input
+                    type="radio"
+                    name="subject"
+                    value={s.id}
+                    checked={subjectId === s.id}
+                    onChange={() => setSubjectId(s.id)}
+                    aria-label={s.id ? s.name : "Sans matière"}
+                    className="sr-only"
+                  />
+                  <span aria-hidden className="text-3xl leading-none">
+                    {s.emoji}
+                  </span>
+                  <span aria-hidden className="w-full truncate font-heading text-xs font-bold">
+                    {s.name}
+                  </span>
+                </label>
+              ))}
+            </div>
+            {squares.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  aria-label="Matière précédente"
+                  className="absolute top-1/2 -left-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-[#0b4a33] text-white/85 ring-1 ring-white/30 outline-none focus-visible:ring-4 focus-visible:ring-revio-lime"
+                >
+                  <ChevronLeft className="size-4" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  aria-label="Matière suivante"
+                  className="absolute top-1/2 -right-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-[#0b4a33] text-white/85 ring-1 ring-white/30 outline-none focus-visible:ring-4 focus-visible:ring-revio-lime"
+                >
+                  <ChevronRight className="size-4" aria-hidden />
+                </button>
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 bottom-1.5 flex justify-center gap-1"
+                >
+                  {squares.map((s, i) => (
+                    <i
+                      key={s.id || "free"}
+                      className={`h-1.5 rounded-full ${i === subjectIndex ? "w-3 bg-revio-lime" : "w-1.5 bg-white/40"}`}
+                    />
+                  ))}
+                </span>
+              </>
+            )}
           </div>
+        </div>
+
+        <p className="mt-2 text-sm text-white/75" aria-live="polite">
+          {chosen ? (
+            <>
+              Séance pour <strong className="font-heading text-white">{chosen.name}</strong>
+              {chosen.id === suggestedId && " : la plus loin de ton objectif (convention Revio)."}
+            </>
+          ) : (
+            "Séance sans matière : elle compte quand même pour ta forêt."
+          )}
+        </p>
+
+        {/* The big number (D-118): scroll it, or tap a number above or below. */}
+        <fieldset className="mt-4">
+          <legend className="mx-auto text-center text-xs font-semibold tracking-wide text-white/60 uppercase">
+            Combien de temps ?
+          </legend>
+          <div
+            ref={wheel}
+            onScroll={onWheelScroll}
+            className="mx-auto mt-1 w-full max-w-xs snap-y snap-mandatory [scrollbar-width:none] overflow-x-hidden overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden"
+            style={{ height: ROW * 3, paddingBlock: ROW }}
+          >
+            {DURATIONS.map((d, i) => {
+              const on = i === durationIndex;
+              return (
+                <label
+                  key={d.value || "free"}
+                  className="flex cursor-pointer snap-center items-center justify-center rounded-3xl has-focus-visible:ring-4 has-focus-visible:ring-revio-lime"
+                  style={{ height: ROW }}
+                >
+                  <input
+                    type="radio"
+                    name="plannedMinutes"
+                    value={d.value}
+                    checked={on}
+                    onChange={() => setPlanned(d.value)}
+                    aria-label={d.value ? d.label : "Chrono libre"}
+                    className="sr-only"
+                  />
+                  <span
+                    className={`font-heading leading-none font-black tracking-[-0.04em] transition-[transform,opacity] duration-200 motion-reduce:transition-none ${
+                      d.value ? "text-[88px]" : "text-[60px]"
+                    } ${on ? "scale-100 opacity-100" : "scale-[0.32] opacity-35"}`}
+                  >
+                    {d.big}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <p aria-hidden className="mt-1 text-center text-sm text-white/65">
+            {planned ? "minutes" : "chrono libre"} · ↕ glisse pour changer
+          </p>
         </fieldset>
 
         {error && (
-          <p role="alert" className="rounded-2xl bg-white px-3 py-2 text-sm font-semibold text-destructive">
+          <p
+            role="alert"
+            className="mt-3 rounded-2xl bg-white px-3 py-2 text-sm font-semibold text-destructive"
+          >
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={pending}
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-white px-6 font-heading text-lg font-black text-revio-midnight shadow-[0_0_0_6px_rgba(255,255,255,0.18)] transition-transform outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60 motion-safe:active:scale-[0.98]"
+          aria-label={pending ? "Démarrage…" : label}
+          className="mx-auto mt-5 grid size-26 place-items-center rounded-full border-[3px] border-revio-lime text-revio-lime shadow-[0_0_0_10px_rgba(198,244,50,0.08)] transition-transform outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60 motion-safe:active:scale-95"
         >
-          <Play aria-hidden className="size-5" />
-          {pending ? "Démarrage…" : label}
+          {pending ? (
+            <Loader2 aria-hidden className="size-9 animate-spin" />
+          ) : (
+            <Play aria-hidden className="ml-1 size-10 fill-current" />
+          )}
         </button>
-        <p className="text-center text-sm text-[#e6e0ff]" aria-live="polite">
+        <p className="mt-3 text-center text-xs text-white/65" aria-live="polite">
           {harvestSentence(planned)}
         </p>
-        <p className="text-xs text-[#e6e0ff]">
-          Si tu arrêtes une séance prévue avant la fin, seul l&apos;arbre en cours meurt : ta forêt reste.
-          Convention Revio.
-        </p>
 
-        <details className="group rounded-3xl border border-white/20 bg-white/10">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-4 focus-visible:ring-white/60">
+        <details className="group mt-4 rounded-3xl border border-white/15 bg-white/5">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold text-white/80 outline-none focus-visible:ring-4 focus-visible:ring-white/60">
             Options
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
-          <div className="space-y-4 border-t border-white/20 p-4 text-sm">
-            <p className="text-xs">
+          <div className="space-y-3 border-t border-white/15 p-4 text-xs text-white/80">
+            <p>
               Partage avec tes amis : {defaultShare ? "activé" : "désactivé"} dans{" "}
               <Link href="/profil#reglages" className="font-semibold underline underline-offset-4">
                 tes réglages
               </Link>
               .
+            </p>
+            <p>
+              Si tu arrêtes une séance prévue avant la fin, seul l&apos;arbre en cours meurt : ta forêt reste.
+              Convention Revio.
             </p>
           </div>
         </details>

@@ -64,7 +64,7 @@ test("the screen is kept on during the session, and released when it ends", asyn
   await newAccount(page, "eng1");
   await page.goto("/focus");
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(fullscreen(page)).toBeVisible();
   await expect(fullscreen(page).getByText("Écran maintenu allumé pendant la séance.")).toBeVisible();
   expect(
@@ -84,7 +84,7 @@ test("a short glance away says nothing; a longer absence gets a kind message, wi
   await newAccount(page, "eng2");
   await page.goto("/focus");
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(fullscreen(page)).toBeVisible();
 
   // A glance (under 5 s): nothing.

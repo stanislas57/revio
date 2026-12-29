@@ -61,14 +61,14 @@ test("a finished session plants a tree that shows in the forest", async ({ page 
 test("a planned session stopped early plants nothing", async ({ page }) => {
   const me = await newAccount(page, "fo2");
   await page.goto("/focus");
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(page.getByRole("dialog", { name: "Séance en plein écran" })).toBeVisible();
   await advance(page, me, 30);
   const full = page.getByRole("dialog", { name: "Séance en plein écran" });
   await full.getByRole("button", { name: "Arrêter" }).click();
   await expect(full.getByRole("alertdialog")).toContainText("Ton arbre en cours va mourir");
   await full.getByRole("button", { name: "Abandonner" }).click();
-  await expect(page.getByRole("button", { name: /^Lancer/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Lancer (?!ma soirée)/ })).toBeVisible();
   await page.goto("/profil/foret");
   await expect(page.getByText("Ta forêt attend son premier arbre")).toBeVisible();
 });

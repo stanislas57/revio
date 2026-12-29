@@ -32,7 +32,7 @@ test("an exam starts at 0 % and a Focus session in its subject raises it", async
   await page.goto(`/focus?matiere=${subjectId}`);
   await expect(page.getByText("Séance pour Maths")).toBeVisible();
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog).toBeVisible();
   const advanced = await fetch(`${FAKE_URL}/__test/advance-clock`, {

@@ -54,7 +54,7 @@ test("a finished session is celebrated once, not again on reload", async ({ page
   const username = await newAccount(page, "celebs");
   await page.goto("/focus");
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(page.getByRole("timer")).toBeVisible();
   const res = await fetch(`${FAKE_URL}/__test/advance-clock`, {
     method: "POST",

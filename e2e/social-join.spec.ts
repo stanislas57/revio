@@ -20,7 +20,7 @@ test("a friend joins a running session; the host is told, and can refuse to be j
 
   await a.goto("/focus");
   await chooseFreeTimer(a);
-  await a.getByRole("button", { name: /^Lancer/ }).click();
+  await a.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
 
   await b.goto("/social");

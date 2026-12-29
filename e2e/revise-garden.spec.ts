@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { chooseFreeTimer } from "./support/focus";
 import { newAccount } from "./support/new-account";
-import { addSubject, openSubject, pickSubject } from "./support/notes";
+import { addSubject, openSubject } from "./support/notes";
 
 // Variant B (D-92): Réviser suggests a subject and shows the tree each duration grows; the forest shows this week's
 // garden and the next rare tree. Connected scenario: see docs/E2E.md.
@@ -26,24 +26,29 @@ test("Réviser suggests the subject furthest below its goal and shows the tree t
   await grade(page, "Anglais", "15");
 
   await page.goto("/focus");
-  const subject = page.getByLabel("Quelle matière ?");
-  await expect(subject).toContainText("Maths");
-  await subject.click();
-  await expect(page.getByRole("option", { name: /Maths$/ })).toContainText("Suggérée");
-  await page.keyboard.press("Escape");
+  // The small square of the subjects (D-118): the suggested one first and chosen.
+  const subject = page.getByRole("radiogroup", { name: "Quelle matière ?" });
+  await expect(subject.getByRole("radio").first()).toHaveAccessibleName("Maths");
+  await expect(subject.getByRole("radio", { name: "Maths" })).toBeChecked();
   const start = page.locator("#nouvelle-seance");
   await expect(start).toContainText("Séance pour Maths");
 
-  // The tree each duration grows, said under the tiles (D-94).
+  await expect(start).toContainText("la plus loin de ton objectif (convention Revio)");
+
+  // The tree each duration grows, said under the big number (D-94, D-118).
   const durations = page.getByRole("group", { name: "Combien de temps ?" });
   await expect(start).toContainText("À la fin : arbre dans ta forêt.");
-  await durations.getByText("25 min", { exact: true }).click();
+  await durations.getByText("25", { exact: true }).click();
   await expect(start).toContainText("À la fin : arbuste dans ta forêt.");
   await expect(page.getByRole("button", { name: "Lancer 25 min" })).toBeVisible();
   await durations.getByText("Libre", { exact: true }).click();
   await expect(start).toContainText("pousse dès 10 min");
 
-  await pickSubject(page, "Quelle matière ?", "Sans matière");
+  // The arrows of the square go through the subjects, « Libre » (no subject) last.
+  await start.getByRole("button", { name: "Matière suivante" }).click();
+  await expect(subject.getByRole("radio", { name: "Anglais" })).toBeChecked();
+  await start.getByRole("button", { name: "Matière suivante" }).click();
+  await expect(subject.getByRole("radio", { name: "Sans matière" })).toBeChecked();
   await expect(page.locator("#nouvelle-seance")).toContainText("Séance sans matière");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
@@ -55,7 +60,7 @@ test("a finished session plants a tree in this week's garden, with the next rare
   await newAccount(page, "garden");
   await page.goto("/focus");
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog).toBeVisible();
   const advanced = await fetch(`${FAKE_URL}/__test/advance-clock`, {

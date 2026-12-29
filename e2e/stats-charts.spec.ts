@@ -15,7 +15,7 @@ test("the statistics page shows its five graphics with a text alternative and a 
   // One real 12-minute session: the fake server (started with --test-clock) moves its start into the past.
   await page.goto("/focus");
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(page.getByRole("timer")).toBeVisible();
   const shift = await fetch(`${FAKE_URL}/__test/advance-clock`, {
     method: "POST",

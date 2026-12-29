@@ -20,7 +20,7 @@ async function advance(username: string, minutes: number) {
 /** Earns 95 XP with a planned 45 min session run to its end (the screen is reloaded, as after 45 real minutes). */
 async function earn(page: Page, username: string) {
   await page.goto("/focus");
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(page.getByRole("dialog", { name: "Séance en plein écran" })).toBeVisible();
   await advance(username, 45);
   await page.reload();
@@ -44,7 +44,7 @@ test("a planned session says what is at stake, asks before stopping, and stoppin
   await xpOnProfile(page);
 
   await page.goto("/focus");
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(/XP en jeu/)).toBeVisible();
@@ -75,7 +75,7 @@ test("a planned session says what is at stake, asks before stopping, and stoppin
   // Abandon: back to the start screen, no summary, nothing taken.
   await dialog.getByRole("button", { name: "Arrêter" }).click();
   await dialog.getByRole("button", { name: "Abandonner" }).click();
-  await expect(page.getByRole("button", { name: /^Lancer/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Lancer (?!ma soirée)/ })).toBeVisible();
   await expect(page).toHaveURL(/\/focus$/);
   await xpOnProfile(page);
 });
@@ -90,7 +90,7 @@ test("a free session is not planned: « Terminer » credits what was done", asyn
   const me = await newAccount(page, "stk3");
   await page.goto("/focus");
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog.getByRole("button", { name: "Terminer" })).toBeVisible();
   await expect(dialog.getByText(/XP en jeu/)).toHaveCount(0);
@@ -109,7 +109,7 @@ test("in the normal panel too: « Arrêter » asks, and « Abandonner » is offe
 }) => {
   const me = await newAccount(page, "stk4");
   await page.goto("/focus");
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await page.getByRole("button", { name: "Quitter le plein écran (Échap)" }).click();
   const panel = page.getByLabel("Séance en cours");
   await expect(panel.getByText(/XP en jeu/)).toBeVisible();

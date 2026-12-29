@@ -1202,3 +1202,28 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   L'ordre de dessin suit toujours la profondeur (un arbre devant cache celui de derrière).
 - **Toucher :** la zone qu'on touche rétrécit moins que l'arbre, pour qu'un arbre du fond reste facile à attraper.
 - **Données :** aucune nouvelle migration ; `forest_spots` (D-116) garde x et y.
+
+### D-118 — Réviser en mode zen, soirée organisée et priorités (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** l'écran « Réviser » choisi sur les maquettes (G zen plein écran + petit carré de matières,
+  une petite ligne « Rejoindre », « Ma soirée organisée » D, les conseils Revio en priorités n° 3).
+- **Lancer une séance :** une grande carte vert nuit. La durée est un grand chiffre qu'on fait défiler vers le haut ou le
+  bas (25, 30, 45, 60, 90 min ou Libre ; 45 par défaut), un appui sur un chiffre le choisit aussi. La matière est dans un
+  petit carré de 88 px en haut à droite, qu'on fait glisser sur le côté (ou ses flèches) ; la matière suggérée vient en
+  premier et est choisie, « Libre » (sans matière) en dernier. Un seul bouton rond ▶. « Options » garde l'état du partage
+  et la règle d'arrêt. 30 min est une nouvelle durée (arbuste, comme 25).
+- **Rejoindre :** une seule ligne, au-dessus, seulement si un ami est dans une séance partagée qui accepte d'être
+  rejointe (`getLiveFriends`, `canJoin`), avec « Rejoindre » (`joinSession`). Jamais de matière affichée (D-16).
+- **Ma soirée organisée :** Revio propose 30 min, 55 min (par défaut) ou 1 h 15 : la matière la plus urgente 25 min,
+  une pause de 5 min, une autre matière 20 min (puis, pour 1 h 15, une pause et une troisième 15 min), et un récap flash
+  de 5 min sur la première. « Lancer ma soirée » démarre la première étape (une séance planifiée normale). À la fin de
+  chaque étape, son bilan propose la pause (compte à rebours de 5 min, qu'on peut passer) puis l'étape suivante.
+  Convention Revio, pas une méthode officielle.
+- **Où est gardée la soirée :** dans l'onglet du navigateur seulement (`sessionStorage`), oubliée après 4 h ; rien de
+  plus n'est envoyé au serveur ni stocké en base. Changer d'appareil ou fermer l'onglet perd la suite de la soirée
+  (les séances faites restent). Le plan n'est pas modifiable bloc par bloc : seule la durée de la soirée se choisit.
+- **Priorités :** toutes les matières, de la plus urgente à la moins urgente. « 🔥 urgent » si examen dans 2 jours ou
+  2 pts ou plus sous l'objectif, « bientôt » s'il manque quelque chose, sans note ou examen dans 7 jours, « ✓ ok »
+  sinon ; une jauge relative à la matière la plus urgente. Même calcul de poids que les conseils (D-84). Convention
+  Revio. Les conseils des 3 jours (D-84, D-104) restent, repliés sous « Conseils des 3 prochains jours ».
+- **Données :** aucune migration.
