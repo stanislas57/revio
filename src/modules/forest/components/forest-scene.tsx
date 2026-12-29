@@ -1,19 +1,12 @@
 "use client";
 
-import {
-  useRef,
-  useState,
-  useSyncExternalStore,
-  useTransition,
-  type KeyboardEvent,
-  type PointerEvent,
-} from "react";
-import { Check, Move, RotateCcw, X } from "lucide-react";
+import { useRef, useState, useSyncExternalStore, useTransition, type PointerEvent } from "react";
+import { X } from "lucide-react";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import type { Tree } from "../domain/forest";
 import { describeForest } from "../domain/looks";
 import { clampSpot, HORIZON, placeTrees, SCENE_WIDTH as W, sceneHeight, seeded } from "../domain/scene";
-import { moveTree, resetTree } from "../server/actions";
+import { moveTree } from "../server/actions";
 import { skyPhase, type SkyPhase } from "../domain/sky";
 import { dayName } from "./dates";
 import { TreeArt, treeLabel } from "./tree-art";
@@ -23,8 +16,8 @@ import { TreeShape } from "./tree-shape";
  * The sky follows the time of the device (D-80): dawn, day, dusk or night (`skyPhase`). Until the page knows the time
  * (first render on the server), light mode shows the day and dark mode the night, as before. Each phase only changes
  * colour variables; stars appear at dusk and night, fireflies and the moon at night. The movement is gentle and stops
- * with `prefers-reduced-motion` and with `html[data-motion="reduce"]`. While the owner arranges the forest (D-116), the
- * trees hold still.
+ * with `prefers-reduced-motion` and with `html[data-motion="reduce"]`. While a tree is dragged (D-116), the trees hold
+ * still.
  */
 const CSS = `
 .fs-root{--fs-sky-a:#9fd8ff;--fs-sky-b:#eaf7ff;--fs-ground-a:#a8d977;--fs-ground-b:#5ea450;--fs-hill1:#b9e0a8;--fs-hill2:#93cc84;--fs-sun:#ffd86b;--fs-sun-y:0px;--fs-cloud:.9;--fs-tuft:#4f9446;--fs-stars:0;--fs-fireflies:none}
@@ -48,7 +41,7 @@ const CSS = `
 .fs-plant{animation:fs-plant .7s ease-out both}
 @media (prefers-reduced-motion:reduce){.fs-anim{animation:none!important}}
 html[data-motion="reduce"] .fs-anim{animation:none!important}
-[data-arranging] .fs-sway{animation:none}
+[data-dragging] .fs-sway{animation:none}
 `;
 
 /** The phase of the sky from the device clock, checked every minute; null on the server (the time is not known). */
@@ -102,18 +95,16 @@ function Decor({ height }: { height: number }) {
 type Place = { x: number; y: number };
 type Places = Record<string, Place>;
 
-/** How far (in scene units) the pointer must travel before a press becomes a drag, and an arrow key's step. */
-const DRAG_START = 3;
-const KEY_STEP = 8;
+/** How far (in scene units) the pointer must travel before a press becomes a drag. */
+const DRAG_START = 4;
 
 /**
  * The whole forest in one picture: every tree stands in the same clearing, the oldest at the back. Touching a tree says
  * when it was planted. The picture is a shortcut for the eye and the finger; the list under it holds the same
  * information for the keyboard and screen readers.
  *
- * With `editable` (D-116), « Déplacer mes arbres » lets the owner arrange the forest: drag a tree, or touch a tree then
- * the place where it should go (no dragging needed), or move a focused tree with the arrow keys. Each place is saved
- * at once; « Remettre à sa place » gives a tree its automatic place back.
+ * With `editable` (D-116), the owner arranges the forest by pressing a tree and dragging it, with the finger or the
+ * mouse; the place is saved when the tree is let go. A press without moving still tells about the tree.
  */
 export function ForestScene({
   trees,
@@ -125,10 +116,9 @@ export function ForestScene({
   editable?: boolean;
 }) {
   const [chosen, setChosen] = useState<string | null>(null);
-  const [arranging, setArranging] = useState(false);
   const [places, setPlaces] = useState<Places>(spots);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{
@@ -139,7 +129,6 @@ export function ForestScene({
     before: Place | undefined;
     moved: boolean;
   } | null>(null);
-  const keyTimer = useRef<number | undefined>(undefined);
 
   const height = sceneHeight(trees.length);
   // `trees` comes newest first: the oldest takes the first spot.
@@ -147,17 +136,11 @@ export function ForestScene({
   const selected = trees.find((t) => t.sessionId === chosen) ?? null;
   const newest = trees[0]?.sessionId;
   const sky = useSkyPhase();
-  const spotOf = (id: string) => placed.find((p) => p.tree.sessionId === id)?.spot;
-  const nameOf = (id: string) => {
-    const t = trees.find((x) => x.sessionId === id);
-    return t ? treeLabel(t.size, t.species) : "Arbre";
-  };
 
   /** The pointer, in scene units. */
   const toScene = (clientX: number, clientY: number): Place | null => {
-    const svg = svgRef.current;
-    const m = svg?.getScreenCTM();
-    if (!svg || !m) return null;
+    const m = svgRef.current?.getScreenCTM();
+    if (!m) return null;
     const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
     return { x: p.x, y: p.y };
   };
@@ -170,174 +153,65 @@ export function ForestScene({
       return next;
     });
 
-  const save = (id: string, place: Place, before: Place | undefined) => {
-    setMessage("Enregistrement…");
-    startTransition(async () => {
-      const r = await moveTree({ sessionId: id, ...place });
-      if (r.ok) setMessage(`${nameOf(id)} déplacé. C'est enregistré.`);
-      else {
-        setPlace(id, before);
-        setMessage(r.error.message);
-      }
-    });
-  };
-
-  const moveTo = (id: string, target: Place) => {
-    const before = places[id];
-    const place = clampSpot(target.x, target.y, height);
-    setPlace(id, place);
-    save(id, place, before);
-  };
-
-  const onTreeDown = (e: PointerEvent<SVGGElement>, id: string) => {
-    if (!arranging) return;
+  const onDown = (e: PointerEvent<SVGGElement>, id: string) => {
     const p = toScene(e.clientX, e.clientY);
-    const spot = spotOf(id);
+    const spot = placed.find((x) => x.tree.sessionId === id)?.spot;
     if (!p || !spot) return;
-    e.stopPropagation();
     svgRef.current?.setPointerCapture(e.pointerId);
     drag.current = { id, dx: p.x - spot.x, dy: p.y - spot.y, from: p, before: places[id], moved: false };
   };
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     const d = drag.current;
-    if (!d) return;
-    const p = toScene(e.clientX, e.clientY);
-    if (!p) return;
+    const p = d && toScene(e.clientX, e.clientY);
+    if (!d || !p) return;
     if (!d.moved && Math.hypot(p.x - d.from.x, p.y - d.from.y) < DRAG_START) return;
-    d.moved = true;
+    if (!d.moved) {
+      d.moved = true;
+      setDragging(d.id);
+      setChosen(null);
+    }
     setPlace(d.id, clampSpot(p.x - d.dx, p.y - d.dy, height));
   };
 
   const onUp = (e: PointerEvent<SVGSVGElement>) => {
     const d = drag.current;
     drag.current = null;
+    setDragging(null);
     if (!d) return;
     if (svgRef.current?.hasPointerCapture(e.pointerId)) svgRef.current.releasePointerCapture(e.pointerId);
-    if (d.moved) {
-      const p = toScene(e.clientX, e.clientY);
-      const place = p ? clampSpot(p.x - d.dx, p.y - d.dy, height) : places[d.id];
-      if (place) {
-        setPlace(d.id, place);
-        save(d.id, place, d.before);
-      }
-      setPicked(null);
-    } else {
-      // A press without moving picks the tree; touching the meadow next puts it there.
-      setPicked((cur) => (cur === d.id ? null : d.id));
-      setMessage(picked === d.id ? null : `${nameOf(d.id)} choisi : touche l'endroit où le planter.`);
-    }
-  };
-
-  const onMeadow = (e: PointerEvent<SVGRectElement>) => {
-    if (!arranging || !picked) return;
-    const p = toScene(e.clientX, e.clientY);
-    if (!p) return;
-    moveTo(picked, p);
-    setPicked(null);
-  };
-
-  const onTreeKey = (e: KeyboardEvent<SVGGElement>, id: string) => {
-    const step: Record<string, [number, number]> = {
-      ArrowLeft: [-KEY_STEP, 0],
-      ArrowRight: [KEY_STEP, 0],
-      ArrowUp: [0, -KEY_STEP],
-      ArrowDown: [0, KEY_STEP],
-    };
-    const delta = step[e.key];
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      setPicked((cur) => (cur === id ? null : id));
+    if (!d.moved) {
+      setChosen((cur) => (cur === d.id ? null : d.id));
       return;
     }
-    if (!delta) return;
-    e.preventDefault();
-    const spot = spotOf(id);
-    if (!spot) return;
-    const before = places[id];
-    const place = clampSpot(spot.x + delta[0], spot.y + delta[1], height);
-    setPlace(id, place);
-    // One save when the keys stop, not one per press.
-    window.clearTimeout(keyTimer.current);
-    keyTimer.current = window.setTimeout(() => save(id, place, before), 450);
-  };
-
-  const putBack = (id: string) => {
-    const before = places[id];
-    setPlace(id, undefined);
-    setPicked(null);
-    setMessage("Enregistrement…");
+    const p = toScene(e.clientX, e.clientY);
+    const place = p ? clampSpot(p.x - d.dx, p.y - d.dy, height) : places[d.id];
+    if (!place) return;
+    setPlace(d.id, place);
+    setError(null);
     startTransition(async () => {
-      const r = await resetTree(id);
-      if (r.ok) setMessage(`${nameOf(id)} est revenu à sa place.`);
-      else {
-        setPlace(id, before);
-        setMessage(r.error.message);
+      const r = await moveTree({ sessionId: d.id, ...place });
+      if (!r.ok) {
+        setPlace(d.id, d.before);
+        setError(r.error.message);
       }
     });
   };
 
-  const toggleArranging = () => {
-    setArranging((a) => !a);
-    setChosen(null);
-    setPicked(null);
-    setMessage(null);
-  };
-
   return (
-    <div className="fs-root relative space-y-3" data-sky={sky ?? undefined}>
+    <div className="fs-root relative" data-sky={sky ?? undefined}>
       <style>{CSS}</style>
-      {editable && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-revio-text-readable">
-            {arranging
-              ? "Glisse un arbre, ou touche-le puis touche sa nouvelle place. Au clavier : flèches."
-              : "Ta forêt, rangée comme tu veux."}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {arranging && picked && places[picked] && (
-              <button
-                type="button"
-                onClick={() => putBack(picked)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-revio-lilac-line px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
-              >
-                <RotateCcw className="size-4" aria-hidden /> Remettre à sa place
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={toggleArranging}
-              aria-pressed={arranging}
-              className={
-                arranging
-                  ? "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-revio-lime px-4 font-heading text-sm font-bold text-revio-midnight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
-                  : "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-revio-primary px-4 font-heading text-sm font-bold text-white outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
-              }
-            >
-              {arranging ? (
-                <>
-                  <Check className="size-4" aria-hidden /> Terminé
-                </>
-              ) : (
-                <>
-                  <Move className="size-4" aria-hidden /> Déplacer mes arbres
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      )}
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${height}`}
-        className={`mx-auto block w-full max-w-2xl [border-radius:30px_26px_32px_28px/26px_32px_28px_30px] ${arranging ? "ring-4 ring-revio-lime/70" : ""}`}
-        role={arranging ? "group" : "img"}
-        aria-label={arranging ? "Ma forêt, en mode déplacement" : describeForest(trees)}
+        className="mx-auto block w-full max-w-2xl [border-radius:30px_26px_32px_28px/26px_32px_28px_30px]"
+        role="img"
+        aria-label={describeForest(trees)}
         data-testid="forest-scene"
-        data-arranging={arranging || undefined}
-        onPointerMove={arranging ? onMove : undefined}
-        onPointerUp={arranging ? onUp : undefined}
-        onPointerCancel={arranging ? onUp : undefined}
+        data-dragging={dragging ? "" : undefined}
+        onPointerMove={editable ? onMove : undefined}
+        onPointerUp={editable ? onUp : undefined}
+        onPointerCancel={editable ? onUp : undefined}
       >
         <defs>
           <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1">
@@ -369,71 +243,48 @@ export function ForestScene({
           fill="url(#fs-ground)"
         />
         <Decor height={height} />
-        {arranging && (
-          // The meadow answers the finger once a tree is picked: the tree goes where it is touched.
-          <rect
-            x="0"
-            y={HORIZON}
-            width={W}
-            height={height - HORIZON}
-            fill="transparent"
-            data-testid="forest-meadow"
-            className={picked ? "cursor-crosshair" : undefined}
-            onPointerUp={onMeadow}
-          />
-        )}
-        {placed.map(({ tree, spot }) => {
-          const isPicked = arranging && tree.sessionId === picked;
-          return (
-            <g
-              key={tree.sessionId}
-              transform={`translate(${spot.x} ${spot.y}) scale(${spot.scale})`}
-              className={
-                arranging ? "cursor-grab touch-none outline-none active:cursor-grabbing" : "cursor-pointer"
-              }
-              data-tree={tree.size}
-              data-species={tree.species}
-              data-session={tree.sessionId}
-              data-moved={places[tree.sessionId] ? "" : undefined}
-              role={arranging ? "button" : undefined}
-              tabIndex={arranging ? 0 : undefined}
-              aria-pressed={arranging ? isPicked : undefined}
-              aria-label={
-                arranging
-                  ? `Déplacer : ${treeLabel(tree.size, tree.species)}, ${dayName(tree.day)}`
-                  : undefined
-              }
-              onPointerDown={arranging ? (e) => onTreeDown(e, tree.sessionId) : undefined}
-              onKeyDown={arranging ? (e) => onTreeKey(e, tree.sessionId) : undefined}
-              onClick={
-                arranging ? undefined : () => setChosen(tree.sessionId === chosen ? null : tree.sessionId)
-              }
-            >
-              {(tree.sessionId === chosen || isPicked) && (
-                <ellipse cy="1" rx="26" ry="8" fill={isPicked ? "#c6f432" : "#fff"} opacity="0.85" />
-              )}
-              {/* The whole tree answers the finger: some drawings are empty in their middle. */}
-              <rect
-                x="-14"
-                y={-TAP_HEIGHT[tree.size]}
-                width="28"
-                height={TAP_HEIGHT[tree.size]}
-                fill="transparent"
-              />
-              <g className={tree.sessionId === newest ? "fs-anim fs-plant" : undefined}>
-                <g
-                  className="fs-anim fs-sway"
-                  style={{ animationDelay: `-${(seeded(tree.sessionId, 6) * 6).toFixed(2)}s` }}
-                >
-                  <TreeShape size={tree.size} species={tree.species} seed={tree.sessionId} />
-                </g>
+        {placed.map(({ tree, spot }) => (
+          <g
+            key={tree.sessionId}
+            transform={`translate(${spot.x} ${spot.y}) scale(${spot.scale})`}
+            className={
+              editable
+                ? `touch-none ${tree.sessionId === dragging ? "cursor-grabbing" : "cursor-grab"}`
+                : "cursor-pointer"
+            }
+            data-tree={tree.size}
+            data-species={tree.species}
+            data-session={tree.sessionId}
+            data-moved={places[tree.sessionId] ? "" : undefined}
+            onPointerDown={editable ? (e) => onDown(e, tree.sessionId) : undefined}
+            onClick={
+              editable ? undefined : () => setChosen(tree.sessionId === chosen ? null : tree.sessionId)
+            }
+          >
+            {(tree.sessionId === chosen || tree.sessionId === dragging) && (
+              <ellipse cy="1" rx="26" ry="8" fill="#fff" opacity="0.75" />
+            )}
+            {/* The whole tree answers the finger: some drawings are empty in their middle. */}
+            <rect
+              x="-14"
+              y={-TAP_HEIGHT[tree.size]}
+              width="28"
+              height={TAP_HEIGHT[tree.size]}
+              fill="transparent"
+            />
+            <g className={tree.sessionId === newest ? "fs-anim fs-plant" : undefined}>
+              <g
+                className="fs-anim fs-sway"
+                style={{ animationDelay: `-${(seeded(tree.sessionId, 6) * 6).toFixed(2)}s` }}
+              >
+                <TreeShape size={tree.size} species={tree.species} seed={tree.sessionId} />
               </g>
-              {tree.species !== "oak" && (
-                <path d="M17-66l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffe27a" className="fs-anim fs-glow" />
-              )}
             </g>
-          );
-        })}
+            {tree.species !== "oak" && (
+              <path d="M17-66l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffe27a" className="fs-anim fs-glow" />
+            )}
+          </g>
+        ))}
         <g className="fs-fireflies pointer-events-none" aria-hidden>
           {Array.from({ length: 14 }, (_, i) => (
             <circle
@@ -448,12 +299,12 @@ export function ForestScene({
           ))}
         </g>
       </svg>
-      {editable && (
-        <p role="status" className="min-h-5 text-center text-sm font-semibold text-revio-text-readable">
-          {message}
+      {error && (
+        <p role="alert" className="mt-2 text-center text-sm font-semibold text-destructive">
+          {error}
         </p>
       )}
-      {selected && !arranging && (
+      {selected && (
         <div
           role="status"
           className="sticky bottom-24 z-10 mx-auto mt-3 flex max-w-sm items-center gap-3 rounded-3xl border bg-card p-3 shadow-lg md:bottom-4"

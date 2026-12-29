@@ -32,17 +32,3 @@ export async function moveTree(input: unknown): Promise<ActionResult<null>> {
   if (error) return fail(toActionError(error, MESSAGES));
   return succeed(null);
 }
-
-/** Puts one tree back at its automatic place. */
-export async function resetTree(sessionId: unknown): Promise<ActionResult<null>> {
-  const id = z.uuid().safeParse(sessionId);
-  if (!id.success) return fail({ code: "validation", message: "Arbre invalide." });
-  const { supabase, user } = await requireUser();
-  const { error } = await supabase
-    .from("forest_spots")
-    .delete()
-    .eq("session_id", id.data)
-    .eq("user_id", user.id);
-  if (error) return fail(toActionError(error, MESSAGES));
-  return succeed(null);
-}

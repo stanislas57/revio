@@ -1167,11 +1167,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 ### D-116 — Ranger sa forêt en glissant les arbres (Charles, avec l'accord des deux fondateurs, 29/12/2026)
 
 - **Demande de Charles :** pouvoir déplacer et organiser sa forêt comme on veut, en glissant les arbres.
-- **Fonctionnement :** sur « Ma forêt », le bouton « Déplacer mes arbres » ouvre un mode rangement. On peut glisser un
-  arbre, ou le toucher puis toucher l'endroit voulu (sans glisser, WCAG 2.5.7), ou le déplacer au clavier avec les
-  flèches. Chaque place est enregistrée tout de suite ; « Remettre à sa place » rend sa place automatique à un arbre.
-  En mode rangement, les arbres ne se balancent plus. Hors de ce mode, toucher un arbre affiche toujours ses détails.
-  La carte de « Réviser » affiche la même disposition, sans mode rangement.
+- **Fonctionnement (simplifié à la demande de Charles) :** sur « Ma forêt », on appuie sur un arbre avec le doigt ou la
+  souris et on le glisse ; la place est enregistrée quand on le lâche. Aucun bouton ni mode à ouvrir. Un appui sans
+  glisser affiche toujours les détails de l'arbre. La carte de « Réviser » montre la même disposition, sans glisser.
+- **Limites assumées :** pas d'alternative sans glissement ni au clavier (la liste « Voir la liste de mes arbres » garde
+  toutes les informations) ; pas de bouton pour rendre sa place automatique à un arbre. Sur téléphone, un défilement
+  qui commence sur un arbre déplace l'arbre au lieu de faire défiler la page.
 - **Données :** nouvelle table `forest_spots` (une ligne par arbre déplacé : séance, x, y dans les unités de la scène,
   360 de large). Pas de ligne = place automatique (`spotFor`). RLS : propriétaire seulement, et seulement sur une séance
   à soi ; supprimée avec la séance ou le compte. Aucune XP en jeu. Migration `20270102100000_forest_spots.sql`, à pousser
