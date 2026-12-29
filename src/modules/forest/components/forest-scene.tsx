@@ -265,11 +265,12 @@ export function ForestScene({
               <ellipse cy="1" rx="26" ry="8" fill="#fff" opacity="0.75" />
             )}
             {/* The whole tree answers the finger: some drawings are empty in their middle. */}
+            {/* A far tree is small (D-117): its touchable area shrinks less, so the finger still finds it. */}
             <rect
-              x="-14"
-              y={-TAP_HEIGHT[tree.size]}
-              width="28"
-              height={TAP_HEIGHT[tree.size]}
+              x={-Math.max(14, 10 / spot.scale)}
+              y={-Math.max(TAP_HEIGHT[tree.size], 28 / spot.scale)}
+              width={2 * Math.max(14, 10 / spot.scale)}
+              height={Math.max(TAP_HEIGHT[tree.size], 28 / spot.scale)}
               fill="transparent"
             />
             <g className={tree.sessionId === newest ? "fs-anim fs-plant" : undefined}>

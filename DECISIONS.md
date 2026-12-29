@@ -1178,3 +1178,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   à soi ; supprimée avec la séance ou le compte. Aucune XP en jeu. Migration `20270102100000_forest_spots.sql`, à pousser
   sur Supabase. Sans elle, la forêt s'affiche comme avant, mais déplacer un arbre affiche une erreur.
 - **Profondeur :** un arbre posé plus bas (au premier plan) grandit un peu, comme dans la disposition automatique.
+
+### D-117 — Profondeur de champ dans la forêt (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** pouvoir déplacer un arbre aussi dans la profondeur de la scène.
+- **Changement :** on peut maintenant glisser un arbre jusque sur les collines, au fond. Avant, il ne pouvait pas aller
+  plus loin qu'un peu sous l'horizon. Sa taille suit la profondeur en continu : 40 % au fond, taille habituelle au
+  premier rang de la prairie, jusqu'à 130 % au premier plan. Avant, la taille ne variait qu'entre 94 % et 118 %.
+  L'ordre de dessin suit toujours la profondeur (un arbre devant cache celui de derrière).
+- **Toucher :** la zone qu'on touche rétrécit moins que l'arbre, pour qu'un arbre du fond reste facile à attraper.
+- **Données :** aucune nouvelle migration ; `forest_spots` (D-116) garde x et y.
