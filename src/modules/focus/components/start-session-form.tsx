@@ -39,6 +39,9 @@ const reducedMotion = () =>
 /**
  * A scroller that snaps on one item: scrolling (finger, wheel, trackpad) picks the item in the middle, and picking an
  * item (click, keyboard) scrolls to it. `axis` is the direction, `size` the size of an item in px.
+ *
+ * Fluid (D-120): a value picked by scrolling never scrolls the wheel again (no fight with the momentum of the finger),
+ * and the pick waits for the end of the scroll (`scrollend` where the browser has it, else 150 ms without movement).
  */
 function useSnapPicker(
   ref: RefObject<HTMLDivElement | null>,
@@ -50,14 +53,42 @@ function useSnapPicker(
 ) {
   const timer = useRef<number | undefined>(undefined);
   const first = useRef(true);
-  // Follow the chosen item (first paint: at once; later: smoothly). A scroll settles 120 ms after its last event, so a
-  // smooth scroll towards the chosen item ends on it.
+  const fromScroll = useRef(false);
+  const latest = useRef({ onPick, index, count, size, axis });
+  useLayoutEffect(() => {
+    latest.current = { onPick, index, count, size, axis };
+  });
+  const settle = useRef(() => {
+    const el = ref.current;
+    if (!el) return;
+    const now = latest.current;
+    const raw = Math.round((now.axis === "y" ? el.scrollTop : el.scrollLeft) / now.size);
+    const i = Math.min(now.count - 1, Math.max(0, raw));
+    // Only a real change: the end of a scroll towards the value already chosen changes nothing.
+    if (i === now.index) return;
+    fromScroll.current = true;
+    now.onPick(i);
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("onscrollend" in window)) return;
+    const onEnd = () => {
+      window.clearTimeout(timer.current);
+      settle.current();
+    };
+    el.addEventListener("scrollend", onEnd);
+    return () => el.removeEventListener("scrollend", onEnd);
+  }, [ref]);
+  // Follow a value picked by a tap or the keyboard (first paint: at once; later: smoothly).
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const instant = first.current || reducedMotion();
     first.current = false;
-    // A pick wins over a scroll still settling (a tap on a number scrolls the wheel first).
+    if (fromScroll.current) {
+      fromScroll.current = false;
+      return;
+    }
     window.clearTimeout(timer.current);
     const target = index * size;
     if (Math.abs((axis === "y" ? el.scrollTop : el.scrollLeft) - target) < 2) return;
@@ -65,19 +96,15 @@ function useSnapPicker(
   }, [ref, index, size, axis]);
   return () => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      const el = ref.current;
-      if (!el) return;
-      const i = Math.round((axis === "y" ? el.scrollTop : el.scrollLeft) / size);
-      onPick(Math.min(count - 1, Math.max(0, i)));
-    }, 120);
+    // The fallback for browsers without `scrollend`; with it, `scrollend` usually comes first and clears this.
+    timer.current = window.setTimeout(() => settle.current(), 150);
   };
 }
 
 /**
- * The look of the wheel follows the finger (D-118): each number shrinks and fades with its distance from the middle,
- * computed at each frame of the scroll and written straight on the element (no React render, no CSS transition), so
- * the movement stays fluid; the chosen value only changes once the scroll settles.
+ * The look of the wheel follows the finger (D-118, D-120): each number shrinks, fades and tilts away with its
+ * distance from the middle, like a drum, computed at each frame of the scroll and written straight on the element
+ * (no React render, no CSS transition); the chosen value only changes once the scroll ends.
  */
 function paintWheel(el: HTMLDivElement | null) {
   if (!el) return;
@@ -85,9 +112,12 @@ function paintWheel(el: HTMLDivElement | null) {
   for (const item of el.querySelectorAll<HTMLElement>("[data-wheel-item]")) {
     const row = item.parentElement;
     if (!row) continue;
-    const d = Math.min(1, Math.abs(row.offsetTop + row.offsetHeight / 2 - mid) / ROW);
-    item.style.transform = `scale(${1 - d * 0.68})`;
-    item.style.opacity = String(1 - d * 0.65);
+    const offset = (row.offsetTop + row.offsetHeight / 2 - mid) / ROW;
+    const d = Math.min(1.5, Math.abs(offset));
+    // A smooth curve (no corner at the middle): full size there, a third of it one row away.
+    const k = 1 - Math.cos((Math.min(d, 1) * Math.PI) / 2);
+    item.style.transform = `perspective(420px) rotateX(${(-Math.sign(offset) * Math.min(d, 1.5) * 32).toFixed(2)}deg) scale(${(1 - k * 0.66).toFixed(3)})`;
+    item.style.opacity = (1 - Math.min(1, d / 1.4) * 0.8).toFixed(3);
   }
 }
 
