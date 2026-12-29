@@ -22,6 +22,9 @@ test("the subject is optional: preset durations, the forest explained, then my f
   await expect(durations.getByRole("radio", { name: "45 min" })).toBeChecked();
   // « Le principe de la forêt » is gone from Réviser (D-104).
   await expect(page.getByRole("region", { name: "Le principe de la forêt" })).toHaveCount(0);
+  // « Ma forêt » moved to the Forêt tab (D-122).
+  await expect(page.getByRole("region", { name: "Ma forêt" })).toHaveCount(0);
+  await page.goto("/profil/foret");
   const forest = page.getByRole("region", { name: "Ma forêt" });
   await expect(forest).toContainText("0 XP");
   await expect(forest).toContainText("Ta clairière attend son premier arbre");

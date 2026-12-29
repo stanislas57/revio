@@ -1264,3 +1264,27 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Conseils Revio · Priorités :** carte menthe `#e3f2ed`, chaque matière sur une pastille blanche. Seul « urgent »
   reste chaud (corail doux `#f07b55`) pour ressortir ; « bientôt » est en vert marin. Il y a aussi une version sombre.
 - **Non changé :** le fond de page commun à l'app, la forêt et le reste de l'application.
+
+### D-122 — « Ma forêt » quitte Réviser pour l'onglet Forêt (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** enlever « Ma forêt » de Réviser et le mettre dans Forêt, à la place de l'ancienne carte
+  « Ma forêt » (la prairie de la maquette, D-94). « Mon jardin cette semaine » passe en haut de Forêt.
+- **Réviser :** ne lit plus la forêt ni le niveau. La page commence plus vite et s'arrête aux priorités, puis aux
+  séances récentes.
+- **Forêt :** dans l'ordre, « Mon jardin cette semaine », « Planter un nouvel arbre », « Ma forêt » (niveau, XP,
+  chiffres, puis la forêt où l'on déplace ses arbres, D-116/D-117) et la liste des arbres. Le titre de la page devient
+  « Forêt », comme l'onglet. Un compte sans arbre voit la même page, avec sa clairière vide.
+- **Supprimé :** `forest-meadow.tsx` (la carte prairie avec la jauge de la semaine). Cette jauge reste dans « Mon
+  jardin ».
+
+### D-123 — Nouveau design de « Ma forêt » (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** « Ma forêt », dans l'onglet Forêt, avec un nouveau design.
+- **Une seule carte « Forêt marine »** (même dégradé que la carte de séance, D-121) :
+  1. la forêt en grand en haut, encadrée (on y déplace toujours ses arbres, D-116/D-117, avec la consigne « Appuie sur
+     un arbre et glisse-le ») ;
+  2. le niveau dans un anneau citron qui se remplit avec la progression, l'XP, une barre vert marin → citron, et
+     « Dans ce niveau / Avant … » ;
+  3. quatre pastilles : 🌳 arbres plantés, 🔥 série, ⏱️ temps révisé, ✅ séances.
+- **Inchangé :** la carte de niveau du profil (`LevelCard`) garde son style violet. Les données et les calculs ne
+  changent pas.

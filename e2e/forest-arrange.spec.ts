@@ -42,12 +42,10 @@ test("a tree dragged to a new place stays there, with no button to press", async
   // A drag does not open the tree's details.
   await expect(page.getByRole("button", { name: "Fermer" })).toHaveCount(0);
 
-  // Saved: the place survives a reload, here and on « Réviser ».
+  // Saved: the place survives a reload. « Réviser » no longer shows the forest (D-122).
   await page.reload();
   expect(await transform(page, id)).toBe(moved);
   await expect(scene.locator(`[data-session="${id}"]`)).toHaveAttribute("data-moved", "");
-  await page.goto("/focus");
-  expect(await transform(page, id)).toBe(moved);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
