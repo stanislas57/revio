@@ -52,3 +52,28 @@ test("a tree dragged to a new place stays there, with no button to press", async
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
 });
+
+test("a tree dragged to the back of the forest shrinks, and grows again towards the front (D-117)", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const me = await newAccount(page, "fdp");
+  await publishSession(page, me);
+  await page.goto("/profil/foret");
+  const scene = page.getByTestId("forest-scene");
+  const tree = scene.locator("[data-session]").first();
+  const id = (await tree.getAttribute("data-session"))!;
+  const scale = async () => Number(/scale\(([\d.]+)\)/.exec((await transform(page, id)) ?? "")?.[1]);
+  const start = await scale();
+
+  // On the hills at the back: well smaller.
+  await dragTo(page, tree, scene, 0.5, 0.3);
+  await expect.poll(scale).toBeLessThan(start * 0.6);
+  await page.reload();
+  expect(await scale()).toBeLessThan(start * 0.6);
+
+  // Back to the front: bigger than where it started.
+  await dragTo(page, scene.locator(`[data-session="${id}"]`), scene, 0.5, 0.95);
+  await expect.poll(scale).toBeGreaterThan(start);
+});

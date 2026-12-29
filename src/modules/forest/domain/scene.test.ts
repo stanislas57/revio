@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   clampSpot,
+  depthScale,
   HORIZON,
   placeTrees,
   sceneHeight,
@@ -62,5 +63,17 @@ describe("a forest arranged by its owner (D-116)", () => {
     expect(placed[0]!.tree.sessionId).toBe("c");
     const ys = placed.map((p) => p.spot.y);
     expect([...ys].sort((x, y) => x - y)).toEqual(ys);
+  });
+
+  it("gives depth of field: tiny on the hills at the back, the usual size on the first row, bigger in front (D-117)", () => {
+    const first = HORIZON + 58;
+    const at = (y: number) => depthScale(y, "same");
+    expect(at(TOP_SPOT) / at(first)).toBeCloseTo(0.4, 5);
+    expect(TOP_SPOT).toBeLessThan(HORIZON);
+    expect(at(first + 34 * 4) / at(first)).toBeCloseTo(1.2, 5);
+    expect(at(first + 34 * 40) / at(first)).toBeCloseTo(1.3, 5);
+    // Smooth: no jump when a dragged tree crosses the first row.
+    expect(Math.abs(at(first - 0.5) - at(first + 0.5))).toBeLessThan(0.01);
+    for (let y = TOP_SPOT; y < first + 200; y += 5) expect(at(y + 5)).toBeGreaterThanOrEqual(at(y));
   });
 });

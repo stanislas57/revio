@@ -41,12 +41,17 @@ export function sceneHeight(count: number): number {
   return HORIZON + FIRST_ROW + rows * ROW_HEIGHT;
 }
 
-/** The highest a tree can stand (its foot just under the horizon) and the side margins, in scene units. */
-export const TOP_SPOT = HORIZON + 26;
+/** The farthest a tree can stand (its foot on the hills behind the meadow) and the side margins, in scene units. */
+export const TOP_SPOT = HORIZON - 8;
+/** The depth of field (D-117): the size of a tree at the far back, and how much it grows per row towards the front. */
+const FAR_SCALE = 0.4;
+const NEAR_STEP = 0.05;
+const NEAR_MAX = 1.3;
 const SIDE = 22;
 
 /**
- * Keeps a place chosen by the owner (D-116) inside the meadow of a scene of `height`: not in the sky, not cut on a side.
+ * Keeps a place chosen by the owner (D-116) inside a scene of `height`: from the hills at the back to the front, not in
+ * the sky, not cut on a side.
  * Rounded to a tenth, so a stored place does not carry noise from the pointer.
  */
 export function clampSpot(x: number, y: number, height: number): { x: number; y: number } {
@@ -58,14 +63,23 @@ export function clampSpot(x: number, y: number, height: number): { x: number; y:
 }
 
 /**
- * The spot of a tree the owner moved: the place they chose (kept in the meadow), and the same depth rule as spotFor,
- * so a tree dragged to the front grows a little and one dragged to the back shrinks.
+ * How big a tree is at the depth `y` (D-117): tiny on the hills at the back, the usual size on the first row of the
+ * meadow (where the automatic forest starts), bigger towards the front. Continuous, so a dragged tree grows or shrinks
+ * smoothly; the same tree keeps its own small variation (`seeded`).
  */
+export function depthScale(y: number, key: string): number {
+  const firstRow = HORIZON + FIRST_ROW;
+  const depth =
+    y <= firstRow
+      ? FAR_SCALE + (1 - FAR_SCALE) * Math.max(0, (y - TOP_SPOT) / (firstRow - TOP_SPOT))
+      : Math.min(NEAR_MAX, 1 + ((y - firstRow) / ROW_HEIGHT) * NEAR_STEP);
+  return depth * (0.92 + seeded(key, 3) * 0.16);
+}
+
+/** The spot of a tree the owner moved: the place they chose (kept in the scene), at the size of its depth. */
 export function spotAt(x: number, y: number, key: string, height: number): Spot {
   const c = clampSpot(x, y, height);
-  const rows = Math.max(0, (c.y - HORIZON - FIRST_ROW) / ROW_HEIGHT);
-  const scale = Math.min(1.18, Math.max(0.94, 1 + rows * 0.03)) * (0.92 + seeded(key, 3) * 0.16);
-  return { x: c.x, y: c.y, scale };
+  return { x: c.x, y: c.y, scale: depthScale(c.y, key) };
 }
 
 /** Where each tree stands: the owner's place when there is one (D-116), otherwise the automatic one. */
