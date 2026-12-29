@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore, useTransition, type PointerEvent } from "react";
 import { X } from "lucide-react";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import type { Tree } from "../domain/forest";
 import { describeForest } from "../domain/looks";
-import { HORIZON, SCENE_WIDTH as W, sceneHeight, seeded, spotFor } from "../domain/scene";
+import { clampSpot, HORIZON, placeTrees, SCENE_WIDTH as W, sceneHeight, seeded } from "../domain/scene";
+import { moveTree } from "../server/actions";
 import { skyPhase, type SkyPhase } from "../domain/sky";
 import { dayName } from "./dates";
 import { TreeArt, treeLabel } from "./tree-art";
@@ -15,7 +16,8 @@ import { TreeShape } from "./tree-shape";
  * The sky follows the time of the device (D-80): dawn, day, dusk or night (`skyPhase`). Until the page knows the time
  * (first render on the server), light mode shows the day and dark mode the night, as before. Each phase only changes
  * colour variables; stars appear at dusk and night, fireflies and the moon at night. The movement is gentle and stops
- * with `prefers-reduced-motion` and with `html[data-motion="reduce"]`.
+ * with `prefers-reduced-motion` and with `html[data-motion="reduce"]`. While a tree is dragged (D-116), the trees hold
+ * still.
  */
 const CSS = `
 .fs-root{--fs-sky-a:#9fd8ff;--fs-sky-b:#eaf7ff;--fs-ground-a:#a8d977;--fs-ground-b:#5ea450;--fs-hill1:#b9e0a8;--fs-hill2:#93cc84;--fs-sun:#ffd86b;--fs-sun-y:0px;--fs-cloud:.9;--fs-tuft:#4f9446;--fs-stars:0;--fs-fireflies:none}
@@ -39,6 +41,7 @@ const CSS = `
 .fs-plant{animation:fs-plant .7s ease-out both}
 @media (prefers-reduced-motion:reduce){.fs-anim{animation:none!important}}
 html[data-motion="reduce"] .fs-anim{animation:none!important}
+[data-dragging] .fs-sway{animation:none}
 `;
 
 /** The phase of the sky from the device clock, checked every minute; null on the server (the time is not known). */
@@ -89,32 +92,126 @@ function Decor({ height }: { height: number }) {
   );
 }
 
+type Place = { x: number; y: number };
+type Places = Record<string, Place>;
+
+/** How far (in scene units) the pointer must travel before a press becomes a drag. */
+const DRAG_START = 4;
+
 /**
  * The whole forest in one picture: every tree stands in the same clearing, the oldest at the back. Touching a tree says
  * when it was planted. The picture is a shortcut for the eye and the finger; the list under it holds the same
  * information for the keyboard and screen readers.
+ *
+ * With `editable` (D-116), the owner arranges the forest by pressing a tree and dragging it, with the finger or the
+ * mouse; the place is saved when the tree is let go. A press without moving still tells about the tree.
  */
-export function ForestScene({ trees }: { trees: Tree[] }) {
+export function ForestScene({
+  trees,
+  spots = {},
+  editable = false,
+}: {
+  trees: Tree[];
+  spots?: Places;
+  editable?: boolean;
+}) {
   const [chosen, setChosen] = useState<string | null>(null);
-  // `trees` comes newest first: the oldest takes the first spot.
-  const placed = [...trees]
-    .reverse()
-    .map((tree, i) => ({ tree, spot: spotFor(i, tree.sessionId) }))
-    .sort((a, b) => a.spot.y - b.spot.y);
+  const [places, setPlaces] = useState<Places>(spots);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+  const svgRef = useRef<SVGSVGElement>(null);
+  const drag = useRef<{
+    id: string;
+    dx: number;
+    dy: number;
+    from: Place;
+    before: Place | undefined;
+    moved: boolean;
+  } | null>(null);
+
   const height = sceneHeight(trees.length);
+  // `trees` comes newest first: the oldest takes the first spot.
+  const placed = placeTrees([...trees].reverse(), places, height);
   const selected = trees.find((t) => t.sessionId === chosen) ?? null;
   const newest = trees[0]?.sessionId;
   const sky = useSkyPhase();
+
+  /** The pointer, in scene units. */
+  const toScene = (clientX: number, clientY: number): Place | null => {
+    const m = svgRef.current?.getScreenCTM();
+    if (!m) return null;
+    const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
+  };
+
+  const setPlace = (id: string, place: Place | undefined) =>
+    setPlaces((prev) => {
+      const next = { ...prev };
+      if (place) next[id] = place;
+      else delete next[id];
+      return next;
+    });
+
+  const onDown = (e: PointerEvent<SVGGElement>, id: string) => {
+    const p = toScene(e.clientX, e.clientY);
+    const spot = placed.find((x) => x.tree.sessionId === id)?.spot;
+    if (!p || !spot) return;
+    svgRef.current?.setPointerCapture(e.pointerId);
+    drag.current = { id, dx: p.x - spot.x, dy: p.y - spot.y, from: p, before: places[id], moved: false };
+  };
+
+  const onMove = (e: PointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    const p = d && toScene(e.clientX, e.clientY);
+    if (!d || !p) return;
+    if (!d.moved && Math.hypot(p.x - d.from.x, p.y - d.from.y) < DRAG_START) return;
+    if (!d.moved) {
+      d.moved = true;
+      setDragging(d.id);
+      setChosen(null);
+    }
+    setPlace(d.id, clampSpot(p.x - d.dx, p.y - d.dy, height));
+  };
+
+  const onUp = (e: PointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    setDragging(null);
+    if (!d) return;
+    if (svgRef.current?.hasPointerCapture(e.pointerId)) svgRef.current.releasePointerCapture(e.pointerId);
+    if (!d.moved) {
+      setChosen((cur) => (cur === d.id ? null : d.id));
+      return;
+    }
+    const p = toScene(e.clientX, e.clientY);
+    const place = p ? clampSpot(p.x - d.dx, p.y - d.dy, height) : places[d.id];
+    if (!place) return;
+    setPlace(d.id, place);
+    setError(null);
+    startTransition(async () => {
+      const r = await moveTree({ sessionId: d.id, ...place });
+      if (!r.ok) {
+        setPlace(d.id, d.before);
+        setError(r.error.message);
+      }
+    });
+  };
 
   return (
     <div className="fs-root relative" data-sky={sky ?? undefined}>
       <style>{CSS}</style>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${W} ${height}`}
         className="mx-auto block w-full max-w-2xl [border-radius:30px_26px_32px_28px/26px_32px_28px_30px]"
         role="img"
         aria-label={describeForest(trees)}
         data-testid="forest-scene"
+        data-dragging={dragging ? "" : undefined}
+        onPointerMove={editable ? onMove : undefined}
+        onPointerUp={editable ? onUp : undefined}
+        onPointerCancel={editable ? onUp : undefined}
       >
         <defs>
           <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1">
@@ -150,12 +247,23 @@ export function ForestScene({ trees }: { trees: Tree[] }) {
           <g
             key={tree.sessionId}
             transform={`translate(${spot.x} ${spot.y}) scale(${spot.scale})`}
-            className="cursor-pointer"
+            className={
+              editable
+                ? `touch-none ${tree.sessionId === dragging ? "cursor-grabbing" : "cursor-grab"}`
+                : "cursor-pointer"
+            }
             data-tree={tree.size}
             data-species={tree.species}
-            onClick={() => setChosen(tree.sessionId === chosen ? null : tree.sessionId)}
+            data-session={tree.sessionId}
+            data-moved={places[tree.sessionId] ? "" : undefined}
+            onPointerDown={editable ? (e) => onDown(e, tree.sessionId) : undefined}
+            onClick={
+              editable ? undefined : () => setChosen(tree.sessionId === chosen ? null : tree.sessionId)
+            }
           >
-            {tree.sessionId === chosen && <ellipse cy="1" rx="26" ry="8" fill="#fff" opacity="0.75" />}
+            {(tree.sessionId === chosen || tree.sessionId === dragging) && (
+              <ellipse cy="1" rx="26" ry="8" fill="#fff" opacity="0.75" />
+            )}
             {/* The whole tree answers the finger: some drawings are empty in their middle. */}
             <rect
               x="-14"
@@ -177,7 +285,7 @@ export function ForestScene({ trees }: { trees: Tree[] }) {
             )}
           </g>
         ))}
-        <g className="fs-fireflies" aria-hidden>
+        <g className="fs-fireflies pointer-events-none" aria-hidden>
           {Array.from({ length: 14 }, (_, i) => (
             <circle
               key={i}
@@ -191,6 +299,11 @@ export function ForestScene({ trees }: { trees: Tree[] }) {
           ))}
         </g>
       </svg>
+      {error && (
+        <p role="alert" className="mt-2 text-center text-sm font-semibold text-destructive">
+          {error}
+        </p>
+      )}
       {selected && (
         <div
           role="status"

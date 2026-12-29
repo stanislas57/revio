@@ -12,14 +12,15 @@ import { GardenWeek } from "@/modules/forest/components/garden-week";
 import { ForestScene } from "@/modules/forest/components/forest-scene";
 import { ForestView } from "@/modules/forest/components/forest-view";
 import { ForestMeadow } from "@/modules/forest/components/forest-meadow";
-import { getMyForest } from "@/modules/forest/server/queries";
+import { getMyForest, getMyForestSpots } from "@/modules/forest/server/queries";
 
 export const metadata: Metadata = { title: "Ma forêt" };
 
 export default async function ForestPage() {
   const { supabase, user } = await requireUser();
-  const [trees, settings, streakDays] = await Promise.all([
+  const [trees, spots, settings, streakDays] = await Promise.all([
     getMyForest(),
+    getMyForestSpots(),
     loadSettings(supabase, user.id),
     // The next rare tree is a help: without the streak, the garden counts from 0.
     getMyGamification()
@@ -54,7 +55,7 @@ export default async function ForestPage() {
             <Play className="size-4" aria-hidden /> Planter un nouvel arbre
           </Link>
           <GardenWeek trees={trees} today={today} streakDays={streakDays} />
-          <ForestScene trees={trees} />
+          <ForestScene trees={trees} spots={spots} editable />
           <details className="[border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
             <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
               Voir la liste de mes arbres
