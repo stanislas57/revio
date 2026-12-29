@@ -22,7 +22,7 @@ const DURATIONS = [
 ];
 /** Height of a line of the wheel, and width of the subject square, in px. */
 const ROW = 80;
-const SQUARE = 116;
+const SQUARE = 136;
 
 function harvestSentence(value: string): string {
   const size = treeForPlan(value ? Number(value) : null);
@@ -212,10 +212,10 @@ export function StartSessionForm({
                     aria-label={s.id ? s.name : "Sans matière"}
                     className="sr-only"
                   />
-                  <span aria-hidden className="text-[44px] leading-none">
+                  <span aria-hidden className="text-[52px] leading-none">
                     {s.emoji}
                   </span>
-                  <span aria-hidden className="w-full truncate font-heading text-sm font-bold">
+                  <span aria-hidden className="w-full truncate font-heading text-base font-bold">
                     {s.name}
                   </span>
                 </label>

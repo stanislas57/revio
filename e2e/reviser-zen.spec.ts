@@ -35,9 +35,9 @@ test("the big number and the subject square pick what « Lancer » starts", asyn
   // Swiping the square picks the subject in it.
   const square = start.getByRole("radiogroup", { name: "Quelle matière ?" });
   const box = (await square.boundingBox())!;
-  expect(Math.round(box.width)).toBe(116);
-  expect(Math.round(box.height)).toBe(116);
-  await square.evaluate((el) => el.scrollTo({ left: 116 }));
+  expect(Math.round(box.width)).toBe(136);
+  expect(Math.round(box.height)).toBe(136);
+  await square.evaluate((el) => el.scrollTo({ left: 136 }));
   await expect(square.getByRole("radio").nth(1)).toBeChecked();
   await expect(start).toContainText("Séance pour");
 
