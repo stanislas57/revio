@@ -29,6 +29,9 @@ test("the start screen keeps only what is needed, and the level card gives clear
   await expect(start.getByText("Partage avec tes amis : activé")).toBeVisible();
   await expect(start.getByRole("link", { name: "tes réglages" })).toHaveAttribute("href", "/profil#reglages");
 
+  // The level card is on the Forêt tab with « Ma forêt » (D-122).
+  await expect(page.getByRole("region", { name: /Niveau 1/ })).toHaveCount(0);
+  await page.goto("/profil/foret");
   const level = page.getByRole("region", { name: /Niveau 1/ });
   await expect(level.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   await expect(level).toContainText("0 XP au total");

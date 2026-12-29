@@ -1,13 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 
-// « Ma forêt » follows the time of the device (D-80): dawn, day, dusk, night. Read-only decoration.
+// « Ma forêt » (on the Forêt tab, D-122) follows the time of the device (D-80): dawn, day, dusk, night. Read-only decoration.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 test.use({ timezoneId: "Europe/Paris" });
 
 async function sceneAt(page: Page, isoWithOffset: string) {
   await page.clock.setFixedTime(new Date(isoWithOffset));
-  await page.goto("/focus");
+  await page.goto("/profil/foret");
   return page.locator(".fs-root").first();
 }
 

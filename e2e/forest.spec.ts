@@ -25,7 +25,7 @@ test("a finished session plants a tree that shows in the forest", async ({ page 
   await page.setViewportSize({ width: 390, height: 844 });
   const me = await newAccount(page, "fo1");
   await page.goto("/profil/foret");
-  await expect(page.getByText("Ta forêt attend son premier arbre")).toBeVisible();
+  await expect(page.getByText("Ta clairière attend son premier arbre", { exact: false })).toBeVisible();
 
   await page.goto("/focus");
   await chooseFreeTimer(page);
@@ -41,7 +41,7 @@ test("a finished session plants a tree that shows in the forest", async ({ page 
   const planted = page.getByRole("region", { name: "Ton arbre" });
   await expect(planted).toContainText("Un arbre de plus dans ta forêt");
   await planted.getByRole("link", { name: "Voir ma forêt" }).click();
-  await expect(page.getByRole("heading", { name: "Ma forêt", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Forêt", level: 1 })).toBeVisible();
   const scene = page.getByTestId("forest-scene");
   await expect(scene.locator("[data-tree='tree']")).toHaveCount(1);
   await expect(scene).toHaveAttribute(
@@ -70,7 +70,7 @@ test("a planned session stopped early plants nothing", async ({ page }) => {
   await full.getByRole("button", { name: "Abandonner" }).click();
   await expect(page.getByRole("button", { name: /^Lancer (?!ma soirée)/ })).toBeVisible();
   await page.goto("/profil/foret");
-  await expect(page.getByText("Ta forêt attend son premier arbre")).toBeVisible();
+  await expect(page.getByText("Ta clairière attend son premier arbre", { exact: false })).toBeVisible();
 });
 
 test("the profile shows the forest, and the old village address leads to it", async ({ page }) => {

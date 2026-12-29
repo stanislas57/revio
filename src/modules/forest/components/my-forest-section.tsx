@@ -15,18 +15,25 @@ export type ForestProgress = {
 };
 
 /**
- * « Ma forêt » at the bottom of « Réviser »: level and XP, a few figures, then the forest itself. `trees` or `progress`
+ * « Ma forêt » on the Forêt tab (D-122, before at the bottom of « Réviser »): level and XP, a few figures, then the
+ * forest itself, where the owner drags the trees (D-116). `trees` or `progress`
  * null means it could not be read: the section says so, and starting a session still works.
  */
 export function MyForestSection({
   trees,
   progress,
   spots,
+  editable = false,
+  showLink = true,
 }: {
   trees: Tree[] | null;
   progress: ForestProgress | null;
   /** Where the owner arranged the trees on « Ma forêt » (D-116); arranging is done there. */
   spots?: Record<string, { x: number; y: number }>;
+  /** The owner can drag the trees (on the Forêt tab). */
+  editable?: boolean;
+  /** « Voir toute ma forêt »: not on the Forêt tab itself. */
+  showLink?: boolean;
 }) {
   const days = progress?.streakDays ?? 0;
   return (
@@ -55,7 +62,7 @@ export function MyForestSection({
         </p>
       ) : (
         <>
-          <ForestScene trees={trees} spots={spots} />
+          <ForestScene trees={trees} spots={spots} editable={editable} />
           {trees.length === 0 && (
             <p className="text-center text-base text-revio-text-readable">
               Ta clairière attend son premier arbre : révise 10 minutes.
@@ -63,9 +70,11 @@ export function MyForestSection({
           )}
         </>
       )}
-      <Button asChild variant="outline" className="min-h-11 w-full rounded-full">
-        <Link href="/profil/foret">Voir toute ma forêt</Link>
-      </Button>
+      {showLink && (
+        <Button asChild variant="outline" className="min-h-11 w-full rounded-full">
+          <Link href="/profil/foret">Voir toute ma forêt</Link>
+        </Button>
+      )}
     </section>
   );
 }

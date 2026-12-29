@@ -9,14 +9,11 @@ import { RecentSessions } from "@/modules/focus/components/recent-sessions";
 import { StartSessionForm } from "@/modules/focus/components/start-session-form";
 import { getMySettings } from "@/modules/profile/server/queries";
 import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/focus/server/queries";
-import { MyForestSection } from "@/modules/forest/components/my-forest-section";
-import { getMyForest, getMyForestSpots } from "@/modules/forest/server/queries";
 import { EveningPlan } from "@/modules/planning/components/evening-plan";
 import { PrioritiesCard } from "@/modules/planning/components/priorities-card";
 import { JoinNowRow } from "@/modules/social/components/join-now-row";
 import { getLiveFriends } from "@/modules/social/server/queries";
 import { getMyAdvice } from "@/modules/planning/server/queries";
-import { getMyGamification } from "@/modules/gamification/server/queries";
 import { subjectToWork } from "@/modules/academic/domain/focus-subject";
 import { getAcademicSnapshot } from "@/modules/academic/server/queries";
 
@@ -29,31 +26,19 @@ export default async function FocusPage({
 }) {
   const raw = await searchParams;
   const wanted = Array.isArray(raw.matiere) ? raw.matiere[0] : raw.matiere;
-  const [active, recent, subjects, settings, trees, progress, advice, snapshot, spots, live] =
-    await Promise.all([
-      getActiveSession(),
-      getRecentSessions(),
-      listMySubjects(),
-      getMySettings(),
-      // The forest is below the fold: if it cannot be read, a session can still be started.
-      getMyForest().catch(() => null),
-      getMyGamification()
-        .then((g) => ({
-          level: g.level,
-          streakDays: g.streak.currentDays,
-          totalMinutes: g.totalMinutes,
-          sessionsCount: g.sessionsCount,
-        }))
-        .catch(() => null),
-      // The advice is a help: if it cannot be computed, a session can still be started.
-      getMyAdvice().catch(() => null),
-      // The suggested subject is a help too (D-92).
-      getAcademicSnapshot().catch(() => null),
-      // Where the owner arranged the trees (D-116); the automatic places otherwise.
-      getMyForestSpots().catch(() => ({})),
-      // Friends revising now (D-118): a help as well.
-      getLiveFriends().catch(() => []),
-    ]);
+  // « Ma forêt » moved to the Forêt tab (D-122): Réviser no longer reads the forest.
+  const [active, recent, subjects, settings, advice, snapshot, live] = await Promise.all([
+    getActiveSession(),
+    getRecentSessions(),
+    listMySubjects(),
+    getMySettings(),
+    // The advice is a help: if it cannot be computed, a session can still be started.
+    getMyAdvice().catch(() => null),
+    // The suggested subject is a help too (D-92).
+    getAcademicSnapshot().catch(() => null),
+    // Friends revising now (D-118): a help as well.
+    getLiveFriends().catch(() => []),
+  ]);
   const suggestedId = snapshot
     ? subjectToWork(
         snapshot.subjects.filter((s) => !s.archived),
@@ -89,7 +74,6 @@ export default async function FocusPage({
             <PrioritiesCard priorities={advice.priorities} />
           </>
         )}
-        <MyForestSection trees={trees} progress={progress} spots={spots} />
         {/* The past sessions are one tap away (D-63): the screen is for starting. */}
         <details className="group space-y-3 [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
