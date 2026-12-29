@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronLeft, ChevronRight, Loader2, Play } from "lucide-react";
 import { subjectEmoji } from "@/modules/academic/domain/subject-look";
@@ -12,6 +12,7 @@ import { startSession } from "../server/actions";
 
 /** The durations of the wheel (D-118). An empty value is the free stopwatch. */
 const DURATIONS = [
+  { value: "15", label: "15 min", big: "15" },
   { value: "25", label: "25 min", big: "25" },
   { value: "30", label: "30 min", big: "30" },
   { value: "45", label: "45 min", big: "45" },
@@ -49,7 +50,7 @@ function useSnapPicker(
 ) {
   const timer = useRef<number | undefined>(undefined);
   const first = useRef(true);
-  // Follow the chosen item (first paint: at once; later: smoothly). A scroll settles 90 ms after its last event, so a
+  // Follow the chosen item (first paint: at once; later: smoothly). A scroll settles 120 ms after its last event, so a
   // smooth scroll towards the chosen item ends on it.
   useEffect(() => {
     const el = ref.current;
@@ -69,8 +70,25 @@ function useSnapPicker(
       if (!el) return;
       const i = Math.round((axis === "y" ? el.scrollTop : el.scrollLeft) / size);
       onPick(Math.min(count - 1, Math.max(0, i)));
-    }, 90);
+    }, 120);
   };
+}
+
+/**
+ * The look of the wheel follows the finger (D-118): each number shrinks and fades with its distance from the middle,
+ * computed at each frame of the scroll and written straight on the element (no React render, no CSS transition), so
+ * the movement stays fluid; the chosen value only changes once the scroll settles.
+ */
+function paintWheel(el: HTMLDivElement | null) {
+  if (!el) return;
+  const mid = el.scrollTop + el.clientHeight / 2;
+  for (const item of el.querySelectorAll<HTMLElement>("[data-wheel-item]")) {
+    const row = item.parentElement;
+    if (!row) continue;
+    const d = Math.min(1, Math.abs(row.offsetTop + row.offsetHeight / 2 - mid) / ROW);
+    item.style.transform = `scale(${1 - d * 0.68})`;
+    item.style.opacity = String(1 - d * 0.65);
+  }
 }
 
 /**
@@ -125,6 +143,14 @@ export function StartSessionForm({
   const onWheelScroll = useSnapPicker(wheel, durationIndex, DURATIONS.length, ROW, "y", (i) =>
     setPlanned(DURATIONS[i]!.value),
   );
+  const frame = useRef(0);
+  const onWheelMove = () => {
+    onWheelScroll();
+    window.cancelAnimationFrame(frame.current);
+    frame.current = window.requestAnimationFrame(() => paintWheel(wheel.current));
+  };
+  // After every render (a pick, the first paint): the look matches the scroll position.
+  useLayoutEffect(() => paintWheel(wheel.current));
   const onSquareScroll = useSnapPicker(square, subjectIndex, squares.length, SQUARE, "x", (i) =>
     setSubjectId(squares[i]!.id),
   );
@@ -247,8 +273,8 @@ export function StartSessionForm({
           </legend>
           <div
             ref={wheel}
-            onScroll={onWheelScroll}
-            className="mx-auto mt-1 w-full max-w-xs snap-y snap-mandatory [scrollbar-width:none] overflow-x-hidden overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden"
+            onScroll={onWheelMove}
+            className="relative mx-auto mt-1 w-full max-w-xs snap-y snap-mandatory [scrollbar-width:none] overflow-x-hidden overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden"
             style={{ height: ROW * 3, paddingBlock: ROW }}
           >
             {DURATIONS.map((d, i) => {
@@ -269,9 +295,10 @@ export function StartSessionForm({
                     className="sr-only"
                   />
                   <span
-                    className={`font-heading leading-none font-black tracking-[-0.04em] transition-[transform,opacity] duration-200 motion-reduce:transition-none ${
+                    data-wheel-item
+                    className={`font-heading leading-none font-black tracking-[-0.04em] will-change-transform ${
                       d.value ? "text-[88px]" : "text-[60px]"
-                    } ${on ? "scale-100 opacity-100" : "scale-[0.32] opacity-35"}`}
+                    } ${on ? "" : "[transform:scale(0.32)] opacity-35"}`}
                   >
                     {d.big}
                   </span>
@@ -279,9 +306,6 @@ export function StartSessionForm({
               );
             })}
           </div>
-          <p aria-hidden className="mt-1 text-center text-sm text-white/65">
-            {planned ? "minutes" : "chrono libre"} · ↕ glisse pour changer
-          </p>
         </fieldset>
 
         {error && (

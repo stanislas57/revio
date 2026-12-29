@@ -11,7 +11,6 @@ import { getMySettings } from "@/modules/profile/server/queries";
 import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/focus/server/queries";
 import { MyForestSection } from "@/modules/forest/components/my-forest-section";
 import { getMyForest, getMyForestSpots } from "@/modules/forest/server/queries";
-import { AdviceCard } from "@/modules/planning/components/advice-card";
 import { EveningPlan } from "@/modules/planning/components/evening-plan";
 import { PrioritiesCard } from "@/modules/planning/components/priorities-card";
 import { JoinNowRow } from "@/modules/social/components/join-now-row";
@@ -88,22 +87,6 @@ export default async function FocusPage({
               share={settings.shareSessionsByDefault}
             />
             <PrioritiesCard priorities={advice.priorities} />
-            {/* The advice of the next three days stays one tap away (D-84, D-104). */}
-            <details className="group [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                Conseils des 3 prochains jours
-                <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
-              <div className="p-2 pt-0">
-                <AdviceCard
-                  days={advice.days}
-                  hasSubjects={advice.hasSubjects}
-                  canLaunch={!active}
-                  share={settings.shareSessionsByDefault}
-                  exams={advice.examsByDay}
-                />
-              </div>
-            </details>
           </>
         )}
         <MyForestSection trees={trees} progress={progress} spots={spots} />

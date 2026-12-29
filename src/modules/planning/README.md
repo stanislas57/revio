@@ -10,8 +10,8 @@ Revio, jamais une méthode officielle.
   examen à 2 jours ou moins), plus rien après l'examen.
 - `domain/advice-inputs.ts` : `adviceSubjects` (tableau de bord de Notes → matières à peser), testé.
 - `server/queries.ts` : `getMyAdvice()` pour Réviser (lectures propriétaire, `requireUser` via les requêtes appelées).
-- `components/advice-card.tsx` : la carte « Conseils Revio pour 3 jours » ; « Lancer » (aujourd'hui seulement) ouvre
-  `/focus?matiere=<id>`.
+- La carte « Conseils Revio pour 3 jours » a été retirée de Réviser (D-119) : `adviseNextDays` reste calculé par
+  `getMyAdvice()` mais n'est plus affiché ; Réviser montre les priorités et la soirée organisée (D-118).
 
 Aucune table, aucune écriture : rien n'est enregistré. L'ancien générateur de séances (S-17, `generate.ts`) et ses actions
 sont retirés ; la colonne `plan_status` de `calendar_events` reste en base, inutilisée.

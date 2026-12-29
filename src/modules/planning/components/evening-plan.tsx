@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Coffee, Play, Sparkles } from "lucide-react";
+import { Coffee, Play, Sparkles, X } from "lucide-react";
 import { subjectEmoji } from "@/modules/academic/domain/subject-look";
 import {
   EVENING_LENGTHS,
@@ -16,7 +16,7 @@ import { launchBlock } from "./launch-block";
 const LENGTH_LABEL: Record<EveningLength, string> = { 30: "30 min", 55: "55 min", 75: "1 h 15" };
 
 /**
- * « Ma soirée organisée » (D-118): Revio lays out the evening, the most urgent subject first, a pause, another subject
+ * « Ma soirée organisée » (D-118): closed, one button « Générer ma soirée de révision organisée »; opened, Revio lays out the evening, the most urgent subject first, a pause, another subject
  * and a short recap. « Lancer ma soirée » starts the first block; at the end of each block its summary offers the
  * pause, then the next block. A Revio convention, not an official method.
  */
@@ -31,12 +31,33 @@ export function EveningPlan({
   share?: boolean;
 }) {
   const router = useRouter();
+  // Only a proposal until asked (D-118): one line, « Générer ma soirée de révision organisée ».
+  const [open, setOpen] = useState(false);
   const [length, setLength] = useState<EveningLength>(55);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const blocks = planEvening(priorities, length);
   const total = eveningMinutes(blocks);
   const starts = blocks.map((_, i) => eveningMinutes(blocks.slice(0, i)));
+
+  if (!open)
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex min-h-14 w-full items-center gap-3 rounded-full bg-[linear-gradient(160deg,#7b2ff7_0%,#5b1bc4_45%,#332a8f_100%)] py-2 pr-5 pl-2 text-left text-white shadow-[0_14px_30px_-18px_rgba(51,42,143,0.9)] outline-none focus-visible:ring-4 focus-visible:ring-revio-lime motion-safe:active:scale-[0.99]"
+      >
+        <span
+          aria-hidden
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-revio-lime text-revio-midnight"
+        >
+          <Sparkles className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1 font-heading text-base font-bold">
+          Générer ma soirée de révision organisée
+        </span>
+      </button>
+    );
 
   return (
     <section
@@ -56,7 +77,19 @@ export function EveningPlan({
             Ma soirée organisée
           </h2>
         </div>
-        <span className="rounded-full bg-white/15 px-3 py-1 font-heading text-sm font-bold">{total} min</span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-white/15 px-3 py-1 font-heading text-sm font-bold">
+            {total} min
+          </span>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Fermer ma soirée organisée"
+            className="grid size-9 place-items-center rounded-full bg-white/15 outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
       </div>
 
       <div role="radiogroup" aria-label="Durée de la soirée" className="relative flex gap-2">

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 /**
  * Reads the page again when the person comes back to the tab (D-104): an exam changed in another tab, or on another
- * device, then shows in « Conseils Revio pour 3 jours » without a manual reload. Renders nothing.
+ * device, then shows in the priorities of Réviser (D-118) without a manual reload. Renders nothing.
  */
 export function RefreshOnReturn() {
   const router = useRouter();

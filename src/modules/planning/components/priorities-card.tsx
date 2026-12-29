@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { subjectEmoji } from "@/modules/academic/domain/subject-look";
 import type { Priority, PriorityLevel } from "../domain/tonight";
+import { RefreshOnReturn } from "./refresh-on-return";
 
 const LEVEL: Record<PriorityLevel, { label: string; chip: string; bar: string }> = {
   urgent: { label: "🔥 urgent", chip: "bg-[#ffe1e1] text-[#9b1c1c]", bar: "bg-[#ef4444]" },
@@ -28,17 +29,20 @@ function detail(p: Priority): string {
  * its goal, the next exam and a gauge. Computed by a Revio convention from Notes, never an official method.
  */
 export function PrioritiesCard({ priorities }: { priorities: readonly Priority[] }) {
+  // Only what needs work (D-118): a subject « ok » is not listed.
+  const todo = priorities.filter((p) => p.level !== "ok");
   return (
     <section
       aria-labelledby="priorities-title"
       className="space-y-3 rounded-[28px] border-[1.5px] border-revio-lilac-line bg-card p-5 sm:p-6"
     >
+      <RefreshOnReturn />
       <div>
         <h2 id="priorities-title" className="font-heading text-xl font-black">
           Conseils Revio · Priorités
         </h2>
         <p className="text-xs text-revio-text-readable">
-          Par quoi commencer, de la plus urgente à la moins urgente. Calcul : convention Revio.
+          Les matières à travailler, de la plus urgente à la moins urgente. Calcul : convention Revio.
         </p>
       </div>
       {priorities.length === 0 ? (
@@ -49,9 +53,13 @@ export function PrioritiesCard({ priorities }: { priorities: readonly Priority[]
           </Link>{" "}
           : Revio te dira par quoi commencer.
         </p>
+      ) : todo.length === 0 ? (
+        <p className="text-sm text-revio-text-readable">
+          ✓ Toutes tes matières sont à leur objectif, sans examen proche. Bravo !
+        </p>
       ) : (
         <ol className="space-y-2.5">
-          {priorities.map((p, i) => {
+          {todo.map((p, i) => {
             const look = LEVEL[p.level];
             return (
               <li key={p.id} className="flex items-center gap-3">
