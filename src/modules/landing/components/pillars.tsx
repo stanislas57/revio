@@ -11,10 +11,10 @@ import { Reveal } from "./reveal";
 import { useInViewOnce, usePrefersReducedMotion } from "./use-in-view-once";
 
 const TILE_LOOK = {
-  violet: "bg-[#ede4ff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
-  pink: "bg-[#ffe3f2] text-[#9c0f62] dark:bg-[#3d1630] dark:text-[#ffaedb]",
-  blue: "bg-[#e3eeff] text-[#1d4ed8] dark:bg-[#16264d] dark:text-[#a9c6ff]",
-  lime: "bg-[#efffc4] text-[#3f5a00] dark:bg-[#25330a] dark:text-[#d4f07a]",
+  violet: "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
+  pink: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb] dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10",
+  blue: "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
+  lime: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb] dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10",
 } as const;
 
 function Tile({

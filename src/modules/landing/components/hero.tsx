@@ -7,25 +7,37 @@ import { TargetDemo } from "./target-demo";
 
 const LOOP = ["Saisis tes notes", "Vois ta moyenne", "Vise la bonne note", "Révise"];
 const LOOP_LOOK = [
-  "bg-[#ede4ff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
-  "bg-[#ffe3f2] text-[#9c0f62] dark:bg-[#3d1630] dark:text-[#ffaedb]",
-  "bg-[#e3eeff] text-[#1d4ed8] dark:bg-[#16264d] dark:text-[#a9c6ff]",
+  "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
+  "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb] dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10",
+  "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
   "bg-revio-lime text-revio-midnight",
 ];
 const LOOP_EMOJI = ["✍️", "📊", "🎯", "🌳"];
 
 /** The subjects that scroll under the hero: decorative, as the app's tiles. */
 const STRIP = [
-  { e: "📐", n: "Maths", c: "bg-[#ede4ff] text-[#4a17a8]" },
-  { e: "📖", n: "Français", c: "bg-[#ffe3f2] text-[#9c0f62]" },
-  { e: "🌍", n: "Anglais", c: "bg-[#e3eeff] text-[#1d4ed8]" },
-  { e: "🧪", n: "SVT", c: "bg-[#efffc4] text-[#3f5a00]" },
-  { e: "🏛️", n: "Histoire-Géo", c: "bg-[#ede4ff] text-[#4a17a8]" },
-  { e: "💭", n: "Philosophie", c: "bg-[#ffe3f2] text-[#9c0f62]" },
-  { e: "⚗️", n: "Physique-Chimie", c: "bg-[#e3eeff] text-[#1d4ed8]" },
-  { e: "📈", n: "SES", c: "bg-[#efffc4] text-[#3f5a00]" },
-  { e: "⚖️", n: "Droit", c: "bg-[#ede4ff] text-[#4a17a8]" },
+  { e: "📐", n: "Maths", c: "bg-[#f3eeff] text-[#4a17a8]" },
+  { e: "📖", n: "Français", c: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb]" },
+  { e: "🌍", n: "Anglais", c: "bg-[#f3eeff] text-[#4a17a8]" },
+  { e: "🧪", n: "SVT", c: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb]" },
+  { e: "🏛️", n: "Histoire-Géo", c: "bg-[#f3eeff] text-[#4a17a8]" },
+  { e: "💭", n: "Philosophie", c: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb]" },
+  { e: "⚗️", n: "Physique-Chimie", c: "bg-[#f3eeff] text-[#4a17a8]" },
+  { e: "📈", n: "SES", c: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb]" },
+  { e: "⚖️", n: "Droit", c: "bg-[#f3eeff] text-[#4a17a8]" },
 ];
+
+/** A title whose words arrive one after the other, once (decorative: the sentence reads as plain text). */
+function Words({ text, from = 0, className = "" }: { text: string; from?: number; className?: string }) {
+  return text.split(" ").map((word, i) => (
+    <span key={`${word}-${i}`}>
+      {i > 0 && " "}
+      <span className={`landing-word inline-block ${className}`} style={{ "--i": from + i } as CSSProperties}>
+        {word}
+      </span>
+    </span>
+  ));
+}
 
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
@@ -49,9 +61,13 @@ export function Hero() {
               id="hero-title"
               className="landing-display text-[2.6rem] leading-[1.02] text-balance sm:text-[3.8rem]"
             >
-              Calcule ta moyenne.{" "}
-              <em className="landing-gradient-text landing-shimmer block not-italic">
-                Sache quelle note viser.
+              <Words text="Calcule ta moyenne." />{" "}
+              <em className="block not-italic">
+                <Words
+                  text="Sache quelle note viser."
+                  from={3}
+                  className="landing-gradient-text landing-shimmer"
+                />
               </em>
             </h1>
             <p className="mx-auto max-w-xl text-lg text-pretty text-revio-text-readable lg:mx-0 dark:text-[#cfc6e6]">
@@ -61,7 +77,8 @@ export function Hero() {
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
               <Link
                 href={SIGNUP_PATH}
-                className={`landing-shine relative inline-flex min-h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#7b2ff7,#a322d0_55%,#c0157a)] px-6 font-heading text-base font-bold text-white shadow-[0_14px_30px_-12px_rgb(123_47_247/0.8)] transition-transform hover:-translate-y-0.5 hover:scale-[1.02] motion-reduce:transition-none sm:w-auto ${focusRing}`}
+                style={{ "--pulse": "rgb(123 47 247 / 0.55)" } as CSSProperties}
+                className={`landing-shine landing-pulse relative inline-flex min-h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#7b2ff7,#6a23e0_55%,#5b1bc4)] px-6 font-heading text-base font-bold text-white shadow-[0_14px_30px_-12px_rgb(123_47_247/0.8)] transition-transform hover:-translate-y-0.5 hover:scale-[1.02] motion-reduce:transition-none sm:w-auto ${focusRing}`}
               >
                 Rejoindre la bêta <ArrowUpRight className="size-5" aria-hidden />
               </Link>
@@ -78,7 +95,7 @@ export function Hero() {
             <p>
               <Link
                 href="/calculateur/note-a-viser"
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-revio-primary-hover underline decoration-2 underline-offset-4 hover:decoration-[#c0157a] dark:text-[#cdb8ff] ${focusRing}`}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-revio-primary-hover underline decoration-2 underline-offset-4 hover:decoration-revio-primary dark:text-[#cdb8ff] ${focusRing}`}
               >
                 <Calculator className="size-4" aria-hidden />
                 Calculer ma note à viser, sans compte
@@ -99,7 +116,7 @@ export function Hero() {
             </span>
             <span
               aria-hidden
-              className="landing-float absolute -right-3 -bottom-5 z-10 hidden rounded-2xl bg-white px-3 py-2 font-heading text-sm font-bold text-[#9c0f62] shadow-lg sm:block dark:bg-[#3d1630] dark:text-[#ffaedb]"
+              className="landing-float absolute -right-3 -bottom-5 z-10 hidden rounded-2xl bg-white px-3 py-2 font-heading text-sm font-bold text-[#4a17a8] shadow-lg sm:block dark:bg-[#2a1f55] dark:text-[#cdb8ff]"
               style={{ "--d": "6.5s", "--r": "5deg", "--delay": "-2s" } as CSSProperties}
             >
               🔥 14 jours de série
@@ -131,22 +148,31 @@ export function Hero() {
         </ol>
       </div>
 
-      {/* The subjects scroll by, as in the app (decorative; pauses under the mouse or with the button). */}
+      {/* The subjects scroll by in two rows, one each way (decorative; pauses under the mouse or with the button). */}
       <div
         aria-hidden
-        className="landing-marquee overflow-hidden border-y border-revio-lilac-line/60 bg-white/50 py-3 backdrop-blur dark:border-white/10 dark:bg-white/5"
+        className="landing-marquee space-y-3 overflow-hidden border-y border-revio-lilac-line/60 bg-white/50 py-3 backdrop-blur dark:border-white/10 dark:bg-white/5"
       >
-        <div className="landing-marquee-track flex w-max gap-3">
-          {[...STRIP, ...STRIP].map((s, i) => (
-            <span
-              key={`${s.n}-${i}`}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 font-heading text-sm font-bold ${s.c}`}
-            >
-              <span className="grid size-7 place-items-center rounded-lg bg-white/75 text-base">{s.e}</span>
-              {s.n}
-            </span>
-          ))}
-        </div>
+        {[false, true].map((reverse) => (
+          <div
+            key={String(reverse)}
+            className={`landing-marquee-track flex w-max gap-3 ${reverse ? "landing-reverse" : ""}`}
+          >
+            {[...(reverse ? [...STRIP].reverse() : STRIP), ...(reverse ? [...STRIP].reverse() : STRIP)].map(
+              (s, i) => (
+                <span
+                  key={`${s.n}-${i}`}
+                  className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 font-heading text-sm font-bold ${s.c}`}
+                >
+                  <span className="grid size-7 place-items-center rounded-lg bg-white/75 text-base">
+                    {s.e}
+                  </span>
+                  {s.n}
+                </span>
+              ),
+            )}
+          </div>
+        ))}
       </div>
     </section>
   );

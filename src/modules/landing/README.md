@@ -35,18 +35,25 @@ Quand la grille arrive à l'écran, une seule fois : l'XP monte, la série s'all
 (`use-in-view-once.ts`). Avec `prefers-reduced-motion`, l'état final s'affiche directement. Textes et statuts des
 piliers : `pillars-content.tsx`.
 
-## Style (D-106)
+## Style (D-106, couleurs réduites par D-114)
 
-`landing.css` (importé par la page d'accueil et par `auth-shell.tsx`) reprend le style de l'application. On y trouve :
+`landing.css` (importé par la page d'accueil et par `auth-shell.tsx`) reprend le style de l'application, avec moins de
+couleurs (D-114) : une seule teinte, le violet, plus le blanc, et le citron réservé à l'XP et aux boutons d'appel.
+On y trouve :
 
-- le fond blanc → bleu pâle ;
-- les cartes en dégradé violet ;
-- le citron pour les récompenses ;
-- les tuiles pastel des matières (`tileHue`) ;
-- les titres en dégradé violet → rose → bleu ;
+- le fond blanc → lavande très pâle ;
+- les cartes en dégradé violet (sans rose ni bleu) ;
+- le citron pour les récompenses et les appels principaux ;
+- les tuiles des matières en deux tons, lavande et blanc (`calm-hue.ts` ; l'application garde `tileHue`) ;
+- les titres en violet clair → foncé, avec le mot coloré souligné quand la section arrive ;
 - les apparitions au défilement, en fondu et en cascade.
 
-Les pièces animées sont dans `motion.tsx` :
+Les pièces animées sont dans `motion.tsx`, `page-glow.tsx` et `landing.css` :
+
+- le titre du hero qui arrive mot par mot (la carte d'exemple, interactive, reste immobile) ;
+- `PageGlow` : des halos violets qui dérivent derrière toute la page ;
+- deux bandes de matières, une dans chaque sens ;
+- les barres du graphique qui poussent, la FAQ qui arrive en cascade, la lumière qui tourne autour de l'appel final ;
 
 - `LandingSky` : taches de couleur qui dérivent et autocollants qui flottent en suivant un peu la souris ;
 - `Tilt` : carte qui s'incline vers la souris ;

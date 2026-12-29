@@ -76,7 +76,7 @@ export function Preview() {
               </div>
             </dl>
           </Panel>
-          <Panel title="Niveau" className="bg-[linear-gradient(150deg,#2f5bd8_0%,#5b1bc4_100%)] text-white">
+          <Panel title="Niveau" className="bg-[linear-gradient(150deg,#5b1bc4_0%,#332a8f_100%)] text-white">
             <div className="relative flex items-center justify-center gap-2">
               <Sparkles className="size-4 text-revio-lime" aria-hidden />
               <p className="font-heading font-bold">
@@ -106,7 +106,7 @@ export function Preview() {
           </Panel>
           <Panel
             title="Fil d'activité"
-            className="bg-[#ffe3f2] text-[#7a0b4c] dark:bg-[#3d1630] dark:text-[#ffaedb]"
+            className="bg-white text-[#4a17a8] ring-1 ring-[#e7ddfb] ring-inset dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10"
           >
             <ul className="relative w-full space-y-3">
               {DEMO_FEED.map((post, i) => (
@@ -117,7 +117,7 @@ export function Preview() {
                   <span
                     aria-hidden
                     className="grid size-10 shrink-0 place-items-center rounded-full font-heading text-sm font-bold text-white"
-                    style={{ background: ["#7b2ff7", "#c0157a", "#2f5bd8"][i % 3] }}
+                    style={{ background: ["#7b2ff7", "#5b1bc4", "#332a8f"][i % 3] }}
                   >
                     {post.initials}
                   </span>

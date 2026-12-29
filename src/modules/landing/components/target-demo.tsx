@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 import { formatAverage, formatCoefficient } from "@/modules/academic/domain/format";
 import { requiredGrade } from "@/modules/academic/domain/simulator";
 import { overallAverage, type SubjectInput } from "@/modules/academic/domain/weighted-average";
-import { subjectEmoji, tileHue } from "@/modules/academic/domain/subject-look";
+import { subjectEmoji } from "@/modules/academic/domain/subject-look";
+import { calmHue } from "./calm-hue";
 import { MockChip } from "./motion";
 import { DEMO_NEXT_EXAM, DEMO_NEXT_EXAM_SUBJECTS, DEMO_TARGETS } from "../demo-data";
 
@@ -31,7 +32,7 @@ export function TargetDemo() {
       className="@container relative w-full space-y-4 overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] p-5 text-center text-white shadow-[0_30px_60px_-28px_rgb(51_42_143/0.8)] sm:p-6"
     >
       <span aria-hidden className="absolute -top-16 -right-14 size-48 rounded-full bg-revio-lime/20" />
-      <span aria-hidden className="absolute -bottom-20 -left-10 size-44 rounded-full bg-[#c0157a]/30" />
+      <span aria-hidden className="absolute -bottom-20 -left-10 size-44 rounded-full bg-white/10" />
       <header className="relative flex flex-wrap items-center justify-center gap-2">
         <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-revio-lime text-lg">
           🎯
@@ -44,7 +45,7 @@ export function TargetDemo() {
 
       <ul aria-label="Notes de l'exemple" className="relative grid grid-cols-2 gap-2 text-xs @md:grid-cols-4">
         {DEMO_NEXT_EXAM_SUBJECTS.map((s, i) => {
-          const hue = tileHue(i);
+          const hue = calmHue(i);
           return (
             <li
               key={s.id}

@@ -10,19 +10,19 @@ const STEPS = [
     title: "Saisis tes notes",
     text: "Tes matières, tes coefficients et tes notes. Elles restent privées : tes amis ne les voient jamais.",
     emoji: "✍️",
-    look: "bg-[#ede4ff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
+    look: "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
   },
   {
     title: "Vois ta moyenne",
     text: "Ta moyenne générale et celle de chaque matière, pondérées par les coefficients.",
     emoji: "📊",
-    look: "bg-[#ffe3f2] text-[#9c0f62] dark:bg-[#3d1630] dark:text-[#ffaedb]",
+    look: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb] dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10",
   },
   {
     title: "Vise la bonne note",
     text: "Choisis un objectif et ta prochaine évaluation : Revio calcule la note minimale, ou te dit qu'une seule note ne suffit pas.",
     emoji: "🎯",
-    look: "bg-[#e3eeff] text-[#1d4ed8] dark:bg-[#16264d] dark:text-[#a9c6ff]",
+    look: "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
   },
 ];
 
@@ -68,7 +68,7 @@ export function NotesFocus() {
         </ol>
         <article
           aria-labelledby="notes-demo-title"
-          className="relative mx-auto mt-6 max-w-3xl space-y-4 overflow-hidden rounded-[28px] bg-[linear-gradient(150deg,#c2187a_0%,#7b2ff7_52%,#2f5bd8_100%)] p-5 text-center text-white shadow-[0_30px_60px_-30px_rgb(123_47_247/0.9)] sm:p-6"
+          className="relative mx-auto mt-6 max-w-3xl space-y-4 overflow-hidden rounded-[28px] bg-[linear-gradient(150deg,#7b2ff7_0%,#5b1bc4_55%,#332a8f_100%)] p-5 text-center text-white shadow-[0_30px_60px_-30px_rgb(123_47_247/0.9)] sm:p-6"
         >
           <span
             aria-hidden

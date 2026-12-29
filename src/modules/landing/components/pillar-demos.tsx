@@ -7,7 +7,7 @@ import { overallAverage, type SubjectInput } from "@/modules/academic/domain/wei
 import { levelProgress } from "@/modules/gamification/domain/levels";
 import { XP_RULES } from "@/modules/gamification/domain/xp";
 import { cn } from "@/lib/utils";
-import { tileHue } from "@/modules/academic/domain/subject-look";
+import { CALM_BAR, calmHue } from "./calm-hue";
 import { DEMO_FRIENDS_LIVE, DEMO_STREAK_DAYS, DEMO_XP } from "../demo-data";
 import { usePrefersReducedMotion } from "./use-in-view-once";
 
@@ -58,7 +58,7 @@ export function GradeSimulator({ initialNext = 14 }: { initialNext?: number }) {
           <li
             key={s.id}
             className="rounded-xl px-2.5 py-2 transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
-            style={{ background: tileHue(i).bg, color: tileHue(i).fg }}
+            style={{ background: calmHue(i).bg, color: calmHue(i).fg }}
           >
             <span className="block font-heading font-bold">{s.name}</span>
             <span className="font-medium">
@@ -106,12 +106,13 @@ export function GradeSimulator({ initialNext = 14 }: { initialNext?: number }) {
               <div className="flex w-full flex-1 items-end">
                 <div
                   className={cn(
-                    "w-full rounded-t-lg transition-[height] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
+                    "landing-bar w-full rounded-t-lg transition-[height] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
                     s.id === "droit" && "shadow-[0_0_0_3px_rgb(198_244_50/0.8)]",
                   )}
                   style={{
                     height: `${(value / 20) * 100}%`,
-                    background: s.id === "droit" ? "#7b2ff7" : tileHue(SUBJECTS.indexOf(s)).fg,
+                    background:
+                      s.id === "droit" ? "#7b2ff7" : CALM_BAR[SUBJECTS.indexOf(s) % CALM_BAR.length],
                   }}
                 />
               </div>
@@ -245,8 +246,8 @@ export function FriendsDemo({ studyingNow }: { studyingNow?: ReadonlySet<string>
                 button,
                 "rounded-pill px-3",
                 isSent
-                  ? "border border-revio-social-text text-revio-social-text disabled:opacity-100"
-                  : "bg-revio-social-text text-white hover:opacity-90 dark:text-revio-midnight",
+                  ? "border border-revio-primary text-revio-primary-hover disabled:opacity-100 dark:text-[#cdb8ff]"
+                  : "bg-revio-primary text-white hover:opacity-90",
               )}
             >
               <HandHeart className="size-4" aria-hidden />
@@ -384,7 +385,7 @@ export function StreakDemo({ litDays = 6 }: { litDays?: number }) {
       <div className="flex items-center justify-center gap-3">
         <span
           aria-hidden
-          className="flex size-11 items-center justify-center rounded-lg bg-revio-streak text-revio-midnight"
+          className="flex size-11 items-center justify-center rounded-lg bg-revio-lime text-revio-midnight"
         >
           <Flame className="size-6" />
         </span>
@@ -407,8 +408,8 @@ export function StreakDemo({ litDays = 6 }: { litDays?: number }) {
                 aria-hidden
                 className={cn(
                   "flex size-7 items-center justify-center rounded-full transition-colors duration-300 motion-reduce:transition-none",
-                  lit ? "bg-revio-streak text-revio-midnight" : "bg-muted",
-                  isToday && !lit && "border-2 border-dashed border-revio-streak-text bg-transparent",
+                  lit ? "bg-revio-lime text-revio-midnight" : "bg-muted",
+                  isToday && !lit && "border-2 border-dashed border-revio-primary bg-transparent",
                 )}
               >
                 {lit && <Check className="size-3.5" />}
