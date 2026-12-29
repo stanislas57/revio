@@ -93,7 +93,7 @@ export function StartSessionForm({
     <section
       id="nouvelle-seance"
       aria-labelledby="start-title"
-      className="relative scroll-mt-20 overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#7b2ff7_0%,#5b1bc4_45%,#332a8f_100%)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(51,42,143,0.8)] sm:p-6"
+      className="relative scroll-mt-20 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-session)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(11,74,51,0.8)] sm:p-6"
     >
       <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-revio-lime/15" />
       <div className="relative flex items-start justify-between gap-3">
@@ -186,7 +186,7 @@ export function StartSessionForm({
         <button
           type="submit"
           disabled={pending}
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-revio-lime px-6 font-heading text-lg font-black text-revio-midnight shadow-[0_0_0_6px_rgba(198,244,50,0.18)] transition-transform outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60 motion-safe:active:scale-[0.98]"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-white px-6 font-heading text-lg font-black text-revio-midnight shadow-[0_0_0_6px_rgba(255,255,255,0.18)] transition-transform outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60 motion-safe:active:scale-[0.98]"
         >
           <Play aria-hidden className="size-5" />
           {pending ? "Démarrage…" : label}

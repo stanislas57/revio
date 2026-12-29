@@ -45,7 +45,7 @@ export function SessionSummary({
   const celebration = showActions ? sessionCelebrationKind(result) : null;
   // « Récolte » of the phone mockup (D-94): the violet card with the planted tree, the time and the streak.
   const card = (
-    <div className="relative space-y-4 overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#7b2ff7_0%,#5b1bc4_45%,#332a8f_100%)] p-5 text-center text-white shadow-[0_20px_40px_-20px_rgba(51,42,143,0.8)]">
+    <div className="relative space-y-4 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-harvest)] p-5 text-center text-white shadow-[0_20px_40px_-20px_rgba(51,42,143,0.8)]">
       <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-revio-lime/15" />
       <div className="relative">
         <p className="text-sm font-semibold text-[#e6e0ff]">{result.belowMinimum ? "Séance" : "Récolte !"}</p>

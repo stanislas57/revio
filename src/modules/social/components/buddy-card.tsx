@@ -228,11 +228,11 @@ export function BuddyCard({
     const name = userLabel(active.partner);
     const session = live.find((l) => l.userId === active.partner.id);
     const today = active.today;
-    // The duo of the phone mockup (D-95): violet card, the streak for two, today's challenge, join or cheer.
+    // The duo of the phone mockup (D-95): raspberry card (D-115), the streak for two, today's challenge, join or cheer.
     return (
       <section
         aria-label="Ton binôme"
-        className="relative space-y-4 overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#7b2ff7_0%,#8a1fc0_55%,#a8106b_100%)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(91,27,196,0.8)] sm:p-6"
+        className="relative space-y-4 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-buddy)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(91,27,196,0.8)] sm:p-6"
       >
         <span aria-hidden className="absolute -bottom-16 -left-10 size-48 rounded-full bg-white/10" />
         <div className="relative flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
