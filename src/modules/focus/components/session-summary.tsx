@@ -30,6 +30,7 @@ export function SessionSummary({
   showActions = true,
   tree,
   photo,
+  next,
 }: {
   result: SessionResult;
   /** False on public pages: both links need an account. */
@@ -38,6 +39,8 @@ export function SessionSummary({
   tree?: ReactNode;
   /** The form to add a photo to the post of this session (D-109). */
   photo?: ReactNode;
+  /** The next step of an organised evening (D-118), when this session is one of its blocks. */
+  next?: ReactNode;
 }) {
   const { level, streak } = result;
   const percent = Math.floor(level.progress * 100);
@@ -109,6 +112,7 @@ export function SessionSummary({
         <p className="sr-only">Séance terminée</p>
       </div>
 
+      {next}
       {photo && <div className={cn("delay-100", appear)}>{photo}</div>}
 
       <div className={cn("space-y-1 text-center text-sm text-revio-text-readable delay-150", appear)}>

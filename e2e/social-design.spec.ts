@@ -26,7 +26,7 @@ test("a friend studying, then a feed post and the week's ranking beside it", asy
   // Alice studies: Bob sees a card « En révision maintenant ».
   await a.goto("/focus");
   await chooseFreeTimer(a);
-  await a.getByRole("button", { name: /^Lancer/ }).click();
+  await a.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
   await b.goto("/social");
   const live = b.getByRole("region", { name: "En révision maintenant" });

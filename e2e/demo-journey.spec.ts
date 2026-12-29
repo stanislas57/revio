@@ -47,7 +47,7 @@ test("demo journey: friends, live study, private grades", async ({ browser }) =>
   // Alice studies; Bob sees her live.
   await a.goto("/focus");
   await chooseFreeTimer(a);
-  await a.getByRole("button", { name: /^Lancer/ }).click();
+  await a.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
   await b.goto("/social");
   await expect(b.getByText("1 ami révise en ce moment")).toBeVisible();

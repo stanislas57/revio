@@ -45,7 +45,7 @@ test.describe("first run", () => {
     await expect(page).toHaveURL(/\/focus#nouvelle-seance$/);
     await expect(page.locator("#nouvelle-seance")).toContainText("Prêt à faire pousser un arbre ?");
     await expect(page.getByRole("heading", { name: "Prêt à faire pousser un arbre ?" })).toBeInViewport();
-    await expect(page.getByRole("button", { name: /^Lancer/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Lancer (?!ma soirée)/ })).toBeVisible();
   });
 
   test("Social: no friend yet, the button leads to the friend search", async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe("first run", () => {
 
     await page.goto("/focus");
     await chooseFreeTimer(page);
-    await page.getByRole("button", { name: /^Lancer/ }).click();
+    await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
     await expect(page.getByRole("timer")).toBeVisible();
     await page.getByRole("button", { name: "Terminer" }).click();
     await expect(page).toHaveURL(/\/focus\/seance\//);

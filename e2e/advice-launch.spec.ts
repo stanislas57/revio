@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
+import { openThreeDays } from "./support/focus";
 import { addSubject } from "./support/notes";
 
 // « Lancer » on today's advice starts the suggested session at once, on that subject (D-100). Connected scenario.
@@ -9,6 +10,7 @@ test("today's « Lancer » starts a session of the suggested length right away",
   await newAccount(page, "advl");
   await addSubject(page, "Maths", "2");
   await page.goto("/focus");
+  await openThreeDays(page);
   const advice = page.getByRole("region", { name: "Conseils Revio pour 3 jours" });
   const launch = advice.getByRole("button", { name: /^Maths : lancer \d+ min$/ });
   await expect(launch).toHaveCount(1);

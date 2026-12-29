@@ -25,7 +25,7 @@ test.describe("achievements (connected)", () => {
 
     await page.goto("/focus");
     await chooseFreeTimer(page);
-    await page.getByRole("button", { name: /^Lancer/ }).click();
+    await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
     await expect(page.getByRole("timer")).toBeVisible();
     const shift = await fetch(`${FAKE_URL}/__test/advance-clock`, {
       method: "POST",

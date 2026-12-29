@@ -4,6 +4,7 @@ import { getAcademicSnapshot } from "@/modules/academic/server/queries";
 import { getMySettings } from "@/modules/profile/server/queries";
 import { adviseNextDays, type DayAdvice } from "../domain/advice";
 import { adviceSubjects } from "../domain/advice-inputs";
+import { rankPriorities, type Priority } from "../domain/tonight";
 
 /** An exam of « Examens à venir » on one of the three days (D-104). */
 export type AdviceExam = { id: string; title: string; subjectName: string | null };
@@ -13,6 +14,8 @@ export type AdviceData = {
   hasSubjects: boolean;
   /** The exams of each advised day (YYYY-MM-DD → exams), from the same read as the advice. */
   examsByDay: Record<string, AdviceExam[]>;
+  /** Every subject, the most urgent first (D-118), from the same inputs. */
+  priorities: Priority[];
 };
 
 /**
@@ -34,5 +37,10 @@ export async function getMyAdvice(): Promise<AdviceData> {
       .filter((e) => e.examOn === day.date)
       .map((e) => ({ id: e.id, title: e.title, subjectName: e.subjectName }));
   }
-  return { days, hasSubjects: subjects.length > 0, examsByDay };
+  return {
+    days,
+    hasSubjects: subjects.length > 0,
+    examsByDay,
+    priorities: rankPriorities(subjects, snapshot.today),
+  };
 }

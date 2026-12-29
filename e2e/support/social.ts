@@ -29,7 +29,7 @@ export async function advanceClock(username: string, minutes: number): Promise<v
 export async function publishSession(page: Page, username: string): Promise<void> {
   await page.goto("/focus");
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(page.getByLabel("Séance en cours")).toBeVisible();
   await advanceClock(username, 30);
   await page.getByRole("button", { name: "Terminer" }).first().click();

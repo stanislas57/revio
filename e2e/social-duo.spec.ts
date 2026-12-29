@@ -67,7 +67,7 @@ test("buddies cheer each other once a day and join a running session", async ({ 
 
   await a.goto("/focus");
   await chooseFreeTimer(a);
-  await a.getByRole("button", { name: /^Lancer/ }).click();
+  await a.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
   await b.goto("/social");
   await expect(theirs).toContainText(`@${alice} révise en ce moment.`);

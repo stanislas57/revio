@@ -12,6 +12,10 @@ import { getActiveSession, getRecentSessions, listMySubjects } from "@/modules/f
 import { MyForestSection } from "@/modules/forest/components/my-forest-section";
 import { getMyForest, getMyForestSpots } from "@/modules/forest/server/queries";
 import { AdviceCard } from "@/modules/planning/components/advice-card";
+import { EveningPlan } from "@/modules/planning/components/evening-plan";
+import { PrioritiesCard } from "@/modules/planning/components/priorities-card";
+import { JoinNowRow } from "@/modules/social/components/join-now-row";
+import { getLiveFriends } from "@/modules/social/server/queries";
 import { getMyAdvice } from "@/modules/planning/server/queries";
 import { getMyGamification } from "@/modules/gamification/server/queries";
 import { subjectToWork } from "@/modules/academic/domain/focus-subject";
@@ -26,28 +30,31 @@ export default async function FocusPage({
 }) {
   const raw = await searchParams;
   const wanted = Array.isArray(raw.matiere) ? raw.matiere[0] : raw.matiere;
-  const [active, recent, subjects, settings, trees, progress, advice, snapshot, spots] = await Promise.all([
-    getActiveSession(),
-    getRecentSessions(),
-    listMySubjects(),
-    getMySettings(),
-    // The forest is below the fold: if it cannot be read, a session can still be started.
-    getMyForest().catch(() => null),
-    getMyGamification()
-      .then((g) => ({
-        level: g.level,
-        streakDays: g.streak.currentDays,
-        totalMinutes: g.totalMinutes,
-        sessionsCount: g.sessionsCount,
-      }))
-      .catch(() => null),
-    // The advice is a help: if it cannot be computed, a session can still be started.
-    getMyAdvice().catch(() => null),
-    // The suggested subject is a help too (D-92).
-    getAcademicSnapshot().catch(() => null),
-    // Where the owner arranged the trees (D-116); the automatic places otherwise.
-    getMyForestSpots().catch(() => ({})),
-  ]);
+  const [active, recent, subjects, settings, trees, progress, advice, snapshot, spots, live] =
+    await Promise.all([
+      getActiveSession(),
+      getRecentSessions(),
+      listMySubjects(),
+      getMySettings(),
+      // The forest is below the fold: if it cannot be read, a session can still be started.
+      getMyForest().catch(() => null),
+      getMyGamification()
+        .then((g) => ({
+          level: g.level,
+          streakDays: g.streak.currentDays,
+          totalMinutes: g.totalMinutes,
+          sessionsCount: g.sessionsCount,
+        }))
+        .catch(() => null),
+      // The advice is a help: if it cannot be computed, a session can still be started.
+      getMyAdvice().catch(() => null),
+      // The suggested subject is a help too (D-92).
+      getAcademicSnapshot().catch(() => null),
+      // Where the owner arranged the trees (D-116); the automatic places otherwise.
+      getMyForestSpots().catch(() => ({})),
+      // Friends revising now (D-118): a help as well.
+      getLiveFriends().catch(() => []),
+    ]);
   const suggestedId = snapshot
     ? subjectToWork(
         snapshot.subjects.filter((s) => !s.archived),
@@ -61,6 +68,7 @@ export default async function FocusPage({
         description="Lance une séance chronométrée, gagne de l'XP et fais pousser ta forêt."
       />
       <div className="space-y-6">
+        {!active && <JoinNowRow friends={live} />}
         {active ? (
           <ActiveSessionPanel session={active} />
         ) : (
@@ -69,17 +77,34 @@ export default async function FocusPage({
             subject={subjects.find((x) => x.id === wanted) ?? null}
             subjects={subjects}
             suggestedId={suggestedId}
-            hueOrder={snapshot?.subjects.filter((s) => !s.archived).map((s) => s.id) ?? []}
           />
         )}
         {advice && (
-          <AdviceCard
-            days={advice.days}
-            hasSubjects={advice.hasSubjects}
-            canLaunch={!active}
-            share={settings.shareSessionsByDefault}
-            exams={advice.examsByDay}
-          />
+          <>
+            {/* « Ma soirée organisée » and the priorities (D-118), both a Revio convention. */}
+            <EveningPlan
+              priorities={advice.priorities}
+              canLaunch={!active}
+              share={settings.shareSessionsByDefault}
+            />
+            <PrioritiesCard priorities={advice.priorities} />
+            {/* The advice of the next three days stays one tap away (D-84, D-104). */}
+            <details className="group [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                Conseils des 3 prochains jours
+                <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <div className="p-2 pt-0">
+                <AdviceCard
+                  days={advice.days}
+                  hasSubjects={advice.hasSubjects}
+                  canLaunch={!active}
+                  share={settings.shareSessionsByDefault}
+                  exams={advice.examsByDay}
+                />
+              </div>
+            </details>
+          </>
         )}
         <MyForestSection trees={trees} progress={progress} spots={spots} />
         {/* The past sessions are one tap away (D-63): the screen is for starting. */}

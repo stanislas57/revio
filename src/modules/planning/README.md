@@ -15,3 +15,11 @@ Revio, jamais une méthode officielle.
 
 Aucune table, aucune écriture : rien n'est enregistré. L'ancien générateur de séances (S-17, `generate.ts`) et ses actions
 sont retirés ; la colonne `plan_status` de `calendar_events` reste en base, inutilisée.
+
+## Soirée organisée et priorités (D-118)
+
+- `domain/tonight.ts` : `rankPriorities` (urgent / bientôt / ok, jauge) et `planEvening` (30, 55 ou 75 min).
+- `domain/evening-progress.ts` : l'étape suivante d'une soirée (pause, bloc, fin). La soirée est gardée dans
+  `sessionStorage` (`components/evening-store.ts`), jamais en base.
+- `components/evening-plan.tsx` (Réviser), `components/evening-next.tsx` (bilan d'une séance),
+  `components/priorities-card.tsx`.

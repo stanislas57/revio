@@ -4,6 +4,8 @@ import { SessionSummary } from "@/modules/focus/components/session-summary";
 import { getSessionResult } from "@/modules/focus/server/queries";
 import { PlantedTree } from "@/modules/forest/components/planted-tree";
 import { getMyForest } from "@/modules/forest/server/queries";
+import { EveningNext } from "@/modules/planning/components/evening-next";
+import { getMySettings } from "@/modules/profile/server/queries";
 import { PhotoComposer } from "@/modules/social/components/photo-composer";
 import { PhotoUnavailable } from "@/modules/social/components/photo-unavailable";
 import { getPhotoState } from "@/modules/social/server/queries";
@@ -17,12 +19,14 @@ export default async function SessionSummaryPage({ params }: PageProps<"/focus/s
   if (result === "running") redirect("/focus");
   // The tree is an extra: if the forest cannot be read, the summary still opens.
   // The photo is an extra too (D-109).
-  const [forest, slot] = await Promise.all([
+  const [forest, slot, settings] = await Promise.all([
     getMyForest().catch(() => null),
     getPhotoState(id).catch(() => ({ state: "unavailable" }) as const),
+    getMySettings().catch(() => null),
   ]);
   return (
     <SessionSummary
+      next={<EveningNext sessionId={id} share={settings?.shareSessionsByDefault ?? true} />}
       result={result}
       photo={
         slot.state === "ready" ? (

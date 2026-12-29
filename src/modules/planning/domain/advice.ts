@@ -53,12 +53,12 @@ function daysBetween(from: string, to: string): number {
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace(".", ",");
 
-function examIn(subject: AdviceSubject, date: string): number | null {
+export function examIn(subject: AdviceSubject, date: string): number | null {
   return subject.examOn === null ? null : daysBetween(date, subject.examOn);
 }
 
 /** The weight of a subject on a day, before the variety rule; 0 means not advised that day. */
-function baseWeight(subject: AdviceSubject, date: string): number {
+export function baseWeight(subject: AdviceSubject, date: string): number {
   const exam = examIn(subject, date);
   if (exam !== null && exam < 0) return 0;
   const soon = exam !== null && exam <= EXAM_WINDOW_DAYS;

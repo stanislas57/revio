@@ -12,12 +12,13 @@ test("the subject is optional: preset durations, the forest explained, then my f
   await addSubject(page, "Maths", "4");
   await page.goto("/focus");
 
-  // The subject can be picked (D-92), « Sans matière » by default when Revio has nothing to suggest.
-  // A dropdown, since the list grows with the subjects (D-94).
-  const subject = page.getByLabel("Quelle matière ?");
-  await expect(subject).toContainText("Sans matière");
+  // The subject can be picked (D-92), « Sans matière » by default when Revio has nothing to suggest: the small
+  // square of the subjects (D-118).
+  const subject = page.getByRole("radiogroup", { name: "Quelle matière ?" });
+  await expect(subject.getByRole("radio", { name: "Sans matière" })).toBeChecked();
+  await expect(subject.getByRole("radio")).toHaveCount(2);
   const durations = page.getByRole("group", { name: "Combien de temps ?" });
-  await expect(durations.getByRole("radio")).toHaveCount(5);
+  await expect(durations.getByRole("radio")).toHaveCount(6);
   await expect(durations.getByRole("radio", { name: "45 min" })).toBeChecked();
   // « Le principe de la forêt » is gone from Réviser (D-104).
   await expect(page.getByRole("region", { name: "Le principe de la forêt" })).toHaveCount(0);
@@ -37,7 +38,7 @@ test("a session opened from a subject carries it", async ({ page }) => {
   await page.goto(`/focus?matiere=${subjectId}`);
   await expect(page.getByText("Séance pour Maths")).toBeVisible();
   await chooseFreeTimer(page);
-  await page.getByRole("button", { name: /^Lancer/ }).click();
+  await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Terminer" }).click();
