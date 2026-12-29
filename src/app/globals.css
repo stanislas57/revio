@@ -111,7 +111,14 @@
   --revio-deep-text: #cfc6e6; /* 6.89:1 on #332A8F */
   /* The design's violet to magenta gradient: the big buttons, tests and exams. White text 5.68:1 or better. */
   --revio-cta-gradient: linear-gradient(135deg, #7b2ff7 0%, #a322d0 55%, #c0157a 100%);
-  --revio-exam-gradient: var(--revio-cta-gradient);
+  /* One gradient per recurring card (D-115), instead of the same violet → magenta everywhere. Each starts dark enough
+     for small white text (4.5:1 or better at its lightest point). */
+  --revio-card-average: linear-gradient(160deg, #7b2ff7 0%, #5b1bc4 50%, #2e1a78 100%); /* Violet nuit */
+  --revio-card-whatif: linear-gradient(155deg, #2f6ee8 0%, #2048c7 55%, #172a6e 100%); /* Bleu océan */
+  --revio-card-buddy: linear-gradient(155deg, #d63d8f 0%, #b01f7c 55%, #6d1150 100%); /* Framboise */
+  --revio-card-session: linear-gradient(160deg, #15803d 0%, #11704a 55%, #0b4a33 100%); /* Vert forêt */
+  --revio-card-harvest: linear-gradient(160deg, #0d8478 0%, #0b7380 55%, #0b4f63 100%); /* Lagon */
+  --revio-exam-gradient: linear-gradient(155deg, #e14d2a 0%, #d63d6f 60%, #a3215f 100%); /* Corail */
   --revio-text-secondary: #6b6280; /* the design's muted grey (5.7:1 on white) */
   --revio-text-readable: #574e6b; /* the design's secondary text (7.0:1 on #F6F1FF) */
   --revio-border: #e7ddfb; /* the design's lavender border */

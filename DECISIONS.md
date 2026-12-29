@@ -1152,3 +1152,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **La CI existante n'est pas modifiée** : ce workflow ne tourne jamais sur une PR.
 - **Risque accepté :** une migration fusionnée part en production sans geste humain. La relecture de la PR et
   `npm run test:db` sont les garde-fous ; une migration ratée se corrige par une nouvelle migration.
+
+### D-115 — Un dégradé par carte (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** remplacer le violet → magenta qui revenait sur toutes les grandes cartes par un dégradé propre
+  à chaque carte, pour les reconnaître d'un coup d'œil.
+- **Attribution :** moyenne générale en violet nuit, « Et si j'avais… » en bleu océan, examens à venir en corail, binôme
+  en framboise, carte « Réviser » en vert forêt (bouton blanc, le citron s'y lit mal), bilan de séance en lagon. Jetons
+  `--revio-card-*` et `--revio-exam-gradient` dans `globals.css`.
+- **Lisibilité :** chaque dégradé commence assez foncé pour du petit texte blanc (4,5:1 au point le plus clair).
+- **Hors champ :** les boutons et petits éléments en `--revio-cta-gradient` restent violet → magenta ; le corail
+  s'applique aussi aux autres usages de `--revio-exam-gradient` (fiches, duel, podium).
