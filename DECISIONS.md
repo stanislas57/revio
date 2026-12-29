@@ -1240,3 +1240,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Durées :** 15 min s'ajoute (une pousse à la fin). La phrase « minutes · glisse pour changer » est retirée.
 - **Molette plus fluide :** la taille et l'opacité de chaque chiffre suivent le doigt image par image, sans passer par
   un nouveau rendu ni une transition CSS ; la durée choisie change seulement quand le défilement s'arrête.
+
+### D-120 — Molette des durées encore plus fluide (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** le défilement de « Combien de temps ? » est encore un peu saccadé.
+- **Cause :** une fois le doigt levé, la durée choisie relançait un défilement automatique vers ce chiffre, qui pouvait
+  se battre avec l'élan du doigt.
+- **Changement :** une durée choisie en faisant défiler ne relance plus jamais de défilement. Le choix attend la vraie
+  fin du défilement (`scrollend` quand le navigateur l'a, sinon 150 ms sans mouvement). Seul un appui sur un chiffre fait
+  défiler jusqu'à lui.
+- **Effet tambour :** chaque chiffre rétrécit, s'efface et s'incline selon sa distance au centre, sur une courbe douce
+  sans à-coup, recalculé à chaque image du défilement. Le carré des matières profite du même réglage.
