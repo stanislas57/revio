@@ -1209,7 +1209,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   une petite ligne « Rejoindre », « Ma soirée organisée » D, les conseils Revio en priorités n° 3).
 - **Lancer une séance :** une grande carte vert nuit. La durée est un grand chiffre qu'on fait défiler vers le haut ou le
   bas (25, 30, 45, 60, 90 min ou Libre ; 45 par défaut), un appui sur un chiffre le choisit aussi. La matière est dans un
-  petit carré de 88 px en haut à droite, qu'on fait glisser sur le côté (ou ses flèches) ; la matière suggérée vient en
+  petit carré de 116 px (88 px au départ, agrandi à la demande de Charles) en haut à droite, qu'on fait glisser sur le côté (ou ses flèches) ; la matière suggérée vient en
   premier et est choisie, « Libre » (sans matière) en dernier. Un seul bouton rond ▶. « Options » garde l'état du partage
   et la règle d'arrêt. 30 min est une nouvelle durée (arbuste, comme 25).
 - **Rejoindre :** une seule ligne, au-dessus, seulement si un ami est dans une séance partagée qui accepte d'être
