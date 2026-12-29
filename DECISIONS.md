@@ -1227,3 +1227,16 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   sinon ; une jauge relative à la matière la plus urgente. Même calcul de poids que les conseils (D-84). Convention
   Revio. Les conseils des 3 jours (D-84, D-104) restent, repliés sous « Conseils des 3 prochains jours ».
 - **Données :** aucune migration.
+
+### D-119 — Réviser allégé (Charles, avec l'accord des deux fondateurs, 29/12/2026)
+
+- **Demande de Charles :** Réviser prend trop de place.
+- **Conseils des 3 prochains jours** (D-84, D-104) : retirés de Réviser. Le bouton « Lancer » d'un conseil (D-100)
+  disparaît avec eux.
+- **Ma soirée organisée** (D-118) : ce n'est plus qu'une proposition. On voit un bouton « Générer ma soirée de révision
+  organisée » ; un appui affiche la soirée (durée, étapes, « Lancer ma soirée »), une croix la referme.
+- **Priorités** : seules les matières qui ne sont pas « ✓ ok » sont listées. Si toutes le sont, une phrase le dit.
+  La soirée organisée, elle, se construit toujours à partir de toutes les matières.
+- **Durées :** 15 min s'ajoute (une pousse à la fin). La phrase « minutes · glisse pour changer » est retirée.
+- **Molette plus fluide :** la taille et l'opacité de chaque chiffre suivent le doigt image par image, sans passer par
+  un nouveau rendu ni une transition CSS ; la durée choisie change seulement quand le défilement s'arrête.

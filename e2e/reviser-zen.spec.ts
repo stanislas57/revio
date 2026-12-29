@@ -28,7 +28,7 @@ test("the big number and the subject square pick what « Lancer » starts", asyn
 
   // Scrolling the wheel picks the number in the middle.
   const wheel = durations.locator("div").first();
-  await wheel.evaluate((el) => el.scrollTo({ top: 80 * 4 }));
+  await wheel.evaluate((el) => el.scrollTo({ top: 80 * 5 }));
   await expect(durations.getByRole("radio", { name: "1 h 30" })).toBeChecked();
   await expect(start.getByRole("button", { name: "Lancer 1 h 30" })).toBeVisible();
 
@@ -60,9 +60,14 @@ test("the priorities rank the subjects, and the evening chains its blocks with a
   const priorities = page.getByRole("region", { name: "Conseils Revio · Priorités" });
   await expect(priorities.getByRole("listitem").first()).toContainText("Maths");
   await expect(priorities.getByRole("listitem").first()).toContainText("🔥 urgent");
-  await expect(priorities.getByRole("listitem").nth(1)).toContainText("✓ ok");
+  // Only the subjects that need work: Anglais is above its goal.
+  await expect(priorities.getByRole("listitem")).toHaveCount(1);
+  await expect(priorities).not.toContainText("Anglais");
   await expect(priorities).toContainText("convention Revio");
 
+  // Only a proposal until asked (D-118).
+  await expect(page.getByRole("region", { name: "Ma soirée organisée" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Générer ma soirée de révision organisée" }).click();
   const evening = page.getByRole("region", { name: "Ma soirée organisée" });
   const steps = evening.getByRole("list", { name: "Étapes de la soirée" }).getByRole("listitem");
   await expect(steps).toHaveCount(4);

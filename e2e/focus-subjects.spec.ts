@@ -18,7 +18,7 @@ test("the subject is optional: preset durations, the forest explained, then my f
   await expect(subject.getByRole("radio", { name: "Sans matière" })).toBeChecked();
   await expect(subject.getByRole("radio")).toHaveCount(2);
   const durations = page.getByRole("group", { name: "Combien de temps ?" });
-  await expect(durations.getByRole("radio")).toHaveCount(6);
+  await expect(durations.getByRole("radio")).toHaveCount(7);
   await expect(durations.getByRole("radio", { name: "45 min" })).toBeChecked();
   // « Le principe de la forêt » is gone from Réviser (D-104).
   await expect(page.getByRole("region", { name: "Le principe de la forêt" })).toHaveCount(0);
