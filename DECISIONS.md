@@ -1432,3 +1432,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - La semaine et le prochain arbre rare dans une seule carte « Cette semaine ».
 - Sans arbre, le bouton « Planter mon premier arbre · 10 min » lance tout de suite une séance de 10 min ; ensuite,
   « Planter un nouvel arbre » ouvre Réviser.
+
+### D-135 — Amis : passe de finition (2026-12-30)
+
+- Sans ami (ni groupe) : un seul accueil « Révise avec un ami » avec « Inviter un ami », la recherche « Il a déjà
+  Revio ? », le fil d'activité visible (vide) et une ligne sur ce qui s'ouvre au premier ami. Les onglets Amis / Groupes,
+  la recherche d'en-tête et « Plus » reviennent dès le premier ami ; les groupes restent à `/social?onglet=groupes`.
+- Avec des amis : tout en haut, une petite icône par ami en train de réviser (anneau vivant). Toucher l'icône d'un ami
+  qui l'accepte le rejoint (pastille ▶). Puis le binôme, puis le fil d'activité, remonté juste après le binôme.
+- Le reste est inchangé : classement de la semaine, demandes, mes amis, ajouter un ami, notifications, « Plus ».

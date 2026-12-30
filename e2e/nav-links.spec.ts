@@ -47,22 +47,12 @@ test.describe("links between the screens", () => {
       to: /\/profil\/statistiques$/,
       title: "Statistiques",
     },
-    {
-      from: "/social",
-      nav: "Classement, duels et fiches",
-      // Variant B (D-93): behind the fold « Plus ».
-      fold: "Plus : classement, duels, groupes, fiches",
-      link: /^Classement/,
-      to: /\/social\/classement$/,
-      title: "Classement",
-    },
   ];
 
   test("every page is reachable from its tab, with a named link of at least 44 px", async ({ page }) => {
     await signUpWithUsername(page);
     for (const c of CASES) {
       await page.goto(c.from);
-      if ("fold" in c && c.fold) await page.getByText(c.fold).click();
       const link = page.getByRole("navigation", { name: c.nav }).getByRole("link", { name: c.link });
       await expect(link).toBeVisible();
       const box = await link.boundingBox();
