@@ -33,7 +33,7 @@ export function ImportPanels({ importPanel, addPanel }: { importPanel: ReactNode
     cn(
       "inline-flex min-h-12 flex-1 items-center justify-center gap-2 px-4 text-sm font-semibold outline-none transition-[background-color,color,box-shadow] duration-200 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none sm:flex-none",
       active
-        ? "bg-revio-deep text-white shadow-[0_8px_18px_rgba(51,42,143,0.25)]"
+        ? "bg-revio-deep text-white shadow-[0_8px_18px_rgba(11,76,70,0.25)]"
         : "text-revio-text-readable hover:bg-background/70",
     );
 

@@ -20,8 +20,8 @@ const RADII = [
   "[border-radius:32px_38px_30px_36px/38px_32px_36px_30px]",
 ] as const;
 
-const VIOLET = "#7b2ff7";
-const BLUE = "#2563eb";
+const VIOLET = "#137c58";
+const BLUE = "#14806b";
 
 /** Three ways to paint the squares violet to blue. Every text is white on at least 5.1:1 (or dark on the pastel one). */
 const VARIANTS: {
@@ -35,7 +35,7 @@ const VARIANTS: {
     name: "Dégradé identique",
     hint: "Chaque carré porte le même dégradé violet → bleu en diagonale. Le plus simple et le plus lisible.",
     square: () => ({
-      className: "text-white shadow-[0_12px_26px_rgba(80,60,240,0.28)]",
+      className: "text-white shadow-[0_12px_26px_rgba(19,124,88,0.28)]",
       style: { backgroundImage: `linear-gradient(135deg, ${VIOLET} 0%, ${BLUE} 100%)` },
     }),
   },
@@ -47,7 +47,7 @@ const VARIANTS: {
       const from = mix(VIOLET, BLUE, i / n);
       const to = mix(VIOLET, BLUE, (i + 1) / n);
       return {
-        className: "text-white shadow-[0_12px_26px_rgba(80,60,240,0.24)]",
+        className: "text-white shadow-[0_12px_26px_rgba(19,124,88,0.24)]",
         style: { backgroundImage: `linear-gradient(90deg, ${from} 0%, ${to} 100%)` },
       };
     },
@@ -58,7 +58,7 @@ const VARIANTS: {
     hint: "Fond clair lavande → bleu ciel, texte foncé, liseré en dégradé et un halo qui s'allume au survol. Plus doux.",
     square: () => ({
       className:
-        "border-2 border-transparent text-revio-midnight [background:linear-gradient(135deg,#efe6ff,#dfeaff)_padding-box,linear-gradient(135deg,#7b2ff7,#2563eb)_border-box] hover:shadow-[0_0_0_6px_rgba(99,102,241,0.15),0_14px_30px_rgba(80,60,240,0.25)]",
+        "border-2 border-transparent text-revio-midnight [background:linear-gradient(135deg,#e3f2ed,#e3f2ed)_padding-box,linear-gradient(135deg,#137c58,#14806b)_border-box] hover:shadow-[0_0_0_6px_rgba(27,159,122,0.15),0_14px_30px_rgba(19,124,88,0.25)]",
     }),
   },
 ];
@@ -135,10 +135,10 @@ function Squares() {
 }
 
 const CHIPS = [
-  { label: "Spécialité", tint: "#7b2ff7" },
-  { label: "Tronc commun", tint: "#2563eb" },
-  { label: "Option", tint: "#c0157a" },
-  { label: "Maths", tint: "#15803d" },
+  { label: "Spécialité", tint: "#137c58" },
+  { label: "Tronc commun", tint: "#14806b" },
+  { label: "Option", tint: "#0d6150" },
+  { label: "Maths", tint: "#14806b" },
   { label: "Langues", tint: "#b45309" },
 ];
 
@@ -188,7 +188,7 @@ function Chips() {
         <span
           className={cn(
             "inline-flex min-h-11 items-center gap-2 border-[1.5px] bg-card px-3.5 text-sm font-semibold text-foreground transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none",
-            on ? "shadow-[0_6px_16px_rgba(123,47,247,0.18)]" : "border-revio-lilac-line",
+            on ? "shadow-[0_6px_16px_rgba(19,124,88,0.18)]" : "border-revio-lilac-line",
             CHIP_RADII[i % CHIP_RADII.length],
           )}
           style={on ? { borderColor: c.tint } : undefined}
@@ -214,8 +214,8 @@ function Chips() {
           className="inline-flex min-h-11 items-center [border-radius:18px_4px_18px_4px] border-2 border-transparent px-4 text-sm font-semibold transition-transform duration-200 group-hover:-rotate-2 motion-reduce:transition-none motion-reduce:group-hover:rotate-0"
           style={{
             background: on
-              ? `linear-gradient(135deg, ${c.tint}, #2563eb) border-box`
-              : `linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, ${c.tint}, #2563eb) border-box`,
+              ? `linear-gradient(135deg, ${c.tint}, #14806b) border-box`
+              : `linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, ${c.tint}, #14806b) border-box`,
             color: on ? "#fff" : `color-mix(in oklab, ${c.tint} 62%, var(--foreground))`,
           }}
         >

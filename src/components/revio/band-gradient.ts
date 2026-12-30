@@ -1,6 +1,6 @@
 /** The home squares' band (D-75): violet at the first square, blue at the last, each square one slice of it. */
-export const BAND_FROM = "#7b2ff7";
-export const BAND_TO = "#2563eb";
+export const BAND_FROM = "#137c58";
+export const BAND_TO = "#14806b";
 
 function channels(hex: string): [number, number, number] {
   return [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)) as [number, number, number];

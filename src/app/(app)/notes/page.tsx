@@ -84,7 +84,7 @@ export default async function NotesPage() {
           <Button
             asChild
             variant="outline"
-            className="min-h-12 [border-radius:20px_26px_18px_24px] border-2 border-[#c6f432] bg-[#efffc4] px-[18px] font-heading font-bold text-[#3f5a00] hover:bg-[#e4fbad] hover:text-[#3f5a00]"
+            className="min-h-12 [border-radius:20px_26px_18px_24px] border-2 border-[#aef368] bg-[#efffc4] px-[18px] font-heading font-bold text-[#3f5a00] hover:bg-[#e4fbad] hover:text-[#3f5a00]"
           >
             <Link href="/notes/pronote">
               <Link2 aria-hidden /> {pronote.state === "connected" ? "Pronote connecté" : "Connecter Pronote"}
@@ -95,7 +95,7 @@ export default async function NotesPage() {
           <Button
             asChild
             variant="outline"
-            className="min-h-12 [border-radius:20px_26px_18px_24px] border-2 border-[#c6f432] bg-[#efffc4] px-[18px] font-heading font-bold text-[#3f5a00] hover:bg-[#e4fbad] hover:text-[#3f5a00]"
+            className="min-h-12 [border-radius:20px_26px_18px_24px] border-2 border-[#aef368] bg-[#efffc4] px-[18px] font-heading font-bold text-[#3f5a00] hover:bg-[#e4fbad] hover:text-[#3f5a00]"
           >
             <Link href="/notes/ecoledirecte">
               <Link2 aria-hidden />{" "}

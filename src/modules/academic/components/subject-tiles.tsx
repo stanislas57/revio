@@ -32,7 +32,7 @@ export function SubjectTile({
     <Link
       href={`/notes/matieres/${s.id}`}
       className={
-        "flex h-full min-h-[140px] flex-col gap-1.5 rounded-3xl border border-transparent bg-(--tile-bg) p-4 text-(--tile-fg) transition-[border-color,box-shadow] duration-200 outline-none hover:border-current/25 hover:shadow-[0_8px_24px_-16px_rgba(51,42,143,0.45)] focus-visible:ring-4 focus-visible:ring-ring/50 motion-reduce:transition-none dark:bg-(--tile-bg-dark) dark:text-(--tile-fg-dark)"
+        "flex h-full min-h-[140px] flex-col gap-1.5 rounded-3xl border border-transparent bg-(--tile-bg) p-4 text-(--tile-fg) transition-[border-color,box-shadow] duration-200 outline-none hover:border-current/25 hover:shadow-[0_8px_24px_-16px_rgba(11,76,70,0.45)] focus-visible:ring-4 focus-visible:ring-ring/50 motion-reduce:transition-none dark:bg-(--tile-bg-dark) dark:text-(--tile-fg-dark)"
       }
       style={
         {

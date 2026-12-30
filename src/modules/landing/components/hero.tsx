@@ -7,24 +7,24 @@ import { TargetDemo } from "./target-demo";
 
 const LOOP = ["Saisis tes notes", "Vois ta moyenne", "Vise la bonne note", "Révise"];
 const LOOP_LOOK = [
-  "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
-  "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb] dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10",
-  "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
+  "bg-[#edf6f2] text-[#0b4c46] dark:bg-[#0b3b35] dark:text-[#a9dcc9]",
+  "bg-white text-[#0b4c46] ring-1 ring-inset ring-[#cde9df] dark:bg-white/5 dark:text-[#a9dcc9] dark:ring-white/10",
+  "bg-[#edf6f2] text-[#0b4c46] dark:bg-[#0b3b35] dark:text-[#a9dcc9]",
   "bg-revio-lime text-revio-midnight",
 ];
 const LOOP_EMOJI = ["✍️", "📊", "🎯", "🌳"];
 
 /** The subjects that scroll under the hero: decorative, as the app's tiles. */
 const STRIP = [
-  { e: "📐", n: "Maths", c: "bg-[#f3eeff] text-[#4a17a8]" },
-  { e: "📖", n: "Français", c: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb]" },
-  { e: "🌍", n: "Anglais", c: "bg-[#f3eeff] text-[#4a17a8]" },
-  { e: "🧪", n: "SVT", c: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb]" },
-  { e: "🏛️", n: "Histoire-Géo", c: "bg-[#f3eeff] text-[#4a17a8]" },
-  { e: "💭", n: "Philosophie", c: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb]" },
-  { e: "⚗️", n: "Physique-Chimie", c: "bg-[#f3eeff] text-[#4a17a8]" },
-  { e: "📈", n: "SES", c: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb]" },
-  { e: "⚖️", n: "Droit", c: "bg-[#f3eeff] text-[#4a17a8]" },
+  { e: "📐", n: "Maths", c: "bg-[#edf6f2] text-[#0b4c46]" },
+  { e: "📖", n: "Français", c: "bg-white text-[#0b4c46] ring-1 ring-inset ring-[#cde9df]" },
+  { e: "🌍", n: "Anglais", c: "bg-[#edf6f2] text-[#0b4c46]" },
+  { e: "🧪", n: "SVT", c: "bg-white text-[#0b4c46] ring-1 ring-inset ring-[#cde9df]" },
+  { e: "🏛️", n: "Histoire-Géo", c: "bg-[#edf6f2] text-[#0b4c46]" },
+  { e: "💭", n: "Philosophie", c: "bg-white text-[#0b4c46] ring-1 ring-inset ring-[#cde9df]" },
+  { e: "⚗️", n: "Physique-Chimie", c: "bg-[#edf6f2] text-[#0b4c46]" },
+  { e: "📈", n: "SES", c: "bg-white text-[#0b4c46] ring-1 ring-inset ring-[#cde9df]" },
+  { e: "⚖️", n: "Droit", c: "bg-[#edf6f2] text-[#0b4c46]" },
 ];
 
 /** A title whose words arrive one after the other, once (decorative: the sentence reads as plain text). */
@@ -52,7 +52,7 @@ export function Hero() {
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-10 sm:pt-16">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div className="mx-auto max-w-2xl space-y-6 text-center lg:text-left">
-            <p className="inline-flex items-center gap-2 rounded-full border border-revio-lilac-line bg-white/80 px-3 py-1.5 text-xs font-bold tracking-wide text-revio-primary-hover uppercase shadow-sm backdrop-blur dark:border-white/15 dark:bg-white/10 dark:text-[#cdb8ff]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-revio-lilac-line bg-white/80 px-3 py-1.5 text-xs font-bold tracking-wide text-revio-primary-hover uppercase shadow-sm backdrop-blur dark:border-white/15 dark:bg-white/10 dark:text-[#a9dcc9]">
               <span aria-hidden className="landing-pulse size-2 rounded-full bg-revio-lime" />
               Moyenne et notes à viser
             </p>
@@ -70,15 +70,15 @@ export function Hero() {
                 />
               </em>
             </h1>
-            <p className="mx-auto max-w-xl text-lg text-pretty text-revio-text-readable lg:mx-0 dark:text-[#cfc6e6]">
+            <p className="mx-auto max-w-xl text-lg text-pretty text-revio-text-readable lg:mx-0 dark:text-[#bfe3d7]">
               Il te faut combien au prochain contrôle ? Revio le calcule à partir de tes notes, de tes
               coefficients et de l&apos;objectif que tu te fixes pour réussir ton année.
             </p>
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
               <Link
                 href={SIGNUP_PATH}
-                style={{ "--pulse": "rgb(123 47 247 / 0.55)" } as CSSProperties}
-                className={`landing-shine landing-pulse relative inline-flex min-h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#7b2ff7,#6a23e0_55%,#5b1bc4)] px-6 font-heading text-base font-bold text-white shadow-[0_14px_30px_-12px_rgb(123_47_247/0.8)] transition-transform hover:-translate-y-0.5 hover:scale-[1.02] motion-reduce:transition-none sm:w-auto ${focusRing}`}
+                style={{ "--pulse": "rgb(19 124 88 / 0.55)" } as CSSProperties}
+                className={`landing-shine landing-pulse relative inline-flex min-h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#137c58,#137c58_55%,#0d6150)] px-6 font-heading text-base font-bold text-white shadow-[0_14px_30px_-12px_rgb(19_124_88/0.8)] transition-transform hover:-translate-y-0.5 hover:scale-[1.02] motion-reduce:transition-none sm:w-auto ${focusRing}`}
               >
                 Rejoindre la bêta <ArrowUpRight className="size-5" aria-hidden />
               </Link>
@@ -95,13 +95,13 @@ export function Hero() {
             <p>
               <Link
                 href="/calculateur/note-a-viser"
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-revio-primary-hover underline decoration-2 underline-offset-4 hover:decoration-revio-primary dark:text-[#cdb8ff] ${focusRing}`}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-revio-primary-hover underline decoration-2 underline-offset-4 hover:decoration-revio-primary dark:text-[#a9dcc9] ${focusRing}`}
               >
                 <Calculator className="size-4" aria-hidden />
                 Calculer ma note à viser, sans compte
               </Link>
             </p>
-            <p className="text-sm text-revio-text-secondary dark:text-[#b8b0d0]">
+            <p className="text-sm text-revio-text-secondary dark:text-[#a9c9c2]">
               Version de démonstration, en cours de construction. Aucun paiement n&apos;est demandé.
             </p>
           </div>
@@ -116,7 +116,7 @@ export function Hero() {
             </span>
             <span
               aria-hidden
-              className="landing-float absolute -right-3 -bottom-5 z-10 hidden rounded-2xl bg-white px-3 py-2 font-heading text-sm font-bold text-[#4a17a8] shadow-lg sm:block dark:bg-[#2a1f55] dark:text-[#cdb8ff]"
+              className="landing-float absolute -right-3 -bottom-5 z-10 hidden rounded-2xl bg-white px-3 py-2 font-heading text-sm font-bold text-[#0b4c46] shadow-lg sm:block dark:bg-[#0b3b35] dark:text-[#a9dcc9]"
               style={{ "--d": "6.5s", "--r": "5deg", "--delay": "-2s" } as CSSProperties}
             >
               🔥 14 jours de série

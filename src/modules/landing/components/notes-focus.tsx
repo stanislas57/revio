@@ -10,19 +10,19 @@ const STEPS = [
     title: "Saisis tes notes",
     text: "Tes matières, tes coefficients et tes notes. Elles restent privées : tes amis ne les voient jamais.",
     emoji: "✍️",
-    look: "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
+    look: "bg-[#edf6f2] text-[#0b4c46] dark:bg-[#0b3b35] dark:text-[#a9dcc9]",
   },
   {
     title: "Vois ta moyenne",
     text: "Ta moyenne générale et celle de chaque matière, pondérées par les coefficients.",
     emoji: "📊",
-    look: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb] dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10",
+    look: "bg-white text-[#0b4c46] ring-1 ring-inset ring-[#cde9df] dark:bg-white/5 dark:text-[#a9dcc9] dark:ring-white/10",
   },
   {
     title: "Vise la bonne note",
     text: "Choisis un objectif et ta prochaine évaluation : Revio calcule la note minimale, ou te dit qu'une seule note ne suffit pas.",
     emoji: "🎯",
-    look: "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
+    look: "bg-[#edf6f2] text-[#0b4c46] dark:bg-[#0b3b35] dark:text-[#a9dcc9]",
   },
 ];
 
@@ -36,7 +36,7 @@ export function NotesFocus() {
           <h2 id="notes-title" className="landing-display text-4xl sm:text-5xl">
             D&apos;abord, <em className="landing-gradient-text landing-shimmer not-italic">tes notes</em>
           </h2>
-          <p className="text-revio-text-readable dark:text-[#cfc6e6]">
+          <p className="text-revio-text-readable dark:text-[#bfe3d7]">
             C&apos;est à ça que Revio sert en premier : savoir où tu en es et quelle note aller chercher.
           </p>
         </div>
@@ -68,7 +68,7 @@ export function NotesFocus() {
         </ol>
         <article
           aria-labelledby="notes-demo-title"
-          className="relative mx-auto mt-6 max-w-3xl space-y-4 overflow-hidden rounded-[28px] bg-[linear-gradient(150deg,#7b2ff7_0%,#5b1bc4_55%,#332a8f_100%)] p-5 text-center text-white shadow-[0_30px_60px_-30px_rgb(123_47_247/0.9)] sm:p-6"
+          className="relative mx-auto mt-6 max-w-3xl space-y-4 overflow-hidden rounded-[28px] bg-[linear-gradient(150deg,#137c58_0%,#0d6150_55%,#0b4c46_100%)] p-5 text-center text-white shadow-[0_30px_60px_-30px_rgb(19_124_88/0.9)] sm:p-6"
         >
           <span
             aria-hidden
@@ -79,7 +79,7 @@ export function NotesFocus() {
           </span>
           <header className="relative space-y-2">
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="inline-flex rounded-full bg-white dark:bg-[#1a1030]">
+              <span className="inline-flex rounded-full bg-white dark:bg-[#0a3734]">
                 <PillarStatusBadge status={notes.status} />
               </span>
               <MockChip />

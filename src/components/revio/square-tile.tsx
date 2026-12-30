@@ -45,7 +45,7 @@ export function SquareTile({
       href={href}
       label={label}
       className={cn(
-        "size-40 shrink-0 hover:shadow-[0_14px_30px_rgba(80,60,240,0.3)] sm:size-44",
+        "size-40 shrink-0 hover:shadow-[0_14px_30px_rgba(19,124,88,0.3)] sm:size-44",
         RADII[n % RADII.length],
       )}
     >

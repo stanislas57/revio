@@ -65,12 +65,12 @@ export function ScenarioCompare({ subjects, saved }: { subjects: Subject[]; save
   return (
     <section
       aria-labelledby="compare-title"
-      className="flex min-w-0 flex-col gap-4 rounded-[30px] border-2 border-revio-lilac-line bg-card p-5 shadow-[0_18px_44px_-28px_rgb(123_47_247/0.5)] sm:p-6 dark:border-white/10"
+      className="flex min-w-0 flex-col gap-4 rounded-[30px] border-2 border-revio-lilac-line bg-card p-5 shadow-[0_18px_44px_-28px_rgb(19_124_88/0.5)] sm:p-6 dark:border-white/10"
     >
       <div className="flex items-center gap-3">
         <span
           aria-hidden
-          className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7b2ff7,#e0457b)] text-2xl shadow-[0_10px_20px_-10px_rgb(123_47_247/0.9)]"
+          className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,#137c58,#e0457b)] text-2xl shadow-[0_10px_20px_-10px_rgb(19_124_88/0.9)]"
         >
           ⚔️
         </span>
@@ -102,8 +102,8 @@ export function ScenarioCompare({ subjects, saved }: { subjects: Subject[]; save
               className={cn(
                 "relative flex min-w-0 flex-col gap-2 overflow-hidden rounded-[26px] p-4 text-white transition-transform duration-300 motion-reduce:transition-none",
                 side.key === "a"
-                  ? "bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_60%,#332a8f)]"
-                  : "bg-[linear-gradient(160deg,#e0457b,#c0157a_55%,#7a0b4c)]",
+                  ? "bg-[linear-gradient(160deg,#137c58,#0d6150_60%,#0b4c46)]"
+                  : "bg-[linear-gradient(160deg,#e0457b,#0d6150_55%,#12503d)]",
                 wins && "ring-4 ring-revio-lime motion-safe:scale-[1.02]",
               )}
             >

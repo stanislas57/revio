@@ -14,8 +14,8 @@ export function BrandMark({ tone = "light", className }: { tone?: "light" | "dar
       <svg width="40" height="40" viewBox="0 0 72 72" aria-hidden="true" className="shrink-0">
         <defs>
           <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#7B2FF7" />
-            <stop offset="1" stopColor="#E11D8F" />
+            <stop offset="0" stopColor="#137c58" />
+            <stop offset="1" stopColor="#137c58" />
           </linearGradient>
         </defs>
         <circle

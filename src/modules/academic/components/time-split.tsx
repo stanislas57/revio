@@ -31,10 +31,10 @@ const PALETTE = [
     card: "bg-revio-social-text text-white dark:text-revio-midnight",
     sub: "text-white dark:text-revio-midnight",
   },
-  { dot: "bg-[#a77bfa]", card: "bg-[#a77bfa] text-revio-midnight", sub: "text-revio-midnight" },
-  { dot: "bg-[#c9b0f8]", card: "bg-[#c9b0f8] text-revio-midnight", sub: "text-revio-midnight" },
-  { dot: "bg-[#e4d4ff]", card: "bg-[#e4d4ff] text-revio-midnight", sub: "text-revio-midnight" },
-  { dot: "bg-[#fde4f2]", card: "bg-[#fde4f2] text-revio-midnight", sub: "text-revio-midnight" },
+  { dot: "bg-[#5fbf9d]", card: "bg-[#5fbf9d] text-revio-midnight", sub: "text-revio-midnight" },
+  { dot: "bg-[#a9dcc9]", card: "bg-[#a9dcc9] text-revio-midnight", sub: "text-revio-midnight" },
+  { dot: "bg-[#d3efe6]", card: "bg-[#d3efe6] text-revio-midnight", sub: "text-revio-midnight" },
+  { dot: "bg-[#e6f6ef]", card: "bg-[#e6f6ef] text-revio-midnight", sub: "text-revio-midnight" },
 ] as const;
 
 const dayHead = new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "UTC" });

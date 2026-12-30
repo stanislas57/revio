@@ -4,9 +4,9 @@
  * is also written.
  */
 
-export const PALETTE = ["#7b2ff7", "#2563eb", "#e0457b", "#0f9d58", "#e08a00", "#0891b2"] as const;
+export const PALETTE = ["#137c58", "#14806b", "#e0457b", "#0f9d58", "#e08a00", "#0891b2"] as const;
 
-export const SIDE_COLORS = { a: "#7b2ff7", b: "#e0457b" } as const;
+export const SIDE_COLORS = { a: "#137c58", b: "#e0457b" } as const;
 
 export function subjectTint(subject: { color: string | null }, index: number): string {
   return subject.color ?? PALETTE[index % PALETTE.length]!;

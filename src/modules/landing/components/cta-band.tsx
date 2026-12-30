@@ -13,9 +13,9 @@ export function CtaBand() {
         <div className="relative isolate rounded-[38px] p-[2px]">
           {/* A light that turns around the card (decorative, pausable). */}
           <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[38px]">
-            <div className="landing-spin absolute top-1/2 left-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0%,#a99bff_12%,#c6f432_18%,transparent_30%,transparent_55%,#a99bff_68%,transparent_80%)]" />
+            <div className="landing-spin absolute top-1/2 left-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0%,#7fd6b5_12%,#aef368_18%,transparent_30%,transparent_55%,#7fd6b5_68%,transparent_80%)]" />
           </div>
-          <div className="relative isolate overflow-hidden rounded-[36px] bg-[linear-gradient(150deg,#7b2ff7_0%,#5b1bc4_55%,#332a8f_100%)] px-5 py-14 text-center text-white shadow-[0_40px_80px_-40px_rgb(51_42_143/0.9)] sm:px-10">
+          <div className="relative isolate overflow-hidden rounded-[36px] bg-[linear-gradient(150deg,#137c58_0%,#0d6150_55%,#0b4c46_100%)] px-5 py-14 text-center text-white shadow-[0_40px_80px_-40px_rgb(11_76_70/0.9)] sm:px-10">
             <LandingSky className="-z-10 opacity-60 mix-blend-soft-light" />
             <div className="mx-auto max-w-2xl space-y-5">
               <p aria-hidden className="text-5xl">
@@ -29,7 +29,7 @@ export function CtaBand() {
               <h2 id="cta-title" className="landing-display text-4xl text-white sm:text-5xl">
                 Quelle note <em className="text-revio-lime not-italic">te faut-il ?</em>
               </h2>
-              <p className="text-[#f1ecff]">
+              <p className="text-[#e9f6f1]">
                 Crée un compte avec ton adresse e-mail, saisis tes notes et fixe ton objectif. Aucun paiement
                 n&apos;est demandé.
               </p>

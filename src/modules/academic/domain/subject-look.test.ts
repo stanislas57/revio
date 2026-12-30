@@ -35,17 +35,23 @@ describe("tile hues", () => {
     for (const h of TILE_HUES) {
       expect(contrast(h.fg, h.bg)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(h.fgDark, h.bgDark)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast("#1a1030", h.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast("#0a3734", h.bg)).toBeGreaterThanOrEqual(4.5);
       expect(contrast("#f4f1ff", h.bgDark)).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
 
 describe("gradeMood", () => {
-  it("goes from pink to lime with the grade", () => {
-    expect(gradeMood(8).fg).toBe("#9c0f62");
-    expect(gradeMood(10).fg).toBe("#4a17a8");
-    expect(gradeMood(12).fg).toBe("#1d4ed8");
+  it("goes from coral to lime with the grade (D-126)", () => {
+    expect(gradeMood(8).fg).toBe("#9b3412");
+    expect(gradeMood(10).fg).toBe("#12503d");
+    expect(gradeMood(12).fg).toBe("#0d6150");
     expect(gradeMood(16).fg).toBe("#3f5a00");
+  });
+  it("keeps the text readable in both themes (4.5:1)", () => {
+    for (const g of [8, 10, 12, 16].map(gradeMood)) {
+      expect(contrast(g.fg, g.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(g.fgDark, g.bgDark)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

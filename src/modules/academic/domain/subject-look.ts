@@ -30,9 +30,10 @@ export type TileHue = { bg: string; fg: string; bgDark: string; fgDark: string }
 
 /** Violet, pink, blue and lime, as in the mockup; the text colours reach 4.5:1 on their background. */
 export const TILE_HUES: readonly TileHue[] = [
-  { bg: "#ede4ff", fg: "#4a17a8", bgDark: "#2a1f55", fgDark: "#cdb8ff" },
-  { bg: "#ffe3f2", fg: "#9c0f62", bgDark: "#3d1630", fgDark: "#ffaedb" },
-  { bg: "#e3eeff", fg: "#1d4ed8", bgDark: "#16264d", fgDark: "#a9c6ff" },
+  // Forêt marine (D-126): mint, lagoon, sage, then lime, so neighbouring tiles stay apart.
+  { bg: "#e3f2ed", fg: "#0b4c46", bgDark: "#0b3b35", fgDark: "#a9dcc9" },
+  { bg: "#dff1f3", fg: "#0b4f63", bgDark: "#0b3440", fgDark: "#a9dfe8" },
+  { bg: "#eef3e2", fg: "#3d5a1e", bgDark: "#25330f", fgDark: "#cfe3a9" },
   { bg: "#efffc4", fg: "#3f5a00", bgDark: "#25330a", fgDark: "#d4f07a" },
 ];
 
@@ -59,18 +60,19 @@ export function gradeMood(outOf20: number): GradeMood {
       bgDark: "#25330a",
       fgDark: "#d4f07a",
     };
-  if (outOf20 >= 12) return { bg: "#e3eeff", fg: "#1d4ed8", bgDark: "#16264d", fgDark: "#a9c6ff" };
+  if (outOf20 >= 12) return { bg: "#e3f2ed", fg: "#0d6150", bgDark: "#0b3b35", fgDark: "#a9e3d0" };
   if (outOf20 >= 10)
     return {
-      bg: "#ede4ff",
-      fg: "#4a17a8",
-      bgDark: "#2a1f55",
-      fgDark: "#cdb8ff",
+      bg: "#eef7f4",
+      fg: "#12503d",
+      bgDark: "#173c36",
+      fgDark: "#bfe3d7",
     };
+  // Below 10: the soft coral that only « urgent » and the streak use (D-126).
   return {
-    bg: "#ffe3f2",
-    fg: "#9c0f62",
-    bgDark: "#3d1630",
-    fgDark: "#ffaedb",
+    bg: "#ffe0d6",
+    fg: "#9b3412",
+    bgDark: "#3a1a10",
+    fgDark: "#ffb59c",
   };
 }

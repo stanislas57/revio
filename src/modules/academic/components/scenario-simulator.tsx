@@ -117,7 +117,7 @@ export function ScenarioSimulator({
     });
 
   return (
-    <Card className="relative gap-4 overflow-hidden rounded-[30px] border-0 bg-[linear-gradient(150deg,#c2187a_0%,#7b2ff7_52%,#2f5bd8_100%)] text-white shadow-[0_30px_60px_-30px_rgb(123_47_247/0.9)]">
+    <Card className="relative gap-4 overflow-hidden rounded-[30px] border-0 bg-[linear-gradient(150deg,#137c58_0%,#137c58_52%,#14806b_100%)] text-white shadow-[0_30px_60px_-30px_rgb(19_124_88/0.9)]">
       <span
         aria-hidden
         className="pointer-events-none absolute -top-14 -right-12 size-44 rounded-full bg-white/10"
@@ -249,7 +249,7 @@ export function ScenarioSimulator({
           <Button
             ref={saveRef}
             type="button"
-            className="min-h-12 rounded-2xl bg-revio-lime px-5 font-heading font-black text-revio-midnight shadow-[0_12px_26px_-10px_rgb(198_244_50/0.9)] transition-transform hover:-translate-y-0.5 hover:bg-revio-lime active:scale-[0.98] motion-reduce:transition-none"
+            className="min-h-12 rounded-2xl bg-revio-lime px-5 font-heading font-black text-revio-midnight shadow-[0_12px_26px_-10px_rgb(174_243_104/0.9)] transition-transform hover:-translate-y-0.5 hover:bg-revio-lime active:scale-[0.98] motion-reduce:transition-none"
             disabled={pending || name.trim() === "" || parsed.hypotheses.length === 0}
             onClick={save}
           >

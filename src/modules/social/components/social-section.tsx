@@ -14,19 +14,19 @@ const TONES = {
     title: "",
   },
   sky: {
-    section: "bg-[#e3eeff] dark:bg-[#16264d]",
-    icon: "bg-[#2f5bd8] text-white",
-    title: "text-[#173a8a] dark:text-[#a9c6ff]",
+    section: "bg-[#e3f2ed] dark:bg-[#0b3b35]",
+    icon: "bg-[#14806b] text-white",
+    title: "text-[#0b4c46] dark:text-[#a9e3d0]",
   },
   pink: {
-    section: "bg-[#ffe3f2] dark:bg-[#3d1630]",
-    icon: "bg-[#c2187a] text-white",
-    title: "text-[#7a0b4c] dark:text-[#ffaedb]",
+    section: "bg-[#e3f2ed] dark:bg-[#0b3b35]",
+    icon: "bg-[#137c58] text-white",
+    title: "text-[#12503d] dark:text-[#bfe3d7]",
   },
   violet: {
-    section: "bg-[#ede4ff] dark:bg-[#2a1f55]",
-    icon: "bg-[#7b2ff7] text-white",
-    title: "text-[#4a17a8] dark:text-[#cdb8ff]",
+    section: "bg-[#e3f2ed] dark:bg-[#0b3b35]",
+    icon: "bg-[#137c58] text-white",
+    title: "text-[#0b4c46] dark:text-[#a9dcc9]",
   },
   lime: {
     section: "bg-[#efffc4] dark:bg-[#25330a]",

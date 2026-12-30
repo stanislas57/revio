@@ -28,7 +28,7 @@ export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
 
   return (
     <section
-      className="relative flex flex-col gap-3.5 overflow-hidden [border-radius:36px_28px_40px_30px/30px_38px_28px_36px] bg-[linear-gradient(150deg,#c2187a_0%,#7b2ff7_60%,#4b2fd0_100%)] px-5 py-[18px] text-left text-white shadow-[0_20px_40px_-22px_rgba(194,24,122,0.85)]"
+      className="relative flex flex-col gap-3.5 overflow-hidden [border-radius:36px_28px_40px_30px/30px_38px_28px_36px] bg-[linear-gradient(150deg,#137c58_0%,#137c58_60%,#137c58_100%)] px-5 py-[18px] text-left text-white shadow-[0_20px_40px_-22px_rgba(19,124,88,0.85)]"
       aria-label="En révision maintenant"
     >
       <div className="flex items-baseline justify-between gap-2">
@@ -61,7 +61,7 @@ export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
                   style={blobRadius(i)}
                   className={cn(
                     "flex size-full items-center justify-center text-[13px] font-bold",
-                    i % 2 ? "bg-[#efffc4] text-revio-midnight" : "bg-white text-[#7a0b4c]",
+                    i % 2 ? "bg-[#efffc4] text-revio-midnight" : "bg-white text-[#12503d]",
                   )}
                 >
                   {initials(f.user)}
@@ -69,7 +69,7 @@ export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
               </RevioRing>
               <span className="min-w-0">
                 <strong className="block truncate text-sm">{name}</strong>
-                <span className="block truncate text-xs text-[#f3ecff]">
+                <span className="block truncate text-xs text-[#edf6f2]">
                   {subject ? `${subject} · ` : ""}
                   {minutes} min{f.status === "paused" ? " (pause)" : ""}
                 </span>

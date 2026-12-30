@@ -21,12 +21,12 @@ const g = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
 function ReachCard({ p }: { p: ReachProposal }) {
   const r = p.result;
   return (
-    <li className="relative flex flex-col gap-2 overflow-hidden rounded-[26px] bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] p-4 text-left text-white shadow-[0_18px_36px_-22px_rgb(51_42_143/0.9)] transition-transform hover:-translate-y-1 motion-reduce:transition-none">
+    <li className="relative flex flex-col gap-2 overflow-hidden rounded-[26px] bg-[linear-gradient(160deg,#137c58,#0d6150_55%,#0b4c46)] p-4 text-left text-white shadow-[0_18px_36px_-22px_rgb(11_76_70/0.9)] transition-transform hover:-translate-y-1 motion-reduce:transition-none">
       <span
         aria-hidden
         className="pointer-events-none absolute -top-10 -right-8 size-28 rounded-full bg-revio-lime/15"
       />
-      <span className="relative inline-flex items-center gap-1.5 text-xs font-semibold text-[#e6e0ff]">
+      <span className="relative inline-flex items-center gap-1.5 text-xs font-semibold text-[#d9f0e9]">
         <Target className="size-3.5" aria-hidden /> Pour atteindre {g(p.target)}
         {p.scope === "overall" ? " de moyenne générale" : ` en ${p.subjectName}`}
       </span>
@@ -37,7 +37,7 @@ function ReachCard({ p }: { p: ReachProposal }) {
             {g(r.requiredValue)}
             <span className="text-base font-bold text-white"> /20</span>
           </span>
-          <span className="text-xs text-[#e6e0ff]">à obtenir au prochain contrôle (coefficient 1)</span>
+          <span className="text-xs text-[#d9f0e9]">à obtenir au prochain contrôle (coefficient 1)</span>
           <Link
             href={`/notes/simulateur?matiere=${p.subjectId}&note=${r.requiredValue}`}
             className="mt-auto inline-flex min-h-11 items-center gap-1 self-start rounded-full bg-revio-lime px-4 font-heading text-sm font-bold text-revio-midnight transition-transform outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-white/70 active:scale-95 motion-reduce:transition-none"

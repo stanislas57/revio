@@ -8,7 +8,7 @@ import {
 } from "./celebration";
 
 /** Revio Purple, Social Pink and Electric Lime: the celebration colours of the charter. */
-const COLORS = ["#6950ee", "#ed5682", "#d6fa72"];
+const COLORS = ["#1b9f7a", "#ed5682", "#d6fa72"];
 
 /** How long the pulse and glow stay on the celebrated element (matches `.celebrate-pulse` in globals.css). */
 const PULSE_MS = 900;

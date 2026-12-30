@@ -58,7 +58,7 @@ export function ImportedReports({
   return (
     <section
       aria-labelledby={id}
-      className="space-y-3 rounded-[28px] border border-revio-lilac-line bg-card p-5 shadow-[0_10px_30px_-18px_rgba(51,42,143,0.35)]"
+      className="space-y-3 rounded-[28px] border border-revio-lilac-line bg-card p-5 shadow-[0_10px_30px_-18px_rgba(11,76,70,0.35)]"
     >
       <h2 id={id} className="font-heading text-lg font-bold">
         {title}
@@ -78,7 +78,7 @@ export function ImportedReports({
             <button
               type="button"
               onClick={() => remove(i.id)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#9c0f62]/40 bg-card px-4 text-sm font-semibold text-[#9c0f62] transition-colors outline-none hover:bg-[#ffe3f2] focus-visible:ring-4 focus-visible:ring-ring/50 dark:border-[#ffaedb]/40 dark:text-[#ffaedb] dark:hover:bg-[#3d1630]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#0b4c46]/40 bg-card px-4 text-sm font-semibold text-[#0b4c46] transition-colors outline-none hover:bg-[#e3f2ed] focus-visible:ring-4 focus-visible:ring-ring/50 dark:border-[#bfe3d7]/40 dark:text-[#bfe3d7] dark:hover:bg-[#0b3b35]"
             >
               <Trash2 className="size-4" aria-hidden /> Supprimer ce relevé
             </button>

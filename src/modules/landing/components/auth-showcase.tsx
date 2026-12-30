@@ -28,7 +28,7 @@ export function AuthShowcase() {
     <Tilt className="mx-auto w-full max-w-xl rounded-[32px] lg:order-1" max={5}>
       <section
         aria-labelledby="auth-showcase-title"
-        className="relative overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] p-6 text-white shadow-[0_40px_80px_-40px_rgb(51_42_143/0.9)] sm:p-8"
+        className="relative overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#137c58,#0d6150_55%,#0b4c46)] p-6 text-white shadow-[0_40px_80px_-40px_rgb(11_76_70/0.9)] sm:p-8"
       >
         {burst}
         <span aria-hidden className="absolute -top-20 -right-16 size-56 rounded-full bg-revio-lime/15" />
@@ -49,7 +49,7 @@ export function AuthShowcase() {
           >
             Ta moyenne, ta note à viser, <span className="text-revio-lime">ta forêt.</span>
           </h2>
-          <p className="text-[#e6e0ff]">
+          <p className="text-[#d9f0e9]">
             Calcule ta moyenne et sache quelle note viser au prochain contrôle.
           </p>
         </div>
@@ -93,7 +93,7 @@ export function AuthShowcase() {
             aria-live="polite"
           >
             <div key={picked} className="landing-grow flex-1">
-              <p className="text-sm text-[#e6e0ff]">
+              <p className="text-sm text-[#d9f0e9]">
                 {ex.name} : moyenne {ex.avg}. Vise au prochain contrôle
               </p>
               <p className="font-heading text-5xl font-black text-revio-lime tabular-nums">{ex.aim}/20</p>
@@ -102,7 +102,7 @@ export function AuthShowcase() {
               <TreeArt size="big" seed="auth-showcase" className="landing-sway size-full" />
             </div>
           </div>
-          <p className="text-xs text-[#e6e0ff]">
+          <p className="text-xs text-[#d9f0e9]">
             Exemples inventés. Calcul selon la convention Revio, pas une règle officielle.
           </p>
         </div>

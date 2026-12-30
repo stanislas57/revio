@@ -111,10 +111,10 @@ export function LandingSky({ stickers = true, className }: { stickers?: boolean;
       className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
     >
       <div className="absolute inset-0 opacity-70 dark:opacity-40">
-        <span className="landing-aurora absolute -top-24 -left-24 size-[26rem] rounded-full bg-[#d9c4ff] blur-3xl" />
-        <span className="landing-aurora absolute top-10 -right-28 size-[24rem] rounded-full bg-[#e9ddff] blur-3xl" />
-        <span className="landing-aurora absolute top-[45%] left-[30%] size-[22rem] rounded-full bg-[#d9c4ff] blur-3xl" />
-        <span className="landing-aurora absolute -bottom-24 left-[8%] size-[18rem] rounded-full bg-[#f1eaff] blur-3xl" />
+        <span className="landing-aurora absolute -top-24 -left-24 size-[26rem] rounded-full bg-[#c5e6da] blur-3xl" />
+        <span className="landing-aurora absolute top-10 -right-28 size-[24rem] rounded-full bg-[#dcf1ea] blur-3xl" />
+        <span className="landing-aurora absolute top-[45%] left-[30%] size-[22rem] rounded-full bg-[#c5e6da] blur-3xl" />
+        <span className="landing-aurora absolute -bottom-24 left-[8%] size-[18rem] rounded-full bg-[#e9f6f1] blur-3xl" />
       </div>
       {stickers &&
         STICKERS.map((s) => (
@@ -124,7 +124,7 @@ export function LandingSky({ stickers = true, className }: { stickers?: boolean;
             style={{ top: s.top, left: s.left, "--depth": s.depth } as CSSProperties}
           >
             <span
-              className={cn("landing-float block drop-shadow-[0_8px_12px_rgb(51_42_143/0.25)]", s.size)}
+              className={cn("landing-float block drop-shadow-[0_8px_12px_rgb(11_76_70/0.25)]", s.size)}
               style={{ "--d": s.d, "--r": s.r } as CSSProperties}
             >
               {s.e}
@@ -163,7 +163,7 @@ export function ScrollProgress() {
     <div
       ref={ref}
       aria-hidden
-      className="landing-progress fixed inset-x-0 top-0 z-50 h-1 bg-[linear-gradient(90deg,#7b2ff7,#a99bff)]"
+      className="landing-progress fixed inset-x-0 top-0 z-50 h-1 bg-[linear-gradient(90deg,#137c58,#7fd6b5)]"
     />
   );
 }
@@ -217,7 +217,7 @@ export function Tilt({
 type Piece = { id: number; x: number; y: number; dx: string; dy: string; rot: string; char: string };
 
 const CONFETTI = ["✦", "★", "●", "▲", "✿"];
-const CONFETTI_COLOURS = ["#7b2ff7", "#a99bff", "#c6f432", "#5b1bc4", "#e4d4ff"];
+const CONFETTI_COLOURS = ["#137c58", "#7fd6b5", "#aef368", "#0d6150", "#d3efe6"];
 
 /**
  * Confetti from a point, once per call. `fire(event)` shoots from the clicked element (or the pointer). Returns the
@@ -285,7 +285,7 @@ export function useBurst(): [
 /** « Données d'exemple » readable on a coloured card: the badge on its own light (or dark) pill. */
 export function MockChip() {
   return (
-    <span className="inline-flex rounded-full bg-white dark:bg-[#1a1030]">
+    <span className="inline-flex rounded-full bg-white dark:bg-[#0a3734]">
       <MockBadge />
     </span>
   );

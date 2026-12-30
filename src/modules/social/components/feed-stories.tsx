@@ -32,7 +32,7 @@ export function FeedStories({ friends, liveIds }: { friends: PublicUser[]; liveI
               className={cn(
                 "rounded-full p-[3px]",
                 live
-                  ? "bg-[conic-gradient(#c6f432,#ffaedb,#a9c6ff,#7b2ff7,#c6f432)]"
+                  ? "bg-[conic-gradient(#aef368,#bfe3d7,#a9e3d0,#137c58,#aef368)]"
                   : "bg-revio-lilac-line dark:bg-white/15",
               )}
             >

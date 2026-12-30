@@ -43,7 +43,7 @@ export function DuelCard({ duel, me, children }: { duel: Duel; me: PublicUser; c
       <span
         aria-hidden
         className={cn(
-          "grid size-16 place-items-center text-lg font-extrabold shadow-[0_8px_0_rgba(51,42,143,0.18)] sm:size-20 sm:text-xl",
+          "grid size-16 place-items-center text-lg font-extrabold shadow-[0_8px_0_rgba(11,76,70,0.18)] sm:size-20 sm:text-xl",
           side === "left"
             ? "[border-radius:55%_45%_52%_48%/48%_54%_46%_52%] bg-background"
             : "[border-radius:46%_54%_48%_52%/54%_46%_52%_48%] bg-revio-deep text-white",

@@ -11,32 +11,32 @@
  */
 
 .landing-root {
-  background: linear-gradient(180deg, #ffffff 0%, #faf8ff 35%, #f4f0ff 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f4faf8 35%, #eef7f4 100%);
   color: var(--foreground);
   overflow-x: clip;
   isolation: isolate;
 }
 .dark .landing-root {
-  background: linear-gradient(180deg, #14141e 0%, #171329 35%, #161230 100%);
+  background: linear-gradient(180deg, #0a1716 0%, #0a1f1c 35%, #0a1f1c 100%);
 }
 .landing-header {
   background: color-mix(in oklab, #ffffff 72%, transparent);
 }
 .dark .landing-header {
-  background: color-mix(in oklab, #14141e 72%, transparent);
+  background: color-mix(in oklab, #0a1716 72%, transparent);
 }
 /* `.landing-display` (the hero title's typography) lives in globals.css: the home page uses it too. */
 
 /* ---- The violet text of the titles (one hue, light to deep: D-114) ---- */
 .landing-gradient-text {
-  background: linear-gradient(100deg, #7b2ff7 0%, #4a17a8 45%, #7b2ff7 90%, #4a17a8 135%);
+  background: linear-gradient(100deg, #137c58 0%, #0b4c46 45%, #137c58 90%, #0b4c46 135%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .dark .landing-gradient-text {
-  background-image: linear-gradient(100deg, #cdb8ff 0%, #a99bff 45%, #cdb8ff 90%, #a99bff 135%);
+  background-image: linear-gradient(100deg, #a9dcc9 0%, #7fd6b5 45%, #a9dcc9 90%, #7fd6b5 135%);
 }
 
 /* ---- Soft appearance on scroll (the component only hides what is below the fold) ---- */
@@ -110,7 +110,7 @@
 }
 @keyframes landing-pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 var(--pulse, rgb(198 244 50 / 0.7));
+    box-shadow: 0 0 0 0 var(--pulse, rgb(174 243 104 / 0.7));
   }
   100% {
     box-shadow: 0 0 0 14px transparent;
@@ -336,7 +336,7 @@
   }
   .landing-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 18px 36px -24px rgb(91 27 196 / 0.55);
+    box-shadow: 0 18px 36px -24px rgb(13 97 80 / 0.55);
   }
   .landing-reveal[data-reveal="shown"] .landing-stagger > :nth-child(5) {
     animation-delay: 0.4s;
@@ -399,7 +399,7 @@
 
 /* The page's halos (D-114): in the dark theme, a deep violet glow instead of a pale one. */
 .dark .landing-halo {
-  background: #4b1fa8 !important;
+  background: #0b4c46 !important;
   opacity: 0.22;
 }
 
@@ -415,6 +415,6 @@
   bottom: -0.08em;
   height: 0.12em;
   border-radius: 999px;
-  background: linear-gradient(90deg, #7b2ff7, #a99bff);
+  background: linear-gradient(90deg, #137c58, #7fd6b5);
   transform-origin: left;
 }

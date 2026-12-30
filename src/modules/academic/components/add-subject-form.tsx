@@ -14,10 +14,10 @@ import { FormMessage } from "./fields";
 
 /** The four colours of the design for a subject in the timetable (the agenda paints its classes with them). */
 export const SUBJECT_COLOURS = [
-  { hex: "#E4D4FF", name: "Lilas", swatch: "bg-[#e4d4ff]" },
-  { hex: "#FDE4F2", name: "Rose", swatch: "bg-[#fde4f2]" },
+  { hex: "#d3efe6", name: "Lilas", swatch: "bg-[#d3efe6]" },
+  { hex: "#e6f6ef", name: "Rose", swatch: "bg-[#e6f6ef]" },
   { hex: "#FFFFFF", name: "Blanc", swatch: "bg-white border-[1.5px] border-revio-lilac-line" },
-  { hex: "#C9B0F8", name: "Violet clair", swatch: "bg-[#c9b0f8]" },
+  { hex: "#a9dcc9", name: "Violet clair", swatch: "bg-[#a9dcc9]" },
 ] as const;
 
 /**

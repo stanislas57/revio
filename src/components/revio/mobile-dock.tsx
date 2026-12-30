@@ -68,7 +68,7 @@ export function MobileDock({
     <nav
       aria-label="Navigation principale"
       className={cn(
-        "[border-radius:30px_24px_28px_26px/26px_30px_24px_28px] bg-revio-deep px-2 pt-1.5 pb-2 shadow-[0_12px_30px_rgba(26,16,48,0.3)] sm:px-4",
+        "[border-radius:30px_24px_28px_26px/26px_30px_24px_28px] bg-revio-deep px-2 pt-1.5 pb-2 shadow-[0_12px_30px_rgba(10,55,52,0.3)] sm:px-4",
         className,
       )}
     >
@@ -86,7 +86,7 @@ export function MobileDock({
             <span
               aria-hidden
               className={cn(
-                "-mt-7 grid size-[58px] place-items-center [border-radius:55%_45%_52%_48%/48%_54%_46%_52%] bg-[image:var(--revio-cta-gradient)] shadow-[0_10px_22px_rgba(225,29,143,0.4)] transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0",
+                "-mt-7 grid size-[58px] place-items-center [border-radius:55%_45%_52%_48%/48%_54%_46%_52%] bg-[image:var(--revio-cta-gradient)] shadow-[0_10px_22px_rgba(19,124,88,0.4)] transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0",
                 reviseActive && "ring-[3px] ring-white/80",
               )}
             >

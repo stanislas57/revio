@@ -17,7 +17,7 @@ export function NotesBanner({ dashboard, progress }: { dashboard: Dashboard; pro
   return (
     <section
       aria-label="Ma moyenne générale"
-      className="relative overflow-hidden rounded-[28px] bg-[image:var(--revio-card-average)] px-6 py-5 text-white shadow-[0_14px_32px_rgba(123,47,247,0.25)]"
+      className="relative overflow-hidden rounded-[28px] bg-[image:var(--revio-card-average)] px-6 py-5 text-white shadow-[0_14px_32px_rgba(19,124,88,0.25)]"
     >
       <span aria-hidden className="absolute -top-10 -right-10 size-40 rounded-full bg-white/12" />
       <div className="relative flex flex-wrap items-end justify-between gap-4">

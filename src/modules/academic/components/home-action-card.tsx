@@ -18,7 +18,7 @@ export function HomeActionCard({ action, name }: { action: NextAction; name: str
   return (
     <section
       aria-labelledby="home-title"
-      className="relative overflow-hidden [border-radius:44px_36px_48px_38px/38px_46px_36px_44px] bg-[image:var(--revio-cta-gradient)] p-6 text-white shadow-[0_18px_40px_rgba(123,47,247,0.25)] sm:p-10"
+      className="relative overflow-hidden [border-radius:44px_36px_48px_38px/38px_46px_36px_44px] bg-[image:var(--revio-cta-gradient)] p-6 text-white shadow-[0_18px_40px_rgba(19,124,88,0.25)] sm:p-10"
     >
       <span aria-hidden className="absolute -top-14 -right-10 size-44 rounded-full bg-white/15" />
       <span aria-hidden className="absolute -bottom-16 -left-10 size-40 rounded-full bg-revio-lime/20" />
@@ -41,7 +41,7 @@ export function HomeActionCard({ action, name }: { action: NextAction; name: str
         </div>
         <Link
           href={action.cta.href}
-          className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-white px-8 font-heading text-lg font-bold text-revio-deep shadow-[0_10px_0_0_rgba(26,16,48,0.18)] transition-transform outline-none focus-visible:ring-[3px] focus-visible:ring-white/70 motion-safe:active:translate-y-1 sm:w-auto"
+          className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-white px-8 font-heading text-lg font-bold text-revio-deep shadow-[0_10px_0_0_rgba(10,55,52,0.18)] transition-transform outline-none focus-visible:ring-[3px] focus-visible:ring-white/70 motion-safe:active:translate-y-1 sm:w-auto"
         >
           <Zap className="size-5" aria-hidden />
           {action.cta.label}

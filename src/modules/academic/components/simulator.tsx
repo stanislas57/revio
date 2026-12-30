@@ -69,7 +69,7 @@ export function Simulator({
   return (
     <section
       aria-labelledby="sim-titre"
-      className="relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-[30px] bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] p-5 text-white shadow-[0_30px_60px_-30px_rgb(51_42_143/0.85)] sm:p-6"
+      className="relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-[30px] bg-[linear-gradient(160deg,#137c58,#0d6150_55%,#0b4c46)] p-5 text-white shadow-[0_30px_60px_-30px_rgb(11_76_70/0.85)] sm:p-6"
     >
       <span
         aria-hidden
@@ -77,12 +77,12 @@ export function Simulator({
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute -bottom-20 -left-12 size-44 rounded-full bg-[#c0157a]/30"
+        className="pointer-events-none absolute -bottom-20 -left-12 size-44 rounded-full bg-[#0d6150]/30"
       />
       <div className="relative flex items-center gap-3">
         <span
           aria-hidden
-          className="grid size-11 shrink-0 place-items-center rounded-2xl bg-revio-lime text-2xl shadow-[0_8px_18px_-8px_rgb(198_244_50/0.9)]"
+          className="grid size-11 shrink-0 place-items-center rounded-2xl bg-revio-lime text-2xl shadow-[0_8px_18px_-8px_rgb(174_243_104/0.9)]"
         >
           🎯
         </span>
@@ -90,7 +90,7 @@ export function Simulator({
           <h2 id="sim-titre" className="font-heading text-[24px] font-black">
             Simulateur
           </h2>
-          <p className="text-sm text-[#e6e0ff]">Et si j&apos;avais… au prochain contrôle ?</p>
+          <p className="text-sm text-[#d9f0e9]">Et si j&apos;avais… au prochain contrôle ?</p>
         </div>
       </div>
 
@@ -141,7 +141,7 @@ export function Simulator({
             aria-valuetext={`${shown} sur 20`}
             className="h-11 w-full cursor-pointer accent-revio-lime"
             style={{
-              background: `linear-gradient(90deg, #c6f432 ${percent}%, rgb(255 255 255 / 0.25) ${percent}%) center / 100% 8px no-repeat`,
+              background: `linear-gradient(90deg, #aef368 ${percent}%, rgb(255 255 255 / 0.25) ${percent}%) center / 100% 8px no-repeat`,
             }}
           />
           {/* Ready-made grades, one tap each. */}
@@ -185,7 +185,7 @@ export function Simulator({
             aujourd&apos;hui {figures.overallNow === null ? "—" : formatAverage1(figures.overallNow)}
           </span>
         </div>
-        <div className="flex flex-col justify-center gap-1.5 rounded-3xl bg-[#ffe3f2] px-4 py-3.5 text-[#7a0b4c] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none">
+        <div className="flex flex-col justify-center gap-1.5 rounded-3xl bg-[#e3f2ed] px-4 py-3.5 text-[#12503d] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none">
           <span aria-hidden className="text-2xl leading-none">
             {mention ? "🏅" : figures.overallAfter === null ? "📭" : "🏆"}
           </span>
@@ -202,7 +202,7 @@ export function Simulator({
       <Button
         ref={saveRef}
         type="button"
-        className="relative min-h-13 self-start overflow-hidden rounded-2xl bg-revio-lime px-6 font-heading text-base font-black text-revio-midnight shadow-[0_12px_26px_-10px_rgb(198_244_50/0.9)] transition-transform hover:-translate-y-0.5 hover:bg-revio-lime active:scale-[0.98] motion-reduce:transition-none"
+        className="relative min-h-13 self-start overflow-hidden rounded-2xl bg-revio-lime px-6 font-heading text-base font-black text-revio-midnight shadow-[0_12px_26px_-10px_rgb(174_243_104/0.9)] transition-transform hover:-translate-y-0.5 hover:bg-revio-lime active:scale-[0.98] motion-reduce:transition-none"
         disabled={pending || !subject}
         onClick={() =>
           start(async () => {
@@ -219,7 +219,7 @@ export function Simulator({
       >
         <Sparkles aria-hidden /> Enregistrer comme scénario
       </Button>
-      <p className="relative text-xs text-[#e6e0ff]">
+      <p className="relative text-xs text-[#d9f0e9]">
         Une seule note de coefficient {formatCoefficient(1)} sur 20. Calcul selon la convention Revio (moyenne
         pondérée), pas une règle officielle de ton établissement.
       </p>

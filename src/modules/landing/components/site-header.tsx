@@ -33,12 +33,12 @@ export function SiteHeader() {
             <a
               key={item.href}
               href={item.href}
-              className={`group relative inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-revio-text-readable hover:bg-revio-primary-light hover:text-revio-primary-hover dark:text-[#cfc6e6] dark:hover:bg-white/10 dark:hover:text-white ${focusRing}`}
+              className={`group relative inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-revio-text-readable hover:bg-revio-primary-light hover:text-revio-primary-hover dark:text-[#bfe3d7] dark:hover:bg-white/10 dark:hover:text-white ${focusRing}`}
             >
               {item.label}
               <span
                 aria-hidden
-                className="absolute inset-x-3 bottom-2 h-0.5 origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,#7b2ff7,#a99bff)] transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
+                className="absolute inset-x-3 bottom-2 h-0.5 origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,#137c58,#7fd6b5)] transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
               />
             </a>
           ))}

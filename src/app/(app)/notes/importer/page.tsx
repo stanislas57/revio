@@ -29,7 +29,7 @@ export default async function ImportPage() {
           <section
             id="ajouter-matiere"
             aria-labelledby="ajouter-titre"
-            className="scroll-mt-20 [border-radius:44px_34px_48px_38px/38px_46px_34px_44px] border bg-card p-6 shadow-[0_18px_44px_rgba(123,47,247,0.07)]"
+            className="scroll-mt-20 [border-radius:44px_34px_48px_38px/38px_46px_34px_44px] border bg-card p-6 shadow-[0_18px_44px_rgba(19,124,88,0.07)]"
           >
             <h2 id="ajouter-titre" className="font-heading text-2xl font-bold">
               Ajouter une matière
