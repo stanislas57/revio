@@ -32,8 +32,8 @@ export default async function ForestPage() {
         sessionsCount: gamification.sessionsCount,
       }
     : null;
-  // A tab of its own (D-73, D-90): no « back » link. D-122: « Mon jardin cette semaine » first, then « Ma forêt »
-  // (level, figures and the forest to arrange), moved here from Réviser.
+  // A tab of its own (D-73, D-90): no « back » link. D-124: « Ma forêt » first (level, figures and the forest to
+  // arrange, moved here from Réviser), then « Mon jardin cette semaine ».
   return (
     <>
       <PageHeader
@@ -45,6 +45,7 @@ export default async function ForestPage() {
         }
       />
       <div className="space-y-8">
+        <MyForestSection trees={trees} progress={progress} spots={spots} editable showLink={false} />
         <GardenWeek trees={trees} today={today} streakDays={streakDays} />
         <Link
           href="/focus"
@@ -53,7 +54,6 @@ export default async function ForestPage() {
           <Play className="size-4" aria-hidden />{" "}
           {trees.length > 0 ? "Planter un nouvel arbre" : "Plante ton premier arbre"}
         </Link>
-        <MyForestSection trees={trees} progress={progress} spots={spots} editable showLink={false} />
         {trees.length > 0 && (
           <details className="[border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-revio-lilac-line">
             <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 font-heading text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
