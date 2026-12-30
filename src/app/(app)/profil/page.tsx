@@ -23,6 +23,9 @@ import { SettingsForm } from "@/modules/profile/components/settings-form";
 import { SETTINGS_MESSAGES } from "@/modules/profile/domain/settings-messages";
 import { getMyProfile, getMySettings } from "@/modules/profile/server/queries";
 import { SettingsFold } from "@/modules/profile/components/settings-fold";
+import { ReminderSettings } from "@/modules/profile/components/reminder-settings";
+import { getMyReminder, vapidPublicKey } from "@/modules/profile/server/reminders";
+import { hourLabel } from "@/modules/profile/domain/reminders";
 import { ForestCard } from "@/modules/forest/components/forest-card";
 import { getMyForest } from "@/modules/forest/server/queries";
 import { SectionLinks } from "@/modules/social/components/section-links";
@@ -31,13 +34,14 @@ export const metadata: Metadata = { title: "Profil" };
 
 export default async function ProfilPage() {
   const { supabase, user } = await requireUser();
-  const [profile, stats, settings, education, forest] = await Promise.all([
+  const [profile, stats, settings, education, forest, reminder] = await Promise.all([
     getMyProfile(),
     getMyGamification(),
     getMySettings(),
     loadMyEducation(supabase, user.id),
     // The forest is an extra of the profile: if it cannot be read, the rest of the page still opens.
     getMyForest().catch(() => null),
+    getMyReminder(),
   ]);
 
   return (
@@ -144,6 +148,18 @@ export default async function ProfilPage() {
               <MotionToggle />
               <CelebrationToggle />
             </div>
+          </SettingsFold>
+
+          <SettingsFold
+            id="rappel"
+            title="Rappel quotidien"
+            hint={
+              reminder.enabled
+                ? `Activé, vers ${hourLabel(reminder.hour)}`
+                : "Une notification par jour, au plus"
+            }
+          >
+            <ReminderSettings reminder={reminder} vapidKey={vapidPublicKey()} />
           </SettingsFold>
 
           <SettingsFold id="reglages" title={SETTINGS_MESSAGES.title} hint={SETTINGS_MESSAGES.description}>

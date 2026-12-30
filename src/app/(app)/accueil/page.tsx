@@ -11,6 +11,7 @@ import { getPronoteStatus } from "@/modules/academic/server/pronote-queries";
 import { getMyForest } from "@/modules/forest/server/queries";
 import { getMyGamification } from "@/modules/gamification/server/queries";
 import { getMyProfile, loadSettings } from "@/modules/profile/server/queries";
+import { getMyReminder, vapidPublicKey } from "@/modules/profile/server/reminders";
 import { dailyGoalLine, greetingName, nextAction } from "@/modules/planning/domain/today";
 import { TodayLaunch } from "@/modules/planning/components/today-launch";
 import { getMyAdvice } from "@/modules/planning/server/queries";
@@ -28,17 +29,21 @@ const day = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", 
  */
 export default async function TodayPage() {
   const { supabase, user } = await requireUser();
-  const [settings, profile, advice, game, live, trees, active, snapshot, pronote] = await Promise.all([
-    loadSettings(supabase, user.id),
-    getMyProfile().catch(() => null),
-    getMyAdvice().catch(() => null),
-    getMyGamification().catch(() => null),
-    getLiveFriends().catch(() => []),
-    getMyForest().catch(() => null),
-    getActiveSession().catch(() => null),
-    getAcademicSnapshot().catch(() => null),
-    getPronoteStatus().catch(() => ({ state: "unavailable" }) as const),
-  ]);
+  const [settings, profile, advice, game, live, trees, active, snapshot, pronote, reminder] =
+    await Promise.all([
+      loadSettings(supabase, user.id),
+      getMyProfile().catch(() => null),
+      getMyAdvice().catch(() => null),
+      getMyGamification().catch(() => null),
+      getLiveFriends().catch(() => []),
+      getMyForest().catch(() => null),
+      getActiveSession().catch(() => null),
+      getAcademicSnapshot().catch(() => null),
+      getPronoteStatus().catch(() => ({ state: "unavailable" }) as const),
+      getMyReminder().catch(() => null),
+    ]);
+  // The daily reminder (D-131) is offered once the first visit is over, only when the notifications work on Revio.
+  const offerReminder = vapidPublicKey() !== null && reminder !== null && !reminder.enabled;
   // No subject yet: the first visit in three screens (D-130) takes the place of « Ta prochaine action ».
   const firstVisit = advice !== null && advice.priorities.length === 0 && !active;
   const action = nextAction(advice?.priorities ?? []);
@@ -167,6 +172,24 @@ export default async function TodayPage() {
           </span>
           <ChevronRight aria-hidden className="size-5 text-revio-text-readable" />
         </Link>
+
+        {offerReminder && !firstVisit && (
+          <Link
+            href="/profil#rappel"
+            className="flex min-h-16 items-center gap-3 rounded-[24px] border-[1.5px] border-[#c9e8dc] bg-card p-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/50 dark:border-[#1d4a42]"
+          >
+            <span aria-hidden className="text-3xl">
+              🔔
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-heading text-sm font-extrabold">Un rappel par jour ?</span>
+              <span className="block text-sm text-revio-text-readable">
+                Une notification à l&apos;heure que tu choisis, seulement si tu n&apos;as pas révisé.
+              </span>
+            </span>
+            <ChevronRight aria-hidden className="size-5 text-revio-text-readable" />
+          </Link>
+        )}
       </div>
     </>
   );

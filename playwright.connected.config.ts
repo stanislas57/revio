@@ -1,5 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
+import webpush from "web-push";
+
+// Throwaway VAPID keys made for this run, so the daily reminder screens are on (D-131). Never real keys.
+const VAPID = webpush.generateVAPIDKeys();
 
 // Made once in the main process; the test workers inherit it to call the scheduled route (e2e/school-cron.spec.ts).
 process.env.E2E_CRON_SECRET ??= randomBytes(24).toString("hex");
@@ -49,6 +53,8 @@ export default defineConfig({
         // The scheduled sync (D-112): the fake server's made-up secret key and a code made for this run.
         SUPABASE_SECRET_KEY: "sb_secret_local-fake-key-for-tests-only",
         CRON_SECRET: CRON_SECRET,
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: VAPID.publicKey,
+        VAPID_PRIVATE_KEY: VAPID.privateKey,
       },
     },
   ],
