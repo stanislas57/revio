@@ -45,7 +45,7 @@ export const FIXTURE_ACHIEVEMENTS: Achievement[] = [
   {
     id: "streak_7",
     name: "Régulier",
-    description: "Atteindre un streak de 7 jours.",
+    description: "Atteindre une série de 7 jours.",
     category: "regularity",
     unlockedAt: null,
     progress: { current: 5, target: 7 },

@@ -102,3 +102,21 @@ export function sortAchievements(list: readonly Achievement[]): Achievement[] {
 export function stateLabel(state: AchievementState): string {
   return { locked: "Verrouillé", in_progress: "En cours", unlocked: "Débloqué" }[state];
 }
+
+const HOURS_FMT = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+const COUNT_FMT = new Intl.NumberFormat("fr-FR");
+
+/**
+ * Progress as a student reads it. The "hours" achievements count seconds in the catalogue:
+ * show them in hours ("0,5 h / 10 h"), never as "1800 / 36000". Counts get French grouping ("5 000").
+ */
+export function progressValues(
+  a: Pick<Achievement, "id" | "progress">,
+): { current: string; target: string } | null {
+  if (!a.progress) return null;
+  if (a.id.startsWith("hours_")) {
+    const hours = (seconds: number) => `${HOURS_FMT.format(Math.floor(seconds / 360) / 10)} h`;
+    return { current: hours(a.progress.current), target: hours(a.progress.target) };
+  }
+  return { current: COUNT_FMT.format(a.progress.current), target: COUNT_FMT.format(a.progress.target) };
+}

@@ -15,7 +15,11 @@ export default async function ExamsPage() {
         <BackToNotes />
         <PageHeader
           title="Examens à venir"
-          description={n === 0 ? "Aucun examen à venir" : `${n} examen${n > 1 ? "s" : ""} à venir`}
+          description={
+            n === 0
+              ? "Tes contrôles et examens, avec le temps qu’il reste"
+              : `${n} examen${n > 1 ? "s" : ""} à venir`
+          }
         />
       </div>
       <ExamsTimeline
