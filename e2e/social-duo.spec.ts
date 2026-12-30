@@ -40,8 +40,7 @@ test("buddies cheer each other once a day and join a running session", async ({ 
 
   await a.goto("/social");
   const mine = a.getByRole("region", { name: "Ton binôme" });
-  await mine.getByLabel("Proposer un binôme à un ami").selectOption({ label: `@${bob}` });
-  await mine.getByRole("button", { name: "Proposer" }).click();
+  await mine.getByRole("button", { name: `Proposer à @${bob}` }).click();
   await b.goto("/social");
   const theirs = b.getByRole("region", { name: "Ton binôme" });
   await theirs.getByRole("button", { name: "Accepter le binôme" }).click();

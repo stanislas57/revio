@@ -20,13 +20,15 @@ test("social: small sections with air between them, and the feed shows three ses
   await b.goto("/social");
   const feed = b.getByRole("region", { name: "Fil d'activité" });
   const friends = b.getByRole("region", { name: /^Mes amis \(1\)/ });
-  const add = b.getByRole("region", { name: "Ajouter un ami" });
-  const boxes = [await feed.boundingBox(), await friends.boundingBox(), await add.boundingBox()];
+  // « Ajouter un ami » lives inside « Mes amis » (D-139).
+  const add = friends.getByRole("region", { name: "Ajouter un ami" });
+  await expect(add).toBeVisible();
+  const boxes = [await feed.boundingBox(), await friends.boundingBox()];
   // Stacked, each one a card with its own background, and at least 20 px of air between two sections.
   for (let i = 1; i < boxes.length; i++) {
     expect(boxes[i]!.y - (boxes[i - 1]!.y + boxes[i - 1]!.height)).toBeGreaterThanOrEqual(20);
   }
-  for (const section of [feed, friends, add]) {
+  for (const section of [feed, friends]) {
     const bg = await section.evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(bg).not.toBe("rgba(0, 0, 0, 0)");
   }

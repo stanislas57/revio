@@ -11,7 +11,6 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import type { BuddyState } from "../contracts";
 import { CHEERS, MEET_LABEL_MAX } from "../domain/buddy";
 import { initials, userLabel } from "../domain/names";
-import { TreeArt } from "@/modules/forest/components/tree-art";
 import { cheerBuddy, endBuddy, proposeBuddy, respondBuddy, setBuddyMeeting } from "../server/buddy-actions";
 import { JoinButton } from "./join-button";
 import { XP_RULES } from "@/modules/gamification/domain/xp";
@@ -33,25 +32,6 @@ const FRAME =
 
 /** A soft tint per cheer (D-102), so the four gestures read as four colours. */
 const CHEER_TINTS = ["bg-[#bfe3d7]/35", "bg-[#ffb36b]/35", "bg-[#a9e3d0]/35", "bg-revio-lime/35"] as const;
-
-/** Two seedlings and a dotted path: the empty duo (decorative). */
-function DuoIllustration() {
-  return (
-    <div aria-hidden className="flex items-end justify-center gap-3 py-1">
-      <TreeArt size="sprout" seed="duo-a" className="h-24 w-auto" />
-      <svg viewBox="0 0 80 12" className="mb-4 h-3 w-24">
-        <path
-          d="M2 6 H78"
-          stroke="var(--revio-social)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeDasharray="2 8"
-        />
-      </svg>
-      <TreeArt size={null} seed="duo-b" className="h-24 w-auto opacity-60" />
-    </div>
-  );
-}
 
 /** « Encourager »: one of four emojis, once a day, never a text (D-93, D-95). */
 function CheerRow({ name }: { name: string }) {
@@ -323,10 +303,8 @@ export function BuddyCard({
       <h2 className="font-heading text-xl font-extrabold text-[#12503d] dark:text-[#bfe3d7]">
         <span aria-hidden>🤝 </span>Ton binôme
       </h2>
-      <DuoIllustration />
       <p className="text-sm text-revio-text-readable">
-        Révise à deux : chaque jour où vous faites tous les deux au moins {XP_RULES.streakDayMinutes} minutes,
-        votre série commune grandit.
+        Révisez {XP_RULES.streakDayMinutes} min chacun chaque jour : votre série commune grandit.
       </p>
       {incoming.map((p) => (
         <div key={p.id} className="space-y-2">
@@ -366,6 +344,20 @@ export function BuddyCard({
           >
             Annuler la proposition
           </Button>
+        </div>
+      ) : candidates.length === 1 ? (
+        // One friend: the proposal is one tap (D-139), no list to open.
+        <div className="space-y-2">
+          <Button
+            className="min-h-11 self-start rounded-full bg-revio-lime font-heading font-bold text-revio-midnight hover:bg-revio-lime/90"
+            disabled={pending}
+            onClick={() => run(() => proposeBuddy(candidates[0]!.id))}
+          >
+            Proposer à {userLabel(candidates[0]!)}
+          </Button>
+          <p className="text-xs text-revio-text-readable">
+            Chacun saura quels jours l&apos;autre a validé, même avec des séances privées.
+          </p>
         </div>
       ) : candidates.length > 0 ? (
         <form

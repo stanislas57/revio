@@ -84,7 +84,7 @@ test("two accounts: friends, shared session with XP, feed, bravo, profile", asyn
 
   await test.step("Bob sees the post in his feed and sends a bravo", async () => {
     await b.goto("/social");
-    await expect(b.getByText("Aucun ami ne révise en ce moment.")).toBeVisible();
+    await expect(b.getByRole("region", { name: "En révision maintenant" })).toHaveCount(0);
     await expect(b.getByText("a terminé").first()).toBeVisible();
     await b
       .getByRole("button", { name: /^Bravo/ })

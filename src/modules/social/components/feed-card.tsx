@@ -95,6 +95,43 @@ export function FeedCard({
     );
   }
 
+  // One's own session, without a photo: a small card (D-139). The feed is first for the friends' sessions.
+  if (post.isMine && !post.photo) {
+    return (
+      <article className="space-y-3 rounded-[24px] bg-card p-3 text-left ring-1 ring-revio-lilac-line dark:ring-white/10">
+        <header className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-heading text-xs font-black text-primary-foreground ring-2 ring-revio-lime"
+          >
+            {initials(post.author)}
+          </span>
+          <div className="min-w-0 grow">
+            <p className="font-heading text-sm">
+              <strong>Toi</strong> · {formatMinutes(post.durationMinutes)}
+              {post.subjectName && <> de {post.subjectName}</>}{" "}
+              <span className="ml-1 rounded-full bg-revio-lime px-2 py-0.5 text-xs font-black text-revio-midnight">
+                +{post.earnedXp} XP
+              </span>
+            </p>
+            <p className="text-xs text-revio-text-readable">
+              <time dateTime={post.createdAt}>{when}</time>
+              {post.reactionsCount > 0 &&
+                ` · ${post.reactionsCount} bravo${post.reactionsCount > 1 ? "s" : ""} reçu${post.reactionsCount > 1 ? "s" : ""}`}
+              {post.streakDays > 1 && ` · 🔥 ${post.streakDays} jours de série`}
+            </p>
+          </div>
+        </header>
+        <p className="sr-only">
+          Tu as terminé {formatMinutes(post.durationMinutes)}
+          {post.subjectName && <> de {post.subjectName}</>}
+        </p>
+        {extras && <div className="flex flex-wrap items-center gap-2">{extras}</div>}
+        {post.canAddPhoto && !onToggle && <PhotoComposer postId={post.id} compact />}
+      </article>
+    );
+  }
+
   return (
     <article className="overflow-hidden rounded-[28px] bg-card text-left shadow-[0_18px_40px_-28px_rgb(11_76_70/0.6)] ring-1 ring-revio-lilac-line dark:ring-white/10">
       <header className="flex items-center gap-3 p-3">

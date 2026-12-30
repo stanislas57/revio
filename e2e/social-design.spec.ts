@@ -47,7 +47,7 @@ test("a friend studying, then a feed post and the week's ranking beside it", asy
   const post = b.getByRole("article");
   await expect(post).toContainText("a terminé 30 min");
   await expect(post).toContainText("+80 XP");
-  await expect(b.getByText("Aucun ami ne révise en ce moment.")).toBeVisible();
+  await expect(b.getByRole("region", { name: "En révision maintenant" })).toHaveCount(0);
 
   await b.getByText("Plus : classement, duels, groupes, fiches").click();
   const board = b.getByRole("region", { name: "Ligue Bronze" });
