@@ -24,6 +24,8 @@ export const metadata: Metadata = {
   title: { default: "Revio", template: "%s · Revio" },
   description:
     "Calcule ta moyenne et la note à viser au prochain contrôle. Et aussi : sessions Focus, conseils de révision et amis.",
+  // Added to the home screen (D-137): full screen, its own name under the icon.
+  appleWebApp: { capable: true, title: "Revio", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
