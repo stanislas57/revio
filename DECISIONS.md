@@ -1536,3 +1536,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Rappel des seuils (inchangés) :** XP et publication à partir de 5 min, arbre à partir de 10 min.
 - **Tests :** `e2e/short-session.spec.ts`. Les tests qui avancent l'horloge du faux serveur puis terminent passent par
   `finishSession()` (`e2e/support/focus.ts`), car l'écran ne voit pas l'horloge avancer.
+
+### D-143 — Amis sur ordinateur : le fil à gauche, le reste à côté (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Avant :** sur ordinateur, le fil d'activité restait une colonne étroite au centre (`max-w-xl`) alors que les autres
+  cartes prenaient toute la largeur.
+- **Maintenant (à partir de 1024 px) :** deux colonnes. À gauche, le fil, qui prend la largeur restante. À droite
+  (22rem), le classement de la semaine, les demandes, « Mes amis » avec « Ajouter un ami », puis « Plus ». Une grille de
+  publications deux par deux a été essayée puis écartée : les publications n'ont pas la même hauteur (la sienne sans
+  photo est compacte), les colonnes devenaient bancales.
+- **Sur téléphone :** rien ne change (une colonne, le fil d'abord). La liste d'amis repasse sur une colonne dans la
+  colonne de droite.
