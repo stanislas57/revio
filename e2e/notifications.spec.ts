@@ -27,7 +27,7 @@ test.describe("notifications (connected)", () => {
     await expect(a.getByRole("button", { name: "Ajouter", exact: true })).toHaveCount(0);
 
     await b.goto("/social");
-    await expect(b.getByText("1 non lue")).toBeVisible();
+    await expect(b.getByText(/1 non lue/)).toBeVisible();
     await b.goto("/social/notifications");
     await expect(b.getByText("t'a envoyé une demande d'ami.")).toHaveCount(1);
     await b.getByRole("button", { name: "Tout marquer comme lu" }).click();

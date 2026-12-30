@@ -219,11 +219,24 @@ export default async function SocialPage({
             </p>
           </SocialSection>
 
-          <p className="flex items-start gap-2 text-sm text-revio-text-readable">
-            <span aria-hidden>🔔</span>
-            Les demandes d&apos;ami arrivent ici. Classement, défis et groupes s&apos;ouvrent dès ton premier
-            ami.
-          </p>
+          {/* Friend requests and replies still reach the welcome: the notifications stay one tap away. */}
+          <Link
+            href="/social/notifications"
+            className="flex min-h-14 items-center gap-3 rounded-3xl border-[1.5px] border-revio-lilac-line bg-card px-4 py-2 outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
+          >
+            <span aria-hidden className="text-xl">
+              🔔
+            </span>
+            <span className="min-w-0 flex-1">
+              <strong className="block font-heading text-[15px] font-bold">
+                Notifications{unread > 0 ? ` · ${unread} non lue${unread > 1 ? "s" : ""}` : ""}
+              </strong>
+              <span className="block text-sm text-revio-text-readable">
+                Les demandes d&apos;ami arrivent ici. Classement, défis et groupes s&apos;ouvrent dès ton
+                premier ami.
+              </span>
+            </span>
+          </Link>
         </div>
       ) : tab === "groupes" ? (
         groupsFailed ? (
