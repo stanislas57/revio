@@ -62,7 +62,7 @@ test("the daily reminder: offered on Today, turned on with an hour in Profil, ke
   await expect(page.getByRole("status").filter({ hasText: "un rappel vers 20 h" })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText("Activé, vers 20 h")).toBeVisible();
+  await expect(page.getByText(/Rappel \(vers 20 h\)/)).toBeVisible();
   await expect(page.getByRole("switch", { name: "Rappel quotidien" })).toHaveAttribute(
     "aria-checked",
     "true",

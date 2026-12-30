@@ -18,6 +18,7 @@ test.describe("'Mes données' (connected)", () => {
 
     // Three audiences, widest first.
     await expect(section.getByRole("heading", { level: 3 })).toHaveText([
+      "Mes données",
       "Visible par les autres utilisateurs connectés",
       "Visible par tes amis",
       "Visible par les personnes concernées",

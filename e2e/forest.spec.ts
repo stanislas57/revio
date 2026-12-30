@@ -73,13 +73,14 @@ test("a planned session stopped early plants nothing", async ({ page }) => {
   await expect(page.getByText("Ta clairière attend son premier arbre", { exact: false })).toBeVisible();
 });
 
-test("the profile shows the forest, and the old village address leads to it", async ({ page }) => {
+test("the forest has its tab, not a card on Profil; the old village address leads to it", async ({
+  page,
+}) => {
   await newAccount(page, "fo3");
   await page.goto("/profil");
-  const card = page.getByRole("region", { name: "Ma forêt" });
-  await expect(card).toContainText("Révise 10 minutes pour planter ton premier arbre.");
-  await page.getByRole("link", { name: "Voir ma forêt" }).click();
-  await expect(page).toHaveURL(/\/profil\/foret$/);
+  // D-136: no « Ma forêt » card nor link on Profil any more.
+  await expect(page.getByRole("region", { name: "Ma forêt" })).toHaveCount(0);
+  await page.goto("/profil/foret");
   await expect(page.getByRole("button", { name: /^Planter :/ })).toHaveCount(0);
   await page.goto("/profil/village");
   await expect(page).toHaveURL(/\/profil\/foret$/);

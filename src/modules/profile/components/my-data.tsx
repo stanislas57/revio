@@ -3,9 +3,9 @@ import { AccountActions } from "./account-actions";
 import { AUDIENCE_TITLES, groupByAudience, MY_DATA, NOT_COLLECTED } from "../domain/my-data";
 
 /** "Mes données": what is kept, who sees it, and the export / account deletion actions. */
-export function MyData() {
-  return (
-    <SettingsFold id="mes-donnees" title="Mes données" hint="Ce que Revio garde sur toi">
+export function MyData({ bare = false }: { bare?: boolean }) {
+  const body = (
+    <>
       <p className="text-sm text-revio-text-readable">
         Ce que Revio garde sur toi et ce que voient les autres, en clair. {NOT_COLLECTED}
       </p>
@@ -33,6 +33,22 @@ export function MyData() {
           <AccountActions />
         </section>
       </div>
+    </>
+  );
+  // Inside « Confidentialité » (D-136): a titled part of the group instead of a fold of its own.
+  if (bare) {
+    return (
+      <section id="mes-donnees" aria-labelledby="mes-donnees-title" className="scroll-mt-20 space-y-4">
+        <h3 id="mes-donnees-title" className="font-heading text-base font-bold">
+          Mes données
+        </h3>
+        {body}
+      </section>
+    );
+  }
+  return (
+    <SettingsFold id="mes-donnees" title="Mes données" hint="Ce que Revio garde sur toi">
+      {body}
     </SettingsFold>
   );
 }

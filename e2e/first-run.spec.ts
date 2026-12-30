@@ -59,20 +59,18 @@ test.describe("first run", () => {
     await expect(page.getByLabel("Pseudo de ton ami")).toBeVisible();
   });
 
-  test("Profil: no session yet, both buttons lead to the right pages", async ({ page }) => {
+  test("Profil: no session yet, the identity card starts at zero, without an empty card (D-136)", async ({
+    page,
+  }) => {
     await newAccount(page);
     await page.goto("/profil");
-    await expect(page.getByText("Ta progression démarre avec ta première séance")).toBeVisible();
-    // No made-up figure: the figures tiles are not on Profil any more (D-63), the page only invites to start.
-
-    await page.getByRole("link", { name: "Lance ta première séance" }).click();
-    await expect(page).toHaveURL(/\/focus$/);
-    await expect(page.getByRole("heading", { name: "Réviser", level: 1 })).toBeVisible();
-
-    await page.goto("/profil");
-    await page.getByRole("link", { name: "Ajoute ton premier ami" }).click();
-    await expect(page).toHaveURL(/\/social#ajouter-ami$/);
-    await expect(page.getByLabel("Pseudo de ton ami")).toBeInViewport();
+    const card = page.getByRole("region", { name: /Niveau 1/ });
+    await expect(card.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+    await expect(card).toContainText(/0 \/ \d+ XP avant/);
+    await expect(card).toContainText("0 jour");
+    await expect(page.getByText("Ta progression démarre avec ta première séance")).toHaveCount(0);
+    await page.getByRole("link", { name: "Statistiques" }).click();
+    await expect(page).toHaveURL(/\/profil\/statistiques$/);
   });
 
   test("the empty states disappear once there is data", async ({ page }) => {

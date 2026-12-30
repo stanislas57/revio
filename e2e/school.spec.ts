@@ -94,7 +94,7 @@ test("the summary cards of the notes lead to their section", async ({ page }) =>
   // The row named in the address opens and scrolls into view once the page is interactive: the click is retried if
   // that scroll moved the card under it.
   await expect(async () => {
-    await page.getByRole("link", { name: "Voir mes statistiques", exact: true }).click();
+    await page.getByRole("link", { name: "Statistiques", exact: true }).click();
     await expect(page).toHaveURL(/\/profil\/statistiques/, { timeout: 2000 });
   }).toPass();
 });
