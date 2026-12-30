@@ -29,7 +29,8 @@ test("a publication shows for 24 hours, then leaves the feed for the new ones", 
 
   await b.goto("/social");
   const feed = b.getByRole("region", { name: "Fil d'activité" });
-  await expect(feed).toContainText("Les publications restent 24 h dans le fil");
+  // The 24 hours are not announced on screen (D-125).
+  await expect(feed).not.toContainText("24 h");
   await expect(feed.getByRole("article")).toHaveCount(1);
 
   // 23 hours later it is still there.

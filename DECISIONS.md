@@ -1301,7 +1301,7 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   aux nouvelles.
 - **Règle (convention Revio) :** le fil montre les publications des 24 dernières heures, en fenêtre glissante. Une
   séance publiée à 18 h reste jusqu'au lendemain 18 h. Règle pure dans `social/domain/feed-window.ts` (testée), appliquée
-  par `getFeed` côté serveur. L'écran l'annonce : « Les publications restent 24 h dans le fil ».
+  par `getFeed` côté serveur. Sur demande de Charles, l'écran ne l'annonce pas.
 - **Rien n'est supprimé :** la publication sort seulement du fil. L'XP, la série, les statistiques et la forêt ne
   dépendent pas d'elle. Les photos de fin de séance étaient déjà effacées au bout de 24 h (D-109).
 - **Pas de migration :** la règle marche en prod tout de suite. Elle n'est pas encore imposée par la base (règles
