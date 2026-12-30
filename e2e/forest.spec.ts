@@ -84,3 +84,16 @@ test("the profile shows the forest, and the old village address leads to it", as
   await page.goto("/profil/village");
   await expect(page).toHaveURL(/\/profil\/foret$/);
 });
+
+test("Forêt with no tree: one button plants the first tree in a 10-minute session (D-134)", async ({
+  page,
+}) => {
+  await newAccount(page, "fo4");
+  await page.goto("/profil/foret");
+  const card = page.getByRole("region", { name: "Ma forêt" });
+  await expect(card).toContainText("0arbres");
+  await expect(card).toContainText("0 jsérie");
+  await page.getByRole("button", { name: "Planter mon premier arbre · 10 min" }).click();
+  await expect(page).toHaveURL(/\/focus$/);
+  await expect(page.getByText(/10:00|09:5\d/).first()).toBeVisible();
+});

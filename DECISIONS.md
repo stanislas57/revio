@@ -1422,3 +1422,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   relevé, à la main, nouvelle matière.
 - « Et si j'avais… » reste ouvert sur la page, tel quel (demande de Charles).
 - Examens et objectif en deux lignes d'une même carte ; une seule mention de la convention Revio, en bas de page.
+
+### D-134 — Forêt : passe de finition (2026-12-30)
+
+- La scène reste telle quelle (décor, déplacement des arbres, ciel selon l'heure). Plus de titre « Ma forêt » visible
+  au-dessus (l'onglet s'appelle déjà Forêt ; le titre reste pour les lecteurs d'écran).
+- Trois chiffres sur une ligne : arbres, série (corail), temps révisé. Le niveau et l'XP ne sont plus sur Forêt : ils
+  restent dans Profil.
+- La semaine et le prochain arbre rare dans une seule carte « Cette semaine ».
+- Sans arbre, le bouton « Planter mon premier arbre · 10 min » lance tout de suite une séance de 10 min ; ensuite,
+  « Planter un nouvel arbre » ouvre Réviser.
