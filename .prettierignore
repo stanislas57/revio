@@ -9,3 +9,11 @@ src/components/ui
 
 design/revio-adn
 public/ocr
+
+# Local folders ignored by git (worktrees, agent skills, marketing work)
+.claude
+.agents
+pub-revio
+seo-complet
+seo-revio
+equipe-test-rapports
