@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { requireUser } from "@/lib/auth";
 import { todayIso } from "@/modules/academic/domain/dates";
+import { subjectEmoji } from "@/modules/academic/domain/subject-look";
 import { getActiveSession } from "@/modules/focus/server/queries";
 import { FirstVisit } from "@/modules/academic/components/first-visit";
 import { getAcademicSnapshot } from "@/modules/academic/server/queries";
@@ -55,19 +56,15 @@ export default async function TodayPage() {
   const title = action.subjectName
     ? `${action.subjectName} · ${action.minutes} min`
     : `Séance libre · ${action.minutes} min`;
+  const reason = action.reason.charAt(0).toUpperCase() + action.reason.slice(1);
+  const streakDays = streak?.currentDays ?? 0;
+  const streakLabel = `${streakDays} jour${streakDays > 1 ? "s" : ""}`;
 
   return (
     <>
       <PageHeader title="Aujourd'hui" description={dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)} />
       <div className="space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-heading text-2xl font-black">{name ? `Salut ${name} 👋` : "Salut 👋"}</p>
-          {streak && streak.currentDays > 0 && (
-            <span className="shrink-0 rounded-full bg-[#ffe0d6] px-3 py-1 font-heading text-sm font-extrabold text-[#9b3412] dark:bg-[#3a1a10] dark:text-[#ffb59c]">
-              🔥 {streak.currentDays} jour{streak.currentDays > 1 ? "s" : ""}
-            </span>
-          )}
-        </div>
+        <p className="font-heading text-2xl font-black">{name ? `Salut ${name} 👋` : "Salut 👋"}</p>
 
         {firstVisit && (
           <FirstVisit target={snapshot?.targetAverage ?? null} pronote={pronote.state !== "unavailable"} />
@@ -90,10 +87,18 @@ export default async function TodayPage() {
                 Ta prochaine action
               </h2>
               <p className="mt-1.5 font-heading text-2xl font-black">
+                {!active && action.subjectName && (
+                  <span aria-hidden className="mr-2">
+                    {subjectEmoji(action.subjectName)}
+                  </span>
+                )}
                 {active ? "Ta séance est en cours" : title}
               </p>
               <p className="mt-1 text-sm text-[#d9f0e9]">
-                {active ? "Reviens-y pour faire pousser ton arbre." : action.reason}
+                {active ? "Reviens-y pour faire pousser ton arbre." : reason}
+                {!active && action.level === "urgent" && (
+                  <span className="font-extrabold text-[#ffb59c]"> · 🔥 urgent</span>
+                )}
               </p>
             </div>
             <div className="relative">
@@ -113,12 +118,15 @@ export default async function TodayPage() {
                 />
               )}
             </div>
-            <p className="relative text-center text-xs text-[#bfe3d7]">
-              Choix Revio (convention Revio : examen proche et écart à ton objectif).{" "}
-              <Link href="/focus" className="font-semibold text-white underline underline-offset-2">
-                Ou génère ta soirée de révision
+            {!active && (
+              <Link
+                href="/focus"
+                className="relative mx-auto flex min-h-11 w-fit items-center gap-1 px-3 text-sm font-semibold text-[#d9f0e9] outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+              >
+                Autre chose
+                <ChevronRight aria-hidden className="size-4" />
               </Link>
-            </p>
+            )}
           </section>
         )}
 
@@ -148,47 +156,57 @@ export default async function TodayPage() {
             />
           </div>
           <p className="mt-2 text-sm text-revio-text-readable">
-            {dailyGoalLine(done, goal, streak?.currentDays ?? 0)}
+            <span className="font-extrabold text-[#c2410c] dark:text-[#ffb59c]">🔥 {streakLabel}</span>
+            {" · "}
+            {streakDays === 0 && done === 0
+              ? "une séance de 10 min lance ta série"
+              : dailyGoalLine(done, goal, streakDays)}
           </p>
         </section>
 
         {!active && <JoinNowRow friends={live} />}
 
-        <Link
-          href="/profil/foret"
-          className="flex min-h-16 items-center gap-3 rounded-[24px] border-[1.5px] border-[#c9e8dc] bg-card p-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/50 dark:border-[#1d4a42]"
+        <nav
+          aria-label="Raccourcis"
+          className="divide-y divide-[#c9e8dc] rounded-[24px] border-[1.5px] border-[#c9e8dc] bg-card px-4 dark:divide-[#1d4a42] dark:border-[#1d4a42]"
         >
-          <span aria-hidden className="text-3xl">
-            🌳
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-heading text-sm font-extrabold">
-              {trees ? `${trees.length} arbre${trees.length > 1 ? "s" : ""}` : "Ta forêt"}
-              {game ? ` · niveau ${game.level.current.number}` : ""}
-            </span>
-            <span className="block text-sm text-revio-text-readable">
-              {trees && trees.length === 0 ? "Ta première séance plante ton premier arbre." : "Voir ma forêt"}
-            </span>
-          </span>
-          <ChevronRight aria-hidden className="size-5 text-revio-text-readable" />
-        </Link>
-
-        {offerReminder && !firstVisit && (
           <Link
-            href="/profil#rappel"
-            className="flex min-h-16 items-center gap-3 rounded-[24px] border-[1.5px] border-[#c9e8dc] bg-card p-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/50 dark:border-[#1d4a42]"
+            href="/profil/foret"
+            aria-label={
+              trees && trees.length === 0 ? "Ta première séance plante ton premier arbre" : "Voir ma forêt"
+            }
+            className="flex min-h-14 items-center gap-3 outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
           >
-            <span aria-hidden className="text-3xl">
-              🔔
+            <span aria-hidden className="text-2xl">
+              🌳
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-heading text-sm font-extrabold">Un rappel par jour ?</span>
-              <span className="block text-sm text-revio-text-readable">
-                Une notification à l&apos;heure que tu choisis, seulement si tu n&apos;as pas révisé.
+            <span className="min-w-0 flex-1 font-heading text-sm font-extrabold">
+              Ma forêt
+              <span className="font-sans font-medium text-revio-text-readable">
+                {trees ? ` · ${trees.length} arbre${trees.length > 1 ? "s" : ""}` : ""}
               </span>
             </span>
             <ChevronRight aria-hidden className="size-5 text-revio-text-readable" />
           </Link>
+          {offerReminder && !firstVisit && (
+            <Link
+              href="/profil#rappel"
+              aria-label="Un rappel par jour ? Une notification à l'heure que tu choisis, seulement si tu n'as pas révisé."
+              className="flex min-h-14 items-center gap-3 outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
+            >
+              <span aria-hidden className="text-2xl">
+                🔔
+              </span>
+              <span className="min-w-0 flex-1 font-heading text-sm font-extrabold">Un rappel par jour ?</span>
+              <ChevronRight aria-hidden className="size-5 text-revio-text-readable" />
+            </Link>
+          )}
+        </nav>
+
+        {!firstVisit && (
+          <p className="text-center text-xs text-revio-text-readable">
+            Choix de la prochaine action : convention Revio, pas une règle de ton établissement.
+          </p>
         )}
       </div>
     </>

@@ -62,8 +62,10 @@ test("the next action is the subject furthest from its goal, and « Lancer maint
   await page.goto("/accueil");
   const next = page.getByRole("region", { name: "Ta prochaine action" });
   await expect(next).toContainText("Maths · 25 min");
-  await expect(next).toContainText("tu es à 6");
-  await expect(next).toContainText("convention Revio");
+  await expect(next).toContainText("Tu es à 6");
+  await expect(next).toContainText("🔥 urgent");
+  await expect(next.getByRole("link", { name: "Autre chose" })).toHaveAttribute("href", "/focus");
+  await expect(page.getByText(/Choix de la prochaine action : convention Revio/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Quelles matières as-tu ?" })).toHaveCount(0);
 
   await next.getByRole("button", { name: "Lancer Maths · 25 min" }).click();
