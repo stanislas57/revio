@@ -16,6 +16,7 @@ import { getLiveFriends } from "@/modules/social/server/queries";
 import { getMyAdvice } from "@/modules/planning/server/queries";
 import { subjectToWork } from "@/modules/academic/domain/focus-subject";
 import { getAcademicSnapshot } from "@/modules/academic/server/queries";
+import { userLabel } from "@/modules/social/domain/names";
 
 export const metadata: Metadata = { title: "Réviser" };
 
@@ -54,7 +55,7 @@ export default async function FocusPage({
       <div className="space-y-6">
         {!active && <JoinNowRow friends={live} />}
         {active ? (
-          <ActiveSessionPanel session={active} />
+          <ActiveSessionPanel session={active} companions={live.map((f) => userLabel(f.user))} />
         ) : (
           <StartSessionForm
             defaultShare={settings.shareSessionsByDefault}

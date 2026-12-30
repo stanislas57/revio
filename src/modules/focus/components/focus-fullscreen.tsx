@@ -29,6 +29,11 @@ type Props = {
   guard: { screenKeptOn: boolean; awayMessage: string | null; dismiss: () => void };
   /** The tree growing with this session (D-70). */
   tree?: ReactNode;
+  /** « Revio idéal » (D-128): the subject, the planned time (« sur 25:00 »), what the tree does, the friends revising. */
+  subjectName?: string | null;
+  plannedText?: string | null;
+  growth?: string | null;
+  companions?: string | null;
 };
 
 const FOCUSABLE = "a[href], button:not([disabled])";
@@ -95,6 +100,10 @@ export function FocusFullscreen({
   onAbandon,
   guard,
   tree,
+  subjectName,
+  plannedText,
+  growth,
+  companions,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
   // Escape first closes the question, then the full screen (the key handler lives in an effect: it reads a ref).
@@ -175,15 +184,33 @@ export function FocusFullscreen({
         <X aria-hidden />
       </Button>
 
-      <p
-        role="timer"
-        aria-label={timerLabel}
-        className="font-heading text-7xl font-black tabular-nums sm:text-9xl"
-      >
-        {time}
-      </p>
+      <div className="space-y-1">
+        <p className="mx-auto w-fit rounded-full bg-white/15 px-4 py-1 font-heading text-sm font-bold">
+          {paused ? "En pause · " : ""}
+          {subjectName ?? "Révision libre"}
+        </p>
+        <p
+          role="timer"
+          aria-label={timerLabel}
+          className="font-heading text-7xl font-black tabular-nums sm:text-8xl"
+        >
+          {time}
+        </p>
+        {plannedText && <p className="text-sm font-semibold text-[#d9f0e9]">{plannedText}</p>}
+      </div>
 
       {tree}
+
+      {(growth || companions) && (
+        <div className="space-y-2">
+          {growth && <p className="font-heading text-lg font-extrabold">{growth}</p>}
+          {companions && (
+            <p className="mx-auto w-fit rounded-full bg-[#aef368]/20 px-4 py-1.5 text-sm font-bold text-white">
+              {companions}
+            </p>
+          )}
+        </div>
+      )}
 
       <XpCounter xp={xp} atStake={earlyStop} />
 

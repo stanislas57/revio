@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useMemo, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Coffee, Play } from "lucide-react";
 import { currentFor, nextStep } from "../domain/evening-progress";
@@ -13,7 +13,16 @@ import { launchBlock } from "./launch-block";
  * On the summary of a session of an organised evening (D-118): the pause (a 5 min countdown, which can be skipped),
  * then « Lancer » for the next block, or « Soirée terminée ». Shown only on the summary of the evening's last session.
  */
-export function EveningNext({ sessionId, share = true }: { sessionId: string; share?: boolean }) {
+export function EveningNext({
+  sessionId,
+  share = true,
+  fallback = null,
+}: {
+  sessionId: string;
+  share?: boolean;
+  /** Shown when this session is not part of an organised evening (D-128: what Revio suggests next). */
+  fallback?: ReactNode;
+}) {
   const router = useRouter();
   // Read on the client only (sessionStorage): nothing comes from the server.
   const text = useSyncExternalStore(subscribeEvening, readEveningText, () => null);
@@ -33,7 +42,8 @@ export function EveningNext({ sessionId, share = true }: { sessionId: string; sh
       ? Math.max(0, Math.ceil((shownAt + next.minutes * 60_000 - now) / 1000))
       : 0;
 
-  if (!progress || !next) return null;
+  if (!hydrated) return null;
+  if (!progress || !next) return <>{fallback}</>;
   const done = eveningMinutes(progress.blocks.slice(0, progress.step + 1));
   const total = eveningMinutes(progress.blocks);
 
