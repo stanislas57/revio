@@ -8,6 +8,7 @@ import { getMyProfile } from "@/modules/profile/server/queries";
 import { BlockedList } from "@/modules/social/components/blocked-list";
 import { AutoRefresh } from "@/modules/social/components/auto-refresh";
 import { FeedCard } from "@/modules/social/components/feed-card";
+import { FEED_TTL_HOURS } from "@/modules/social/domain/feed-window";
 import { FeedStories } from "@/modules/social/components/feed-stories";
 import { FriendList } from "@/modules/social/components/friend-list";
 import { FriendRequests } from "@/modules/social/components/friend-requests";
@@ -173,6 +174,10 @@ export default async function SocialPage({
                     liveIds={new Set(live.map((f) => f.user.id))}
                   />
                 )}
+                <p className="mx-auto max-w-xl text-sm text-revio-text-readable">
+                  ⏳ Les publications restent {FEED_TTL_HOURS} h dans le fil, puis laissent la place aux
+                  nouvelles.
+                </p>
                 {feed.posts.length > 0 ? (
                   <div className="mx-auto max-w-xl space-y-4">
                     {feed.posts.slice(0, FEED_VISIBLE).map((post) => (
@@ -200,7 +205,7 @@ export default async function SocialPage({
                     description={
                       friends.length === 0
                         ? "Ajoute des amis ci-dessous. Le fil ne montre que les séances qu'ils choisissent de partager. Jamais leurs notes."
-                        : "Termine une séance Focus : elle apparaîtra ici, ainsi que celles de tes amis."
+                        : "Rien depuis 24 h. Termine une séance Focus : elle restera ici 24 h, comme celles de tes amis."
                     }
                   >
                     {friends.length === 0 ? (

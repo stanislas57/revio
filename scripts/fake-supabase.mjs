@@ -23,6 +23,7 @@
 //   that user only, the `user_education` table behaves as on a database where the study_level / gender migration
 //   was never applied ("missing-columns": reads of those columns and writes carrying them fail with the real
 //   PostgREST errors) or as if it were down ("all": every request fails).
+//   POST /__test/age-posts {"username": "…", "hours": n}: moves that user's feed posts n hours into the past (D-125).
 //   POST /__test/recovery-link {"email": "…"} returns the reset link that would have been e-mailed.
 //   And POST /__test/make-admin {"username": "…"}: adds that user to public.app_admins (account directory).
 //   And POST /__test/pronote-link {"username": "…"}: a Pronote link as a real sync leaves it (D-110): an import, a
@@ -522,6 +523,19 @@ const server = createServer(async (req, res) => {
           where status = 'in_progress'
             and ($2::text is null or user_id = (select id from public.profiles where username = $2::text))`,
         [Math.round(minutes), username],
+      );
+      return send(res, 200, { shifted: moved.affectedRows ?? 0 });
+    }
+    if (TEST_CLOCK && url.pathname === "/__test/age-posts" && method === "POST") {
+      // D-125: moves that user's posts n hours into the past, so a test can see them leave the 24-hour feed.
+      const hours = Number(body?.hours);
+      const username = typeof body?.username === "string" ? body.username : "";
+      if (!Number.isFinite(hours) || hours <= 0 || hours > 240 || !username)
+        throw new RestError(400, "FAKE001", "hours (0-240) and username are required");
+      const moved = await db.query(
+        `update public.posts set created_at = created_at - make_interval(hours => $1::int)
+          where user_id = (select id from public.profiles where username = $2::text)`,
+        [Math.round(hours), username],
       );
       return send(res, 200, { shifted: moved.affectedRows ?? 0 });
     }
