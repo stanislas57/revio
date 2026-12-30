@@ -1441,3 +1441,15 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Avec des amis : tout en haut, une petite icône par ami en train de réviser (anneau vivant). Toucher l'icône d'un ami
   qui l'accepte le rejoint (pastille ▶). Puis le binôme, puis le fil d'activité, remonté juste après le binôme.
 - Le reste est inchangé : classement de la semaine, demandes, mes amis, ajouter un ami, notifications, « Plus ».
+
+### D-136 — Profil : passe de finition (2026-12-30)
+
+- Une seule carte en haut : initiales, pseudo, niveau, barre d'XP vers le niveau suivant et série. Le niveau et l'XP ne
+  sont affichés qu'ici (ils ont quitté Forêt, D-134).
+- Trois liens : Trophées, Statistiques, Tous les niveaux. La carte et le lien « Ma forêt » disparaissent (la forêt a son
+  onglet), ainsi que la carte vide « Ta progression démarre » (la barre à 0 le dit).
+- Trois volets au lieu de sept : Mon compte ; Préférences (rappel, partage et séances, animations, mes informations) ;
+  Confidentialité (mes données, informations légales). L'e-mail n'est plus affiché en clair sur la ligne, seulement
+  dans le volet.
+- Aucun réglage n'est supprimé, seulement regroupé : chaque adresse `/profil#…` (rappel, reglages, mes-informations,
+  ecole, apparence, mes-donnees, informations-legales, niveaux) ouvre toujours son volet.
