@@ -29,10 +29,12 @@ async function api(
 }
 
 /** A signed-in account with four subjects (overall average 13,80 on 20) and two exams. */
-/** « Mes matières » shows two subjects in tiles; « Toutes mes matières » unfolds one line per subject (D-99). */
+/** « Mes matières » shows up to five subjects in tiles, then « + Matière » (D-133). */
 async function allSubjects(page: Page) {
-  await page.getByText(/^Toutes mes matières/).click();
-  return page.getByRole("list", { name: "Toutes mes matières" }).getByRole("link");
+  return page
+    .getByRole("list", { name: "Mes matières" })
+    .getByRole("link")
+    .filter({ hasNotText: "Ajouter une matière" });
 }
 
 async function accountWithNotes(page: Page) {
@@ -117,20 +119,25 @@ test("Mes notes: the average, two subjects and a dropdown, the exams tile and th
   const average = page.getByRole("region", { name: "Ma moyenne générale" });
   await expect(average).toContainText("13,8");
   await expect(average).toContainText("Mention Bien à 0,2 pt");
-  await expect(average).toContainText("Convention Revio");
+  await expect(page.getByText(/Moyennes calculées selon la convention Revio/)).toBeVisible();
   // D-96: no « Matières et notes » tile any more, only the exams; no « À réviser en priorité », no period switch.
   const hub = page.getByRole("list", { name: "Mes notes" });
   await expect(hub.getByRole("link")).toHaveCount(1);
   await expect(hub.getByRole("link", { name: /Examens à venir Dans 2 jours/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Matières et notes/ })).toHaveCount(0);
-  // Two subjects in tiles; « Toutes mes matières » unfolds a line per subject: name, coefficient, average.
-  const tiles = page.getByRole("list", { name: "Mes matières" }).getByRole("link");
-  await expect(tiles).toHaveCount(2);
-  await expect(page.getByRole("region", { name: "Mes matières" })).toContainText("4 matières");
-  await expect(page.getByRole("list", { name: "Toutes mes matières" })).toBeHidden();
+  // Four subjects: four tiles and « + Matière », no list to unfold (D-133).
   const lines = await allSubjects(page);
   await expect(lines).toHaveCount(4);
-  await expect(lines.filter({ hasText: "Histoire-Géo" })).toContainText("coef.");
+  await expect(page.getByRole("region", { name: "Mes matières" })).toContainText("4 matières");
+  await expect(page.getByText(/^Toutes mes matières/)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /ajouter une matière/i }).first()).toBeVisible();
+  // One button to add grades: its choices unfold.
+  await page.getByText("Ajouter des notes", { exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Ajouter des notes" }).getByRole("link")).toContainText([
+    "Importer un relevé",
+    "À la main",
+    "Ajouter une matière",
+  ]);
   await expect(page.getByText("À réviser en priorité")).toHaveCount(0);
   await expect(page.getByText("Trimestre 1")).toHaveCount(0);
   await expect(page.getByText(/convention Revio/).first()).toBeVisible();
@@ -141,6 +148,7 @@ test("Mes notes: the average, two subjects and a dropdown, the exams tile and th
   await page.getByRole("link", { name: "Simulateur complet" }).click();
   await expect(page).toHaveURL(/\/notes\/simulateur$/);
   await page.goto("/notes");
+  await page.getByText("Ajouter des notes", { exact: true }).click();
   await page.getByRole("link", { name: "Importer un relevé" }).click();
   await expect(page).toHaveURL(/\/notes\/importer#importer$/);
   await expect(page.getByRole("heading", { name: "Importer ou ajouter des matières" })).toBeVisible();
@@ -155,7 +163,7 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole("list", { name: "Mes matières" }).getByRole("listitem")).toHaveCount(4);
     // The goal badge of the banner leads to the goal.
     await page.goto("/notes");
-    await page.getByRole("link", { name: "Modifier mon objectif" }).click();
+    await page.getByRole("link", { name: /mon objectif/ }).click();
     await expect(page).toHaveURL(/\/notes#target$/);
   });
 }
@@ -229,8 +237,8 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
   await page.setViewportSize({ width: 1280, height: 900 });
   await accountWithNotes(page);
   await page.goto("/notes");
-  const tiles = page.getByRole("list", { name: "Mes matières" }).getByRole("link");
-  await expect(tiles).toHaveCount(2);
+  const tiles = await allSubjects(page);
+  await expect(tiles).toHaveCount(4);
   await expect(tiles.filter({ hasText: "Maths" })).toContainText("14,5");
 
   // A goal of 15: Maths 14,5 → (43,5 + x) / 4 = 15 → vise 16,5; SVT 15,75 reached; Philosophie 11 too far for one grade.
@@ -286,7 +294,7 @@ test("the first visit: subjects, then the goal, then a first 10-minute session (
   await expect(page.getByText(/Où étudies-tu|En quelle année|Tu es…/)).toHaveCount(0);
   await forest.getByRole("button", { name: "Plus tard" }).click();
 
-  await expect(page.getByRole("list", { name: "Mes matières" }).getByRole("link")).toHaveCount(2);
+  await expect(await allSubjects(page)).toHaveCount(2);
   await expect(page.getByRole("region", { name: "Ma moyenne générale" })).toContainText("14,0");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),

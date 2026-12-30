@@ -10,6 +10,7 @@ const FAKE_URL = process.env.E2E_FAKE_SUPABASE_URL ?? "http://127.0.0.1:54399";
 test("Pronote: the three steps, a photo without QR code is refused, nothing is sent", async ({ page }) => {
   await newAccount(page, "prn");
   await page.goto("/notes");
+  await page.getByText("Ajouter des notes", { exact: true }).click();
   await page.getByRole("link", { name: "Connecter Pronote" }).click();
   await expect(page).toHaveURL(/\/notes\/pronote$/);
   const connect = page.getByRole("region", { name: "Connecter Pronote" });
@@ -59,6 +60,7 @@ test("Pronote: a linked account shows its grades, an expired link says so, disco
 
   // Mes notes: the synchronised subject is there, and the stale link is read again in the background.
   await page.goto("/notes");
+  await page.getByText("Ajouter des notes", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Pronote connecté" })).toBeVisible();
   await expect(page.getByText("Physique-chimie").first()).toBeVisible();
 

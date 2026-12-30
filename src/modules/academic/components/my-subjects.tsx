@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { formatAverage1, formatCoefficient } from "../domain/format";
 import { gradeToAim } from "../domain/notes-play";
 import { subjectEmoji, tileHue } from "../domain/subject-look";
@@ -8,8 +8,10 @@ import { weightedAverage } from "../domain/weighted-average";
 import { aimLabel, SubjectTile } from "./subject-tiles";
 import { StatusChip, type SubjectStatus } from "./status-chip";
 
+const MAX_TILES = 5;
+
 /**
- * « Mes matières » (D-96, D-99): two subjects in big tiles, then « Toutes mes matières », a section that unfolds into
+ * « Mes matières » (D-96, D-99, D-133): two subjects in big tiles, then « Toutes mes matières », a section that unfolds into
  * one line per subject (name, coefficient, average and a bar out of 20), in the colour of its tile. Each tile and each
  * line opens its subject. The list scrolls when it is long.
  */
@@ -23,7 +25,8 @@ export function MySubjects({
   /** urgent / bientôt / ok per subject id (D-129), a Revio convention; absent if the advice could not be read. */
   statuses?: ReadonlyMap<string, SubjectStatus>;
 }) {
-  const shown = subjects.slice(0, 2);
+  // Up to five subjects in tiles, then « + Matière »; beyond, the list unfolds (D-133).
+  const shown = subjects.length <= MAX_TILES ? subjects : subjects.slice(0, MAX_TILES - 1);
   if (shown.length === 0) return null;
   return (
     <section aria-labelledby="mes-matieres-title" className="space-y-3">
@@ -41,8 +44,19 @@ export function MySubjects({
             <SubjectTile subject={s} index={i} target={target} status={statuses?.get(s.id)} />
           </li>
         ))}
+        {subjects.length <= MAX_TILES && (
+          <li>
+            <Link
+              href="/notes/importer#ajouter-matiere"
+              className="flex h-full min-h-[140px] items-center justify-center gap-1 rounded-3xl border-2 border-dashed border-revio-lilac-line font-heading font-bold text-revio-text-readable outline-none hover:bg-card focus-visible:ring-4 focus-visible:ring-ring/50"
+            >
+              <Plus aria-hidden className="size-5" /> Matière
+              <span className="sr-only"> : ajouter une matière</span>
+            </Link>
+          </li>
+        )}
       </ul>
-      {subjects.length > 2 && (
+      {subjects.length > MAX_TILES && (
         <details className="group rounded-3xl border border-revio-lilac-line bg-card shadow-[0_10px_30px_-18px_rgba(11,76,70,0.35)]">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-3xl px-4 font-heading text-sm font-bold text-brand-text outline-none focus-visible:ring-4 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
             <span>Toutes mes matières ({subjects.length})</span>
