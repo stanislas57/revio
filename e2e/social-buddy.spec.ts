@@ -24,8 +24,7 @@ test("propose, accept, fix a meeting, then end the pair", async ({ browser }) =>
 
   await a.goto("/social");
   const mine = a.getByRole("region", { name: "Ton binôme" });
-  await mine.getByLabel("Proposer un binôme à un ami").selectOption({ label: `@${bob}` });
-  await mine.getByRole("button", { name: "Proposer" }).click();
+  await mine.getByRole("button", { name: `Proposer à @${bob}` }).click();
   await expect(mine.getByText(`Proposition envoyée à @${bob}.`)).toBeVisible();
 
   await b.goto("/social");
@@ -46,5 +45,5 @@ test("propose, accept, fix a meeting, then end the pair", async ({ browser }) =>
   await mine.getByText("Rendez-vous et réglages").click();
   a.once("dialog", (d) => void d.accept());
   await mine.getByRole("button", { name: "Arrêter le binôme" }).click();
-  await expect(mine.getByLabel("Proposer un binôme à un ami")).toBeVisible();
+  await expect(mine.getByRole("button", { name: `Proposer à @${bob}` })).toBeVisible();
 });

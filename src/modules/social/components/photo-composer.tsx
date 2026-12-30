@@ -40,7 +40,16 @@ async function shrink(file: File): Promise<string> {
  * Adds a photo taken now to one's own session post (D-109): the camera opens on a phone, the photo is shown before it
  * is published, with an optional caption. Friends see it for 24 hours.
  */
-export function PhotoComposer({ postId, className }: { postId: string; className?: string }) {
+export function PhotoComposer({
+  postId,
+  className,
+  compact = false,
+}: {
+  postId: string;
+  className?: string;
+  /** A small outlined button and a one-line note, for one's own post in the feed (D-139). */
+  compact?: boolean;
+}) {
   const [picture, setPicture] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const [reading, setReading] = useState(false);
@@ -78,11 +87,34 @@ export function PhotoComposer({ postId, className }: { postId: string; className
     <section
       aria-label="Ajouter une photo à ta séance"
       className={cn(
-        "space-y-3 rounded-[28px] bg-card p-4 ring-1 ring-revio-lilac-line dark:ring-white/10",
+        compact && !picture
+          ? "space-y-3"
+          : "space-y-3 rounded-[28px] bg-card p-4 ring-1 ring-revio-lilac-line dark:ring-white/10",
         className,
       )}
     >
-      {!picture ? (
+      {!picture && compact ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <label
+            htmlFor={inputId}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-revio-lilac-line bg-card px-4 font-heading text-sm font-bold outline-none has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/40"
+          >
+            <Camera aria-hidden className="size-4" />
+            {reading ? "Préparation…" : "Ajouter une photo"}
+            <span className="sr-only"> de ta séance</span>
+            <input
+              id={inputId}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              disabled={reading}
+              onChange={(e) => void onFile(e.target.files?.[0])}
+            />
+          </label>
+          <span className="text-xs text-revio-text-readable">Amis seulement, 24 h. Évite ton visage.</span>
+        </div>
+      ) : !picture ? (
         <>
           <label
             htmlFor={inputId}

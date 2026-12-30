@@ -15,14 +15,8 @@ import { JoinButton } from "./join-button";
 export function FriendsStudying({ friends }: { friends: LiveFriend[] }) {
   const now = useNow();
 
-  if (friends.length === 0) {
-    return (
-      <p className="flex items-center gap-2 text-sm text-revio-text-readable">
-        <span aria-hidden className="size-2 rounded-full bg-revio-lilac-line" /> Aucun ami ne révise en ce
-        moment.
-      </p>
-    );
-  }
+  // Nobody revising: nothing is shown (D-139), the icons appear as soon as a friend starts.
+  if (friends.length === 0) return null;
 
   return (
     <section aria-label="En révision maintenant" className="flex items-center gap-3">

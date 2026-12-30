@@ -87,5 +87,6 @@ test("photo: added on the summary, seen by a friend for 24 h, reported by them, 
   await a.getByRole("menuitem", { name: "Supprimer la photo" }).click();
   await expect(a.getByText("Photo supprimée.")).toBeVisible();
   await expect(mine.getByRole("img", { name: "Ta photo de fin de séance" })).toHaveCount(0);
-  await expect(mine).toContainText("Séance Focus");
+  // Without its photo, one's own post is the small card (D-139).
+  await expect(mine).toContainText("Toi · 30 min");
 });

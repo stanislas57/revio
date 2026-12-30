@@ -56,7 +56,7 @@ test("demo journey: friends, live study, private grades", async ({ browser }) =>
   await a.getByRole("button", { name: "Terminer" }).click();
   await expect(a).toHaveURL(/\/focus\/seance\//);
   await b.goto("/social");
-  await expect(b.getByText("Aucun ami ne révise en ce moment.")).toBeVisible();
+  await expect(b.getByRole("region", { name: "En révision maintenant" })).toHaveCount(0);
 
   // Grades and subjects never leak to a friend.
   for (const path of ["/social", "/profil"]) {

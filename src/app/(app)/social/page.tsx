@@ -127,7 +127,8 @@ export default async function SocialPage({
   // No friend yet (and no group): one welcome instead of five empty sections (passe de finition, D-135).
   const welcome = friends.length === 0 && groups.length === 0 && tab === "amis";
   const eyebrow = [
-    live.length > 0 ? `${live.length} ami${live.length > 1 ? "s" : ""} en ligne` : "Aucun ami en ligne",
+    // Nothing to say when nobody is online (D-139): the icons at the top appear as soon as a friend revises.
+    live.length > 0 ? `${live.length} ami${live.length > 1 ? "s" : ""} en ligne` : null,
     unread > 0 ? `${unread} nouveauté${unread > 1 ? "s" : ""}` : null,
   ]
     .filter(Boolean)
@@ -138,11 +139,29 @@ export default async function SocialPage({
       <AutoRefresh seconds={30} />
       <PageHeader
         title="Mes amis"
-        description={welcome ? undefined : eyebrow}
+        description={welcome || eyebrow === "" ? undefined : eyebrow}
         actions={
           welcome ? undefined : (
             <>
               <SocialTabs current={tab} />
+              {/* The notifications, as a bell next to the tabs (D-139). */}
+              <Link
+                href="/social/notifications"
+                aria-label={
+                  unread > 0 ? `Notifications · ${unread} non lue${unread > 1 ? "s" : ""}` : "Notifications"
+                }
+                className="relative grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-revio-lilac-line bg-card outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
+              >
+                <Bell aria-hidden className="size-5" />
+                {unread > 0 && (
+                  <span
+                    aria-hidden
+                    className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-[#e8664a] px-1 font-heading text-[11px] font-black text-white"
+                  >
+                    {unread}
+                  </span>
+                )}
+              </Link>
               <SocialSearch defaultValue={q} />
             </>
           )
@@ -312,8 +331,6 @@ export default async function SocialPage({
               )}
             </SocialSection>
           </div>
-          {profile.username && <ShareInvite username={profile.username} />}
-
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
             <div className="min-w-0 space-y-8">
               {timeRanking && <TimeRankingCard ranking={timeRanking} />}
@@ -342,48 +359,35 @@ export default async function SocialPage({
                 ) : (
                   <p className="text-sm text-revio-text-readable">Aucun ami pour l&apos;instant.</p>
                 )}
+                {/* Adding and inviting a friend live in the same card as the friends (D-139). */}
+                <section
+                  id="ajouter-ami"
+                  aria-labelledby="add-title"
+                  className="scroll-mt-20 space-y-3 border-t border-revio-lilac-line pt-4"
+                >
+                  <h3 id="add-title" className="flex items-center gap-2 font-heading text-base font-bold">
+                    <UserPlus aria-hidden className="size-4" />
+                    Ajouter un ami
+                  </h3>
+                  <FriendSearch
+                    key={q}
+                    initialQuery={q}
+                    initialResults={search?.ok ? search.data : null}
+                    initialError={search && !search.ok ? search.error.message : null}
+                  />
+                  {outgoing.length > 0 && (
+                    <div className="space-y-2 pt-2">
+                      <h4 className="text-sm font-bold text-revio-text-readable">Demandes envoyées</h4>
+                      <FriendRequests requests={outgoing} />
+                    </div>
+                  )}
+                  {profile.username && <ShareInvite username={profile.username} />}
+                </section>
                 <BlockedList people={blocked} />
-              </SocialSection>
-
-              <SocialSection
-                id="ajouter-ami"
-                titleId="add-title"
-                title="Ajouter un ami"
-                icon={UserPlus}
-                tone="lime"
-                n={3}
-              >
-                <FriendSearch
-                  key={q}
-                  initialQuery={q}
-                  initialResults={search?.ok ? search.data : null}
-                  initialError={search && !search.ok ? search.error.message : null}
-                />
-                {outgoing.length > 0 && (
-                  <div className="space-y-2 pt-2">
-                    <h3 className="text-sm font-bold text-revio-text-readable">Demandes envoyées</h3>
-                    <FriendRequests requests={outgoing} />
-                  </div>
-                )}
               </SocialSection>
             </div>
 
             <div className="min-w-0 space-y-5 lg:sticky lg:top-6">
-              <SectionLinks
-                single
-                label="Notifications"
-                links={[
-                  {
-                    href: "/social/notifications",
-                    title: "Notifications",
-                    description:
-                      unread > 0
-                        ? `${unread} non lue${unread > 1 ? "s" : ""}`
-                        : "Demandes d'ami, réactions et commentaires.",
-                    icon: Bell,
-                  },
-                ]}
-              />
               <details id="plus" className="group space-y-5">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center rounded-full bg-[linear-gradient(100deg,#137c58,#137c58)] px-4 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(19,124,88,0.9)] outline-none focus-visible:ring-4 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
                   Plus : classement, duels, groupes, fiches

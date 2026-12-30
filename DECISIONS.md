@@ -1481,3 +1481,16 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   (`goalLine`). Une tuile ne demande plus une note au-dessus de 17 : elle dit « pas à pas » (`STEP_BY_STEP_ABOVE`,
   convention Revio).
 - **Forêt :** « Cerisier rare dans 2 jours, si tu révises au moins 10 min chaque jour ».
+
+### D-139 — Passe 2 de finition : Amis allégé (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Haut de page :** plus de « Aucun ami en ligne » ni de « Aucun ami ne révise en ce moment ». Les icônes des amis qui
+  révisent n'apparaissent que s'il y en a. Les notifications deviennent une cloche à côté des onglets, avec le nombre
+  de non lues ; la carte Notifications du bas disparaît.
+- **Binôme :** sans illustration, une phrase. Avec un seul ami possible, un bouton « Proposer à @… » remplace la liste.
+  La phrase sur ce que chacun voit reste.
+- **Fil :** ta propre séance sans photo devient une petite carte (durée, XP, bravos, réactions, petit bouton photo avec
+  la consigne « Amis seulement, 24 h. Évite ton visage. »). Les séances des amis et les tiennes avec photo gardent la
+  grande carte.
+- **Ordre :** amis qui révisent, binôme, fil, classement, demandes reçues, « Mes amis » (qui contient maintenant
+  « Ajouter un ami » et « Inviter un ami »), puis « Plus ». La page passe d'environ 6 à 4 écrans avec un ami.
