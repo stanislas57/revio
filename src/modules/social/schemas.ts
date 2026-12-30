@@ -34,6 +34,8 @@ export const liveRowSchema = z.object({
   started_at: z.string(),
   paused_at: z.string().nullable(),
   paused_seconds: z.number(),
+  last_heartbeat_at: z.string(),
+  planned_minutes: z.number().nullable(),
 });
 
 export const postRowSchema = z.object({

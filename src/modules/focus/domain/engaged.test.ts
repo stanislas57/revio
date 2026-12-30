@@ -25,9 +25,7 @@ describe("awayMessage", () => {
     expect(awayMessage(0)).toBeNull();
   });
   it("says how long, kindly, from the threshold", () => {
-    expect(awayMessage(AWAY_MIN_SECONDS)).toBe(
-      "Tu as quitté Revio pendant 5 s. Reviens vite, ta séance continue !",
-    );
+    expect(awayMessage(AWAY_MIN_SECONDS)).toBe("Te revoilà ! Ta séance a continué pendant 5 s.");
     expect(awayMessage(80)).toContain("1 min 20");
   });
   it("never talks about losing XP: leaving is not a penalty", () => {

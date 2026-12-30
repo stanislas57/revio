@@ -27,5 +27,6 @@ export function formatAway(seconds: number): string {
 /** The message shown on return, or null when the absence was too short to mention. */
 export function awayMessage(seconds: number): string | null {
   if (seconds < AWAY_MIN_SECONDS) return null;
-  return `Tu as quitté Revio pendant ${formatAway(seconds)}. Reviens vite, ta séance continue !`;
+  // Neutral (D-140): a locked phone is no fault, the browser cannot tell it from leaving the app.
+  return `Te revoilà ! Ta séance a continué pendant ${formatAway(seconds)}.`;
 }

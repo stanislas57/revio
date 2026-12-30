@@ -1494,3 +1494,20 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   grande carte.
 - **Ordre :** amis qui révisent, binôme, fil, classement, demandes reçues, « Mes amis » (qui contient maintenant
   « Ajouter un ami » et « Inviter un ami »), puis « Plus ». La page passe d'environ 6 à 4 écrans avec un ami.
+
+### D-140 — Une séance qui tient avec le téléphone verrouillé (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Le temps :** il était déjà calculé sur l'horloge du serveur (D-19). Écran éteint ou appli fermée, la séance
+  continue ; au retour, le chrono est juste.
+- **Pour les amis :** un écran éteint coupe le signal de présence. Une séance partagée **avec une durée prévue**, pas en
+  pause, reste donc « en révision » jusqu'à sa fin prévue plus 2 minutes (`social/domain/live.ts`, convention Revio).
+  Rejoindre demande toujours l'écran allumé : le bouton n'est pas proposé pour un téléphone verrouillé. Le chrono libre
+  garde la règle des 3 minutes.
+- **Au retour :** le message ne fait plus de reproche, le navigateur ne distingue pas un écran éteint d'une autre
+  appli : « Te revoilà ! Ta séance a continué pendant 12 min. »
+- **La fin prévue :** une vibration là où le téléphone le permet, le bouton « Terminer » en citron. Si Revio est en
+  arrière-plan et que les notifications sont déjà permises (rappel du jour), une notification « C'est l'heure ! » qui
+  rouvre la séance. Rien n'est demandé de plus, rien n'est envoyé.
+- **Limite connue :** un iPhone verrouillé gèle la page ; la notification de fin n'arrive alors pas. La seule façon
+  fiable serait un envoi depuis le serveur à l'heure de fin (tâche programmée chaque minute), non fait ici.
+- **Non vérifié :** sur un vrai téléphone (les tests simulent l'écran éteint et les notifications).
