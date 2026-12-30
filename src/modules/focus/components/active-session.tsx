@@ -26,6 +26,7 @@ import { FocusGuardNotice } from "./focus-guard-notice";
 import { useFocusGuard } from "./use-focus-guard";
 import { FocusFullscreen } from "./focus-fullscreen";
 import { useNow } from "./use-now";
+import { companionsLine, growthLine } from "../domain/companions";
 
 const HEARTBEAT_MS = 60_000;
 
@@ -33,7 +34,14 @@ const HEARTBEAT_MS = 60_000;
  * Running-session screen. The displayed time is computed from the server
  * timestamps (never a bare counter), so a reload or a second tab stays correct.
  */
-export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
+export function ActiveSessionPanel({
+  session,
+  companions = [],
+}: {
+  session: ActiveSession;
+  /** Names of the friends revising now, read when the page loads (D-128). */
+  companions?: string[];
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [offset] = useState(() => clockOffsetMs(session.serverNow, Date.now()));
@@ -119,6 +127,10 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
           earlyStop={earlyStop}
           onAbandon={abandon}
           guard={guard}
+          subjectName={session.subject?.name ?? null}
+          plannedText={planned !== null ? `sur ${formatDuration(planned)}` : null}
+          growth={elapsed === null ? null : growthLine(planned !== null ? elapsed / planned : null)}
+          companions={companionsLine(companions)}
           tree={
             elapsed === null ? null : (
               <GrowingTree
@@ -126,6 +138,7 @@ export function ActiveSessionPanel({ session }: { session: ActiveSession }) {
                 seconds={elapsed}
                 plannedMinutes={session.plannedMinutes}
                 tone="dark"
+                ring={planned !== null ? elapsed / planned : null}
               />
             )
           }

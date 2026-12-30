@@ -46,5 +46,6 @@ test("a session opened from a subject carries it", async ({ page }) => {
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Terminer" }).click();
   await expect(page).toHaveURL(/\/focus\/seance\//);
-  await expect(page.getByText("Maths", { exact: true })).toBeVisible();
+  // The summary names the subject next to the time (D-128).
+  await expect(page.getByText(/· Maths$/)).toBeVisible();
 });

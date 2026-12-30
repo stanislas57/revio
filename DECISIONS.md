@@ -1339,3 +1339,19 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Nouveau compte :** une carte « Commence ici : ton objectif et tes matières » mène à Notes.
 - **Tests :** `today.test.ts`, `e2e/today.spec.ts` ; les tests qui attendaient Notes après connexion attendent
   maintenant `/accueil`.
+
+### D-128 — Séance plein écran et bilan « Revio idéal » (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Demande de Charles :** construire la maquette « Revio idéal », écrans 3 et 4.
+- **Séance plein écran :** la matière en haut (« Révision libre » sans matière), le grand minuteur et « sur 25:00 », un
+  anneau citron autour de l'arbre qui se remplit avec le temps prévu, une phrase sur l'arbre (« Ton arbre a presque fini
+  de pousser »), et « Tom révise avec toi 👊 » quand des amis révisent au même moment (liste lue à l'ouverture de la
+  page). Pause et Terminer / Arrêter ne changent pas.
+- **Pas de faux enjeu :** la maquette disait « Quitte l'appli et il fane 🥀 ». Revio ne pénalise pas le départ de
+  l'appli (D-68) : la phrase n'est pas reprise.
+- **Bilan :** une carte « Arbre planté ! » (ou « Bien joué ! » / « Séance enregistrée »), les pastilles +XP et 🔥, le
+  jour validé et l'objectif du jour, l'arbre, la barre de niveau « Plus que N XP avant … ». Puis l'étape suivante : le
+  bloc suivant de la soirée organisée (D-118), sinon une carte « Ensuite » (même règle qu'« Aujourd'hui », D-127, sans
+  reproposer la matière qui vient d'être faite s'il en reste une autre) avec « Lancer maintenant » et « Arrêter pour ce
+  soir ». La photo (D-109) reste en dessous. Le bloc « Bientôt dans le bilan » est retiré.
+- **Tests :** `focus/domain/companions.test.ts`, `e2e/session-ideal.spec.ts`.

@@ -13,6 +13,7 @@ export function GrowingTree({
   seed,
   xp,
   tone = "light",
+  ring,
   className,
 }: {
   seconds: number;
@@ -23,6 +24,8 @@ export function GrowingTree({
   xp?: number;
   /** "dark" on the full-screen gradient. */
   tone?: "light" | "dark";
+  /** Share of the planned time done (0..1): draws a lime ring around the tree (« Revio idéal », D-128). */
+  ring?: number | null;
   className?: string;
 }) {
   const size = treeSize(seconds, plannedMinutes);
@@ -36,12 +39,31 @@ export function GrowingTree({
         key={size ?? "seed"}
         className="animate-in duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] zoom-in-75 fade-in motion-reduce:animate-none motion-reduce:transition-none"
       >
-        <TreeArt
-          size={size}
-          seed={seed}
-          label={`Ton arbre : ${treeLabel(size).toLowerCase()}`}
-          className="h-24 w-auto"
-        />
+        {ring === undefined || ring === null ? (
+          <TreeArt
+            size={size}
+            seed={seed}
+            label={`Ton arbre : ${treeLabel(size).toLowerCase()}`}
+            className="h-24 w-auto"
+          />
+        ) : (
+          <div
+            data-session-ring
+            className="grid size-48 place-items-center rounded-full p-2.5 sm:size-56"
+            style={{
+              background: `conic-gradient(#aef368 ${Math.round(Math.min(1, Math.max(0, ring)) * 360)}deg, rgba(255,255,255,0.16) 0)`,
+            }}
+          >
+            <div className="grid size-full place-items-center rounded-full bg-[#0c4a43] shadow-[inset_0_0_30px_rgba(0,0,0,0.25)]">
+              <TreeArt
+                size={size}
+                seed={seed}
+                label={`Ton arbre : ${treeLabel(size).toLowerCase()}`}
+                className="h-28 w-auto sm:h-32"
+              />
+            </div>
+          </div>
+        )}
       </div>
       <p className="text-sm font-semibold">
         {next ? `${SIZE_NAMES[next.size]} dans ${next.minutesLeft} min` : "Ton arbre est prêt à être planté"}

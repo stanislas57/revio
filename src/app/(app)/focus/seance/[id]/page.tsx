@@ -5,6 +5,8 @@ import { getSessionResult } from "@/modules/focus/server/queries";
 import { PlantedTree } from "@/modules/forest/components/planted-tree";
 import { getMyForest } from "@/modules/forest/server/queries";
 import { EveningNext } from "@/modules/planning/components/evening-next";
+import { NextUp } from "@/modules/planning/components/next-up";
+import { getMyAdvice } from "@/modules/planning/server/queries";
 import { getMySettings } from "@/modules/profile/server/queries";
 import { PhotoComposer } from "@/modules/social/components/photo-composer";
 import { PhotoUnavailable } from "@/modules/social/components/photo-unavailable";
@@ -19,14 +21,27 @@ export default async function SessionSummaryPage({ params }: PageProps<"/focus/s
   if (result === "running") redirect("/focus");
   // The tree is an extra: if the forest cannot be read, the summary still opens.
   // The photo is an extra too (D-109).
-  const [forest, slot, settings] = await Promise.all([
+  const [forest, slot, settings, advice] = await Promise.all([
     getMyForest().catch(() => null),
     getPhotoState(id).catch(() => ({ state: "unavailable" }) as const),
     getMySettings().catch(() => null),
+    // The next step is a help too (D-128).
+    getMyAdvice().catch(() => null),
   ]);
+  const share = settings?.shareSessionsByDefault ?? true;
+  const planted = forest?.find((t) => t.sessionId === id) ?? null;
   return (
     <SessionSummary
-      next={<EveningNext sessionId={id} share={settings?.shareSessionsByDefault ?? true} />}
+      next={
+        <EveningNext
+          sessionId={id}
+          share={share}
+          fallback={
+            advice && <NextUp priorities={advice.priorities} justDone={result.subjectName} share={share} />
+          }
+        />
+      }
+      planted={planted !== null}
       result={result}
       photo={
         slot.state === "ready" ? (
@@ -35,7 +50,7 @@ export default async function SessionSummaryPage({ params }: PageProps<"/focus/s
           <PhotoUnavailable state={slot.state} />
         )
       }
-      tree={forest && <PlantedTree tree={forest.find((t) => t.sessionId === id) ?? null} />}
+      tree={forest && <PlantedTree tree={planted} />}
     />
   );
 }

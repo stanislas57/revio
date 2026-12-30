@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Flame, Gauge, Sparkles, Target } from "lucide-react";
-import { SoonBadge } from "@/components/states/not-implemented";
+import { Sparkles } from "lucide-react";
 import { CelebrateOnMount } from "@/components/revio/celebrate-on-mount";
 import { sessionCelebrationKind } from "@/components/revio/celebration";
 import { cn } from "@/lib/utils";
@@ -13,86 +12,99 @@ import { CountUp } from "./count-up";
 const appear =
   "animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-500 motion-reduce:animate-none";
 
-const TILE_RADII = [
-  "[border-radius:28px_34px_30px_36px/34px_28px_36px_30px]",
-  "[border-radius:34px_28px_36px_30px/30px_36px_28px_34px]",
-  "[border-radius:30px_36px_28px_34px/36px_30px_34px_28px]",
-  "[border-radius:36px_30px_34px_28px/28px_34px_30px_36px]",
-] as const;
-
 /**
- * End-of-session recap, in the design (D-58): a gradient blob « Bien joué ! » with the XP, then coloured tiles. Every number
- * comes from the official result computed by the database (`finishSession`); nothing is computed or granted here. What the
- * design also shows but Revio does not measure yet (cards reviewed, goals, concentration) is listed as « Bientôt ».
+ * End-of-session recap, « Revio idéal » (D-128): one sea-green card « Arbre planté ! » with the XP and the streak, the
+ * tree, the level bar (« Plus que N XP »), then the next step (the evening's next block, or what Revio suggests next)
+ * and the photo. Every number comes from the official result computed by the database (`finishSession`); nothing is
+ * computed or granted here.
  */
 export function SessionSummary({
   result,
   showActions = true,
   tree,
+  planted = false,
   photo,
   next,
 }: {
   result: SessionResult;
-  /** False on public pages: both links need an account. */
+  /** False on public pages: the links need an account. */
   showActions?: boolean;
   /** The tree planted by this session (D-70). */
   tree?: ReactNode;
+  /** This session planted a tree: the title says so. */
+  planted?: boolean;
   /** The form to add a photo to the post of this session (D-109). */
   photo?: ReactNode;
-  /** The next step of an organised evening (D-118), when this session is one of its blocks. */
+  /** The next step: the next block of an organised evening (D-118), else what Revio suggests next (D-128). */
   next?: ReactNode;
 }) {
   const { level, streak } = result;
   const percent = Math.floor(level.progress * 100);
   // Only the owner celebrates their own session (D-78); a level up gets the bigger burst.
   const celebration = showActions ? sessionCelebrationKind(result) : null;
-  // « Récolte » of the phone mockup (D-94): the violet card with the planted tree, the time and the streak.
+  const title = result.belowMinimum ? "Séance enregistrée" : planted ? "Arbre planté !" : "Bien joué !";
   const card = (
     <div className="relative space-y-4 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-harvest)] p-5 text-center text-white shadow-[0_20px_40px_-20px_rgba(11,76,70,0.8)]">
       <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-revio-lime/15" />
-      <div className="relative">
-        <p className="text-sm font-semibold text-[#d9f0e9]">{result.belowMinimum ? "Séance" : "Récolte !"}</p>
-        <h1 className="font-heading text-4xl font-black">
-          {result.belowMinimum ? "Séance enregistrée" : "Bien joué !"}
-        </h1>
-        {!result.belowMinimum && (
-          <p className="mt-2 inline-block rounded-full bg-revio-lime px-4 py-1 font-heading text-lg font-black text-revio-midnight">
-            +<CountUp value={result.earnedXp} /> XP
-          </p>
-        )}
+      <div className="relative space-y-2">
+        <p className="text-sm font-semibold text-[#d9f0e9]">
+          {formatMinutes(result.durationMinutes)} · {result.subjectName ?? "révision"}
+        </p>
+        <h1 className="font-heading text-4xl font-black">{title}</h1>
+        <p className="flex flex-wrap justify-center gap-2">
+          {!result.belowMinimum && (
+            <span className="rounded-full bg-revio-lime px-4 py-1 font-heading text-lg font-black text-revio-midnight">
+              +<CountUp value={result.earnedXp} /> XP
+            </span>
+          )}
+          <span className="rounded-full bg-[#ffe0d6] px-4 py-1 font-heading text-lg font-black text-[#9b3412]">
+            🔥 {streak.currentDays} j<span className="sr-only"> de série</span>
+          </span>
+        </p>
+        <p className="text-sm text-[#d9f0e9]">
+          {streak.todayValidated
+            ? "Jour validé"
+            : `Encore ${Math.max(0, 10 - streak.todayMinutes)} min pour valider le jour`}
+          {" · "}
+          {result.dailyGoalCompleted
+            ? "objectif du jour atteint"
+            : `objectif du jour ${streak.todayMinutes} / ${streak.dailyGoalMinutes} min`}
+        </p>
       </div>
       {tree && <div className="relative text-left text-foreground">{tree}</div>}
-      <dl className="relative grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-2xl bg-white/15 p-3">
-          <dt className="sr-only">Durée</dt>
-          <dd className="font-heading text-2xl font-black">{formatMinutes(result.durationMinutes)}</dd>
-          <dd>{result.subjectName ?? "révision"}</dd>
+      <div className="relative space-y-2 rounded-2xl bg-white/12 p-3 text-left">
+        {result.leveledUp && (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-full bg-revio-lime px-3 py-1.5 text-sm font-bold text-revio-midnight"
+          >
+            <Sparkles className="size-4" aria-hidden /> Nouveau niveau : {level.current.name} !
+          </p>
+        )}
+        <div className="flex flex-wrap justify-between gap-x-3 text-sm">
+          <span className="font-heading font-bold">
+            Niveau {level.current.number} · {level.current.name}
+          </span>
+          <span className="text-[#d9f0e9]">
+            {level.next && level.xpUntilNextLevel !== null
+              ? `Plus que ${level.xpUntilNextLevel} XP avant ${level.next.name}`
+              : "Niveau max"}
+          </span>
         </div>
-        <div className="rounded-2xl bg-revio-lime p-3 text-revio-midnight">
-          <dt className="sr-only">Série</dt>
-          <dd className="font-heading text-2xl font-black">
-            <Flame className="inline size-5 align-[-2px]" aria-hidden /> {streak.currentDays} j
-          </dd>
-          <dd>
-            {streak.todayValidated
-              ? "Jour validé"
-              : `Encore ${10 - streak.todayMinutes} min pour valider le jour`}
-          </dd>
-        </div>
-      </dl>
-      {showActions && (
+        <ProgressBar
+          value={percent}
+          label="Progression du niveau"
+          className="bg-white/20"
+          barClassName="bg-revio-lime"
+        />
+      </div>
+      {showActions && !next && (
         <div className="relative flex flex-col gap-2">
           <Link
             href="/focus"
             className="flex min-h-12 items-center justify-center rounded-full bg-revio-lime px-6 font-heading font-bold text-revio-midnight outline-none focus-visible:ring-4 focus-visible:ring-white/60"
           >
             Encore une séance
-          </Link>
-          <Link
-            href="/social"
-            className="flex min-h-12 items-center justify-center rounded-full border-2 border-white/40 px-6 font-heading font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white/60"
-          >
-            Voir le fil
           </Link>
         </div>
       )}
@@ -135,59 +147,15 @@ export function SessionSummary({
         )}
       </div>
 
-      <dl className={cn("delay-300", appear)}>
-        <div className={cn("bg-revio-lime p-4 text-revio-midnight", TILE_RADII[3])}>
-          <dt className="flex items-center gap-1.5 text-sm font-semibold">
-            <Target className="size-4" aria-hidden /> Objectif du jour
-          </dt>
-          <dd className="font-heading text-2xl font-extrabold">
-            {result.dailyGoalCompleted
-              ? "atteint"
-              : `${streak.todayMinutes} / ${streak.dailyGoalMinutes} min`}
-          </dd>
-        </div>
-      </dl>
-
-      <div className={cn("space-y-2 bg-revio-blush p-4 delay-300", TILE_RADII[2], appear)}>
-        {result.leveledUp && (
-          <p
-            role="status"
-            className="flex items-center gap-2 rounded-full bg-background px-3 py-2 text-sm font-bold text-brand-text"
-          >
-            <Sparkles className="size-4" aria-hidden /> Nouveau niveau : {level.current.name} !
-          </p>
-        )}
-        <div className="flex flex-wrap justify-between gap-x-3 text-sm">
-          <span className="font-heading font-bold">
-            Niveau {level.current.number} · {level.current.name}
-          </span>
-          <span className="text-revio-text-readable">
-            {level.next && level.xpUntilNextLevel !== null
-              ? `${level.xpUntilNextLevel} XP avant ${level.next.name}`
-              : "Niveau max"}
-          </span>
-        </div>
-        <ProgressBar value={percent} label="Progression du niveau" barClassName="bg-revio-deep" />
-      </div>
-
-      <div
-        role="group"
-        aria-label="Bientôt dans le bilan"
-        className={cn(
-          "space-y-2 [border-radius:26px_22px_28px_24px/22px_28px_24px_26px] border-[1.5px] border-dashed border-revio-lilac-line p-4 text-sm text-revio-text-readable delay-500",
-          appear,
-        )}
-      >
-        <p className="flex flex-wrap items-center gap-2">
-          <Gauge className="size-4" aria-hidden /> Cartes revues, objectifs atteints et courbe de
-          concentration <SoonBadge />
-        </p>
-      </div>
-
-      <p className={cn("text-center text-sm text-revio-text-readable delay-700", appear)}>
+      <p className={cn("text-center text-sm text-revio-text-readable delay-300", appear)}>
         {result.postCreated
           ? "Cette séance est publiée dans le fil de tes amis."
-          : "Cette séance n'a pas été publiée dans le fil de tes amis."}
+          : "Cette séance n'a pas été publiée dans le fil de tes amis."}{" "}
+        {showActions && (
+          <Link href="/social" className="font-semibold text-brand-text underline underline-offset-2">
+            Voir le fil
+          </Link>
+        )}
       </p>
     </div>
   );
