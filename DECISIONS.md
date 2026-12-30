@@ -1511,3 +1511,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Limite connue :** un iPhone verrouillé gèle la page ; la notification de fin n'arrive alors pas. La seule façon
   fiable serait un envoi depuis le serveur à l'heure de fin (tâche programmée chaque minute), non fait ici.
 - **Non vérifié :** sur un vrai téléphone (les tests simulent l'écran éteint et les notifications).
+
+### D-141 — Trophées lisibles, Examens sans doublon (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Trophées :** la progression des trophées en heures s'affiche en heures (« 0,5 h / 10 h », arrondi vers le bas), plus
+  en secondes (« 1800 / 36000 ») ; les nombres prennent l'espace des milliers (« 5 000 »). « streak » devient « série »
+  dans les descriptions (nouvelle migration `achievement_series_copy`, même catalogue, mêmes cibles). La galerie passe
+  en deux colonnes sur téléphone.
+- **Mention retirée :** la fenêtre d'un trophée disait « Données d'exemple : le catalogue et l'attribution viendront du
+  serveur ». C'était faux depuis S-18 (les trophées viennent de `my_achievements()`), elle est supprimée.
+- **Examens à venir :** sans examen, le sous-titre ne répète plus « Aucun examen à venir » déjà écrit dans la carte.

@@ -6,6 +6,7 @@ import {
   achievementState,
   isRecentlyUnlocked,
   progressPercent,
+  progressValues,
   stateLabel,
 } from "../domain/achievements";
 import { AchievementIcon } from "./achievement-icon";
@@ -24,6 +25,7 @@ export function AchievementCard({
   const state = achievementState(achievement);
   const percent = progressPercent(achievement);
   const fresh = isRecentlyUnlocked(achievement, now);
+  const values = progressValues(achievement);
 
   return (
     <button
@@ -71,12 +73,12 @@ export function AchievementCard({
       <span className="block text-sm break-words">{achievement.description}</span>
 
       <span className="mt-auto block space-y-1.5">
-        <span className="flex items-center gap-1.5 text-sm font-medium">
+        <span className="flex flex-wrap items-center justify-center gap-x-1.5 text-sm font-medium">
           {state === "unlocked" && <Check className="size-4 text-brand-text" aria-hidden />}
           {stateLabel(state)}
-          {state === "in_progress" && achievement.progress && (
-            <span className="font-normal text-muted-foreground tabular-nums">
-              · {achievement.progress.current} / {achievement.progress.target}
+          {state === "in_progress" && values && (
+            <span className="font-normal whitespace-nowrap text-muted-foreground tabular-nums">
+              · {values.current} / {values.target}
             </span>
           )}
         </span>

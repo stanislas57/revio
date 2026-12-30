@@ -12,7 +12,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Achievement } from "../contracts";
-import { CATEGORY_LABEL, achievementState, progressPercent, stateLabel } from "../domain/achievements";
+import {
+  CATEGORY_LABEL,
+  achievementState,
+  progressPercent,
+  progressValues,
+  stateLabel,
+} from "../domain/achievements";
 import { AchievementIcon } from "./achievement-icon";
 import { ProgressBar } from "./progress-bar";
 
@@ -37,6 +43,7 @@ export function AchievementDialog({
 }) {
   const state = achievement ? achievementState(achievement) : null;
   const percent = achievement ? progressPercent(achievement) : null;
+  const values = achievement ? progressValues(achievement) : null;
 
   return (
     <Dialog open={achievement !== null} onOpenChange={(open) => !open && onClose()}>
@@ -74,12 +81,12 @@ export function AchievementDialog({
                   <dd className="mt-1 font-medium">{dateFmt.format(new Date(achievement.unlockedAt))}</dd>
                 </div>
               )}
-              {achievement.progress && state !== "unlocked" && (
+              {values && state !== "unlocked" && (
                 <div className="space-y-2 rounded-lg border p-3 sm:col-span-2">
                   <dt className="text-muted-foreground">Progression</dt>
                   <dd className="space-y-2">
                     <span className="block font-medium tabular-nums">
-                      {achievement.progress.current} sur {achievement.progress.target}
+                      {values.current} sur {values.target}
                       {percent !== null && ` (${percent} %)`}
                     </span>
                     {percent !== null && (
@@ -93,10 +100,6 @@ export function AchievementDialog({
                 </div>
               )}
             </dl>
-
-            <p className="text-xs text-muted-foreground">
-              Données d&apos;exemple : le catalogue et l&apos;attribution viendront du serveur.
-            </p>
 
             <DialogFooter>
               <DialogClose asChild>

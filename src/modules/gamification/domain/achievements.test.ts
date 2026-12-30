@@ -10,6 +10,7 @@ import {
   countByFilter,
   isRecentlyUnlocked,
   matchesFilter,
+  progressValues,
   progressPercent,
   sortAchievements,
   stateLabel,
@@ -162,5 +163,33 @@ describe("stateLabel", () => {
     expect(stateLabel("locked")).toBe("Verrouillé");
     expect(stateLabel("in_progress")).toBe("En cours");
     expect(stateLabel("unlocked")).toBe("Débloqué");
+  });
+});
+
+describe("progressValues", () => {
+  it("shows the hours achievements in hours, not seconds", () => {
+    expect(progressValues({ id: "hours_10", progress: { current: 1800, target: 36000 } })).toEqual({
+      current: "0,5 h",
+      target: "10 h",
+    });
+    expect(progressValues({ id: "hours_100", progress: { current: 5400, target: 360000 } })).toEqual({
+      current: "1,5 h",
+      target: "100 h",
+    });
+  });
+  it("rounds down so a goal never looks reached too early", () => {
+    expect(progressValues({ id: "hours_10", progress: { current: 35999, target: 36000 } })?.current).toBe(
+      "9,9 h",
+    );
+  });
+  it("keeps plain counts as they are", () => {
+    expect(progressValues({ id: "streak_7", progress: { current: 1, target: 7 } })).toEqual({
+      current: "1",
+      target: "7",
+    });
+    expect(progressValues({ id: "first_friend", progress: null })).toBeNull();
+    expect(progressValues({ id: "level_expert", progress: { current: 80, target: 5000 } })?.target).toBe(
+      "5\u202f000",
+    );
   });
 });
