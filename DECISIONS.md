@@ -1288,3 +1288,9 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   3. quatre pastilles : 🌳 arbres plantés, 🔥 série, ⏱️ temps révisé, ✅ séances.
 - **Inchangé :** la carte de niveau du profil (`LevelCard`) garde son style violet. Les données et les calculs ne
   changent pas.
+
+### D-124 — « Ma forêt » en haut de l'onglet Forêt (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Demande de Charles :** « Ma forêt » tout en haut de Forêt, « Mon jardin cette semaine » en dessous.
+- **Ordre de la page :** « Ma forêt » (D-123), « Mon jardin cette semaine », « Planter un nouvel arbre », la liste des
+  arbres. Remplace l'ordre de D-122.
