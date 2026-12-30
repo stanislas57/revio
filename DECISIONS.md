@@ -1294,3 +1294,17 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Demande de Charles :** « Ma forêt » tout en haut de Forêt, « Mon jardin cette semaine » en dessous.
 - **Ordre de la page :** « Ma forêt » (D-123), « Mon jardin cette semaine », « Planter un nouvel arbre », la liste des
   arbres. Remplace l'ordre de D-122.
+
+### D-125 — Le fil d'activité garde les publications 24 heures (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Demande de Charles :** le fil ne doit pas être permanent. Chaque publication reste 24 heures, puis laisse la place
+  aux nouvelles.
+- **Règle (convention Revio) :** le fil montre les publications des 24 dernières heures, en fenêtre glissante. Une
+  séance publiée à 18 h reste jusqu'au lendemain 18 h. Règle pure dans `social/domain/feed-window.ts` (testée), appliquée
+  par `getFeed` côté serveur. Sur demande de Charles, l'écran ne l'annonce pas.
+- **Rien n'est supprimé :** la publication sort seulement du fil. L'XP, la série, les statistiques et la forêt ne
+  dépendent pas d'elle. Les photos de fin de séance étaient déjà effacées au bout de 24 h (D-109).
+- **Pas de migration :** la règle marche en prod tout de suite. Elle n'est pas encore imposée par la base (règles
+  d'accès) : une future migration pourra l'ajouter, ou effacer les vieilles publications, si on le souhaite.
+- **Test :** `e2e/social-feed-24h.spec.ts`, avec un crochet de test du faux serveur (`/__test/age-posts`) qui vieillit
+  les publications.

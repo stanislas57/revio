@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { feedSince } from "../domain/feed-window";
 import { requireUser } from "@/lib/auth";
 import { today as todayInParis } from "@/modules/gamification/domain/streak-display";
 import type {
@@ -221,6 +222,8 @@ export async function getFeed(input: { cursor?: string; limit?: number } = {}): 
   let query = supabase
     .from("posts")
     .select("id, user_id, type, sheet_id, subject_name, duration_minutes, earned_xp, streak_days, created_at")
+    // Only the last 24 hours (D-125): older posts leave the feed to make room for the new ones.
+    .gt("created_at", feedSince(new Date()))
     .order("created_at", { ascending: false })
     .limit(limit + 1);
   if (cursor && !Number.isNaN(Date.parse(cursor))) query = query.lt("created_at", cursor);
