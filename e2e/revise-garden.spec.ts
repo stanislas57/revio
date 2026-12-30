@@ -73,7 +73,7 @@ test("a finished session plants a tree in this week's garden, with the next rare
   await expect(page).toHaveURL(/\/focus\/seance\//);
   await page.getByRole("link", { name: "Voir ma forêt" }).click();
 
-  const garden = page.getByRole("region", { name: "Mon jardin cette semaine" });
+  const garden = page.getByRole("region", { name: "Cette semaine" });
   await expect(garden).toContainText("1 arbre");
   await expect(
     garden.getByRole("list", { name: "Les jours de la semaine" }).getByRole("listitem"),
@@ -81,13 +81,13 @@ test("a finished session plants a tree in this week's garden, with the next rare
   await expect(garden.locator('[aria-current="date"]')).toHaveCount(1);
   await expect(garden).toContainText("Prochain arbre rare");
   await expect(page.getByRole("link", { name: "Planter un nouvel arbre" })).toHaveAttribute("href", "/focus");
-  // « Ma forêt » comes first, then « Mon jardin cette semaine » (D-124).
+  // The scene comes first, then « Cette semaine » (D-124, D-134); the level is on Profil.
   const card = page.getByRole("region", { name: "Ma forêt" });
-  await expect(card).toContainText("Arbres plantés");
+  await expect(card).toContainText("1arbre");
   await expect(card.getByTestId("forest-scene").locator("[data-tree='tree']")).toHaveCount(1);
-  await expect(card).toContainText("XP au total");
+  await expect(card).not.toContainText("XP au total");
   await expect(card.getByRole("link", { name: "Voir toute ma forêt" })).toHaveCount(0);
   const titles = await page.locator("main h2").allTextContents();
-  expect(titles.indexOf("Ma forêt")).toBeLessThan(titles.indexOf("Mon jardin cette semaine"));
+  expect(titles.indexOf("Ma forêt")).toBeLessThan(titles.indexOf("Cette semaine"));
   await expect(page.getByRole("link", { name: "Retour au profil" })).toHaveCount(0);
 });

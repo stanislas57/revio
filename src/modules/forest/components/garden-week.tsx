@@ -9,7 +9,7 @@ const letter = new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "U
 const at = (day: string) => new Date(`${day}T00:00:00Z`);
 
 /**
- * « Mon jardin » (variant B, D-92): this week's trees day by day, the hours of the week, and the next rare tree with
+ * « Cette semaine » (variant B, D-92; one card since D-134): this week's trees day by day, the hours of the week, and the next rare tree with
  * the streak still to go. Each day is written out for screen readers; the drawings are decorative.
  */
 export function GardenWeek({
@@ -24,11 +24,14 @@ export function GardenWeek({
   const garden = weekGarden(trees, today);
   const rare = nextRare(streakDays);
   return (
-    <section aria-labelledby="garden-title" className="space-y-4">
+    <section
+      aria-labelledby="garden-title"
+      className="space-y-3 rounded-3xl border-[1.5px] border-revio-lilac-line bg-card p-4"
+    >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="garden-title" className="font-heading text-xl font-extrabold">
-            Mon jardin cette semaine
+          <h2 id="garden-title" className="font-heading text-lg font-extrabold">
+            Cette semaine
           </h2>
           <p className="text-sm text-revio-text-readable">
             {garden.trees === 0
@@ -80,7 +83,7 @@ export function GardenWeek({
           </li>
         ))}
       </ol>
-      <p className="flex items-center gap-3 rounded-2xl bg-card p-3 text-sm ring-1 ring-revio-lilac-line">
+      <p className="flex items-center gap-3 border-t border-revio-lilac-line pt-3 text-sm">
         {rare ? (
           <>
             <TreeArt size="big" species={rare.species} className="h-12 w-auto shrink-0" />

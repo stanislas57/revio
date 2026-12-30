@@ -26,7 +26,7 @@ test("the subject is optional: preset durations, the forest explained, then my f
   await expect(page.getByRole("region", { name: "Ma forêt" })).toHaveCount(0);
   await page.goto("/profil/foret");
   const forest = page.getByRole("region", { name: "Ma forêt" });
-  await expect(forest).toContainText("0 XP");
+  await expect(forest).toContainText("0 min");
   await expect(forest).toContainText("Ta clairière attend son premier arbre");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),

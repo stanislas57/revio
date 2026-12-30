@@ -29,14 +29,12 @@ test("the start screen keeps only what is needed, and the level card gives clear
   await expect(start.getByText("Partage avec tes amis : activé")).toBeVisible();
   await expect(start.getByRole("link", { name: "tes réglages" })).toHaveAttribute("href", "/profil#reglages");
 
-  // The level card is on the Forêt tab with « Ma forêt » (D-122).
+  // The level is on Profil, not on Réviser nor on Forêt (D-134).
   await expect(page.getByRole("region", { name: /Niveau 1/ })).toHaveCount(0);
   await page.goto("/profil/foret");
-  const level = page.getByRole("region", { name: /Niveau 1/ });
-  await expect(level.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
-  await expect(level).toContainText("0 XP au total");
-  await expect(level).toContainText("Dans ce niveau");
-  await expect(level.locator("[data-level-fill]")).toBeAttached();
+  await expect(page.getByText("XP au total")).toHaveCount(0);
+  await page.goto("/profil");
+  await expect(page.getByText(/Niveau 1/).first()).toBeVisible();
 });
 
 test("the session tree shows its four stages", async ({ page }) => {
