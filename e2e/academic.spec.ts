@@ -102,6 +102,6 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
   // Deleted for real after the 6 s left to undo (D-91): then back to « Mes notes » (D-97).
   await expect(page).toHaveURL(/\/notes$/, { timeout: 15_000 });
   await page.goto("/notes");
-  // Back to the first visit (D-90): no subject left.
-  await expect(page.getByRole("region", { name: "Quelle moyenne vises-tu ?" })).toBeVisible();
+  // Back to the first visit (D-90, D-130): no subject left.
+  await expect(page.getByRole("region", { name: "Quelles matières as-tu ?" })).toBeVisible();
 });

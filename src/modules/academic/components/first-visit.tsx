@@ -8,8 +8,13 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { STARTER_GOALS, STARTER_SUBJECTS } from "../domain/starter-subjects";
 import { addStarterSubjects, setTargetAverage } from "../server/actions";
+import { subjectEmoji } from "../domain/subject-look";
+import { startSession } from "@/modules/focus/server/actions";
 
-const STEPS = ["Ton objectif", "Tes matières", "Ta forêt"] as const;
+const STEPS = ["Matières", "Objectif", "1re séance"] as const;
+
+/** « Revio idéal » (D-130): the first session lasts 10 minutes, the time a first tree (« Pousse ») needs. */
+const FIRST_SESSION_MINUTES = 10;
 
 /** The tree sizes of the forest (D-70): same thresholds as TREE_TIERS, written for the first visit. */
 const TREES = [
@@ -22,10 +27,12 @@ const chip =
   "inline-flex min-h-11 items-center justify-center rounded-full border-2 px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 /**
- * The first visit of « Mes notes » (variant B, D-90), for an account with no subject: three short steps, each one a
- * real action. 1. the goal (saved), 2. the subjects (created, coefficient 1, editable), 3. the forest the sessions grow.
+ * The first visit (D-90, reordered by « Revio idéal », D-130), for an account with no subject, on « Aujourd'hui » and
+ * on Notes: three short screens, each one a real action, and no personal question. 1. the subjects (created,
+ * coefficient 1, editable; or Pronote / a report), 2. the goal (saved, optional), 3. a first 10-minute session, which
+ * plants the first tree.
  */
-export function FirstVisit({ target }: { target: number | null }) {
+export function FirstVisit({ target, pronote = false }: { target: number | null; pronote?: boolean }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<number | null>(target);
@@ -33,14 +40,21 @@ export function FirstVisit({ target }: { target: number | null }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const saveGoal = (value: number | null) =>
+  // The goal is saved at the last screen: saving it refreshes the page, which would end the first visit early.
+  const finish = (launch: boolean) =>
     start(async () => {
-      if (value !== null) {
-        const res = await setTargetAverage(value);
-        if (!res.ok) return setError(res.error.message);
+      if (goal !== null && goal !== target) {
+        const saved = await setTargetAverage(goal);
+        if (!saved.ok) return setError(saved.error.message);
       }
+      if (!launch) {
+        setError(null);
+        return router.refresh();
+      }
+      const res = await startSession({ mode: "countdown", plannedMinutes: FIRST_SESSION_MINUTES });
+      if (!res.ok) return setError(res.error.message);
       setError(null);
-      setStep(1);
+      router.push("/focus");
     });
 
   const saveSubjects = () =>
@@ -48,7 +62,7 @@ export function FirstVisit({ target }: { target: number | null }) {
       const res = await addStarterSubjects(picked);
       if (!res.ok) return setError(res.error.message);
       setError(null);
-      setStep(2);
+      setStep(1);
     });
 
   return (
@@ -59,9 +73,9 @@ export function FirstVisit({ target }: { target: number | null }) {
       <div className="space-y-2">
         <p className="text-sm font-semibold text-brand-text">Bienvenue sur Revio</p>
         <h2 id="first-visit-title" className="font-heading text-2xl font-black">
-          {step === 0 && "Quelle moyenne vises-tu ?"}
-          {step === 1 && "Quelles matières as-tu ?"}
-          {step === 2 && "Révise, et ta forêt pousse"}
+          {step === 0 && "Quelles matières as-tu ?"}
+          {step === 1 && "Quelle moyenne vises-tu ?"}
+          {step === 2 && "Ta première séance plante ton premier arbre"}
         </h2>
         <ol aria-label="Étapes" className="flex gap-2">
           {STEPS.map((name, i) => (
@@ -80,7 +94,7 @@ export function FirstVisit({ target }: { target: number | null }) {
         </ol>
       </div>
 
-      {step === 0 && (
+      {step === 1 && (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Revio te dira quelle note viser dans chaque matière pour l&apos;atteindre.
@@ -104,7 +118,7 @@ export function FirstVisit({ target }: { target: number | null }) {
             ))}
           </div>
           <div className="flex flex-wrap gap-3">
-            <ChunkyButton type="button" disabled={pending || goal === null} onClick={() => saveGoal(goal)}>
+            <ChunkyButton type="button" disabled={pending || goal === null} onClick={() => setStep(2)}>
               {pending ? "…" : "Continuer"}
             </ChunkyButton>
             <Button
@@ -112,7 +126,10 @@ export function FirstVisit({ target }: { target: number | null }) {
               variant="ghost"
               className="min-h-11"
               disabled={pending}
-              onClick={() => saveGoal(null)}
+              onClick={() => {
+                setGoal(target);
+                setStep(2);
+              }}
             >
               Plus tard
             </Button>
@@ -120,12 +137,12 @@ export function FirstVisit({ target }: { target: number | null }) {
         </div>
       )}
 
-      {step === 1 && (
+      {step === 0 && (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Touche celles que tu as. Tu pourras changer les noms et les coefficients ensuite.
           </p>
-          <div role="group" aria-label="Matières" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Matières" className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {STARTER_SUBJECTS.map((name) => {
               const on = picked.includes(name);
               return (
@@ -134,10 +151,23 @@ export function FirstVisit({ target }: { target: number | null }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setPicked(on ? picked.filter((p) => p !== name) : [...picked, name])}
-                  className={cn(chip, on ? "border-primary bg-brand-soft" : "border-border")}
+                  className={cn(
+                    "relative flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1.5 py-2 text-center text-xs leading-tight font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    on ? "border-primary bg-brand-soft" : "border-border bg-card",
+                  )}
                 >
-                  {on && <span aria-hidden>✓ </span>}
-                  {name}
+                  <span aria-hidden className="text-2xl leading-none">
+                    {subjectEmoji(name)}
+                  </span>
+                  <span className="break-words">{name}</span>
+                  {on && (
+                    <span
+                      aria-hidden
+                      className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-primary text-[11px] text-primary-foreground"
+                    >
+                      ✓
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -150,6 +180,14 @@ export function FirstVisit({ target }: { target: number | null }) {
                   ? "Ajouter"
                   : `Ajouter ${picked.length} matière${picked.length > 1 ? "s" : ""}`}
             </ChunkyButton>
+            {pronote && (
+              <Link
+                href="/notes/pronote"
+                className="inline-flex min-h-11 items-center text-sm font-bold text-brand-text underline underline-offset-4"
+              >
+                Importer depuis Pronote
+              </Link>
+            )}
             <Link
               href="/notes/importer#importer"
               className="inline-flex min-h-11 items-center text-sm font-bold text-brand-text underline underline-offset-4"
@@ -163,13 +201,17 @@ export function FirstVisit({ target }: { target: number | null }) {
               Une autre matière
             </Link>
           </div>
+          <p className="rounded-2xl bg-[#e3f2ed] px-4 py-3 text-sm font-semibold text-[#12503d] dark:bg-[#173c36] dark:text-[#bfe3d7]">
+            Ensuite : ta première séance de {FIRST_SESSION_MINUTES} min plante ton premier arbre 🌱
+          </p>
         </div>
       )}
 
       {step === 2 && (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Chaque séance de révision plante un arbre. Plus tu restes concentré, plus il grandit.
+            {FIRST_SESSION_MINUTES} minutes suffisent pour une première pousse. Plus tu restes concentré, plus
+            ton arbre grandit.
           </p>
           <ul className="grid grid-cols-3 gap-2" aria-label="Les arbres de la forêt">
             {TREES.map((t) => (
@@ -182,12 +224,18 @@ export function FirstVisit({ target }: { target: number | null }) {
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap gap-3">
-            <ChunkyButton asChild>
-              <Link href="/focus">Lancer ma première séance</Link>
+          <div className="flex flex-col gap-2">
+            <ChunkyButton type="button" className="w-full" disabled={pending} onClick={() => finish(true)}>
+              {pending ? "Lancement…" : `Lancer ma première séance · ${FIRST_SESSION_MINUTES} min`}
             </ChunkyButton>
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => router.refresh()}>
-              Voir mes notes
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              disabled={pending}
+              onClick={() => finish(false)}
+            >
+              Plus tard
             </Button>
           </div>
         </div>

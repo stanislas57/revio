@@ -13,15 +13,30 @@ async function grade(page: Page, subject: string, value: string) {
   await expect(card.getByText(`${value}/20`)).toBeVisible();
 }
 
-test("a new account starts on « Aujourd'hui », with where to begin and a free session", async ({ page }) => {
+test("a new account starts on « Aujourd'hui » with the first visit, then a first 10-minute session", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await newAccount(page, "today0");
   await page.goto("/accueil");
   await expect(page.getByRole("heading", { level: 1, name: "Aujourd'hui" })).toBeVisible();
   await expect(page.getByText(/^Salut /)).toBeVisible();
-  await expect(page.getByRole("link", { name: /Commence ici/ })).toHaveAttribute("href", "/notes");
-  const next = page.getByRole("region", { name: "Ta prochaine action" });
-  await expect(next).toContainText("Séance libre · 15 min");
+  // No subject yet: the first visit (D-130) instead of « Ta prochaine action ».
+  await expect(page.getByRole("region", { name: "Ta prochaine action" })).toHaveCount(0);
+  const visit = page.getByRole("region", { name: "Quelles matières as-tu ?" });
+  await visit.getByRole("button", { name: "Français" }).click();
+  await visit.getByRole("button", { name: "Ajouter 1 matière" }).click();
+  await page
+    .getByRole("region", { name: "Quelle moyenne vises-tu ?" })
+    .getByRole("button", { name: "Plus tard" })
+    .click();
+  const first = page.getByRole("region", { name: "Ta première séance plante ton premier arbre" });
+  await first.getByRole("button", { name: "Lancer ma première séance · 10 min" }).click();
+  await expect(page).toHaveURL(/\/focus$/);
+  const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("sur 10:00")).toBeVisible();
+  await page.goto("/accueil");
   const goal = page.getByRole("region", { name: "Objectif du jour" });
   await expect(goal.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   await expect(page.getByRole("link", { name: /Voir ma forêt|Ta première séance/ })).toHaveAttribute(
@@ -49,7 +64,7 @@ test("the next action is the subject furthest from its goal, and « Lancer maint
   await expect(next).toContainText("Maths · 25 min");
   await expect(next).toContainText("tu es à 6");
   await expect(next).toContainText("convention Revio");
-  await expect(page.getByRole("link", { name: /Commence ici/ })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Quelles matières as-tu ?" })).toHaveCount(0);
 
   await next.getByRole("button", { name: "Lancer Maths · 25 min" }).click();
   await expect(page).toHaveURL(/\/focus$/);

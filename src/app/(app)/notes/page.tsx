@@ -56,7 +56,7 @@ export default async function NotesPage() {
       <PageHeader title="Mes notes" description={eyebrow} />
 
       {subjects.length === 0 ? (
-        <FirstVisit target={snapshot.targetAverage} />
+        <FirstVisit target={snapshot.targetAverage} pronote={pronote.state !== "unavailable"} />
       ) : (
         <>
           <NotesBanner dashboard={dashboard} progress={progressSinceSeptember(subjects, snapshot.today)} />
