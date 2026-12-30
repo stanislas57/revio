@@ -1,7 +1,177 @@
-import { redirect } from "next/navigation";
-import { HOME_PATH } from "@/lib/routes";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
+import { requireUser } from "@/lib/auth";
+import { todayIso } from "@/modules/academic/domain/dates";
+import { getActiveSession } from "@/modules/focus/server/queries";
+import { getMyForest } from "@/modules/forest/server/queries";
+import { getMyGamification } from "@/modules/gamification/server/queries";
+import { getMyProfile, loadSettings } from "@/modules/profile/server/queries";
+import { dailyGoalLine, greetingName, nextAction } from "@/modules/planning/domain/today";
+import { TodayLaunch } from "@/modules/planning/components/today-launch";
+import { getMyAdvice } from "@/modules/planning/server/queries";
+import { JoinNowRow } from "@/modules/social/components/join-now-row";
+import { getLiveFriends } from "@/modules/social/server/queries";
 
-/** The old home: variant B opens on Notes (D-90). Kept so old links and bookmarks still land somewhere. */
-export default function AccueilPage() {
-  redirect(HOME_PATH);
+export const metadata: Metadata = { title: "Aujourd'hui" };
+
+const day = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
+/**
+ * « Aujourd'hui » (D-127), the home tab: one thing to do now (picked from the priorities, Revio convention), the daily
+ * goal and the streak, a friend revising now, and the forest. Every block but the first is a help: if it cannot be
+ * read, the page still opens.
+ */
+export default async function TodayPage() {
+  const { supabase, user } = await requireUser();
+  const [settings, profile, advice, game, live, trees, active] = await Promise.all([
+    loadSettings(supabase, user.id),
+    getMyProfile().catch(() => null),
+    getMyAdvice().catch(() => null),
+    getMyGamification().catch(() => null),
+    getLiveFriends().catch(() => []),
+    getMyForest().catch(() => null),
+    getActiveSession().catch(() => null),
+  ]);
+  const action = nextAction(advice?.priorities ?? []);
+  const name = profile ? greetingName(profile.displayName, profile.username) : null;
+  const streak = game?.streak ?? null;
+  const goal = streak?.dailyGoalMinutes ?? settings.dailyGoalMinutes;
+  const done = streak?.todayMinutes ?? 0;
+  const dateLabel = day.format(new Date(`${todayIso(settings.timezone)}T12:00:00Z`));
+  const title = action.subjectName
+    ? `${action.subjectName} · ${action.minutes} min`
+    : `Séance libre · ${action.minutes} min`;
+
+  return (
+    <>
+      <PageHeader title="Aujourd'hui" description={dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)} />
+      <div className="space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-heading text-2xl font-black">{name ? `Salut ${name} 👋` : "Salut 👋"}</p>
+          {streak && streak.currentDays > 0 && (
+            <span className="shrink-0 rounded-full bg-[#ffe0d6] px-3 py-1 font-heading text-sm font-extrabold text-[#9b3412] dark:bg-[#3a1a10] dark:text-[#ffb59c]">
+              🔥 {streak.currentDays} jour{streak.currentDays > 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
+
+        {advice && advice.priorities.length === 0 && (
+          <Link
+            href="/notes"
+            className="flex min-h-16 items-center gap-3 rounded-[24px] bg-[#e3f2ed] p-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/50 dark:bg-[#173c36]"
+          >
+            <span aria-hidden className="text-3xl">
+              🧭
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-heading text-sm font-extrabold">
+                Commence ici : ton objectif et tes matières
+              </span>
+              <span className="block text-sm text-revio-text-readable">
+                Revio pourra alors te dire quoi réviser en premier.
+              </span>
+            </span>
+            <ChevronRight aria-hidden className="size-5 text-revio-text-readable" />
+          </Link>
+        )}
+
+        <section
+          aria-labelledby="next-action-title"
+          className="relative space-y-4 overflow-hidden rounded-[30px] bg-[radial-gradient(120%_80%_at_50%_0%,#14806b_0%,#0b4c46_55%,#062725_100%)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(6,39,37,0.9)]"
+        >
+          <span
+            aria-hidden
+            className="absolute -top-16 -right-12 size-48 rounded-full bg-[#aef368]/10 blur-2xl"
+          />
+          <div className="relative">
+            <h2 id="next-action-title" className="text-xs font-bold tracking-wider text-[#bfe3d7] uppercase">
+              Ta prochaine action
+            </h2>
+            <p className="mt-1.5 font-heading text-2xl font-black">
+              {active ? "Ta séance est en cours" : title}
+            </p>
+            <p className="mt-1 text-sm text-[#d9f0e9]">
+              {active ? "Reviens-y pour faire pousser ton arbre." : action.reason}
+            </p>
+          </div>
+          <div className="relative">
+            {active ? (
+              <Link
+                href="/focus"
+                className="flex min-h-13 w-full items-center justify-center rounded-full bg-[#aef368] font-heading text-base font-black text-[#0a3734] outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+              >
+                Reprendre ma séance
+              </Link>
+            ) : (
+              <TodayLaunch
+                subjectId={action.subjectId}
+                minutes={action.minutes}
+                share={settings.shareSessionsByDefault}
+                label={`Lancer ${title}`}
+              />
+            )}
+          </div>
+          <p className="relative text-center text-xs text-[#bfe3d7]">
+            Choix Revio (convention Revio : examen proche et écart à ton objectif).{" "}
+            <Link href="/focus" className="font-semibold text-white underline underline-offset-2">
+              Ou génère ta soirée de révision
+            </Link>
+          </p>
+        </section>
+
+        <section
+          aria-labelledby="daily-goal-title"
+          className="rounded-[24px] border-[1.5px] border-[#c9e8dc] bg-card p-4 dark:border-[#1d4a42]"
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="daily-goal-title" className="font-heading text-base font-extrabold">
+              Objectif du jour
+            </h2>
+            <span className="text-sm text-revio-text-readable tabular-nums">
+              {done} / {goal} min
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Temps révisé aujourd'hui, sur ton objectif du jour"
+            aria-valuemin={0}
+            aria-valuemax={goal}
+            aria-valuenow={Math.min(done, goal)}
+            className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e3f2ed] dark:bg-white/12"
+          >
+            <div
+              className="h-full rounded-full bg-[linear-gradient(90deg,#1b9f7a,#aef368)]"
+              style={{ width: `${Math.min(100, goal > 0 ? (done / goal) * 100 : 0)}%` }}
+            />
+          </div>
+          <p className="mt-2 text-sm text-revio-text-readable">
+            {dailyGoalLine(done, goal, streak?.currentDays ?? 0)}
+          </p>
+        </section>
+
+        {!active && <JoinNowRow friends={live} />}
+
+        <Link
+          href="/profil/foret"
+          className="flex min-h-16 items-center gap-3 rounded-[24px] border-[1.5px] border-[#c9e8dc] bg-card p-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/50 dark:border-[#1d4a42]"
+        >
+          <span aria-hidden className="text-3xl">
+            🌳
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-heading text-sm font-extrabold">
+              {trees ? `${trees.length} arbre${trees.length > 1 ? "s" : ""}` : "Ta forêt"}
+              {game ? ` · niveau ${game.level.current.number}` : ""}
+            </span>
+            <span className="block text-sm text-revio-text-readable">
+              {trees && trees.length === 0 ? "Ta première séance plante ton premier arbre." : "Voir ma forêt"}
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 text-revio-text-readable" />
+        </Link>
+      </div>
+    </>
+  );
 }

@@ -101,7 +101,9 @@ async function accountWithNotes(page: Page) {
     .getByRole("button", { name: /Se connecter/ })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/notes/);
+  // The app opens on « Aujourd'hui » (D-127).
+  await expect(page).toHaveURL(/\/accueil/);
+  await page.goto("/notes");
 }
 
 test("Mes notes: the average, two subjects and a dropdown, the exams tile and the simulator", async ({

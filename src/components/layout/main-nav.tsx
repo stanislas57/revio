@@ -15,9 +15,14 @@ export type ShellProfile = {
   unread?: number;
 };
 
-const DOCK_ITEMS: RevioNavItem[] = NAV_ITEMS.map(({ href, label, icon }) => ({ href, label, Icon: icon }));
+const DOCK_ITEMS: RevioNavItem[] = NAV_ITEMS.map(({ href, label, shortLabel, icon }) => ({
+  href,
+  label,
+  shortLabel,
+  Icon: icon,
+}));
 
-/** The bottom bar, on every screen: Notes, the raised « Réviser » button (Focus), Forêt and Amis (D-73, D-90). */
+/** The bottom bar, on every screen: Aujourd'hui, Notes, the raised « Réviser » button (Focus), Forêt and Amis (D-73, D-127). */
 export function ShellDock({ unread = 0 }: { unread?: number }) {
   const pathname = usePathname();
   return (

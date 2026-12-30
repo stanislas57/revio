@@ -31,7 +31,7 @@ test("the statistics page shows its five graphics with a text alternative and a 
   await expect(page.getByText("Séances", { exact: true })).toBeVisible();
 
   // The figures are there at once; the charts below load when scrolled near.
-  await expect(page.getByText("Aujourd'hui", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Aujourd'hui", { exact: true })).toBeVisible();
   // The charts load when they come near the screen: scroll step by step, as a person does (a phone is taller).
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 400) {

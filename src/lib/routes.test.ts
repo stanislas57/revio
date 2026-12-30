@@ -12,9 +12,9 @@ describe("routes", () => {
 
   it("only allows same-site relative redirects", () => {
     expect(safeNextPath("/social")).toBe("/social");
-    expect(safeNextPath("https://evil.example")).toBe("/notes");
-    expect(safeNextPath("//evil.example")).toBe("/notes");
-    expect(safeNextPath("/\\evil.example")).toBe("/notes");
-    expect(safeNextPath(null)).toBe("/notes");
+    expect(safeNextPath("https://evil.example")).toBe("/accueil");
+    expect(safeNextPath("//evil.example")).toBe("/accueil");
+    expect(safeNextPath("/\\evil.example")).toBe("/accueil");
+    expect(safeNextPath(null)).toBe("/accueil");
   });
 });

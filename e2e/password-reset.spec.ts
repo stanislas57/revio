@@ -75,7 +75,7 @@ test("a forgotten password is replaced through the e-mailed link", async ({ page
   await expect(page.getByText(/E-mail ou mot de passe incorrect/)).toBeVisible();
   await page.getByLabel("Mot de passe").fill(NEW);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/\/notes/);
+  await expect(page).toHaveURL(/\/accueil/);
 
   // Signed in the normal way: still no password change without a new link.
   await page.goto("/nouveau-mot-de-passe");

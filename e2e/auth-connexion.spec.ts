@@ -38,7 +38,7 @@ test("sign-up refuses a weak password, then signs in and out with a strong one",
 
   await page.getByLabel("Mot de passe").fill(STRONG);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/\/notes/);
+  await expect(page).toHaveURL(/\/accueil/);
 });
 
 test("the account directory is hidden from users and shown to admins", async ({ page }) => {
