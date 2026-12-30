@@ -88,10 +88,11 @@ export function GardenWeek({
           <>
             <TreeArt size="big" species={rare.species} className="h-12 w-auto shrink-0" />
             <span>
-              <strong className="font-heading">Prochain arbre rare : {rare.name}</strong>
+              <strong className="font-heading">
+                {rare.name} rare dans {rare.daysLeft} jour{rare.daysLeft > 1 ? "s" : ""}
+              </strong>
               <br />
-              Encore {rare.daysLeft} jour{rare.daysLeft > 1 ? "s" : ""} de série (série de {rare.streakDays}{" "}
-              jours). Révise au moins {XP_RULES.streakDayMinutes} min par jour.
+              si tu révises au moins {XP_RULES.streakDayMinutes} min chaque jour
             </span>
           </>
         ) : (

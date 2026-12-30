@@ -79,7 +79,7 @@ test("a finished session plants a tree in this week's garden, with the next rare
     garden.getByRole("list", { name: "Les jours de la semaine" }).getByRole("listitem"),
   ).toHaveCount(7);
   await expect(garden.locator('[aria-current="date"]')).toHaveCount(1);
-  await expect(garden).toContainText("Prochain arbre rare");
+  await expect(garden).toContainText(/rare dans \d+ jours?/);
   await expect(page.getByRole("link", { name: "Planter un nouvel arbre" })).toHaveAttribute("href", "/focus");
   // The scene comes first, then « Cette semaine » (D-124, D-134); the level is on Profil.
   const card = page.getByRole("region", { name: "Ma forêt" });

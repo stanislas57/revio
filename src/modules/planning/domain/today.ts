@@ -62,7 +62,7 @@ export function greetingName(displayName: string, username: string | null): stri
 /** Where the day stands against the daily goal, in one line. */
 export function dailyGoalLine(todayMinutes: number, goalMinutes: number, streakDays: number): string {
   const left = Math.max(0, goalMinutes - todayMinutes);
-  if (left === 0) return "Objectif du jour atteint 🎉";
+  if (left === 0) return "objectif atteint 🎉";
   if (streakDays > 0) return `Encore ${left} min pour garder ta série 🔥`;
   return `Encore ${left} min pour ton objectif du jour`;
 }

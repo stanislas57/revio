@@ -2,8 +2,7 @@ import Link from "next/link";
 import { CelebrateOnMount } from "@/components/revio/celebrate-on-mount";
 import type { Dashboard } from "../domain/dashboard";
 import { formatAverage1, formatDelta1 } from "../domain/format";
-import type { Progress } from "../domain/notes-play";
-import { nextMention } from "../domain/overview";
+import { goalLine, type Progress } from "../domain/notes-play";
 import { MiniCurve } from "./mini-curve";
 
 /**
@@ -13,7 +12,6 @@ import { MiniCurve } from "./mini-curve";
 export function NotesBanner({ dashboard, progress }: { dashboard: Dashboard; progress: Progress }) {
   const { overall, target, gap } = dashboard;
   const reached = target !== null && gap !== null && gap >= 0;
-  const mention = nextMention(overall);
   return (
     <section
       aria-label="Ma moyenne générale"
@@ -42,17 +40,7 @@ export function NotesBanner({ dashboard, progress }: { dashboard: Dashboard; pro
         <p className="mt-2 text-sm text-white/90">
           {overall === null
             ? `Ajoute une note pour voir ta moyenne.${target !== null ? ` Objectif ${formatAverage1(target)}.` : ""}`
-            : target === null
-              ? null
-              : reached
-                ? `Objectif ${formatAverage1(target)} atteint`
-                : `Il te manque ${formatAverage1(-(gap ?? 0))} pt pour ton objectif ${formatAverage1(target)}`}
-          {mention && overall !== null && (
-            <>
-              {target !== null && " · "}
-              Mention {mention.label} à {formatAverage1(mention.missing)} pt
-            </>
-          )}
+            : goalLine(overall, target)}
         </p>
         <Link
           href="#target"

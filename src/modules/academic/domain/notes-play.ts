@@ -4,7 +4,8 @@
  * /20, see weighted-average.ts), never the rule of a school.
  */
 
-import { averageAsOf } from "./overview";
+import { formatAverage1 } from "./format";
+import { averageAsOf, nextMention } from "./overview";
 import { projectAverage, requiredGrade } from "./simulator";
 import type { Subject } from "./types";
 import { overallAverage, weightedAverage } from "./weighted-average";
@@ -32,6 +33,31 @@ export function usualCoefficient(subject: Pick<Subject, "grades">): number {
 }
 
 /** The grade to aim for at the next test so that the subject average reaches its goal (own goal, or the overall one). */
+/**
+ * Above this grade, a tile says « pas à pas » rather than the grade to aim for: a 19 asked to a student at 9 discourages
+ * more than it helps (D-138). Convention Revio.
+ */
+export const STEP_BY_STEP_ABOVE = 17;
+
+/**
+ * The line under the overall average of « Mes notes »: the gap to the goal and the next mention, said once when both
+ * fall on the same number (D-138). Null when there is nothing to say.
+ */
+export function goalLine(overall: number, target: number | null): string | null {
+  const mention = nextMention(overall);
+  const mentionText = mention ? `Mention ${mention.label} à ${formatAverage1(mention.missing)} pt` : null;
+  if (target === null) return mentionText;
+  if (overall >= target)
+    return [`Objectif ${formatAverage1(target)} atteint`, mentionText].filter(Boolean).join(" · ");
+  const missing = formatAverage1(target - overall);
+  if (mention && formatAverage1(mention.missing) === missing) {
+    return `Encore ${missing} pt pour ton objectif ${formatAverage1(target)} et la mention ${mention.label}`;
+  }
+  return [`Il te manque ${missing} pt pour ton objectif ${formatAverage1(target)}`, mentionText]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export function gradeToAim(subject: Subject, overallTarget: number | null): Aim {
   const goal = subject.targetAverage ?? overallTarget;
   const average = weightedAverage(subject.grades);

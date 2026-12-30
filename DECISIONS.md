@@ -1468,3 +1468,16 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   garde l'explication en permanence (`/profil#installer`).
 - **Pas de mode hors ligne** : le service worker ne garde toujours rien sur l'appareil.
 - **Non vérifié :** l'installation sur un vrai iPhone et un vrai Android (les tests simulent le navigateur).
+
+### D-138 — Passe 2 de finition : bas de page, Aujourd'hui, Notes, Forêt (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Bas de page :** dans l'appli connectée, plus de bande avec les liens légaux. La page finit sur son fond, comme une
+  appli ; l'espace sous la barre du bas est porté par la coque (`shell-frame.tsx`). Les pages légales restent dans
+  Profil › Confidentialité, sur les pages publiques et à l'inscription.
+- **Aujourd'hui :** « Objectif du jour » n'est plus écrit deux fois (« 🔥 1 jour de série · objectif atteint 🎉 »).
+  Le titre « Objectif du jour » est gardé, plutôt que « Aujourd'hui » de la maquette, qui aurait répété le titre de la page.
+  La ligne d'installation tient sur une ligne, avec un trait entre la flèche et la croix.
+- **Notes :** quand l'écart à l'objectif et la prochaine mention tombent sur le même chiffre, une seule phrase
+  (`goalLine`). Une tuile ne demande plus une note au-dessus de 17 : elle dit « pas à pas » (`STEP_BY_STEP_ABOVE`,
+  convention Revio).
+- **Forêt :** « Cerisier rare dans 2 jours, si tu révises au moins 10 min chaque jour ».

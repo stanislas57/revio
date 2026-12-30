@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { StatusChip, type SubjectStatus } from "./status-chip";
 import { formatAverage1 } from "../domain/format";
-import { gradeToAim, type Aim } from "../domain/notes-play";
+import { gradeToAim, STEP_BY_STEP_ABOVE, type Aim } from "../domain/notes-play";
 import { lastGrades } from "../domain/overview";
 import type { Subject } from "../domain/types";
 import { weightedAverage } from "../domain/weighted-average";
@@ -10,7 +10,8 @@ import { subjectEmoji, tileHue } from "../domain/subject-look";
 
 export function aimLabel(aim: Aim): string | null {
   if (aim.kind === "reached") return "✓ atteint";
-  if (aim.kind === "aim") return `vise ${formatAverage1(aim.value)}`;
+  if (aim.kind === "aim")
+    return aim.value > STEP_BY_STEP_ABOVE ? "pas à pas" : `vise ${formatAverage1(aim.value)}`;
   if (aim.kind === "far") return "objectif loin : en plusieurs notes";
   return null;
 }

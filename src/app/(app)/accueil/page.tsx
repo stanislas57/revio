@@ -59,7 +59,7 @@ export default async function TodayPage() {
     : `Séance libre · ${action.minutes} min`;
   const reason = action.reason.charAt(0).toUpperCase() + action.reason.slice(1);
   const streakDays = streak?.currentDays ?? 0;
-  const streakLabel = `${streakDays} jour${streakDays > 1 ? "s" : ""}`;
+  const streakLabel = `${streakDays} jour${streakDays > 1 ? "s" : ""} de série`;
 
   return (
     <>
