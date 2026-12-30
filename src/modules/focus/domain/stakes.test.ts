@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ABANDON_WARNING, EARLY_STOP_GRACE_SECONDS, isEarlyStop } from "./stakes";
+import { isTooShort, minutesToMinimum } from "./stakes";
 
 describe("isEarlyStop", () => {
   it("is never true for a free session (no planned time)", () => {
@@ -29,5 +30,28 @@ describe("isEarlyStop", () => {
   it("uses the same grace as the database function", () => {
     const sql = readFileSync("supabase/migrations/20261203110000_stop_early_session.sql", "utf8");
     expect(sql).toContain(`planned_minutes * 60 - ${EARLY_STOP_GRACE_SECONDS}`);
+  });
+});
+
+describe("isTooShort", () => {
+  it("asks before finishing a free session under 5 min", () => {
+    expect(isTooShort(null, 0)).toBe(true);
+    expect(isTooShort(null, 299)).toBe(true);
+    expect(isTooShort(null, 300)).toBe(false);
+  });
+  it("leaves planned sessions to the early-stop rule", () => {
+    expect(isTooShort(25, 10)).toBe(false);
+  });
+  it("says nothing while the time is unknown", () => {
+    expect(isTooShort(null, null)).toBe(false);
+  });
+});
+
+describe("minutesToMinimum", () => {
+  it("counts the whole minutes left, never 0", () => {
+    expect(minutesToMinimum(0)).toBe(5);
+    expect(minutesToMinimum(61)).toBe(4);
+    expect(minutesToMinimum(299)).toBe(1);
+    expect(minutesToMinimum(400)).toBe(1);
   });
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 
 // The Social page in the design of the app: live friends, feed, ranking. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -41,7 +41,7 @@ test("a friend studying, then a feed post and the week's ranking beside it", asy
     body: JSON.stringify({ minutes: 30, username: alice }),
   });
   expect(shift.ok).toBe(true);
-  await a.getByRole("button", { name: "Terminer" }).first().click();
+  await finishSession(a);
   await expect(a).toHaveURL(/\/focus\/seance\//);
   await b.goto("/social");
   const post = b.getByRole("article");

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject, openSubject, pickExamChoice } from "./support/notes";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 
 // « Prêt à X % » (D-60): real Focus sessions against the advised time. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -41,7 +41,7 @@ test("an exam starts at 0 % and a Focus session in its subject raises it", async
     body: JSON.stringify({ minutes: 60 }),
   });
   expect(advanced.ok).toBe(true);
-  await dialog.getByRole("button", { name: "Terminer" }).click();
+  await finishSession(dialog);
   await expect(page).toHaveURL(/\/focus\/seance\//);
 
   await page.goto("/notes/examens");

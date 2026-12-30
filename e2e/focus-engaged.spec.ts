@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 
 // « Focus engagé » (D-68): in the app only. The screen is kept on, a kind message says when the person was away, and a
 // guide explains « Ne pas déranger » (a site cannot block other apps). Connected scenario: docs/E2E.md.
@@ -71,7 +71,7 @@ test("the screen is kept on during the session, and released when it ends", asyn
     await page.evaluate(() => (window as unknown as { __wl: { requests: number } }).__wl.requests),
   ).toBeGreaterThanOrEqual(1);
 
-  await fullscreen(page).getByRole("button", { name: "Terminer" }).click();
+  await finishSession(fullscreen(page));
   await expect(page).toHaveURL(/\/focus\/seance\//);
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __wl: { releases: number } }).__wl.releases))

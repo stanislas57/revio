@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 
 // Connected scenario with the simulated clock of `npm run test:e2e:connected` (the fake server started
 // with --test-clock moves the start of the running session into the past).
@@ -89,7 +89,7 @@ test.describe("full-screen Focus", () => {
     await dialog.getByRole("button", { name: "Reprendre" }).click();
     await expect(dialog.getByRole("button", { name: "Pause" })).toBeVisible();
 
-    await dialog.getByRole("button", { name: "Terminer" }).click();
+    await finishSession(dialog);
     await expect(page).toHaveURL(/\/focus\/seance\//);
     // 12 minutes = 12 XP (1 XP per minute): the XP rule is untouched.
     await expect(page.getByText(new RegExp(`\\+\\s*${MINUTES}\\s*XP`)).first()).toBeVisible();
@@ -138,7 +138,7 @@ test.describe("full-screen Focus", () => {
     // 12 min = 12 XP (1 XP per minute from the 5th minute), read by screen readers too.
     await expect(dialog.getByText(`${MINUTES} XP pour cette séance, estimée.`)).toBeAttached();
     await expect(dialog.getByText("XP de la séance, estimée")).toBeVisible();
-    await dialog.getByRole("button", { name: "Terminer" }).click();
+    await finishSession(dialog);
     // The recap (the database's total) agrees with the estimate here: no goal or streak bonus below 30 min.
     await expect(page).toHaveURL(/\/focus\/seance\//);
     await expect(page.getByText(new RegExp(`\\+\\s*${MINUTES}\\s*XP`)).first()).toBeVisible();

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 
 const FAKE_URL = process.env.E2E_FAKE_SUPABASE_URL ?? "http://127.0.0.1:54399";
 
@@ -24,7 +24,7 @@ test("the statistics page shows its five graphics with a text alternative and a 
   });
   expect(shift.ok, "the fake server must be started with --test-clock").toBe(true);
   await page.reload();
-  await page.getByRole("button", { name: "Terminer" }).click();
+  await finishSession(page);
   await expect(page).toHaveURL(/\/focus\/seance\//);
 
   await page.goto("/profil/statistiques");

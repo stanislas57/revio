@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { finishSession } from "./support/focus";
 import { newAccount } from "./support/new-account";
 import { befriend } from "./support/social";
 
@@ -82,6 +83,6 @@ test("back after the planned end: « Temps atteint », « Terminer » credits th
     .poll(() => page.evaluate(() => (window as unknown as { __shown: { title: string }[] }).__shown))
     .toEqual([expect.objectContaining({ title: "C'est l'heure !" })]);
 
-  await dialog.getByRole("button", { name: "Terminer" }).click();
+  await finishSession(dialog);
   await expect(page).toHaveURL(/\/focus\/seance\//);
 });
