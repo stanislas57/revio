@@ -1323,3 +1323,19 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Contrastes vérifiés :** blanc sur `#137c58` 5,2:1 ; `#0d6150` sur blanc 7,4:1 ; `#3e6965` sur menthe 5,5:1 ;
   `#0a3734` sur citron 9,8:1 ; textes clairs du thème sombre ≥ 7,9:1. Les tuiles de matières et les couleurs de notes
   ont un test de contraste (4,5:1).
+
+### D-127 — Onglet « Aujourd'hui » : une seule chose à faire maintenant (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Demande de Charles :** construire la maquette « Revio idéal », écran 2.
+- **Barre du bas à 5 onglets :** Aujourd'hui · Notes · **Réviser** (au centre) · Forêt · Amis. L'app s'ouvre sur
+  `/accueil` (« Aujourd'hui ») au lieu de Notes (remplace D-90 sur ce point). Sous 360 px, l'onglet s'affiche « Auj. »
+  (le nom lu reste « Aujourd'hui »).
+- **Contenu :** salut et série 🔥 ; la carte « Ta prochaine action » (matière, durée, raison) avec un bouton citron
+  « Lancer maintenant » qui démarre la séance et ouvre Réviser ; l'objectif du jour ; un ami qui révise (Rejoindre) ;
+  la forêt. Si une séance tourne, la carte propose de la reprendre.
+- **Règle (convention Revio, affichée) :** la première matière « urgente » des priorités (D-118) en 25 min, sinon
+  la première « bientôt » en 20 min, sinon une séance libre de 15 min. Règle pure dans
+  `planning/domain/today.ts` (testée).
+- **Nouveau compte :** une carte « Commence ici : ton objectif et tes matières » mène à Notes.
+- **Tests :** `today.test.ts`, `e2e/today.spec.ts` ; les tests qui attendaient Notes après connexion attendent
+  maintenant `/accueil`.

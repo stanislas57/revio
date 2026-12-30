@@ -12,7 +12,7 @@ async function signUp(page: Page) {
     .fill(`e2e-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`);
   await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page).toHaveURL(/\/notes/);
+  await expect(page).toHaveURL(/\/accueil/);
 }
 
 test("Social requires a unique username", async ({ browser }) => {

@@ -24,7 +24,7 @@ test.describe("links between the screens", () => {
       .fill(`nav-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`);
     await page.getByLabel("Mot de passe").fill("Test-Orbite-2026!");
     await page.getByRole("button", { name: "Créer mon compte" }).click();
-    await expect(page).toHaveURL(/\/notes/);
+    await expect(page).toHaveURL(/\/accueil/);
     await page.goto("/social");
     await page.getByLabel("Pseudo", { exact: true }).fill(`nav_${Math.random().toString(36).slice(2, 10)}`);
     await page.getByRole("button", { name: /^(Enregistrer|Continuer)$/ }).click();

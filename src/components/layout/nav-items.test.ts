@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 import { activeNavHref, NAV_ITEMS, PROFILE_HREF, REVISE_HREF, TABS_BEFORE_REVISE } from "./nav-items";
 
 describe("the menu", () => {
-  it("has the tabs of variant B: Notes, then Réviser, then Forêt and Amis, and no home tab (D-90)", () => {
+  it("has the tabs of « Revio idéal »: Aujourd'hui and Notes, then Réviser, then Forêt and Amis (D-127)", () => {
     expect(NAV_ITEMS.map((i) => [i.label, i.href])).toEqual([
+      ["Aujourd'hui", "/accueil"],
       ["Notes", "/notes"],
       ["Forêt", "/profil/foret"],
       ["Amis", "/social"],
     ]);
-    expect(TABS_BEFORE_REVISE).toBe(1);
+    expect(TABS_BEFORE_REVISE).toBe(2);
     expect(REVISE_HREF).toBe("/focus");
-    expect(activeNavHref("/accueil", NAV_ITEMS)).toBe("");
+    expect(activeNavHref("/accueil", NAV_ITEMS)).toBe("/accueil");
   });
 
   it("has no entry for the agenda: the calendar was removed (D-84), the Revio advice lives on the home and Réviser", () => {

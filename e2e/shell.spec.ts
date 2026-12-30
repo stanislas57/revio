@@ -14,7 +14,7 @@ const SIZES = [
 const dock = (page: Page) => page.getByRole("navigation", { name: "Navigation principale" });
 
 for (const size of SIZES) {
-  test(`${size.name}: the bottom bar is the only menu, centred, its four targets evenly spaced`, async ({
+  test(`${size.name}: the bottom bar is the only menu, centred, its five targets evenly spaced`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
@@ -23,7 +23,7 @@ for (const size of SIZES) {
     await expect(dock(page)).toHaveCount(1);
     await expect(page.getByRole("complementary")).toHaveCount(0);
     const nav = dock(page);
-    await expect(nav.getByRole("link")).toHaveText(["Notes", "Réviser", "Forêt", "Amis"]);
+    await expect(nav.getByRole("link")).toHaveText(["Aujourd'hui", "Notes", "Réviser", "Forêt", "Amis"]);
     await expect(nav.locator('a[aria-current="page"]')).toHaveText("Amis");
 
     const box = (await nav.boundingBox())!;
@@ -32,7 +32,7 @@ for (const size of SIZES) {
     expect(box.y + box.height).toBeGreaterThan(size.height - 120);
     expect(box.width).toBeLessThanOrEqual(560);
     expect(Math.abs(box.x + box.width / 2 - size.width / 2)).toBeLessThanOrEqual(2);
-    // The four targets are spread evenly: the gaps between their centres differ by 2 px at most.
+    // The five targets are spread evenly: the gaps between their centres differ by 2 px at most.
     const centres = await nav
       .locator(":scope > ul > li")
       .evaluateAll((els) =>

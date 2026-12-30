@@ -9,6 +9,8 @@ export type NavItem = {
   href: string;
   label: string;
   Icon: LucideIcon;
+  /** A shorter label shown below 360 px when the label does not fit (« Auj. »); the label stays the link's name. */
+  shortLabel?: string;
   /** A count read with the label (« 3 nouveaux »), shown as a small pill on the icon. */
   badge?: number;
 };
@@ -44,8 +46,9 @@ export function MobileDock({
         <Link
           href={item.href}
           aria-current={active ? "page" : undefined}
+          aria-label={item.shortLabel ? item.label : undefined}
           className={cn(
-            "relative flex min-h-12 w-full max-w-[84px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] leading-tight transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-white/70 motion-reduce:transition-none",
+            "relative flex min-h-12 w-full max-w-[84px] flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-[11px] leading-tight tracking-[-0.01em] transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-white/70 motion-reduce:transition-none",
             "[border-radius:20px_15px_19px_17px]",
             active
               ? "bg-revio-deep-soft font-semibold text-white"
@@ -53,7 +56,17 @@ export function MobileDock({
           )}
         >
           <item.Icon className="size-5 shrink-0" aria-hidden />
-          <span className="max-w-full truncate">{item.label}</span>
+          {item.shortLabel ? (
+            // The short label is CSS content (not in the page text); the link keeps the full name (aria-label).
+            <span
+              data-short={item.shortLabel}
+              className="max-w-full truncate max-[359px]:text-[0px] max-[359px]:after:text-[11px] max-[359px]:after:content-[attr(data-short)]"
+            >
+              {item.label}
+            </span>
+          ) : (
+            <span className="max-w-full truncate">{item.label}</span>
+          )}
           {item.badge ? (
             <span className="absolute top-0.5 right-[calc(50%-20px)] min-w-4 rounded-pill bg-revio-social-text px-1 text-center text-[10px] leading-4 font-bold text-white">
               {item.badge}
@@ -68,7 +81,7 @@ export function MobileDock({
     <nav
       aria-label="Navigation principale"
       className={cn(
-        "[border-radius:30px_24px_28px_26px/26px_30px_24px_28px] bg-revio-deep px-2 pt-1.5 pb-2 shadow-[0_12px_30px_rgba(10,55,52,0.3)] sm:px-4",
+        "[border-radius:30px_24px_28px_26px/26px_30px_24px_28px] bg-revio-deep px-1 pt-1.5 pb-2 shadow-[0_12px_30px_rgba(10,55,52,0.3)] sm:px-4",
         className,
       )}
     >
