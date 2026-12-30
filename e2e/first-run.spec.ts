@@ -27,7 +27,7 @@ test.describe("first run", () => {
   }) => {
     await newAccount(page);
     await page.goto("/notes");
-    await page.getByRole("button", { name: "Plus tard" }).click();
+    // The subjects come first (D-130).
     await page.getByRole("link", { name: "Une autre matière" }).click();
     await expect(page).toHaveURL(/\/notes\/importer#ajouter-matiere$/);
     await expect(page.locator("#ajouter-matiere")).toContainText("Ajouter une matière"); // the anchor exists

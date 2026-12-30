@@ -5,6 +5,9 @@ import { PageHeader } from "@/components/layout/page-header";
 import { requireUser } from "@/lib/auth";
 import { todayIso } from "@/modules/academic/domain/dates";
 import { getActiveSession } from "@/modules/focus/server/queries";
+import { FirstVisit } from "@/modules/academic/components/first-visit";
+import { getAcademicSnapshot } from "@/modules/academic/server/queries";
+import { getPronoteStatus } from "@/modules/academic/server/pronote-queries";
 import { getMyForest } from "@/modules/forest/server/queries";
 import { getMyGamification } from "@/modules/gamification/server/queries";
 import { getMyProfile, loadSettings } from "@/modules/profile/server/queries";
@@ -25,7 +28,7 @@ const day = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", 
  */
 export default async function TodayPage() {
   const { supabase, user } = await requireUser();
-  const [settings, profile, advice, game, live, trees, active] = await Promise.all([
+  const [settings, profile, advice, game, live, trees, active, snapshot, pronote] = await Promise.all([
     loadSettings(supabase, user.id),
     getMyProfile().catch(() => null),
     getMyAdvice().catch(() => null),
@@ -33,7 +36,11 @@ export default async function TodayPage() {
     getLiveFriends().catch(() => []),
     getMyForest().catch(() => null),
     getActiveSession().catch(() => null),
+    getAcademicSnapshot().catch(() => null),
+    getPronoteStatus().catch(() => ({ state: "unavailable" }) as const),
   ]);
+  // No subject yet: the first visit in three screens (D-130) takes the place of « Ta prochaine action ».
+  const firstVisit = advice !== null && advice.priorities.length === 0 && !active;
   const action = nextAction(advice?.priorities ?? []);
   const name = profile ? greetingName(profile.displayName, profile.username) : null;
   const streak = game?.streak ?? null;
@@ -57,69 +64,58 @@ export default async function TodayPage() {
           )}
         </div>
 
-        {advice && advice.priorities.length === 0 && (
-          <Link
-            href="/notes"
-            className="flex min-h-16 items-center gap-3 rounded-[24px] bg-[#e3f2ed] p-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/50 dark:bg-[#173c36]"
-          >
-            <span aria-hidden className="text-3xl">
-              🧭
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-heading text-sm font-extrabold">
-                Commence ici : ton objectif et tes matières
-              </span>
-              <span className="block text-sm text-revio-text-readable">
-                Revio pourra alors te dire quoi réviser en premier.
-              </span>
-            </span>
-            <ChevronRight aria-hidden className="size-5 text-revio-text-readable" />
-          </Link>
+        {firstVisit && (
+          <FirstVisit target={snapshot?.targetAverage ?? null} pronote={pronote.state !== "unavailable"} />
         )}
 
-        <section
-          aria-labelledby="next-action-title"
-          className="relative space-y-4 overflow-hidden rounded-[30px] bg-[radial-gradient(120%_80%_at_50%_0%,#14806b_0%,#0b4c46_55%,#062725_100%)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(6,39,37,0.9)]"
-        >
-          <span
-            aria-hidden
-            className="absolute -top-16 -right-12 size-48 rounded-full bg-[#aef368]/10 blur-2xl"
-          />
-          <div className="relative">
-            <h2 id="next-action-title" className="text-xs font-bold tracking-wider text-[#bfe3d7] uppercase">
-              Ta prochaine action
-            </h2>
-            <p className="mt-1.5 font-heading text-2xl font-black">
-              {active ? "Ta séance est en cours" : title}
-            </p>
-            <p className="mt-1 text-sm text-[#d9f0e9]">
-              {active ? "Reviens-y pour faire pousser ton arbre." : action.reason}
-            </p>
-          </div>
-          <div className="relative">
-            {active ? (
-              <Link
-                href="/focus"
-                className="flex min-h-13 w-full items-center justify-center rounded-full bg-[#aef368] font-heading text-base font-black text-[#0a3734] outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+        {!firstVisit && (
+          <section
+            aria-labelledby="next-action-title"
+            className="relative space-y-4 overflow-hidden rounded-[30px] bg-[radial-gradient(120%_80%_at_50%_0%,#14806b_0%,#0b4c46_55%,#062725_100%)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(6,39,37,0.9)]"
+          >
+            <span
+              aria-hidden
+              className="absolute -top-16 -right-12 size-48 rounded-full bg-[#aef368]/10 blur-2xl"
+            />
+            <div className="relative">
+              <h2
+                id="next-action-title"
+                className="text-xs font-bold tracking-wider text-[#bfe3d7] uppercase"
               >
-                Reprendre ma séance
+                Ta prochaine action
+              </h2>
+              <p className="mt-1.5 font-heading text-2xl font-black">
+                {active ? "Ta séance est en cours" : title}
+              </p>
+              <p className="mt-1 text-sm text-[#d9f0e9]">
+                {active ? "Reviens-y pour faire pousser ton arbre." : action.reason}
+              </p>
+            </div>
+            <div className="relative">
+              {active ? (
+                <Link
+                  href="/focus"
+                  className="flex min-h-13 w-full items-center justify-center rounded-full bg-[#aef368] font-heading text-base font-black text-[#0a3734] outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+                >
+                  Reprendre ma séance
+                </Link>
+              ) : (
+                <TodayLaunch
+                  subjectId={action.subjectId}
+                  minutes={action.minutes}
+                  share={settings.shareSessionsByDefault}
+                  label={`Lancer ${title}`}
+                />
+              )}
+            </div>
+            <p className="relative text-center text-xs text-[#bfe3d7]">
+              Choix Revio (convention Revio : examen proche et écart à ton objectif).{" "}
+              <Link href="/focus" className="font-semibold text-white underline underline-offset-2">
+                Ou génère ta soirée de révision
               </Link>
-            ) : (
-              <TodayLaunch
-                subjectId={action.subjectId}
-                minutes={action.minutes}
-                share={settings.shareSessionsByDefault}
-                label={`Lancer ${title}`}
-              />
-            )}
-          </div>
-          <p className="relative text-center text-xs text-[#bfe3d7]">
-            Choix Revio (convention Revio : examen proche et écart à ton objectif).{" "}
-            <Link href="/focus" className="font-semibold text-white underline underline-offset-2">
-              Ou génère ta soirée de révision
-            </Link>
-          </p>
-        </section>
+            </p>
+          </section>
+        )}
 
         <section
           aria-labelledby="daily-goal-title"

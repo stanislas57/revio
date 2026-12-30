@@ -1368,3 +1368,17 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   quitté soi-même, la carte n'apparaît pas. Les minutes viennent des publications `posts` lisibles par l'appelant
   (RLS : les siennes et celles de ses amis). Pas de migration. Le classement XP reste dans « Plus ».
 - **Tests :** `social/domain/time-ranking.test.ts`, `e2e/notes-friends-ideal.spec.ts`.
+
+### D-130 — Première visite en 3 écrans, sur « Aujourd'hui » (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Demande de Charles :** construire la maquette « Revio idéal », écran 1.
+- **Ordre :** 1. les matières (grandes tuiles avec emoji, ou Pronote / un relevé / une autre matière), avec la phrase
+  « Ensuite : ta première séance de 10 min plante ton premier arbre 🌱 » ; 2. l'objectif de moyenne (facultatif) ; 3. « Lancer ma première séance · 10 min », qui démarre vraiment une séance de 10 min (une « Pousse »), ou « Plus
+  tard ». Aucune question personnelle dans ces trois écrans.
+- **Où :** sur « Aujourd'hui » tant qu'il n'y a aucune matière (à la place de « Ta prochaine action »), et toujours
+  sur Notes. La carte « Commence ici » est retirée.
+- **Détail :** l'objectif est enregistré au dernier écran (l'enregistrer recharge la page, ce qui fermait la
+  première visite trop tôt).
+- **Non changé :** les questions facultatives d'après l'inscription (établissement, année, genre, avec « Plus tard »)
+  restent, comme demandé plus tôt ; elles restent modifiables dans Profil > Mes informations.
+- **Tests :** `e2e/today.spec.ts`, `e2e/notes.spec.ts`, `e2e/first-run.spec.ts`, `e2e/academic.spec.ts`.

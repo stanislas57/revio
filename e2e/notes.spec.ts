@@ -261,15 +261,12 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
   await expect(page).toHaveURL(/\/notes\/matieres\/[0-9a-f-]+$/);
 });
 
-test("variant B: the first visit sets the goal, adds the subjects and shows the forest", async ({ page }) => {
+test("the first visit: subjects, then the goal, then a first 10-minute session (D-130)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await newAccount(page, "first");
   await page.goto("/notes");
-  const visit = page.getByRole("region", { name: "Quelle moyenne vises-tu ?" });
-  await visit.getByRole("radio", { name: "14" }).click();
-  await visit.getByRole("button", { name: "Continuer" }).click();
-
   const subjects = page.getByRole("region", { name: "Quelles matières as-tu ?" });
+  await expect(subjects).toContainText("Ensuite : ta première séance de 10 min plante ton premier arbre");
   await subjects.getByRole("button", { name: "Mathématiques" }).click();
   await subjects.getByRole("button", { name: "Anglais" }).click();
   await expect(subjects.getByRole("button", { name: "Mathématiques" })).toHaveAttribute(
@@ -278,13 +275,16 @@ test("variant B: the first visit sets the goal, adds the subjects and shows the 
   );
   await subjects.getByRole("button", { name: "Ajouter 2 matières" }).click();
 
-  const forest = page.getByRole("region", { name: "Révise, et ta forêt pousse" });
+  const visit = page.getByRole("region", { name: "Quelle moyenne vises-tu ?" });
+  await visit.getByRole("radio", { name: "14" }).click();
+  await visit.getByRole("button", { name: "Continuer" }).click();
+
+  const forest = page.getByRole("region", { name: "Ta première séance plante ton premier arbre" });
   await expect(forest.getByRole("list", { name: "Les arbres de la forêt" })).toContainText("dès 25 min");
-  await expect(forest.getByRole("link", { name: "Lancer ma première séance" })).toHaveAttribute(
-    "href",
-    "/focus",
-  );
-  await forest.getByRole("button", { name: "Voir mes notes" }).click();
+  await expect(forest.getByRole("button", { name: "Lancer ma première séance · 10 min" })).toBeVisible();
+  // No personal question in these three screens.
+  await expect(page.getByText(/Où étudies-tu|En quelle année|Tu es…/)).toHaveCount(0);
+  await forest.getByRole("button", { name: "Plus tard" }).click();
 
   await expect(page.getByRole("list", { name: "Mes matières" }).getByRole("link")).toHaveCount(2);
   await expect(page.getByRole("region", { name: "Ma moyenne générale" })).toContainText("14,0");
