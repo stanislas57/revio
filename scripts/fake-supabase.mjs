@@ -17,7 +17,7 @@
 //
 // Usage: node scripts/fake-supabase.mjs [--port 54321] [--data .fake-supabase]
 //   --data persists the database in a folder (omit for a fresh in-memory DB).
-//   --test-clock enables POST /__test/advance-clock {"minutes": n, "username"?: "…"}: it moves the start of the
+//   --test-clock enables POST /__test/advance-clock {"minutes": n, "username"?: "…", "lockedPhone"?: true}: it moves the start of the
 //   running study sessions (of that user only, when given) n minutes into the past, so a test can finish a "long" session without waiting.
 //   It also enables POST /__test/break-education {"username": "…", "mode": "missing-columns" | "all" | "none"}: for
 //   that user only, the `user_education` table behaves as on a database where the study_level / gender migration
@@ -518,11 +518,15 @@ const server = createServer(async (req, res) => {
       // Optional: only the running session of this user (tests run in parallel on one server).
       const username = typeof body?.username === "string" ? body.username : null;
       // Superuser connection: the app's roles cannot change these columns, this endpoint can.
+      // Optional too: « lockedPhone » moves the last heartbeat back as well, as when the screen is off (D-140).
+      const lockedPhone = body?.lockedPhone === true;
       const moved = await db.query(
-        `update public.study_sessions set started_at = started_at - make_interval(mins => $1::int)
+        `update public.study_sessions set started_at = started_at - make_interval(mins => $1::int),
+            last_heartbeat_at = case when $3::boolean
+              then last_heartbeat_at - make_interval(mins => $1::int) else last_heartbeat_at end
           where status = 'in_progress'
             and ($2::text is null or user_id = (select id from public.profiles where username = $2::text))`,
-        [Math.round(minutes), username],
+        [Math.round(minutes), username, lockedPhone],
       );
       return send(res, 200, { shifted: moved.affectedRows ?? 0 });
     }

@@ -34,6 +34,8 @@ type Props = {
   plannedText?: string | null;
   growth?: string | null;
   companions?: string | null;
+  /** The planned time is over (maybe with the phone locked, D-140): « Terminer » becomes the obvious tap (lime). */
+  timeUp?: boolean;
 };
 
 const FOCUSABLE = "a[href], button:not([disabled])";
@@ -104,6 +106,7 @@ export function FocusFullscreen({
   plannedText,
   growth,
   companions,
+  timeUp = false,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
   // Escape first closes the question, then the full screen (the key handler lives in an effect: it reads a ref).
@@ -259,7 +262,11 @@ export function FocusFullscreen({
           )}
           <Button
             variant="outline"
-            className="min-h-11 flex-1 border-white/60 bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white motion-reduce:transition-none"
+            className={
+              timeUp && !earlyStop
+                ? "min-h-11 flex-1 border-revio-lime bg-revio-lime font-bold text-revio-midnight shadow-none hover:bg-revio-lime/90 hover:text-revio-midnight motion-reduce:transition-none"
+                : "min-h-11 flex-1 border-white/60 bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white motion-reduce:transition-none"
+            }
             disabled={busy}
             onClick={earlyStop ? () => setConfirming(true) : onFinish}
           >

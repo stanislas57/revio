@@ -91,18 +91,18 @@ test("a short glance away says nothing; a longer absence gets a kind message, wi
   await setHidden(page, true);
   await page.waitForTimeout(500);
   await setHidden(page, false);
-  await expect(fullscreen(page).getByText(/Tu as quitté Revio/)).toHaveCount(0);
+  await expect(fullscreen(page).getByText(/Te revoilà/)).toHaveCount(0);
 
   // A real absence: the message says how long, the session goes on.
   await setHidden(page, true);
   await page.waitForTimeout(5500);
   await setHidden(page, false);
-  const notice = fullscreen(page).getByRole("status").filter({ hasText: "Tu as quitté Revio" });
-  await expect(notice).toContainText(/pendant \d+ s\. Reviens vite, ta séance continue !/);
+  const notice = fullscreen(page).getByRole("status").filter({ hasText: "Te revoilà" });
+  await expect(notice).toContainText(/Ta séance a continué pendant \d+ s\./);
   await expect(notice).not.toContainText(/XP/);
   await expect(fullscreen(page).getByRole("timer")).toBeVisible();
 
   await notice.getByRole("button", { name: "C'est noté" }).click();
-  await expect(fullscreen(page).getByText(/Tu as quitté Revio/)).toHaveCount(0);
+  await expect(fullscreen(page).getByText(/Te revoilà/)).toHaveCount(0);
   await expect(fullscreen(page).getByRole("button", { name: "Terminer" })).toBeVisible();
 });

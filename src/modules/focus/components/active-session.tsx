@@ -23,6 +23,7 @@ import { GrowingTree } from "@/modules/forest/components/growing-tree";
 import { isEarlyStop } from "../domain/stakes";
 import { AbandonConfirm } from "./abandon-confirm";
 import { FocusGuardNotice } from "./focus-guard-notice";
+import { signalTimeUp } from "./time-up-signal";
 import { useFocusGuard } from "./use-focus-guard";
 import { FocusFullscreen } from "./focus-fullscreen";
 import { useNow } from "./use-now";
@@ -78,6 +79,13 @@ export function ActiveSessionPanel({
   const planned = session.plannedMinutes ? session.plannedMinutes * 60 : null;
   const remaining = planned !== null && elapsed !== null ? planned - elapsed : null;
   const timeUp = remaining !== null && remaining <= 0;
+  // The planned end, once per session: a vibration, and a notification if Revio is in the background (D-140).
+  const announced = useRef(false);
+  useEffect(() => {
+    if (!timeUp || paused || announced.current) return;
+    announced.current = true;
+    signalTimeUp(session.id);
+  }, [timeUp, paused, session.id]);
   // A planned session stopped now would earn nothing (D-66): say it, and ask before abandoning.
   const earlyStop = isEarlyStop(session.plannedMinutes, elapsed);
   const [confirming, setConfirming] = useState(false);
@@ -131,6 +139,7 @@ export function ActiveSessionPanel({
           plannedText={planned !== null ? `sur ${formatDuration(planned)}` : null}
           growth={elapsed === null ? null : growthLine(planned !== null ? elapsed / planned : null)}
           companions={companionsLine(companions)}
+          timeUp={timeUp}
           tree={
             elapsed === null ? null : (
               <GrowingTree

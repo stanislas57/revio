@@ -27,9 +27,9 @@ import {
 import { toFriend, toPublicUser } from "./mappers";
 import { sheetsById } from "./sheets";
 import { canAddPhoto } from "../domain/photos";
+import { isLive, isOnScreen, LIVE_LOOKBACK_MS } from "../domain/live";
 
-/** A shared session without heartbeat for 3 minutes is considered offline (decision D-19). */
-const ONLINE_WINDOW_MS = 3 * 60_000;
+const LIVE_COLUMNS = "last_heartbeat_at, started_at, paused_at, paused_seconds, planned_minutes";
 
 async function loadProfiles(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], ids: string[]) {
   if (ids.length === 0) return new Map<string, z.infer<typeof profileRowSchema>>();
@@ -45,18 +45,21 @@ async function loadProfiles(supabase: Awaited<ReturnType<typeof requireUser>>["s
 
 async function liveUserIds(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], ids: string[]) {
   if (ids.length === 0) return [];
-  const since = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString();
+  const since = new Date(Date.now() - LIVE_LOOKBACK_MS).toISOString();
   const { data, error } = await supabase
     .from("study_sessions")
-    .select("user_id")
+    .select(`user_id, ${LIVE_COLUMNS}`)
     .in("user_id", ids)
     .eq("status", "in_progress")
     .eq("visibility", "friends")
     .gte("last_heartbeat_at", since);
   if (error) throw new Error("Impossible de charger les amis en révision.");
-  return z
-    .array(z.object({ user_id: z.string() }))
+  const now = Date.now();
+  return liveRowSchema
+    .omit({ id: true })
+    .array()
     .parse(data ?? [])
+    .filter((r) => isLive(r, now))
     .map((r) => r.user_id);
 }
 
@@ -132,20 +135,27 @@ export async function listFriendRequests(): Promise<FriendRequest[]> {
   });
 }
 
-/** Friends currently in a shared session (online = heartbeat within 3 min). */
+/**
+ * Friends currently in a shared session: on screen (heartbeat within 3 min), or in a planned session whose end has not
+ * passed, the phone maybe locked (D-140). Joining still needs the session on screen.
+ */
 export async function getLiveFriends(): Promise<LiveFriend[]> {
   const { supabase, user } = await requireUser();
-  const since = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString();
+  const since = new Date(Date.now() - LIVE_LOOKBACK_MS).toISOString();
   const { data, error } = await supabase
     .from("study_sessions")
-    .select("id, user_id, started_at, paused_at, paused_seconds")
+    .select(`id, user_id, ${LIVE_COLUMNS}`)
     .neq("user_id", user.id)
     .eq("status", "in_progress")
     .eq("visibility", "friends")
     .gte("last_heartbeat_at", since)
     .order("started_at", { ascending: true });
   if (error) throw new Error("Impossible de charger les amis en révision.");
-  const rows = liveRowSchema.array().parse(data ?? []);
+  const now = Date.now();
+  const rows = liveRowSchema
+    .array()
+    .parse(data ?? [])
+    .filter((r) => isLive(r, now));
   const profiles = await loadProfiles(
     supabase,
     rows.map((r) => r.user_id),
@@ -173,7 +183,8 @@ export async function getLiveFriends(): Promise<LiveFriend[]> {
         pausedSeconds: r.paused_seconds,
         // D-16: friends never see a subject (private table); only posts may carry it, with opt-in.
         subjectName: null,
-        canJoin: joinable.get(r.user_id) === true,
+        // A locked phone is not on screen: joining it would be refused (D-19), so it is not offered.
+        canJoin: joinable.get(r.user_id) === true && isOnScreen(r, now),
         serverNow,
       },
     ];
