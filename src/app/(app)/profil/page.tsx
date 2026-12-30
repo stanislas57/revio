@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { LegalSettingsLinks } from "@/modules/legal/components/legal-settings-links";
 import { LevelLadder } from "@/modules/gamification/components/level-ladder";
 import { getMyGamification } from "@/modules/gamification/server/queries";
+import { InstallApp } from "@/modules/profile/components/install-app";
 import { IdentityCard } from "@/modules/profile/components/identity-card";
 import { MyData } from "@/modules/profile/components/my-data";
 import { ProfileForm } from "@/modules/profile/components/profile-form";
@@ -101,6 +102,12 @@ export default async function ProfilPage() {
                 Rappel quotidien
               </h3>
               <ReminderSettings reminder={reminder} vapidKey={vapidPublicKey()} />
+            </section>
+            <section id="installer" aria-labelledby="installer-title" className="scroll-mt-20 space-y-3">
+              <h3 id="installer-title" className="font-heading text-base font-bold">
+                Revio sur ton écran d&apos;accueil
+              </h3>
+              <InstallApp variant="settings" />
             </section>
             <section id="reglages" aria-labelledby="reglages-title" className="scroll-mt-20 space-y-3">
               <h3 id="reglages-title" className="font-heading text-base font-bold">

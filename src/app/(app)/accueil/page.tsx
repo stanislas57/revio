@@ -11,6 +11,7 @@ import { getAcademicSnapshot } from "@/modules/academic/server/queries";
 import { getPronoteStatus } from "@/modules/academic/server/pronote-queries";
 import { getMyForest } from "@/modules/forest/server/queries";
 import { getMyGamification } from "@/modules/gamification/server/queries";
+import { InstallApp } from "@/modules/profile/components/install-app";
 import { getMyProfile, loadSettings } from "@/modules/profile/server/queries";
 import { getMyReminder, vapidPublicKey } from "@/modules/profile/server/reminders";
 import { dailyGoalLine, greetingName, nextAction } from "@/modules/planning/domain/today";
@@ -201,6 +202,7 @@ export default async function TodayPage() {
               <ChevronRight aria-hidden className="size-5 text-revio-text-readable" />
             </Link>
           )}
+          {(game?.sessionsCount ?? 0) > 0 && <InstallApp variant="row" />}
         </nav>
 
         {!firstVisit && (

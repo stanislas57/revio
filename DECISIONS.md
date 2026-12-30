@@ -1453,3 +1453,18 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   dans le volet.
 - Aucun réglage n'est supprimé, seulement regroupé : chaque adresse `/profil#…` (rappel, reglages, mes-informations,
   ecole, apparence, mes-donnees, informations-legales, niveaux) ouvre toujours son volet.
+
+### D-137 — Revio sur l'écran d'accueil (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Pourquoi :** sur iPhone, les notifications web (le rappel quotidien, D-131) n'arrivent qu'à une appli ajoutée à
+  l'écran d'accueil. Et ouverte depuis l'écran d'accueil, Revio s'affiche en plein écran, comme une appli.
+- **Manifeste** (`src/app/manifest.ts`) : nom Revio, ouverture sur Aujourd'hui, plein écran, couleurs de l'appli.
+  **Icônes** dessinées au build (`icon.tsx`, `apple-icon.tsx`) : le « R » dans un anneau citron sur le vert de
+  l'appli, plus une version masquable pour Android. Aucun fichier image, aucun service tiers, aucune dépense.
+- **Invitation :** une ligne « Revio sur ton écran d'accueil » dans les raccourcis d'Aujourd'hui, dès la première
+  séance terminée. Sur Android, elle ouvre la fenêtre d'installation du navigateur ; sur iPhone, elle montre les deux
+  gestes du menu Partager ; sur un autre navigateur d'iPhone, elle dit d'ouvrir Safari. Une croix la retire (retenu
+  sur l'appareil). Rien n'apparaît si Revio est déjà installée ou si l'appareil ne le permet pas. Profil › Préférences
+  garde l'explication en permanence (`/profil#installer`).
+- **Pas de mode hors ligne** : le service worker ne garde toujours rien sur l'appareil.
+- **Non vérifié :** l'installation sur un vrai iPhone et un vrai Android (les tests simulent le navigateur).
