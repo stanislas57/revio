@@ -1355,3 +1355,16 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   reproposer la matière qui vient d'être faite s'il en reste une autre) avec « Lancer maintenant » et « Arrêter pour ce
   soir ». La photo (D-109) reste en dessous. Le bloc « Bientôt dans le bilan » est retiré.
 - **Tests :** `focus/domain/companions.test.ts`, `e2e/session-ideal.spec.ts`.
+
+### D-129 — Notes et Amis « Revio idéal » : statut par matière, classement au temps (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Demande de Charles :** construire la maquette « Revio idéal », écrans 5 et 6.
+- **Notes :** chaque tuile et chaque ligne de matière porte une pastille « 🔥 urgent », « bientôt » ou « ✓ ok », la
+  même règle que les priorités (D-118, convention Revio). Le bandeau de moyenne (avec la mention « Convention Revio »)
+  et « Et si j'avais… » existaient déjà.
+- **Amis :** le duo à deux reste en tête (D-93). Sous le fil, une carte « Classement de la semaine » range les amis
+  au **temps** des séances partagées sur les 7 derniers jours, jamais aux notes ni à l'XP. Ne figurent que les
+  personnes du classement hebdomadaire (`weekly_leaderboard()`, qui écarte ceux qui l'ont quitté) ; si on l'a
+  quitté soi-même, la carte n'apparaît pas. Les minutes viennent des publications `posts` lisibles par l'appelant
+  (RLS : les siennes et celles de ses amis). Pas de migration. Le classement XP reste dans « Plus ».
+- **Tests :** `social/domain/time-ranking.test.ts`, `e2e/notes-friends-ideal.spec.ts`.

@@ -6,13 +6,23 @@ import { subjectEmoji, tileHue } from "../domain/subject-look";
 import type { Subject } from "../domain/types";
 import { weightedAverage } from "../domain/weighted-average";
 import { aimLabel, SubjectTile } from "./subject-tiles";
+import { StatusChip, type SubjectStatus } from "./status-chip";
 
 /**
  * « Mes matières » (D-96, D-99): two subjects in big tiles, then « Toutes mes matières », a section that unfolds into
  * one line per subject (name, coefficient, average and a bar out of 20), in the colour of its tile. Each tile and each
  * line opens its subject. The list scrolls when it is long.
  */
-export function MySubjects({ subjects, target }: { subjects: readonly Subject[]; target: number | null }) {
+export function MySubjects({
+  subjects,
+  target,
+  statuses,
+}: {
+  subjects: readonly Subject[];
+  target: number | null;
+  /** urgent / bientôt / ok per subject id (D-129), a Revio convention; absent if the advice could not be read. */
+  statuses?: ReadonlyMap<string, SubjectStatus>;
+}) {
   const shown = subjects.slice(0, 2);
   if (shown.length === 0) return null;
   return (
@@ -28,7 +38,7 @@ export function MySubjects({ subjects, target }: { subjects: readonly Subject[];
       <ul aria-label="Mes matières" className="grid grid-cols-2 gap-3">
         {shown.map((s, i) => (
           <li key={s.id}>
-            <SubjectTile subject={s} index={i} target={target} />
+            <SubjectTile subject={s} index={i} target={target} status={statuses?.get(s.id)} />
           </li>
         ))}
       </ul>
@@ -47,7 +57,7 @@ export function MySubjects({ subjects, target }: { subjects: readonly Subject[];
           >
             {subjects.map((s, i) => (
               <li key={s.id}>
-                <SubjectLine subject={s} index={i} target={target} />
+                <SubjectLine subject={s} index={i} target={target} status={statuses?.get(s.id)} />
               </li>
             ))}
           </ul>
@@ -61,10 +71,12 @@ function SubjectLine({
   subject: s,
   index,
   target,
+  status,
 }: {
   subject: Subject;
   index: number;
   target: number | null;
+  status?: SubjectStatus;
 }) {
   const hue = tileHue(index);
   const average = weightedAverage(s.grades);
@@ -87,7 +99,10 @@ function SubjectLine({
           {subjectEmoji(s.name)}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold">{s.name}</span>
+          <span className="flex items-center gap-2">
+            <span className="truncate text-sm font-bold">{s.name}</span>
+            {status && <StatusChip status={status} />}
+          </span>
           <span className="block text-xs font-medium opacity-90">
             coef. {formatCoefficient(s.coefficient)}
             {aim ? ` · ${aim}` : ""}

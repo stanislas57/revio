@@ -24,6 +24,8 @@ import { duelPhase, featuredDuel } from "@/modules/social/domain/duels";
 import { listDuels } from "@/modules/social/server/duels";
 import { LeagueCard } from "@/modules/social/components/league-card";
 import { getLeague } from "@/modules/social/server/league";
+import { TimeRankingCard } from "@/modules/social/components/time-ranking-card";
+import { getWeeklyTimeRanking } from "@/modules/social/server/leaderboard";
 import { SectionLinks } from "@/modules/social/components/section-links";
 import { SocialSection } from "@/modules/social/components/social-section";
 import { ShareInvite } from "@/modules/social/components/share-invite";
@@ -95,6 +97,7 @@ export default async function SocialPage({
     buddy,
     duels,
     challenges,
+    timeRanking,
   ] = await Promise.all([
     getMyProfile(),
     getFeed(),
@@ -110,6 +113,8 @@ export default async function SocialPage({
     getBuddyState(),
     listDuels(),
     listChallengeInvitations().catch(reportAndReturn("group challenges", [])),
+    // « Classement de la semaine » au temps (D-129): a bonus too.
+    getWeeklyTimeRanking().catch(reportAndReturn("time ranking", null)),
   ]);
   const groupsFailed = loadedGroups === null;
   const groups = loadedGroups ?? [];
@@ -215,6 +220,8 @@ export default async function SocialPage({
                   </EmptyState>
                 )}
               </SocialSection>
+
+              {timeRanking && <TimeRankingCard ranking={timeRanking} />}
 
               {incoming.length > 0 && (
                 <SocialSection
