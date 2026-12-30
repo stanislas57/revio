@@ -70,7 +70,7 @@ test("academic flow: subject, grade, exam, simulator, delete", async ({ page }) 
     .click();
   const banner = page.getByRole("region", { name: "Ma moyenne générale" });
   await expect(banner).toContainText("14,0");
-  await expect(banner).toContainText("Il te manque 2,0 pt");
+  await expect(banner).toContainText("Encore 2,0 pt pour ton objectif 14,0 et la mention Bien");
 
   // Exam (on « Examens à venir »: Mes notes is the same short page on every screen, D-74).
   await page.goto("/notes/examens");

@@ -35,7 +35,9 @@ export function ShellFrame({
           </Link>
           <div className="pointer-events-auto flex items-center gap-1">{actions}</div>
         </header>
-        <main className="relative w-full px-4 pt-16 pb-4 text-left md:px-6">{children}</main>
+        <main className="relative w-full px-4 pt-16 pb-[calc(7rem+env(safe-area-inset-bottom))] text-left md:px-6">
+          {children}
+        </main>
       </div>
 
       <div className="fixed inset-x-4 bottom-5 z-40 mx-auto max-w-[560px] pb-[env(safe-area-inset-bottom)]">

@@ -723,6 +723,8 @@ html[data-motion="reduce"] [data-slot="button"]::after {
 }
 
 /* The bottom bar of the app is fixed: the legal footer, last on the page, stays above it. */
+/* Inside the signed-in app the page ends on its own background, like an app (D-138): the legal pages stay in
+   Profil › Confidentialité, on the public pages and at sign-up. */
 body:has([data-app-shell]) .legal-footer {
-  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  display: none;
 }

@@ -51,6 +51,6 @@ describe("labels", () => {
   it("tells what is left of the daily goal", () => {
     expect(dailyGoalLine(20, 45, 4)).toBe("Encore 25 min pour garder ta série 🔥");
     expect(dailyGoalLine(20, 45, 0)).toBe("Encore 25 min pour ton objectif du jour");
-    expect(dailyGoalLine(50, 45, 4)).toBe("Objectif du jour atteint 🎉");
+    expect(dailyGoalLine(50, 45, 4)).toBe("objectif atteint 🎉");
   });
 });

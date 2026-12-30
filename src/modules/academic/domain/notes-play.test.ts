@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   encouragement,
+  goalLine,
   gradeToAim,
   progressSinceSeptember,
   schoolYearStart,
@@ -112,5 +113,18 @@ describe("encouragement", () => {
     expect(encouragement(14, 14)).toMatch(/atteint/);
     expect(encouragement(13.5, 14)).toMatch(/Tout près/);
     expect(encouragement(9, 14)).toMatch(/note compte/);
+  });
+});
+
+describe("goalLine", () => {
+  it("says the gap and the mention once when they fall on the same number", () => {
+    expect(goalLine(12.2, 14)).toBe("Encore 1,8 pt pour ton objectif 14,0 et la mention Bien");
+  });
+  it("keeps both when they differ", () => {
+    expect(goalLine(12.8, 15)).toBe("Il te manque 2,2 pt pour ton objectif 15,0 · Mention Bien à 1,2 pt");
+  });
+  it("says the goal is reached, and the mention alone without a goal", () => {
+    expect(goalLine(15, 14)).toBe("Objectif 14,0 atteint · Mention Très bien à 1,0 pt");
+    expect(goalLine(11, null)).toBe("Mention Assez bien à 1,0 pt");
   });
 });

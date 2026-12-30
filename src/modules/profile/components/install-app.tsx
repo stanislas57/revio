@@ -131,15 +131,16 @@ export function InstallApp({ variant }: { variant: "row" | "settings" }) {
           type="button"
           onClick={() => void install()}
           aria-expanded={way === "prompt" ? undefined : steps}
+          aria-label="Mets Revio sur ton écran d'accueil : en plein écran, comme une appli"
           className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
         >
           <span aria-hidden className="text-2xl">
             📲
           </span>
           <span className="min-w-0 flex-1 font-heading text-sm font-extrabold">
-            Revio sur ton écran d&apos;accueil
+            Mets Revio sur ton écran
             <span className="block font-sans text-xs font-medium text-revio-text-readable">
-              En plein écran, comme une appli
+              Plein écran, comme une appli
             </span>
           </span>
           <ChevronRight
@@ -147,6 +148,8 @@ export function InstallApp({ variant }: { variant: "row" | "settings" }) {
             className={`size-5 text-revio-text-readable transition-transform ${steps ? "rotate-90" : ""}`}
           />
         </button>
+        {/* A line between the arrow and the cross, so one is never touched for the other. */}
+        <span aria-hidden className="h-7 w-px shrink-0 bg-[#c9e8dc] dark:bg-[#1d4a42]" />
         <button
           type="button"
           onClick={dismiss}

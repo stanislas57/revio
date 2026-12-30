@@ -1,22 +1,17 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 
-// The legal footer inside the app: on every screen, and never hidden under the bottom bar of a phone.
+// Inside the app, pages end on their own background like an app (D-138): the legal pages live in Profil.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 
-test("the app pages end with the legal links, above the bottom bar on a phone", async ({ page }) => {
+test("the app pages carry no legal footer; the legal pages are listed in the profile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await newAccount(page, "legal");
 
   for (const path of ["/notes", "/focus", "/profil"]) {
     await page.goto(path);
     await expect(page.locator("[data-app-shell]")).toBeVisible();
-    const links = page.getByRole("navigation", { name: "Informations légales" });
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const last = links.getByRole("link", { name: "Mentions légales" });
-    await expect(last).toBeInViewport();
-    // A trial click fails if the bar covers the link.
-    await last.click({ trial: true });
+    await expect(page.getByRole("navigation", { name: "Informations légales" })).toBeHidden();
   }
 
   // The same three pages are listed in the settings of the profile.
