@@ -41,10 +41,16 @@ test("simulator: the slider gives the new averages, and the hypothesis can be ke
   await expect(card.getByText("10/20")).toBeVisible();
 
   await page.goto("/notes/simulateur");
-  await page.getByLabel(/^Ta note au prochain contrôle/).fill("16");
   // (10 × 1 + 16 × 1) / 2 = 13 for the subject and, with a single subject, for the whole.
   const status = page.getByRole("status").filter({ hasText: "aujourd'hui" });
-  await expect(status).toContainText("13,0");
+  // Moved until the page is interactive: a value set before hydration shows on the slider but is not counted, and
+  // setting the same value again changes nothing, so it goes through another value first.
+  const slider = page.getByLabel(/^Ta note au prochain contrôle/);
+  await expect(async () => {
+    await slider.fill("15");
+    await slider.fill("16");
+    await expect(status).toContainText("13,0", { timeout: 1000 });
+  }).toPass();
   await expect(status).toContainText("aujourd'hui 10,0");
   await expect(status).toContainText("Mention Bien à 1,0 pt");
 

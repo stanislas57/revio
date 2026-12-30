@@ -3137,5 +3137,137 @@ ok(
   (await db.query(`select count(*)::int n from calendar_events`)).rows[0].n === 0,
 );
 
+// daily_reminders + push_subscriptions (D-131): owner only; only the server's secret key takes the reminders due.
+{
+  const R1 = "00000000-0000-0000-0000-0000000000a7";
+  const R2 = "00000000-0000-0000-0000-0000000000b7";
+  const R3 = "00000000-0000-0000-0000-0000000000c7";
+  await db.exec(
+    `insert into auth.users (id, email, raw_user_meta_data) values ('${R1}','r1@x.fr','{}'), ('${R2}','r2@x.fr','{}'), ('${R3}','r3@x.fr','{}');`,
+  );
+  const svcR = async (sql, params) => {
+    await db.exec("reset role; set role service_role;");
+    try {
+      return { rows: (await db.query(sql, params)).rows };
+    } catch (e) {
+      return { error: e.message };
+    } finally {
+      await db.exec("reset role;");
+    }
+  };
+  const sub = (uid, n) =>
+    as(uid, `insert into push_subscriptions (endpoint, p256dh, auth) values ($1, 'pk', 'au')`, [
+      `https://push.example.test/${n}`,
+    ]);
+  for (const [uid, n] of [
+    [R1, 1],
+    [R2, 2],
+    [R3, 3],
+  ]) {
+    ok(
+      `owner ${n} turns the reminder on at 18 h`,
+      !(await as(uid, `insert into daily_reminders (enabled, hour) values (true, 18)`)).error,
+    );
+    ok(`owner ${n} adds their browser`, !(await sub(uid, n)).error);
+  }
+  ok(
+    "the owner reads their reminder",
+    (await as(R1, `select hour from daily_reminders`)).rows?.[0]?.hour === 18,
+  );
+  ok(
+    "another person cannot read it",
+    (await as(R2, `select * from daily_reminders where user_id='${R1}'`)).rows?.length === 0,
+  );
+  ok(
+    "another person cannot read a browser address",
+    (await as(R2, `select * from push_subscriptions where user_id='${R1}'`)).rows?.length === 0,
+  );
+  ok("anonymous cannot read reminders", !!(await as(null, `select * from daily_reminders`)).error);
+  ok("anonymous cannot read browser addresses", !!(await as(null, `select * from push_subscriptions`)).error);
+  ok(
+    "nobody can add a browser in someone else's name",
+    !!(
+      await as(
+        R2,
+        `insert into push_subscriptions (user_id, endpoint, p256dh, auth) values ($1, 'https://x.test/y', 'p', 'a')`,
+        [R1],
+      )
+    ).error,
+  );
+  ok(
+    "a non-https address is refused",
+    !!(
+      await as(
+        R1,
+        `insert into push_subscriptions (endpoint, p256dh, auth) values ('http://x.test', 'p', 'a')`,
+      )
+    ).error,
+  );
+  ok("an hour out of 0..23 is refused", !!(await as(R1, `update daily_reminders set hour = 24`)).error);
+  ok(
+    "the owner cannot mark the reminder sent (server only)",
+    !!(await as(R1, `update daily_reminders set last_sent_on = current_date`)).error,
+  );
+  await as(R2, `update daily_reminders set enabled = false where user_id='${R1}'`);
+  await as(R2, `delete from push_subscriptions where user_id='${R1}'`);
+  ok(
+    "another person cannot turn it off",
+    (await as(R1, `select enabled from daily_reminders`)).rows?.[0]?.enabled === true,
+  );
+  ok(
+    "another person cannot remove a browser",
+    (await as(R1, `select * from push_subscriptions`)).rows?.length === 1,
+  );
+  ok(
+    "a person cannot take the reminders due",
+    !!(await as(R1, `select * from claim_daily_reminders()`)).error,
+  );
+  ok(
+    "anonymous cannot take the reminders due",
+    !!(await as(null, `select * from claim_daily_reminders()`)).error,
+  );
+
+  // 17:30 UTC on a winter day = 18:30 in Paris (default time zone). R2 already revised that day; R3 revised the day before.
+  const NOW = "2027-01-05 17:30:00+00";
+  await db.query(
+    `insert into study_sessions (user_id, mode, visibility, status, started_at, ended_at) values
+      ($1, 'free', 'private', 'completed', '2027-01-05 07:00:00+00', '2027-01-05 07:30:00+00'),
+      ($2, 'free', 'private', 'completed', '2027-01-04 16:00:00+00', '2027-01-04 16:30:00+00')`,
+    [R2, R3],
+  );
+  const wrongHour = await svcR(`select user_id from claim_daily_reminders('2027-01-05 15:30:00+00')`);
+  ok(
+    "nothing is due at another hour",
+    wrongHour.rows?.filter((r) => [R1, R2, R3].includes(r.user_id)).length === 0,
+  );
+  const due = await svcR(`select user_id, endpoint, revised_yesterday from claim_daily_reminders($1)`, [NOW]);
+  const mineDue = (due.rows ?? []).filter((r) => [R1, R2, R3].includes(r.user_id));
+  ok("the server takes the reminders due at the chosen hour", !due.error && mineDue.length === 2);
+  ok("someone who already revised today gets none", !mineDue.some((r) => r.user_id === R2));
+  ok(
+    "the day before is told (streak to keep)",
+    mineDue.find((r) => r.user_id === R3)?.revised_yesterday === true,
+  );
+  ok(
+    "without a session the day before, no streak",
+    mineDue.find((r) => r.user_id === R1)?.revised_yesterday === false,
+  );
+  const again = await svcR(`select user_id from claim_daily_reminders($1)`, [NOW]);
+  ok("at most one reminder a day", again.rows?.filter((r) => [R1, R2, R3].includes(r.user_id)).length === 0);
+  ok(
+    "the owner removes their browser",
+    (await as(R1, `delete from push_subscriptions returning id`)).rows?.length === 1,
+  );
+  await db.exec(`delete from auth.users where id in ('${R1}', '${R2}', '${R3}')`);
+  ok(
+    "user deletion cascades to reminders and browsers",
+    (
+      await db.query(
+        `select (select count(*) from daily_reminders)::int + (select count(*) from push_subscriptions)::int n`,
+      )
+    ).rows[0].n === 0,
+  );
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
 process.exit(failures ? 1 : 0);

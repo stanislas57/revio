@@ -1382,3 +1382,22 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Non changé :** les questions facultatives d'après l'inscription (établissement, année, genre, avec « Plus tard »)
   restent, comme demandé plus tôt ; elles restent modifiables dans Profil > Mes informations.
 - **Tests :** `e2e/today.spec.ts`, `e2e/notes.spec.ts`, `e2e/first-run.spec.ts`, `e2e/academic.spec.ts`.
+
+### D-131 — Rappel quotidien par notification web (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Demande de Charles :** construire la maquette « Revio idéal », écran 6 : « rappels : notifications web gratuites,
+  1 par jour max ».
+- **Règle :** au plus une notification par jour, à l'heure choisie (16 h à 21 h, 18 h par défaut), et seulement si
+  aucune séance n'est terminée ce jour-là dans le fuseau de l'élève. Le texte parle de la série ou de l'arbre, jamais
+  des notes. Désactivé par défaut ; l'élève l'active dans Profil > Rappel quotidien (Aujourd'hui le propose par un lien).
+- **Données :** deux tables propriétaire seul (`daily_reminders`, `push_subscriptions`), ajoutées au test RLS. L'élève ne
+  peut pas écrire `last_sent_on` (seule la route programmée le fait). Rien de personnel n'est envoyé au service de
+  notification en dehors du message.
+- **Envoi :** route `POST /api/cron/reminders` protégée par `CRON_SECRET`, appelée toutes les heures par `pg_cron`
+  (docs/REMINDERS.md), comme la synchro Pronote (D-112).
+- **Librairie ajoutée :** `web-push` (gratuite, MPL-2.0), pour signer les notifications (VAPID). Aucune dépense.
+- **Secrets :** la clé privée VAPID va seulement dans Vercel. Sans les clés, le réglage affiche « Pas encore
+  disponible » et Aujourd'hui ne propose rien.
+- **Non vérifié :** l'envoi réel vers un navigateur (les tests simulent le navigateur ; l'envoi SQL est testé sur
+  PGlite).
+- **Tests :** `scripts/test-rls.mjs`, `src/modules/profile/domain/reminders.test.ts`, `e2e/reminders.spec.ts`.
