@@ -1521,3 +1521,18 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Mention retirée :** la fenêtre d'un trophée disait « Données d'exemple : le catalogue et l'attribution viendront du
   serveur ». C'était faux depuis S-18 (les trophées viennent de `my_achievements()`), elle est supprimée.
 - **Examens à venir :** sans examen, le sous-titre ne répète plus « Aucun examen à venir » déjà écrit dans la carte.
+
+### D-142 — Une séance trop courte le dit avant de finir (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Le problème :** une séance au chrono libre arrêtée avant 5 minutes est enregistrée mais ne rapporte rien : ni XP,
+  ni publication, donc ni photo, ni animation (`_finish_study_session_credit`, `below`). Rien ne le disait avant
+  d'appuyer sur « Terminer » : la séance semblait se terminer « sans rien », au hasard.
+- **Pendant la séance :** sous la barre de l'arbre, « Encore 3 min pour gagner de l'XP et publier ta séance ».
+- **« Terminer » avant 5 minutes :** une question à la place des boutons, comme pour l'arrêt d'une séance prévue (D-66) :
+  « Moins de 5 min : pas d'XP, pas d'arbre et rien n'est publié. Ta séance sera quand même enregistrée. »
+  « Continuer » (le choix sûr, en premier) ou « Terminer quand même ». Le bilan rappelle ensuite la règle.
+- **Arrêt d'une séance prévue refusé par la base :** un message « Séance arrêtée avant la fin prévue : pas d'arbre ni
+  d'XP cette fois » au lieu d'un retour silencieux à l'écran de départ.
+- **Rappel des seuils (inchangés) :** XP et publication à partir de 5 min, arbre à partir de 10 min.
+- **Tests :** `e2e/short-session.spec.ts`. Les tests qui avancent l'horloge du faux serveur puis terminent passent par
+  `finishSession()` (`e2e/support/focus.ts`), car l'écran ne voit pas l'horloge avancer.

@@ -20,7 +20,7 @@ import {
 } from "../server/actions";
 import { liveXpEstimate } from "../domain/live-xp";
 import { GrowingTree } from "@/modules/forest/components/growing-tree";
-import { isEarlyStop } from "../domain/stakes";
+import { isEarlyStop, isTooShort, minutesToMinimum } from "../domain/stakes";
 import { AbandonConfirm } from "./abandon-confirm";
 import { FocusGuardNotice } from "./focus-guard-notice";
 import { signalTimeUp } from "./time-up-signal";
@@ -88,7 +88,9 @@ export function ActiveSessionPanel({
   }, [timeUp, paused, session.id]);
   // A planned session stopped now would earn nothing (D-66): say it, and ask before abandoning.
   const earlyStop = isEarlyStop(session.plannedMinutes, elapsed);
-  const [confirming, setConfirming] = useState(false);
+  // A free session under the minimum earns nothing and is not posted: say it before, not after.
+  const tooShort = isTooShort(session.plannedMinutes, elapsed);
+  const [confirming, setConfirming] = useState<null | "abandon" | "short">(null);
   // « Focus engagé » (D-68): screen kept on, and a kind message when coming back after leaving the app.
   const guard = useFocusGuard(true);
   const xpAtStake = liveXpEstimate(elapsed ?? 0);
@@ -109,13 +111,16 @@ export function ActiveSessionPanel({
     startTransition(async () => {
       const res = await finishSession(session.id);
       if (!res.ok) toast.error(res.error.message);
-      // null: the database abandoned the session (stopped before the end of a planned one): back to the start screen.
-      else if (res.data === null) router.refresh();
-      else router.push(`/focus/seance/${session.id}`);
+      // null: the database abandoned the session (stopped before the end of a planned one): back to the start
+      // screen, and say why instead of ending in silence.
+      else if (res.data === null) {
+        toast.message("Séance arrêtée avant la fin prévue : pas d'arbre ni d'XP cette fois.");
+        router.refresh();
+      } else router.push(`/focus/seance/${session.id}`);
     });
 
   const abandon = () => {
-    setConfirming(false);
+    setConfirming(null);
     run(() => cancelSession(session.id));
   };
 
@@ -133,11 +138,18 @@ export function ActiveSessionPanel({
           onFinish={finish}
           onClose={closeImmersive}
           earlyStop={earlyStop}
+          tooShort={tooShort}
           onAbandon={abandon}
           guard={guard}
           subjectName={session.subject?.name ?? null}
           plannedText={planned !== null ? `sur ${formatDuration(planned)}` : null}
-          growth={elapsed === null ? null : growthLine(planned !== null ? elapsed / planned : null)}
+          growth={
+            elapsed === null
+              ? null
+              : tooShort
+                ? `Encore ${minutesToMinimum(elapsed)} min pour gagner de l’XP et publier ta séance`
+                : growthLine(planned !== null ? elapsed / planned : null)
+          }
           companions={companionsLine(companions)}
           timeUp={timeUp}
           tree={
@@ -242,17 +254,27 @@ export function ActiveSessionPanel({
             size="lg"
             className="min-h-11 flex-1"
             disabled={pending}
-            onClick={earlyStop ? () => setConfirming(true) : finish}
+            onClick={
+              earlyStop ? () => setConfirming("abandon") : tooShort ? () => setConfirming("short") : finish
+            }
           >
             <Square aria-hidden /> {earlyStop ? "Arrêter" : "Terminer"}
           </Button>
         </div>
         {confirming ? (
           <AbandonConfirm
+            kind={confirming}
             xp={xpAtStake}
             busy={pending}
-            onKeep={() => setConfirming(false)}
-            onAbandon={abandon}
+            onKeep={() => setConfirming(null)}
+            onAbandon={
+              confirming === "short"
+                ? () => {
+                    setConfirming(null);
+                    finish();
+                  }
+                : abandon
+            }
           />
         ) : (
           !earlyStop && (
@@ -261,7 +283,7 @@ export function ActiveSessionPanel({
               variant="ghost"
               size="sm"
               disabled={pending}
-              onClick={() => setConfirming(true)}
+              onClick={() => setConfirming("abandon")}
             >
               <X aria-hidden /> Abandonner
             </Button>

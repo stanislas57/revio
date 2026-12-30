@@ -24,6 +24,8 @@ type Props = {
   onClose: () => void;
   /** A planned session stopped now would earn nothing (D-66): the button says « Arrêter » and asks first. */
   earlyStop: boolean;
+  /** A free session under the minimum: « Terminer » asks first, then finishes (recorded, nothing earned). */
+  tooShort?: boolean;
   onAbandon: () => void;
   /** « Focus engagé » (D-68): screen kept on, away message. */
   guard: { screenKeptOn: boolean; awayMessage: string | null; dismiss: () => void };
@@ -99,6 +101,7 @@ export function FocusFullscreen({
   onFinish,
   onClose,
   earlyStop,
+  tooShort = false,
   onAbandon,
   guard,
   tree,
@@ -231,12 +234,14 @@ export function FocusFullscreen({
       {confirming ? (
         <AbandonConfirm
           tone="dark"
+          kind={earlyStop ? "abandon" : "short"}
           xp={xp}
           busy={busy}
           onKeep={() => setConfirming(false)}
           onAbandon={() => {
             setConfirming(false);
-            onAbandon();
+            if (earlyStop) onAbandon();
+            else onFinish();
           }}
         />
       ) : (
@@ -268,7 +273,7 @@ export function FocusFullscreen({
                 : "min-h-11 flex-1 border-white/60 bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white motion-reduce:transition-none"
             }
             disabled={busy}
-            onClick={earlyStop ? () => setConfirming(true) : onFinish}
+            onClick={earlyStop || tooShort ? () => setConfirming(true) : onFinish}
           >
             <Square aria-hidden /> {earlyStop ? "Arrêter" : "Terminer"}
           </Button>

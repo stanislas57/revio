@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addSubject } from "./support/notes";
 import { skipOnboarding } from "./support/new-account";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 
 // Main demo journey (docs/DEMO.md) on the local fake Supabase. Skipped otherwise.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -53,7 +53,7 @@ test("demo journey: friends, live study, private grades", async ({ browser }) =>
   await expect(b.getByText("1 ami révise en ce moment")).toBeVisible();
 
   // Alice finishes: a result is shown (too short for XP, which is the honest case).
-  await a.getByRole("button", { name: "Terminer" }).click();
+  await finishSession(a);
   await expect(a).toHaveURL(/\/focus\/seance\//);
   await b.goto("/social");
   await expect(b.getByRole("region", { name: "En révision maintenant" })).toHaveCount(0);

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { ABANDON_WARNING } from "../domain/stakes";
+import { ABANDON_WARNING, TOO_SHORT_WARNING } from "../domain/stakes";
 
 /**
  * « Arrêter » asks first (D-66): what is lost (the XP of THIS session) and what is not (everything else). The safe
@@ -15,6 +15,7 @@ export function AbandonConfirm({
   onKeep,
   onAbandon,
   tone = "light",
+  kind = "abandon",
 }: {
   /** XP at stake: the estimate of the session so far. */
   xp: number;
@@ -23,6 +24,8 @@ export function AbandonConfirm({
   onAbandon: () => void;
   /** `dark` on the full-screen gradient. */
   tone?: "light" | "dark";
+  /** `short`: a free session under the minimum. It is still finished and recorded, it just earns nothing. */
+  kind?: "abandon" | "short";
 }) {
   const keep = useRef<HTMLButtonElement>(null);
   useEffect(() => keep.current?.focus(), []);
@@ -35,8 +38,10 @@ export function AbandonConfirm({
         id="abandon-title"
         className={cn("text-base font-semibold", dark ? "text-white" : "text-foreground")}
       >
-        {ABANDON_WARNING}
-        {xp > 0 && <span className="block text-sm font-normal">XP en jeu : +{xp}.</span>}
+        {kind === "short" ? TOO_SHORT_WARNING : ABANDON_WARNING}
+        {kind === "abandon" && xp > 0 && (
+          <span className="block text-sm font-normal">XP en jeu : +{xp}.</span>
+        )}
       </p>
       <div className="flex flex-col gap-2 sm:flex-row">
         <button
@@ -60,7 +65,7 @@ export function AbandonConfirm({
               : "border-revio-lilac-line bg-card text-foreground",
           )}
         >
-          Abandonner
+          {kind === "short" ? "Terminer quand même" : "Abandonner"}
         </button>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 import { newAccount } from "./support/new-account";
 import { addSubject, openSubject } from "./support/notes";
 
@@ -69,7 +69,7 @@ test("a finished session plants a tree in this week's garden, with the next rare
     body: JSON.stringify({ minutes: 30 }),
   });
   expect(advanced.ok).toBe(true);
-  await dialog.getByRole("button", { name: "Terminer" }).click();
+  await finishSession(dialog);
   await expect(page).toHaveURL(/\/focus\/seance\//);
   await page.getByRole("link", { name: "Voir ma forêt" }).click();
 

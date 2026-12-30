@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { chooseFreeTimer } from "./focus";
+import { chooseFreeTimer, finishSession } from "./focus";
 
 const FAKE_URL = process.env.E2E_FAKE_SUPABASE_URL ?? "http://127.0.0.1:54399";
 
@@ -32,6 +32,6 @@ export async function publishSession(page: Page, username: string): Promise<void
   await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(page.getByLabel("Séance en cours")).toBeVisible();
   await advanceClock(username, 30);
-  await page.getByRole("button", { name: "Terminer" }).first().click();
+  await finishSession(page);
   await expect(page).toHaveURL(/\/focus\/seance\//);
 }

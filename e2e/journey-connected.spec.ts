@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { skipOnboarding } from "./support/new-account";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 
 // Full two-account journey on the local fake Supabase: sign-up, username, friends, a shared Focus
 // session that earns XP, the feed, a "Bravo" and the profile. Run with `npm run test:e2e:connected`,
@@ -76,7 +76,7 @@ test("two accounts: friends, shared session with XP, feed, bravo, profile", asyn
   await test.step(`${SESSION_MINUTES} minutes pass (simulated), Alice finishes`, async () => {
     await advanceClock(SESSION_MINUTES, alice);
     await a.reload();
-    await a.getByRole("button", { name: "Terminer" }).click();
+    await finishSession(a);
     await expect(a).toHaveURL(/\/focus\/seance\//);
     await expect(a.getByText(new RegExp(`\\+\\s*${SESSION_MINUTES}\\s*XP`)).first()).toBeVisible();
     await expect(a.getByText("Cette séance est publiée dans le fil de tes amis.")).toBeVisible();

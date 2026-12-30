@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { XP_RULES } from "@/modules/gamification/domain/xp";
 import type { ReactNode } from "react";
 import { Sparkles } from "lucide-react";
 import { CelebrateOnMount } from "@/components/revio/celebrate-on-mount";
@@ -133,7 +134,10 @@ export function SessionSummary({
             <p className="text-base font-semibold text-foreground">
               Séance trop courte pour rapporter de l&apos;XP
             </p>
-            <p>Il faut au moins 5 minutes de révision. Elle est tout de même enregistrée.</p>
+            <p>
+              Il faut au moins {XP_RULES.minSessionMinutes} minutes pour gagner de l&apos;XP et publier ta
+              séance (avec sa photo). Elle est tout de même enregistrée.
+            </p>
           </>
         ) : (
           <ul className="space-y-0.5">

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { newAccount } from "./support/new-account";
 import { addSubject, openSubject } from "./support/notes";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 
 // « Réviser » (D-71, D-92): durations, the principle of the forest, then « Ma forêt ». Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -44,7 +44,7 @@ test("a session opened from a subject carries it", async ({ page }) => {
   await page.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   const dialog = page.getByRole("dialog", { name: "Séance en plein écran" });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Terminer" }).click();
+  await finishSession(dialog);
   await expect(page).toHaveURL(/\/focus\/seance\//);
   // The summary names the subject next to the time (D-128).
   await expect(page.getByText(/· Maths$/)).toBeVisible();

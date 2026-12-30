@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chooseFreeTimer } from "./support/focus";
+import { chooseFreeTimer, finishSession } from "./support/focus";
 import { newAccount } from "./support/new-account";
 
 // « Ma forêt » (D-70): every finished session plants a tree. Connected scenario: docs/E2E.md.
@@ -35,7 +35,7 @@ test("a finished session plants a tree that shows in the forest", async ({ page 
   await advance(page, me, 30);
   await expect(full.getByRole("img", { name: "Ton arbre : arbuste" })).toBeVisible();
   await expect(full.getByText("Arbre dans 15 min")).toBeVisible();
-  await full.getByRole("button", { name: "Terminer" }).click();
+  await finishSession(full);
 
   await expect(page).toHaveURL(/\/focus\/seance\//);
   const planted = page.getByRole("region", { name: "Ton arbre" });
