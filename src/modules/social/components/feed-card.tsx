@@ -27,10 +27,10 @@ function ago(iso: string, now = Date.now()): string {
 
 /** The Revio gradients a post picture takes, chosen from its id (stable from one visit to the next). */
 const GRADIENTS = [
-  "bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)]",
-  "bg-[linear-gradient(150deg,#c2187a_0%,#7b2ff7_52%,#2f5bd8_100%)]",
-  "bg-[linear-gradient(135deg,#7b2ff7,#a322d0_55%,#c0157a)]",
-  "bg-[linear-gradient(160deg,#2f5bd8,#5b1bc4)]",
+  "bg-[linear-gradient(160deg,#137c58,#0d6150_55%,#0b4c46)]",
+  "bg-[linear-gradient(150deg,#137c58_0%,#137c58_52%,#14806b_100%)]",
+  "bg-[linear-gradient(135deg,#137c58,#14806b_55%,#0d6150)]",
+  "bg-[linear-gradient(160deg,#14806b,#0d6150)]",
 ] as const;
 
 function gradientOf(id: string): string {
@@ -96,13 +96,13 @@ export function FeedCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-[28px] bg-card text-left shadow-[0_18px_40px_-28px_rgb(51_42_143/0.6)] ring-1 ring-revio-lilac-line dark:ring-white/10">
+    <article className="overflow-hidden rounded-[28px] bg-card text-left shadow-[0_18px_40px_-28px_rgb(11_76_70/0.6)] ring-1 ring-revio-lilac-line dark:ring-white/10">
       <header className="flex items-center gap-3 p-3">
         <span
           aria-hidden
           className={cn(
             "shrink-0 rounded-full p-[2px]",
-            post.isMine ? "bg-revio-lime" : "bg-[conic-gradient(#c6f432,#ffaedb,#a9c6ff,#7b2ff7,#c6f432)]",
+            post.isMine ? "bg-revio-lime" : "bg-[conic-gradient(#aef368,#bfe3d7,#a9e3d0,#137c58,#aef368)]",
           )}
         >
           <span className="block rounded-full bg-card p-[2px]">
@@ -118,7 +118,7 @@ export function FeedCard({
           </p>
         </div>
         {post.streakDays > 1 && (
-          <span className="shrink-0 rounded-full bg-[#ffe3f2] px-2 py-0.5 font-heading text-xs font-black text-[#9c0f62]">
+          <span className="shrink-0 rounded-full bg-[#e3f2ed] px-2 py-0.5 font-heading text-xs font-black text-[#0b4c46]">
             <span aria-hidden>🔥 </span>
             {post.streakDays} j<span className="sr-only">ours de série</span>
           </span>
@@ -176,7 +176,7 @@ export function FeedCard({
             <strong className="relative mt-1 font-heading text-[44px] leading-none font-black tabular-nums">
               {formatMinutes(post.durationMinutes)}
             </strong>
-            <span className="relative mt-1 px-4 text-center font-heading text-base font-bold text-[#e6e0ff]">
+            <span className="relative mt-1 px-4 text-center font-heading text-base font-bold text-[#d9f0e9]">
               {milestone ? `${post.streakDays} jours de série !` : (post.subjectName ?? "Séance terminée")}
             </span>
             <span className="relative mt-3 rounded-full bg-revio-lime px-3 py-1 font-heading text-sm font-black text-revio-midnight">

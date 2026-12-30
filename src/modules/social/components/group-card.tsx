@@ -8,14 +8,14 @@ import { UserAvatar } from "./user-avatar";
 
 /** One colour per member, the same in the bar and on the avatar ring. */
 export const MEMBER_COLORS = [
-  "#7b2ff7",
-  "#2563eb",
+  "#137c58",
+  "#14806b",
   "#e0457b",
   "#0f9d58",
   "#e08a00",
   "#0891b2",
-  "#a77bfa",
-  "#c0157a",
+  "#5fbf9d",
+  "#0d6150",
 ];
 
 /**
@@ -45,13 +45,13 @@ export function GroupCard({
       aria-label={`Groupe ${group.name}`}
       style={style}
       className={cn(
-        "group/card relative flex flex-col gap-3 overflow-hidden [border-radius:34px_26px_36px_28px/28px_34px_26px_36px] border-[1.5px] border-revio-lilac-line bg-card p-5 text-left shadow-sm transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(123,47,247,0.16)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        "group/card relative flex flex-col gap-3 overflow-hidden [border-radius:34px_26px_36px_28px/28px_34px_26px_36px] border-[1.5px] border-revio-lilac-line bg-card p-5 text-left shadow-sm transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(19,124,88,0.16)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className,
       )}
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full bg-[linear-gradient(135deg,#7b2ff7,#e0457b)] opacity-10 blur-xl transition-opacity duration-300 group-hover/card:opacity-20"
+        className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full bg-[linear-gradient(135deg,#137c58,#e0457b)] opacity-10 blur-xl transition-opacity duration-300 group-hover/card:opacity-20"
       />
       <div className="relative flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">

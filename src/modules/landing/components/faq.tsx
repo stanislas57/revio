@@ -35,7 +35,7 @@ const QUESTIONS = [
   },
 ];
 
-const DOTS = ["#7b2ff7", "#a99bff", "#7b2ff7", "#a99bff"];
+const DOTS = ["#137c58", "#7fd6b5", "#137c58", "#7fd6b5"];
 
 /** The questions, in the brand violet; an answer slides in when it opens (D-106). */
 export function Faq() {
@@ -49,7 +49,7 @@ export function Faq() {
           {QUESTIONS.map(({ q, a }, i) => (
             <details
               key={q}
-              className="group rounded-3xl border-2 border-revio-lilac-line bg-white/85 px-5 py-3 shadow-sm backdrop-blur transition-[border-color,box-shadow,transform] open:border-revio-primary open:shadow-[0_16px_36px_-20px_rgb(123_47_247/0.6)] hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none dark:border-white/15 dark:bg-white/5 dark:open:border-[#cdb8ff]"
+              className="group rounded-3xl border-2 border-revio-lilac-line bg-white/85 px-5 py-3 shadow-sm backdrop-blur transition-[border-color,box-shadow,transform] open:border-revio-primary open:shadow-[0_16px_36px_-20px_rgb(19_124_88/0.6)] hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none dark:border-white/15 dark:bg-white/5 dark:open:border-[#a9dcc9]"
             >
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-4 rounded-xl text-left font-heading font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
                 <span
@@ -65,7 +65,7 @@ export function Faq() {
                   +
                 </span>
               </summary>
-              <p className="pt-2 pr-2 pb-2 pl-7 text-left text-sm text-revio-text-readable motion-safe:group-open:animate-[landing-rise_0.45s_cubic-bezier(0.2,0.7,0.2,1)_both] dark:text-[#cfc6e6]">
+              <p className="pt-2 pr-2 pb-2 pl-7 text-left text-sm text-revio-text-readable motion-safe:group-open:animate-[landing-rise_0.45s_cubic-bezier(0.2,0.7,0.2,1)_both] dark:text-[#bfe3d7]">
                 {a}
               </p>
             </details>

@@ -70,7 +70,7 @@ export function SubjectPicker({
       <SelectContent
         position="popper"
         sideOffset={6}
-        className="max-h-[min(22rem,var(--radix-select-content-available-height))] rounded-2xl border-revio-lilac-line p-1 shadow-[0_18px_40px_-18px_rgba(51,42,143,0.55)]"
+        className="max-h-[min(22rem,var(--radix-select-content-available-height))] rounded-2xl border-revio-lilac-line p-1 shadow-[0_18px_40px_-18px_rgba(11,76,70,0.55)]"
       >
         {none && (
           <Line value={NONE} name={none.label} emoji="🌱" hint={none.hint} hue={{ bg: "", fg: "" }} plain />

@@ -49,7 +49,7 @@ export function ForestDemo() {
           <h2 id="foret-title" className="landing-display text-4xl sm:text-5xl">
             Chaque séance, <em className="landing-gradient-text landing-shimmer not-italic">un arbre</em>
           </h2>
-          <p className="text-revio-text-readable dark:text-[#cfc6e6]">
+          <p className="text-revio-text-readable dark:text-[#bfe3d7]">
             Plus tu révises longtemps, plus l&apos;arbre est grand. Essaie : choisis une matière et une durée,
             puis plante.
           </p>
@@ -62,7 +62,7 @@ export function ForestDemo() {
           <Tilt className="rounded-[28px]" max={4}>
             <article
               aria-labelledby="forest-demo-title"
-              className="relative h-full space-y-5 overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] p-5 text-white shadow-[0_30px_60px_-28px_rgb(51_42_143/0.8)] sm:p-6"
+              className="relative h-full space-y-5 overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#137c58,#0d6150_55%,#0b4c46)] p-5 text-white shadow-[0_30px_60px_-28px_rgb(11_76_70/0.8)] sm:p-6"
             >
               {burst}
               <span
@@ -152,7 +152,7 @@ export function ForestDemo() {
                   setPlanted((p) => [...p, { key: Date.now(), subject, minutes }]);
                   setSaid(`Planté en ${subjectName} : ${treeLabel(size).toLowerCase()}, +${xp} XP.`);
                 }}
-                className="landing-shine relative inline-flex min-h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-revio-lime px-6 font-heading text-base font-black text-revio-midnight shadow-[0_12px_26px_-10px_rgb(198_244_50/0.9)] transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-white/70 active:scale-[0.98] disabled:opacity-60 motion-reduce:transition-none"
+                className="landing-shine relative inline-flex min-h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-revio-lime px-6 font-heading text-base font-black text-revio-midnight shadow-[0_12px_26px_-10px_rgb(174_243_104/0.9)] transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-white/70 active:scale-[0.98] disabled:opacity-60 motion-reduce:transition-none"
               >
                 <Sprout className="size-5" aria-hidden />
                 {full ? "Ta forêt est pleine" : "Planter cet arbre"}
@@ -162,13 +162,13 @@ export function ForestDemo() {
 
           <article
             aria-labelledby="forest-garden-title"
-            className="flex flex-col gap-4 rounded-[28px] bg-white p-5 text-[#4a17a8] shadow-sm ring-1 ring-[#e7ddfb] sm:p-6 dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10"
+            className="flex flex-col gap-4 rounded-[28px] bg-white p-5 text-[#0b4c46] shadow-sm ring-1 ring-[#cde9df] sm:p-6 dark:bg-white/5 dark:text-[#a9dcc9] dark:ring-white/10"
           >
             <header className="flex flex-wrap items-center justify-between gap-2">
               <h3 id="forest-garden-title" className="font-heading text-2xl font-black">
                 Ma forêt
               </h3>
-              <p className="rounded-full bg-white px-3 py-1 font-heading text-sm font-black text-revio-midnight tabular-nums dark:bg-[#1a1030] dark:text-revio-lime">
+              <p className="rounded-full bg-white px-3 py-1 font-heading text-sm font-black text-revio-midnight tabular-nums dark:bg-[#0a3734] dark:text-revio-lime">
                 {planted.length} {planted.length > 1 ? "arbres" : "arbre"} · {totalXp} XP
               </p>
             </header>
@@ -218,7 +218,7 @@ export function ForestDemo() {
                 setSaid("Forêt vidée : à toi de replanter.");
               }}
               disabled={planted.length === 0}
-              className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-full bg-white px-4 text-sm font-bold text-revio-midnight outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 disabled:hover:scale-100 dark:bg-[#1a1030] dark:text-white"
+              className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-full bg-white px-4 text-sm font-bold text-revio-midnight outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 disabled:hover:scale-100 dark:bg-[#0a3734] dark:text-white"
             >
               <RotateCcw className="size-4" aria-hidden /> Recommencer
             </button>

@@ -3,8 +3,8 @@
  * the dark theme drifting to a deep blue. Same values as `body:has([data-app-shell])` in globals.css: change both together.
  */
 export const PAGE_BACKGROUND = {
-  light: { top: "#ffffff", bottom: "#eef5ff", text: "#1a1030", muted: "#574e6b", brandText: "#5b1bc4" },
-  dark: { top: "#14141e", bottom: "#101a30", text: "#f4f2fb", muted: "#a09eb3", brandText: "#a99bff" },
+  light: { top: "#ffffff", bottom: "#eef7f4", text: "#0a3734", muted: "#3e6965", brandText: "#0d6150" },
+  dark: { top: "#0a1716", bottom: "#0a1f1c", text: "#eef7f4", muted: "#9bbdb6", brandText: "#7fd6b5" },
 } as const;
 
 function channel(c: number): number {

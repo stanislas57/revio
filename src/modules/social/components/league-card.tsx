@@ -22,7 +22,7 @@ export function LeagueCard({ league }: { league: League }) {
   return (
     <section
       aria-labelledby="league-title"
-      className="relative flex flex-col gap-3 overflow-hidden [border-radius:34px_26px_36px_28px/28px_34px_26px_36px] bg-[linear-gradient(150deg,#2f5bd8_0%,#7b2ff7_100%)] p-5 text-left text-white shadow-[0_20px_40px_-22px_rgba(47,91,216,0.85)]"
+      className="relative flex flex-col gap-3 overflow-hidden [border-radius:34px_26px_36px_28px/28px_34px_26px_36px] bg-[linear-gradient(150deg,#14806b_0%,#137c58_100%)] p-5 text-left text-white shadow-[0_20px_40px_-22px_rgba(20,128,107,0.85)]"
     >
       {/* D-102: in colour — blue to violet, a lime bubble, my row in lime. */}
       <span aria-hidden className="absolute -top-12 -right-10 size-36 rounded-full bg-revio-lime/20" />
@@ -41,7 +41,7 @@ export function LeagueCard({ league }: { league: League }) {
         </span>
       </div>
       {participation === "out" ? (
-        <p className="relative text-sm text-[#eef2ff]">
+        <p className="relative text-sm text-[#eef7f4]">
           Tu as quitté le classement. Tu peux y revenir dans la page du classement.
         </p>
       ) : (
@@ -62,7 +62,7 @@ export function LeagueCard({ league }: { league: League }) {
               <span className="min-w-0 grow truncate">
                 {e.isMe ? "Toi" : userLabel(e.user)}
                 {e.gained !== null && (
-                  <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-white px-1.5 py-0.5 text-[11px] font-bold text-[#1d4ed8]">
+                  <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-white px-1.5 py-0.5 text-[11px] font-bold text-[#0d6150]">
                     <span aria-hidden>▲{e.gained}</span>
                     <span className="sr-only">
                       {e.gained} place{e.gained > 1 ? "s" : ""} gagnée{e.gained > 1 ? "s" : ""}
@@ -75,7 +75,7 @@ export function LeagueCard({ league }: { league: League }) {
           ))}
         </ol>
       )}
-      <p className="relative text-xs text-[#eef2ff]">
+      <p className="relative text-xs text-[#eef7f4]">
         Entre amis, sur les XP de la semaine. Palier selon ta semaine dernière : Argent à 300 XP, Or à 1 000
         (convention Revio).
       </p>

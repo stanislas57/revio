@@ -23,7 +23,7 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
       ) : (
         <p
           role="alert"
-          className="max-w-sm rounded-2xl bg-white/85 p-4 text-center text-sm text-revio-text-readable dark:bg-white/10 dark:text-[#cfc6e6]"
+          className="max-w-sm rounded-2xl bg-white/85 p-4 text-center text-sm text-revio-text-readable dark:bg-white/10 dark:text-[#bfe3d7]"
         >
           Supabase n&apos;est pas encore configuré sur cet environnement. Voir README, section « Configurer
           Supabase ». En attendant, la{" "}
@@ -50,7 +50,7 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
         </p>
       )}
       {params.erreur === "lien" && (
-        <p role="alert" className="rounded-2xl bg-[#ffe3f2] px-4 py-2 text-sm font-semibold text-[#9c0f62]">
+        <p role="alert" className="rounded-2xl bg-[#e3f2ed] px-4 py-2 text-sm font-semibold text-[#0b4c46]">
           Lien de confirmation invalide ou expiré.
         </p>
       )}

@@ -32,7 +32,7 @@ export default async function ForgotPasswordPage({ searchParams }: PageProps<"/m
       )}
       <Link
         href={LOGIN_PATH}
-        className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-revio-primary-hover underline underline-offset-4 dark:text-[#cdb8ff]"
+        className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-revio-primary-hover underline underline-offset-4 dark:text-[#a9dcc9]"
       >
         Retour à la connexion
       </Link>

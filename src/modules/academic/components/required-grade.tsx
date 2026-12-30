@@ -99,7 +99,7 @@ export function RequiredGrade({
         </div>
         <div
           role="status"
-          className="rounded-3xl bg-[linear-gradient(150deg,#2f5bd8,#5b1bc4)] p-4 text-sm text-white shadow-[0_16px_32px_-20px_rgb(51_42_143/0.9)]"
+          className="rounded-3xl bg-[linear-gradient(150deg,#14806b,#0d6150)] p-4 text-sm text-white shadow-[0_16px_32px_-20px_rgb(11_76_70/0.9)]"
         >
           {"error" in outcome ? (
             <p className="text-white/90">{outcome.error}</p>

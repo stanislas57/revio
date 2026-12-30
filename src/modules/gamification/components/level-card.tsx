@@ -18,12 +18,12 @@ export function LevelCard({ level }: { level: LevelProgress }) {
     >
       <span
         aria-hidden
-        className="absolute -top-12 -right-10 size-36 rounded-full bg-[linear-gradient(135deg,#7b2ff7,#2563eb)] opacity-15 blur-2xl"
+        className="absolute -top-12 -right-10 size-36 rounded-full bg-[linear-gradient(135deg,#137c58,#14806b)] opacity-15 blur-2xl"
       />
       <div className="relative flex items-center gap-4">
         <span
           aria-hidden
-          className="grid size-14 shrink-0 place-items-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-[linear-gradient(135deg,#7b2ff7,#2563eb)] font-heading text-2xl font-extrabold text-white shadow-[0_8px_20px_rgba(37,99,235,0.3)]"
+          className="grid size-14 shrink-0 place-items-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-[linear-gradient(135deg,#137c58,#14806b)] font-heading text-2xl font-extrabold text-white shadow-[0_8px_20px_rgba(27,159,122,0.3)]"
         >
           {level.current.number}
         </span>
@@ -48,7 +48,7 @@ export function LevelCard({ level }: { level: LevelProgress }) {
       >
         <div
           data-level-fill
-          className="level-fill relative h-full overflow-hidden rounded-pill bg-[linear-gradient(90deg,#7b2ff7,#2563eb)]"
+          className="level-fill relative h-full overflow-hidden rounded-pill bg-[linear-gradient(90deg,#137c58,#14806b)]"
           style={{ width: `${percent}%` }}
         >
           <span aria-hidden className="level-sheen absolute inset-y-0 w-1/3" />

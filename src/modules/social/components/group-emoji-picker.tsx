@@ -64,7 +64,7 @@ export function GroupBadge({ emoji, className }: { emoji: GroupEmoji | null; cla
       data-group-badge
       className={
         className ??
-        "grid size-11 shrink-0 place-items-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-[linear-gradient(135deg,#7b2ff7,#2563eb)] text-white"
+        "grid size-11 shrink-0 place-items-center [border-radius:58%_42%_50%_50%/46%_56%_44%_54%] bg-[linear-gradient(135deg,#137c58,#14806b)] text-white"
       }
     >
       {emoji ? <span className="text-2xl leading-none">{emoji}</span> : <Users className="size-5" />}

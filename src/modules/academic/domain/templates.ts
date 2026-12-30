@@ -35,7 +35,7 @@ export const BUT_GEA_S1: CurriculumTemplate = {
   disclaimer:
     "Exemple simplifié inspiré d'un BUT GEA : coefficients fictifs, une seule UE par matière. Vérifie et corrige avec la maquette de ton IUT.",
   subjects: [
-    { name: "Fondamentaux du management", teachingUnit: UE1, coefficient: 3, color: "#2563eb" },
+    { name: "Fondamentaux du management", teachingUnit: UE1, coefficient: 3, color: "#14806b" },
     { name: "Environnement économique", teachingUnit: UE1, coefficient: 3, color: "#0891b2" },
     { name: "Introduction au droit", teachingUnit: UE1, coefficient: 2, color: "#4f46e5" },
     { name: "SAÉ · Analyse d'une organisation", teachingUnit: UE1, coefficient: 4, color: "#7c3aed" },

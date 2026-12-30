@@ -70,7 +70,7 @@ export function ScenariosWorkspace({
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(150deg,#c2187a,#7b2ff7_52%,#2f5bd8)] text-2xl shadow-[0_10px_20px_-10px_rgb(123_47_247/0.9)]"
+            className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(150deg,#137c58,#137c58_52%,#14806b)] text-2xl shadow-[0_10px_20px_-10px_rgb(19_124_88/0.9)]"
           >
             🔮
           </span>
@@ -89,7 +89,7 @@ export function ScenariosWorkspace({
           aria-expanded={open}
           aria-controls="nouveau-scenario"
           onClick={() => setOpen((v) => !v)}
-          className="min-h-11 rounded-full border-0 bg-[linear-gradient(135deg,#7b2ff7,#a322d0_55%,#c0157a)] px-4 font-heading text-[13px] font-bold text-white shadow-[0_10px_22px_-12px_rgb(123_47_247/0.9)] transition-transform hover:-translate-y-0.5 hover:text-white active:scale-95 motion-reduce:transition-none"
+          className="min-h-11 rounded-full border-0 bg-[linear-gradient(135deg,#137c58,#14806b_55%,#0d6150)] px-4 font-heading text-[13px] font-bold text-white shadow-[0_10px_22px_-12px_rgb(19_124_88/0.9)] transition-transform hover:-translate-y-0.5 hover:text-white active:scale-95 motion-reduce:transition-none"
         >
           <Plus aria-hidden /> Nouveau scénario
         </Button>
@@ -98,7 +98,7 @@ export function ScenariosWorkspace({
       <div
         role="img"
         aria-label={`Moyenne générale aujourd'hui : ${today === null ? "inconnue" : formatAverage1(today)}. ${projected.length} scénario${projected.length > 1 ? "s" : ""} enregistré${projected.length > 1 ? "s" : ""}.`}
-        className="relative h-[130px] overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#ede4ff,#ffe3f2_50%,#e3eeff)] px-5 dark:bg-[linear-gradient(120deg,#2a1f55,#3d1630_50%,#16264d)]"
+        className="relative h-[130px] overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#e3f2ed,#e3f2ed_50%,#e3f2ed)] px-5 dark:bg-[linear-gradient(120deg,#0b3b35,#0b3b35_50%,#0b3b35)]"
       >
         <svg
           aria-hidden
@@ -108,9 +108,9 @@ export function ScenariosWorkspace({
         >
           <defs>
             <linearGradient id="sc-track" x1="0" x2="1">
-              <stop offset="0" stopColor="#7b2ff7" />
-              <stop offset="0.5" stopColor="#c0157a" />
-              <stop offset="1" stopColor="#c6f432" />
+              <stop offset="0" stopColor="#137c58" />
+              <stop offset="0.5" stopColor="#0d6150" />
+              <stop offset="1" stopColor="#aef368" />
             </linearGradient>
           </defs>
           <path

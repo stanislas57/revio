@@ -19,10 +19,10 @@ export type SectionLink = {
  */
 /** A coloured square per link (D-101), in the four hues of the app. */
 const LINK_HUES = [
-  "bg-[#ffe3f2] text-[#9c0f62] dark:bg-[#3d1630] dark:text-[#ffaedb]",
-  "bg-[#e3eeff] text-[#1d4ed8] dark:bg-[#16264d] dark:text-[#a9c6ff]",
+  "bg-[#e3f2ed] text-[#0b4c46] dark:bg-[#0b3b35] dark:text-[#bfe3d7]",
+  "bg-[#e3f2ed] text-[#0d6150] dark:bg-[#0b3b35] dark:text-[#a9e3d0]",
   "bg-[#efffc4] text-[#3f5a00] dark:bg-[#25330a] dark:text-[#d4f07a]",
-  "bg-[#ede4ff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
+  "bg-[#e3f2ed] text-[#0b4c46] dark:bg-[#0b3b35] dark:text-[#a9dcc9]",
 ] as const;
 
 export function SectionLinks({

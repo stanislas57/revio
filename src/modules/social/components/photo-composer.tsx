@@ -86,7 +86,7 @@ export function PhotoComposer({ postId, className }: { postId: string; className
         <>
           <label
             htmlFor={inputId}
-            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#7b2ff7,#a322d0_55%,#c0157a)] px-6 font-heading font-bold text-white outline-none has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/40"
+            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#137c58,#14806b_55%,#0d6150)] px-6 font-heading font-bold text-white outline-none has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/40"
           >
             <Camera aria-hidden className="size-5" />
             {reading ? "Préparation…" : "Ajouter une photo de ta séance"}

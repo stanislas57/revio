@@ -36,11 +36,11 @@ export function WhatIfCard({
   return (
     <section
       aria-labelledby={`${sliderId}-title`}
-      className="relative space-y-4 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-whatif)] p-5 text-white shadow-[0_20px_40px_-22px_rgba(123,47,247,0.85)] sm:p-6"
+      className="relative space-y-4 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-whatif)] p-5 text-white shadow-[0_20px_40px_-22px_rgba(19,124,88,0.85)] sm:p-6"
     >
       {/* D-99: in colour, like the banner — pink to violet to blue, two bubbles; all text stays white on it. */}
       <span aria-hidden className="absolute -top-14 -right-10 size-40 rounded-full bg-revio-lime/25" />
-      <span aria-hidden className="absolute -bottom-16 -left-12 size-44 rounded-full bg-[#ff9ad5]/25" />
+      <span aria-hidden className="absolute -bottom-16 -left-12 size-44 rounded-full bg-[#bfe3d7]/25" />
       <div className="relative flex items-start gap-3">
         <span
           aria-hidden
@@ -52,7 +52,7 @@ export function WhatIfCard({
           <h2 id={`${sliderId}-title`} className="font-heading text-xl font-black">
             Et si j&apos;avais…
           </h2>
-          <p className="text-sm text-[#f3ecff]">Essaie une note : rien n&apos;est enregistré.</p>
+          <p className="text-sm text-[#edf6f2]">Essaie une note : rien n&apos;est enregistré.</p>
         </div>
       </div>
       {/* A list that grows with the subjects: a dropdown (D-94). */}
@@ -98,14 +98,14 @@ export function WhatIfCard({
             )}
           </dd>
         </div>
-        <div className="rounded-2xl bg-white p-3 text-[#7a0b4c]">
+        <div className="rounded-2xl bg-white p-3 text-[#12503d]">
           <dt className="text-xs font-semibold">En {subject.name}</dt>
           <dd className="font-heading text-2xl font-black tabular-nums">
             {r.subjectAfter === null ? "—" : formatAverage1(r.subjectAfter)}
           </dd>
         </div>
       </dl>
-      <p className="relative text-xs text-[#f3ecff]">
+      <p className="relative text-xs text-[#edf6f2]">
         Avec le coefficient habituel de la matière. Convention Revio.{" "}
         <Link
           href="/notes/simulateur"

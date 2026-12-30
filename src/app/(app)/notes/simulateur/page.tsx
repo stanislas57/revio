@@ -60,11 +60,11 @@ export default async function SimulatorPage({
                 initialSubjectId={first(raw.matiere)}
                 initialValue={Number.isFinite(note) && first(raw.note) !== undefined ? note : undefined}
               />
-              <details className="group rounded-[28px] border-2 border-revio-lilac-line bg-card px-5 py-3 shadow-sm transition-shadow open:shadow-[0_18px_40px_-26px_rgb(123_47_247/0.6)] dark:border-white/10">
+              <details className="group rounded-[28px] border-2 border-revio-lilac-line bg-card px-5 py-3 shadow-sm transition-shadow open:shadow-[0_18px_40px_-26px_rgb(19_124_88/0.6)] dark:border-white/10">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 font-heading text-sm font-bold [&::-webkit-details-marker]:hidden">
                   <span
                     aria-hidden
-                    className="grid size-9 place-items-center rounded-xl bg-[#e3eeff] text-lg"
+                    className="grid size-9 place-items-center rounded-xl bg-[#e3f2ed] text-lg"
                   >
                     🧮
                   </span>

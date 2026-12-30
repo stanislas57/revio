@@ -19,7 +19,7 @@ function Panel({ title, className, children }: { title: string; className: strin
   return (
     <Tilt className="h-full rounded-[28px]">
       <figure
-        className={`relative flex h-full flex-col items-center gap-4 overflow-hidden rounded-[28px] p-6 shadow-[0_24px_50px_-30px_rgb(51_42_143/0.7)] ${className}`}
+        className={`relative flex h-full flex-col items-center gap-4 overflow-hidden rounded-[28px] p-6 shadow-[0_24px_50px_-30px_rgb(11_76_70/0.7)] ${className}`}
       >
         <span aria-hidden className="absolute -top-14 -right-12 size-40 rounded-full bg-white/15" />
         <figcaption className="relative flex flex-wrap items-center justify-center gap-2 font-heading text-sm font-bold">
@@ -42,19 +42,19 @@ export function Preview() {
           <h2 id="apercu-title" className="landing-display text-3xl sm:text-4xl">
             Côté <em className="landing-gradient-text landing-shimmer not-italic">révisions</em>
           </h2>
-          <p className="text-revio-text-readable dark:text-[#cfc6e6]">
+          <p className="text-revio-text-readable dark:text-[#bfe3d7]">
             Des exemples illustratifs avec des données inventées, pour montrer l&apos;idée.
           </p>
         </div>
         <div className="landing-stagger mt-10 grid gap-5 lg:grid-cols-3">
           <Panel
             title="Fin de séance"
-            className="bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] text-white"
+            className="bg-[linear-gradient(160deg,#137c58,#0d6150_55%,#0b4c46)] text-white"
           >
             <p className="relative font-heading text-6xl font-black text-revio-lime">
               <XpCount value={DEMO_SESSION_XP} /> <span className="text-2xl">XP</span>
             </p>
-            <ul className="relative space-y-1 text-sm text-[#e6e0ff]">
+            <ul className="relative space-y-1 text-sm text-[#d9f0e9]">
               {DEMO_SESSION.breakdown.map((item) => (
                 <li key={item.label}>
                   {item.label} : +{item.xp} XP
@@ -63,20 +63,20 @@ export function Preview() {
             </ul>
             <dl className="relative grid w-full grid-cols-2 gap-2 text-sm">
               <div className="rounded-2xl bg-white/12 p-3 ring-1 ring-white/25">
-                <dt className="flex items-center justify-center gap-1.5 text-xs text-[#e6e0ff]">
+                <dt className="flex items-center justify-center gap-1.5 text-xs text-[#d9f0e9]">
                   <Clock className="size-3.5" aria-hidden /> Durée
                 </dt>
                 <dd className="mt-1 font-heading font-bold">1 h 05</dd>
               </div>
               <div className="rounded-2xl bg-white/12 p-3 ring-1 ring-white/25">
-                <dt className="flex items-center justify-center gap-1.5 text-xs text-[#e6e0ff]">
+                <dt className="flex items-center justify-center gap-1.5 text-xs text-[#d9f0e9]">
                   <Flame className="size-3.5 text-revio-lime" aria-hidden /> Série
                 </dt>
                 <dd className="mt-1 font-heading font-bold">{DEMO_STREAK_DAYS} jours</dd>
               </div>
             </dl>
           </Panel>
-          <Panel title="Niveau" className="bg-[linear-gradient(150deg,#5b1bc4_0%,#332a8f_100%)] text-white">
+          <Panel title="Niveau" className="bg-[linear-gradient(150deg,#0d6150_0%,#0b4c46_100%)] text-white">
             <div className="relative flex items-center justify-center gap-2">
               <Sparkles className="size-4 text-revio-lime" aria-hidden />
               <p className="font-heading font-bold">
@@ -84,7 +84,7 @@ export function Preview() {
               </p>
             </div>
             <p className="relative font-heading text-5xl font-black">
-              {nf.format(DEMO_XP)} <span className="text-xl text-[#e6e0ff]">XP</span>
+              {nf.format(DEMO_XP)} <span className="text-xl text-[#d9f0e9]">XP</span>
             </p>
             <ProgressBar
               value={percent}
@@ -92,7 +92,7 @@ export function Preview() {
               className="relative h-3 bg-white/20"
               barClassName="bg-revio-lime"
             />
-            <p className="relative text-sm text-[#e6e0ff]">
+            <p className="relative text-sm text-[#d9f0e9]">
               Encore {nf.format(DEMO_LEVEL.xpUntilNextLevel ?? 0)} XP pour atteindre {DEMO_LEVEL.next?.name} (
               {percent} %).
             </p>
@@ -106,7 +106,7 @@ export function Preview() {
           </Panel>
           <Panel
             title="Fil d'activité"
-            className="bg-white text-[#4a17a8] ring-1 ring-[#e7ddfb] ring-inset dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10"
+            className="bg-white text-[#0b4c46] ring-1 ring-[#cde9df] ring-inset dark:bg-white/5 dark:text-[#a9dcc9] dark:ring-white/10"
           >
             <ul className="relative w-full space-y-3">
               {DEMO_FEED.map((post, i) => (
@@ -117,7 +117,7 @@ export function Preview() {
                   <span
                     aria-hidden
                     className="grid size-10 shrink-0 place-items-center rounded-full font-heading text-sm font-bold text-white"
-                    style={{ background: ["#7b2ff7", "#5b1bc4", "#332a8f"][i % 3] }}
+                    style={{ background: ["#137c58", "#0d6150", "#0b4c46"][i % 3] }}
                   >
                     {post.initials}
                   </span>

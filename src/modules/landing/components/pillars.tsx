@@ -11,10 +11,10 @@ import { Reveal } from "./reveal";
 import { useInViewOnce, usePrefersReducedMotion } from "./use-in-view-once";
 
 const TILE_LOOK = {
-  violet: "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
-  pink: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb] dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10",
-  blue: "bg-[#f3eeff] text-[#4a17a8] dark:bg-[#2a1f55] dark:text-[#cdb8ff]",
-  lime: "bg-white text-[#4a17a8] ring-1 ring-inset ring-[#e7ddfb] dark:bg-white/5 dark:text-[#cdb8ff] dark:ring-white/10",
+  violet: "bg-[#edf6f2] text-[#0b4c46] dark:bg-[#0b3b35] dark:text-[#a9dcc9]",
+  pink: "bg-white text-[#0b4c46] ring-1 ring-inset ring-[#cde9df] dark:bg-white/5 dark:text-[#a9dcc9] dark:ring-white/10",
+  blue: "bg-[#edf6f2] text-[#0b4c46] dark:bg-[#0b3b35] dark:text-[#a9dcc9]",
+  lime: "bg-white text-[#0b4c46] ring-1 ring-inset ring-[#cde9df] dark:bg-white/5 dark:text-[#a9dcc9] dark:ring-white/10",
 } as const;
 
 function Tile({
@@ -52,7 +52,7 @@ function Tile({
             >
               {emoji}
             </span>
-            <span className="inline-flex rounded-full bg-white dark:bg-[#1a1030]">
+            <span className="inline-flex rounded-full bg-white dark:bg-[#0a3734]">
               <PillarStatusBadge status={p.status} />
             </span>
           </div>
@@ -100,7 +100,7 @@ export function Pillars({ id = "piliers" }: { id?: string }) {
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 py-16 sm:py-24">
       <Reveal className="mx-auto max-w-6xl px-4">
         <PillarsHeading id={`${id}-title`} />
-        <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-center text-sm text-revio-text-readable dark:text-[#cfc6e6]">
+        <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-center text-sm text-revio-text-readable dark:text-[#bfe3d7]">
           <MockBadge /> Chaque case réagit : touche les boutons. Exemples, données inventées.
         </p>
         <ul ref={grid} className="landing-stagger mt-10 grid gap-4 md:grid-cols-2">

@@ -57,7 +57,7 @@ export function EcoleDirecteConnect() {
   return (
     <section
       aria-labelledby="ed-connect-title"
-      className="space-y-5 [border-radius:32px_26px_36px_28px] border-2 border-[#d9ceff] bg-card p-5 sm:p-6 dark:border-white/15"
+      className="space-y-5 [border-radius:32px_26px_36px_28px] border-2 border-[#c5e6da] bg-card p-5 sm:p-6 dark:border-white/15"
     >
       <h2 id="ed-connect-title" className="font-heading text-2xl font-black">
         Connecter École Directe
@@ -128,7 +128,7 @@ export function EcoleDirecteConnect() {
                 variant="outline"
                 aria-pressed={choice === c.value}
                 onClick={() => setChoice(c.value)}
-                className="aria-pressed:border-revio-violet min-h-12 rounded-2xl border-2 font-semibold aria-pressed:bg-[#efe9ff] aria-pressed:text-[#3b1291] dark:aria-pressed:bg-white/15 dark:aria-pressed:text-white"
+                className="aria-pressed:border-revio-violet min-h-12 rounded-2xl border-2 font-semibold aria-pressed:bg-[#e9f6f1] aria-pressed:text-[#0b4c46] dark:aria-pressed:bg-white/15 dark:aria-pressed:text-white"
               >
                 {c.label}
               </Button>

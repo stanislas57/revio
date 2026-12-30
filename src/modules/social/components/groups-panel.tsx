@@ -223,16 +223,16 @@ function GroupsIllustration() {
       <circle cx="96" cy="40" r="14" fill="#5cc46f" />
       <circle cx="124" cy="38" r="12" fill="#5cc46f" />
       <g className="groups-bob">
-        <circle cx="44" cy="66" r="13" fill="#7b2ff7" />
-        <rect x="31" y="80" width="26" height="22" rx="11" fill="#7b2ff7" />
+        <circle cx="44" cy="66" r="13" fill="#137c58" />
+        <rect x="31" y="80" width="26" height="22" rx="11" fill="#137c58" />
       </g>
       <g className="groups-bob [animation-delay:-0.6s]">
         <circle cx="176" cy="64" r="13" fill="#e0457b" />
         <rect x="163" y="78" width="26" height="24" rx="11" fill="#e0457b" />
       </g>
       <g className="groups-bob [animation-delay:-1.2s]">
-        <circle cx="150" cy="86" r="10" fill="#2563eb" />
-        <rect x="140" y="96" width="20" height="10" rx="5" fill="#2563eb" />
+        <circle cx="150" cy="86" r="10" fill="#14806b" />
+        <rect x="140" y="96" width="20" height="10" rx="5" fill="#14806b" />
       </g>
       <path d="M70 30l3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#f5c542" />
       <path d="M160 20l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill="#f5c542" />
@@ -333,7 +333,7 @@ function CreateGroupForm({ onCreated }: { onCreated: () => void }) {
         <span className="flex min-w-0 items-center gap-2.5">
           <GroupBadge
             emoji={emoji}
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#7b2ff7,#2563eb)] text-white [&>span]:text-xl"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#137c58,#14806b)] text-white [&>span]:text-xl"
           />
           <span className="min-w-0 truncate font-heading font-bold">{name.trim() || "Ton groupe"}</span>
         </span>
@@ -383,7 +383,7 @@ export function GroupsPanel({
             className={cn(
               "flex min-h-14 items-center justify-center gap-2 [border-radius:22px_16px_20px_18px/18px_22px_16px_20px] border-[1.5px] px-3 font-heading text-sm font-bold transition-[translate,background-color,color,box-shadow] duration-200 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.98] motion-reduce:transition-none sm:text-base",
               view === key
-                ? "border-transparent bg-[linear-gradient(135deg,#7b2ff7,#2563eb)] text-white shadow-[0_10px_24px_rgba(37,99,235,0.25)]"
+                ? "border-transparent bg-[linear-gradient(135deg,#137c58,#14806b)] text-white shadow-[0_10px_24px_rgba(27,159,122,0.25)]"
                 : "border-revio-lilac-line bg-card hover:-translate-y-0.5",
             )}
           >

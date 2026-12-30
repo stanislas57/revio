@@ -86,7 +86,7 @@ export function PronoteConnect() {
       </h2>
       <ol className="space-y-5">
         <li className="flex gap-3">
-          <span aria-hidden className={`${STEP} bg-[#ede4ff] text-[#4a17a8]`}>
+          <span aria-hidden className={`${STEP} bg-[#e3f2ed] text-[#0b4c46]`}>
             1
           </span>
           <div className="space-y-1 text-sm">
@@ -99,14 +99,14 @@ export function PronoteConnect() {
           </div>
         </li>
         <li className="flex gap-3">
-          <span aria-hidden className={`${STEP} bg-[#ffe3f2] text-[#9c0f62]`}>
+          <span aria-hidden className={`${STEP} bg-[#e3f2ed] text-[#0b4c46]`}>
             2
           </span>
           <div className="grow space-y-2 text-sm">
             <p className="font-heading text-base font-bold">Prends-le en photo</p>
             <label
               htmlFor={fileId}
-              className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#7b2ff7,#a322d0_55%,#c0157a)] px-5 font-heading font-bold text-white outline-none has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/40"
+              className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#137c58,#14806b_55%,#0d6150)] px-5 font-heading font-bold text-white outline-none has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/40"
             >
               <Camera aria-hidden className="size-5" />
               {reading ? "Lecture…" : qrText ? "Reprendre la photo" : "Photographier le QR code"}

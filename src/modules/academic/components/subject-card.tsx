@@ -124,7 +124,7 @@ export function SubjectCard({
     <Card
       id={`matiere-${subject.id}`}
       className={cn(
-        "scroll-mt-20 gap-0 overflow-hidden rounded-[32px] border-0 p-0 shadow-[0_10px_30px_-18px_rgba(51,42,143,0.35)]",
+        "scroll-mt-20 gap-0 overflow-hidden rounded-[32px] border-0 p-0 shadow-[0_10px_30px_-18px_rgba(11,76,70,0.35)]",
         subject.archived && "opacity-80",
       )}
     >
@@ -266,7 +266,7 @@ export function SubjectCard({
                           aria-label="Supprimer la note"
                           disabled={pending}
                           variant="ghost"
-                          className="size-11 rounded-full text-muted-foreground hover:bg-[#ffe3f2] hover:text-[#9c0f62] dark:hover:bg-[#3d1630] dark:hover:text-[#ffaedb]"
+                          className="size-11 rounded-full text-muted-foreground hover:bg-[#e3f2ed] hover:text-[#0b4c46] dark:hover:bg-[#0b3b35] dark:hover:text-[#bfe3d7]"
                           onClick={() => setGradeToDelete(g)}
                         >
                           <Trash2 />
@@ -322,7 +322,7 @@ export function SubjectCard({
               type="button"
               className={cn(
                 pill,
-                "text-[#9c0f62] hover:bg-[#ffe3f2] dark:text-[#ffaedb] dark:hover:bg-[#3d1630]",
+                "text-[#0b4c46] hover:bg-[#e3f2ed] dark:text-[#bfe3d7] dark:hover:bg-[#0b3b35]",
               )}
               onClick={() => setConfirmDelete(true)}
             >

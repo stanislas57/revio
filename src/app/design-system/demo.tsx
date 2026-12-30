@@ -78,20 +78,20 @@ function Showcase({
 
 /** The palette of the design (D-33), read from the CSS tokens so the swatch follows the theme. */
 const PALETTE = [
-  { name: "Violet Revio", token: "--revio-primary", hex: "#7B2FF7", use: "Logo, boutons, liens" },
-  { name: "Electric Lime", token: "--revio-lime", hex: "#C6F432", use: "XP, récompenses, progression" },
+  { name: "Violet Revio", token: "--revio-primary", hex: "#137c58", use: "Logo, boutons, liens" },
+  { name: "Electric Lime", token: "--revio-lime", hex: "#aef368", use: "XP, récompenses, progression" },
   { name: "Cream White", token: "--revio-landing", hex: "#F8F8F3", use: "Fond de la landing page" },
   { name: "Cloud White", token: "--revio-cloud", hex: "#FFFFFF", use: "Fond de l'application" },
-  { name: "Texte", token: "--revio-midnight", hex: "#1A1030", use: "Titres et texte" },
-  { name: "Deep Violet", token: "--revio-deep", hex: "#332A8F", use: "Surfaces sombres (remplace le noir)" },
-  { name: "Lavande", token: "--revio-primary-light", hex: "#F6F1FF", use: "Sélections, fonds légers" },
-  { name: "Bordure", token: "--revio-border", hex: "#E7DDFB", use: "Bordures et séparateurs" },
+  { name: "Texte", token: "--revio-midnight", hex: "#0a3734", use: "Titres et texte" },
+  { name: "Deep Violet", token: "--revio-deep", hex: "#0b4c46", use: "Surfaces sombres (remplace le noir)" },
+  { name: "Lavande", token: "--revio-primary-light", hex: "#e9f6f1", use: "Sélections, fonds légers" },
+  { name: "Bordure", token: "--revio-border", hex: "#cde9df", use: "Bordures et séparateurs" },
   { name: "Success Green", token: "--revio-success", hex: "#22C55E", use: "Réussite et validation" },
   { name: "Streak Orange", token: "--revio-streak", hex: "#F59E0B", use: "Séries et régularité" },
   {
     name: "Magenta",
     token: "--revio-social",
-    hex: "#E11D8F",
+    hex: "#137c58",
     use: "Décoration : vague, points « en direct »",
   },
 ] as const;

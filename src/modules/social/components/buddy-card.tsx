@@ -29,10 +29,10 @@ function useRun() {
 
 // D-102: the duo to come is in colour too — blush to lilac, the title in deep pink.
 const FRAME =
-  "flex flex-col gap-3 [border-radius:34px_26px_32px_30px/28px_34px_26px_32px] bg-[linear-gradient(150deg,#ffe3f2_0%,#ede4ff_100%)] p-5 text-left dark:bg-[linear-gradient(150deg,#3d1630_0%,#2a1f55_100%)]";
+  "flex flex-col gap-3 [border-radius:34px_26px_32px_30px/28px_34px_26px_32px] bg-[linear-gradient(150deg,#e3f2ed_0%,#e3f2ed_100%)] p-5 text-left dark:bg-[linear-gradient(150deg,#0b3b35_0%,#0b3b35_100%)]";
 
 /** A soft tint per cheer (D-102), so the four gestures read as four colours. */
-const CHEER_TINTS = ["bg-[#ffaedb]/35", "bg-[#ffb36b]/35", "bg-[#a9c6ff]/35", "bg-revio-lime/35"] as const;
+const CHEER_TINTS = ["bg-[#bfe3d7]/35", "bg-[#ffb36b]/35", "bg-[#a9e3d0]/35", "bg-revio-lime/35"] as const;
 
 /** Two seedlings and a dotted path: the empty duo (decorative). */
 function DuoIllustration() {
@@ -86,7 +86,7 @@ function CheerRow({ name }: { name: string }) {
           </button>
         ))}
       </div>
-      <p aria-live="polite" className="text-sm text-[#e6e0ff]">
+      <p aria-live="polite" className="text-sm text-[#d9f0e9]">
         {sent
           ? `Envoyé ! ${name} verra ton ${sent}. Rien n'est public.`
           : sent === ""
@@ -232,22 +232,22 @@ export function BuddyCard({
     return (
       <section
         aria-label="Ton binôme"
-        className="relative space-y-4 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-buddy)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(91,27,196,0.8)] sm:p-6"
+        className="relative space-y-4 overflow-hidden rounded-[32px] bg-[image:var(--revio-card-buddy)] p-5 text-white shadow-[0_20px_40px_-20px_rgba(13,97,80,0.8)] sm:p-6"
       >
         <span aria-hidden className="absolute -bottom-16 -left-10 size-48 rounded-full bg-white/10" />
         <div className="relative flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="font-heading text-lg font-extrabold whitespace-nowrap">Ton binôme</h2>
-          <span className="text-sm text-[#e6e0ff]">
+          <span className="text-sm text-[#d9f0e9]">
             {session ? `${name} révise en ce moment.` : `Avec ${name}.`}
           </span>
         </div>
         <div className="relative grid gap-5 lg:grid-cols-[auto_1fr_minmax(16rem,auto)] lg:items-center">
           <div className="flex items-center justify-center gap-2">
-            <Avatar user={me} ring="border-[#a9c6ff]" />
+            <Avatar user={me} ring="border-[#a9e3d0]" />
             <span aria-hidden className="text-3xl">
               🤝
             </span>
-            <Avatar user={active.partner} ring={session ? "border-revio-lime" : "border-[#ffaedb]"} />
+            <Avatar user={active.partner} ring={session ? "border-revio-lime" : "border-[#bfe3d7]"} />
           </div>
           <div className="space-y-3">
             <p className="flex items-center gap-2">
@@ -264,8 +264,8 @@ export function BuddyCard({
             {today && (
               <div className="space-y-1.5 rounded-2xl bg-white/12 p-3 ring-1 ring-white/20">
                 <p className="text-sm font-semibold">Défi du jour à deux : {today.goal} min chacun</p>
-                <DuoBar label="Toi" value={today.mine} goal={today.goal} fill="bg-[#a9c6ff]" />
-                <DuoBar label={name} value={today.partner} goal={today.goal} fill="bg-[#ffaedb]" />
+                <DuoBar label="Toi" value={today.mine} goal={today.goal} fill="bg-[#a9e3d0]" />
+                <DuoBar label={name} value={today.partner} goal={today.goal} fill="bg-[#bfe3d7]" />
               </div>
             )}
           </div>
@@ -293,7 +293,7 @@ export function BuddyCard({
           <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold outline-none focus-visible:ring-4 focus-visible:ring-white/60">
             Rendez-vous et réglages
           </summary>
-          <div className="mb-3 space-y-3 rounded-2xl bg-[#f6f0ff] p-3 text-revio-midnight dark:bg-[#2a1f55] dark:text-white">
+          <div className="mb-3 space-y-3 rounded-2xl bg-[#eef7f4] p-3 text-revio-midnight dark:bg-[#0b3b35] dark:text-white">
             <MeetingForm id={active.id} hasMeeting={active.meeting !== null} />
             <p className="text-xs text-revio-text-readable">
               La série compte les jours où vous avez chacun au moins 10 minutes de séances terminées ; le défi
@@ -320,7 +320,7 @@ export function BuddyCard({
 
   return (
     <section aria-label="Ton binôme" className={FRAME}>
-      <h2 className="font-heading text-xl font-extrabold text-[#7a0b4c] dark:text-[#ffaedb]">
+      <h2 className="font-heading text-xl font-extrabold text-[#12503d] dark:text-[#bfe3d7]">
         <span aria-hidden>🤝 </span>Ton binôme
       </h2>
       <DuoIllustration />

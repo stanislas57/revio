@@ -82,22 +82,22 @@ export function PronoteStatusCard({
   return (
     <section
       aria-labelledby="pronote-status-title"
-      className="relative space-y-4 overflow-hidden [border-radius:36px_28px_40px_32px] bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] p-5 text-white sm:p-6"
+      className="relative space-y-4 overflow-hidden [border-radius:36px_28px_40px_32px] bg-[linear-gradient(160deg,#137c58,#0d6150_55%,#0b4c46)] p-5 text-white sm:p-6"
     >
       <span
         aria-hidden
         className="pointer-events-none absolute -top-14 -right-12 size-44 rounded-full bg-revio-lime/20"
       />
       <div className="relative">
-        <p className="text-sm font-semibold text-[#e6e0ff]">Compte école</p>
+        <p className="text-sm font-semibold text-[#d9f0e9]">Compte école</p>
         <h2 id="pronote-status-title" className="font-heading text-3xl font-black">
           {name} est connecté
         </h2>
-        {establishment && <p className="mt-1 text-[#e6e0ff]">{establishment}</p>}
+        {establishment && <p className="mt-1 text-[#d9f0e9]">{establishment}</p>}
       </div>
       <dl className="relative grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-2xl bg-white/12 p-3 ring-1 ring-white/25">
-          <dt className="text-[#e6e0ff]">Notes synchronisées</dt>
+          <dt className="text-[#d9f0e9]">Notes synchronisées</dt>
           <dd className="font-heading text-2xl font-black tabular-nums">{grades}</dd>
         </div>
         <div className="rounded-2xl bg-revio-lime p-3 text-revio-midnight">
@@ -108,7 +108,7 @@ export function PronoteStatusCard({
         </div>
       </dl>
       {lastError && (
-        <p role="alert" className="relative rounded-2xl bg-white p-3 text-sm font-semibold text-[#9c0f62]">
+        <p role="alert" className="relative rounded-2xl bg-white p-3 text-sm font-semibold text-[#0b4c46]">
           {lastError}
         </p>
       )}
@@ -161,7 +161,7 @@ export function PronoteStatusCard({
           </AlertDialogContent>
         </AlertDialog>
       </div>
-      <p className="relative text-xs text-[#e6e0ff]">
+      <p className="relative text-xs text-[#d9f0e9]">
         {scheduled
           ? "Revio relit tes notes toutes les heures, même quand l'application est fermée."
           : "Revio relit tes notes quand tu ouvres Mes notes, au plus toutes les 2 heures."}{" "}

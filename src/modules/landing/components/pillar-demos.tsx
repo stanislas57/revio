@@ -107,12 +107,12 @@ export function GradeSimulator({ initialNext = 14 }: { initialNext?: number }) {
                 <div
                   className={cn(
                     "landing-bar w-full rounded-t-lg transition-[height] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
-                    s.id === "droit" && "shadow-[0_0_0_3px_rgb(198_244_50/0.8)]",
+                    s.id === "droit" && "shadow-[0_0_0_3px_rgb(174_243_104/0.8)]",
                   )}
                   style={{
                     height: `${(value / 20) * 100}%`,
                     background:
-                      s.id === "droit" ? "#7b2ff7" : CALM_BAR[SUBJECTS.indexOf(s) % CALM_BAR.length],
+                      s.id === "droit" ? "#137c58" : CALM_BAR[SUBJECTS.indexOf(s) % CALM_BAR.length],
                   }}
                 />
               </div>
@@ -246,7 +246,7 @@ export function FriendsDemo({ studyingNow }: { studyingNow?: ReadonlySet<string>
                 button,
                 "rounded-pill px-3",
                 isSent
-                  ? "border border-revio-primary text-revio-primary-hover disabled:opacity-100 dark:text-[#cdb8ff]"
+                  ? "border border-revio-primary text-revio-primary-hover disabled:opacity-100 dark:text-[#a9dcc9]"
                   : "bg-revio-primary text-white hover:opacity-90",
               )}
             >

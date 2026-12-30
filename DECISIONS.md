@@ -1308,3 +1308,18 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   d'accès) : une future migration pourra l'ajouter, ou effacer les vieilles publications, si on le souhaite.
 - **Test :** `e2e/social-feed-24h.spec.ts`, avec un crochet de test du faux serveur (`/__test/age-posts`) qui vieillit
   les publications.
+
+### D-126 — Une seule palette « Forêt marine » pour toute l'app (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Demande de Charles :** construire la maquette « Revio idéal », en commençant par une seule couleur pour toute l'app.
+- **Palette :** vert marin `#137c58` (boutons, liens), foncé `#0b4c46` / `#0a3734` (textes, barre du bas), citron doux
+  `#aef368` (récompenses, action principale), menthe `#e3f2ed` / `#e9f6f1` (fonds doux). Le **corail** (`#f07b55`,
+  texte `#9b3412` ou `#b8431c`) est réservé à « urgent », à la série 🔥 et aux notes sous 10.
+- **Comment :** les variables de thème de `globals.css` gardent leurs noms (`--revio-primary`, `--revio-lime`…) mais
+  prennent les nouvelles valeurs, en clair comme en sombre. Les couleurs violettes, bleues et roses codées en dur dans
+  les composants sont converties vers leur équivalent vert marin. La landing suit aussi.
+- **Non changé :** le ciel et les fleurs de la forêt (aube, nuit, cerisiers), les confettis, l'orange corail des
+  examens, et les couleurs que l'élève choisit pour ses matières.
+- **Contrastes vérifiés :** blanc sur `#137c58` 5,2:1 ; `#0d6150` sur blanc 7,4:1 ; `#3e6965` sur menthe 5,5:1 ;
+  `#0a3734` sur citron 9,8:1 ; textes clairs du thème sombre ≥ 7,9:1. Les tuiles de matières et les couleurs de notes
+  ont un test de contraste (4,5:1).

@@ -5,8 +5,8 @@ import type { TileHue } from "@/modules/academic/domain/subject-look";
  * its four hues (`tileHue`); here, fewer colours so the movement carries the page. The text reaches 4.5:1.
  */
 const CALM_HUES: readonly TileHue[] = [
-  { bg: "#f3eeff", fg: "#4a17a8", bgDark: "#2a1f55", fgDark: "#cdb8ff" },
-  { bg: "#ffffff", fg: "#4a17a8", bgDark: "#221a40", fgDark: "#cdb8ff" },
+  { bg: "#edf6f2", fg: "#0b4c46", bgDark: "#0b3b35", fgDark: "#a9dcc9" },
+  { bg: "#ffffff", fg: "#0b4c46", bgDark: "#0b2b28", fgDark: "#a9dcc9" },
 ];
 
 export function calmHue(index: number): TileHue {
@@ -14,4 +14,4 @@ export function calmHue(index: number): TileHue {
 }
 
 /** Bars of the example chart: soft violets, the highlighted subject in the brand violet. */
-export const CALM_BAR = ["#c9b6f5", "#b39ae8"] as const;
+export const CALM_BAR = ["#b5dccd", "#8fcbb6"] as const;

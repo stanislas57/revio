@@ -131,7 +131,7 @@ function Fallen({ species }: { species: Species }) {
       <>
         <ellipse cx="-15" cy="2" rx="3" ry="1.5" fill="#fbc8d9" />
         <ellipse cx="12" cy="4" rx="3" ry="1.5" fill="#f48fb1" />
-        <ellipse cx="-3" cy="5" rx="3" ry="1.5" fill="#fff4f8" />
+        <ellipse cx="-3" cy="5" rx="3" ry="1.5" fill="#f2faf7" />
       </>
     );
   if (species === "maple")
@@ -200,7 +200,7 @@ export function TreeShape({
               [8, -47],
               [14, -30],
               [-4, -37],
-            ].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="2.2" fill="#fff4f8" />)}
+            ].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="2.2" fill="#f2faf7" />)}
         </g>
       )}
     </>

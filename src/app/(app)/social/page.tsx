@@ -283,7 +283,7 @@ export default async function SocialPage({
                 ]}
               />
               <details id="plus" className="group space-y-5">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center rounded-full bg-[linear-gradient(100deg,#7b2ff7,#c2187a)] px-4 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(123,47,247,0.9)] outline-none focus-visible:ring-4 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center rounded-full bg-[linear-gradient(100deg,#137c58,#137c58)] px-4 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(19,124,88,0.9)] outline-none focus-visible:ring-4 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
                   Plus : classement, duels, groupes, fiches
                 </summary>
                 <div className="space-y-5 pt-5">

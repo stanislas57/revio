@@ -41,7 +41,7 @@ export const FIXTURE_STUDY_STATS_30D: StudyStats = {
     {
       subjectId: "00000000-0000-4000-8000-0000000000a2",
       name: "Droit du travail",
-      color: "#2563eb",
+      color: "#14806b",
       minutes: 820,
     },
     { subjectId: "00000000-0000-4000-8000-0000000000a3", name: "Finance", color: "#f59e0b", minutes: 540 },

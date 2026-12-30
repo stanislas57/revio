@@ -29,7 +29,7 @@ export function TargetDemo() {
   return (
     <article
       aria-labelledby="target-demo-title"
-      className="@container relative w-full space-y-4 overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#7b2ff7,#5b1bc4_55%,#332a8f)] p-5 text-center text-white shadow-[0_30px_60px_-28px_rgb(51_42_143/0.8)] sm:p-6"
+      className="@container relative w-full space-y-4 overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#137c58,#0d6150_55%,#0b4c46)] p-5 text-center text-white shadow-[0_30px_60px_-28px_rgb(11_76_70/0.8)] sm:p-6"
     >
       <span aria-hidden className="absolute -top-16 -right-14 size-48 rounded-full bg-revio-lime/20" />
       <span aria-hidden className="absolute -bottom-20 -left-10 size-44 rounded-full bg-white/10" />
@@ -64,7 +64,7 @@ export function TargetDemo() {
         })}
       </ul>
 
-      <p className="relative text-sm text-[#e6e0ff]">
+      <p className="relative text-sm text-[#d9f0e9]">
         Moyenne actuelle :{" "}
         <strong className="font-heading text-lg text-white tabular-nums">{formatAverage(CURRENT)}/20</strong>
       </p>
@@ -83,7 +83,7 @@ export function TargetDemo() {
               className={cn(
                 "min-h-11 min-w-16 rounded-full px-4 font-heading text-sm font-bold tabular-nums transition-transform outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-white/60 active:scale-95 motion-reduce:transition-none",
                 t === target
-                  ? "bg-revio-lime text-revio-midnight shadow-[0_8px_18px_-8px_rgb(198_244_50/0.9)]"
+                  ? "bg-revio-lime text-revio-midnight shadow-[0_8px_18px_-8px_rgb(174_243_104/0.9)]"
                   : "border-2 border-white/40 bg-white/10 text-white hover:bg-white/20",
               )}
             >
@@ -98,7 +98,7 @@ export function TargetDemo() {
         role="status"
         className="relative flex min-h-36 flex-col items-center justify-center gap-1 rounded-3xl bg-white/12 p-4 ring-1 ring-white/25"
       >
-        <p className="text-sm font-medium text-[#e6e0ff]">
+        <p className="text-sm font-medium text-[#d9f0e9]">
           Prochain contrôle de {NEXT_SUBJECT} (coef {DEMO_NEXT_EXAM.coefficient})
         </p>
         {/* `key`: the answer pops in again at each new target. */}
@@ -126,7 +126,7 @@ export function TargetDemo() {
         </div>
       </div>
 
-      <p className="relative text-xs text-[#e6e0ff]">
+      <p className="relative text-xs text-[#d9f0e9]">
         Calcul selon la convention Revio (moyenne pondérée), pas la règle officielle de ton établissement.
       </p>
     </article>

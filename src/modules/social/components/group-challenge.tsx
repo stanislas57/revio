@@ -66,7 +66,7 @@ function Bar({
         <span
           className={cn(
             "group-fill block h-full rounded-full",
-            lead ? "bg-[linear-gradient(90deg,#7b2ff7,#e0457b)]" : "bg-revio-lilac-line",
+            lead ? "bg-[linear-gradient(90deg,#137c58,#e0457b)]" : "bg-revio-lilac-line",
           )}
           style={{ width: `${width}%` }}
         />

@@ -18,9 +18,9 @@ test("the colours and the fonts are the design's: violet button, dark violet-bla
   );
   // The running text stays Inter.
   expect(await page.locator("body").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Inter/);
-  // The text colour is #1A1030, never pure black.
-  expect(await page.getByRole("main").evaluate((el) => getComputedStyle(el).color)).toBe(rgb(26, 16, 48));
-  // The main button is the design's violet #7B2FF7, flat (no bottom edge), with the organic corners.
+  // The text colour is #0A3734 (Forêt marine, D-126), never pure black.
+  expect(await page.getByRole("main").evaluate((el) => getComputedStyle(el).color)).toBe(rgb(10, 55, 52));
+  // The main button is the sea green #137C58 (D-126), flat (no bottom edge), with the organic corners.
   const button = page.getByRole("link", { name: "Créer un compte" });
   const style = await button.evaluate((el) => {
     const s = getComputedStyle(el);
@@ -31,7 +31,7 @@ test("the colours and the fonts are the design's: violet button, dark violet-bla
       tr: s.borderTopRightRadius,
     };
   });
-  expect(style.bg).toBe(rgb(123, 47, 247));
+  expect(style.bg).toBe(rgb(19, 124, 88));
   expect(style.shadow).toBe("none");
   expect(style.tl).not.toBe(style.tr); // irregular corners, not a uniform radius
 });
@@ -48,8 +48,8 @@ test.describe("the menu (connected)", () => {
 
     const dock = page.getByRole("navigation", { name: "Navigation principale" });
     await expect(dock).toBeVisible();
-    // Deep Violet #332A8F, not black, with corners that are not all the same.
-    expect(await dock.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(rgb(51, 42, 143));
+    // Deep sea green #0B4C46, not black, with corners that are not all the same.
+    expect(await dock.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(rgb(11, 76, 70));
     const radii = await dock.evaluate((el) => {
       const s = getComputedStyle(el);
       return [

@@ -33,7 +33,7 @@ export function MySubjects({ subjects, target }: { subjects: readonly Subject[];
         ))}
       </ul>
       {subjects.length > 2 && (
-        <details className="group rounded-3xl border border-revio-lilac-line bg-card shadow-[0_10px_30px_-18px_rgba(51,42,143,0.35)]">
+        <details className="group rounded-3xl border border-revio-lilac-line bg-card shadow-[0_10px_30px_-18px_rgba(11,76,70,0.35)]">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-3xl px-4 font-heading text-sm font-bold text-brand-text outline-none focus-visible:ring-4 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
             <span>Toutes mes matières ({subjects.length})</span>
             <ChevronDown
