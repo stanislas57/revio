@@ -58,7 +58,7 @@ test("a friend reacts and comments; the author is told, deletes, and can block",
   await mine.getByRole("button", { name: `Options du commentaire de @${bob}` }).click();
   a.once("dialog", (d) => void d.accept());
   await a.getByRole("menuitem", { name: `Bloquer @${bob}` }).click();
-  await expect(a.getByText("Aucun ami pour l'instant.")).toBeVisible();
+  await expect(a.getByRole("heading", { name: "Révise avec un ami" })).toBeVisible();
   await expect(a.getByText("Personnes bloquées (1)")).toBeVisible();
   await b.reload();
   await expect(b.getByRole("article")).toHaveCount(0);

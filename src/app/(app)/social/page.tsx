@@ -124,6 +124,8 @@ export default async function SocialPage({
   const search = q.length >= 3 ? await searchUsers(q) : null;
   const incoming = requests.filter((r) => r.direction === "incoming");
   const outgoing = requests.filter((r) => r.direction === "outgoing");
+  // No friend yet (and no group): one welcome instead of five empty sections (passe de finition, D-135).
+  const welcome = friends.length === 0 && groups.length === 0 && tab === "amis";
   const eyebrow = [
     live.length > 0 ? `${live.length} ami${live.length > 1 ? "s" : ""} en ligne` : "Aucun ami en ligne",
     unread > 0 ? `${unread} nouveauté${unread > 1 ? "s" : ""}` : null,
@@ -136,15 +138,94 @@ export default async function SocialPage({
       <AutoRefresh seconds={30} />
       <PageHeader
         title="Mes amis"
-        description={eyebrow}
+        description={welcome ? undefined : eyebrow}
         actions={
-          <>
-            <SocialTabs current={tab} />
-            <SocialSearch defaultValue={q} />
-          </>
+          welcome ? undefined : (
+            <>
+              <SocialTabs current={tab} />
+              <SocialSearch defaultValue={q} />
+            </>
+          )
         }
       />
-      {tab === "groupes" ? (
+      {welcome ? (
+        <div className="mx-auto max-w-xl space-y-5">
+          <section
+            aria-labelledby="welcome-title"
+            className="space-y-3 rounded-[32px] bg-[image:var(--revio-card-buddy)] p-6 text-center text-white shadow-[0_20px_40px_-20px_rgba(13,97,80,0.8)]"
+          >
+            <p aria-hidden className="text-3xl tracking-[0.3em]">
+              🌱 · · · 🌱
+            </p>
+            <h2 id="welcome-title" className="font-heading text-2xl font-extrabold">
+              Révise avec un ami
+            </h2>
+            <p className="text-[#d9f0e9]">
+              Chaque jour où vous révisez tous les deux 10 min, votre série commune grandit. Il voit ton
+              temps, jamais tes notes.
+            </p>
+            {profile.username ? (
+              <div className="flex justify-center [&_button]:bg-revio-lime [&_button]:text-revio-midnight [&>div]:items-center">
+                <ShareInvite username={profile.username} />
+              </div>
+            ) : (
+              <Link
+                href="/profil#reglages"
+                className="font-bold text-revio-lime underline underline-offset-4"
+              >
+                Choisis ton pseudo pour inviter un ami
+              </Link>
+            )}
+          </section>
+
+          <section
+            id="ajouter-ami"
+            aria-labelledby="add-title"
+            className="scroll-mt-20 space-y-3 rounded-3xl border-[1.5px] border-revio-lilac-line bg-card p-4"
+          >
+            <h2 id="add-title" className="font-heading text-lg font-bold">
+              Il a déjà Revio ?<span className="sr-only"> Ajouter un ami</span>
+            </h2>
+            <FriendSearch
+              key={q}
+              initialQuery={q}
+              initialResults={search?.ok ? search.data : null}
+              initialError={search && !search.ok ? search.error.message : null}
+            />
+            {outgoing.length > 0 && (
+              <div className="space-y-2 pt-2">
+                <h3 className="text-sm font-bold text-revio-text-readable">Demandes envoyées</h3>
+                <FriendRequests requests={outgoing} />
+              </div>
+            )}
+            <BlockedList people={blocked} />
+          </section>
+
+          {incoming.length > 0 && (
+            <SocialSection
+              titleId="received-title"
+              title={`Demandes reçues (${incoming.length})`}
+              icon={Bell}
+              tone="pink"
+              n={1}
+            >
+              <FriendRequests requests={incoming} />
+            </SocialSection>
+          )}
+
+          <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="sky" n={0}>
+            <p className="text-sm text-revio-text-readable">
+              Les séances que tes amis partagent apparaîtront ici. Jamais leurs notes.
+            </p>
+          </SocialSection>
+
+          <p className="flex items-start gap-2 text-sm text-revio-text-readable">
+            <span aria-hidden>🔔</span>
+            Les demandes d&apos;ami arrivent ici. Classement, défis et groupes s&apos;ouvrent dès ton premier
+            ami.
+          </p>
+        </div>
+      ) : tab === "groupes" ? (
         groupsFailed ? (
           <GroupsUnavailable />
         ) : (
@@ -156,7 +237,8 @@ export default async function SocialPage({
         )
       ) : (
         <div className="space-y-8">
-          {/* Variant B (D-93): the duo first; ranking, duels, sheets and groups wait in « Plus ». */}
+          {/* D-135: who revises right now, as small icons, at the very top; then the duo and the feed. */}
+          <FriendsStudying friends={live} />
           <BuddyCard
             state={buddy}
             friends={friends.map((f) => f.user)}
@@ -166,61 +248,61 @@ export default async function SocialPage({
               canJoin: f.canJoin === true,
             }))}
           />
+          <div className="mx-auto max-w-xl">
+            <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="sky" n={0}>
+              {friends.length > 0 && (
+                <FeedStories
+                  friends={friends.map((f) => f.user)}
+                  liveIds={new Set(live.map((f) => f.user.id))}
+                />
+              )}
+              {feed.posts.length > 0 ? (
+                <div className="mx-auto max-w-xl space-y-4">
+                  {feed.posts.slice(0, FEED_VISIBLE).map((post) => (
+                    <FeedCard key={post.id} post={post} />
+                  ))}
+                  {feed.posts.length > FEED_VISIBLE && (
+                    <details className="space-y-4">
+                      <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-primary px-4 text-sm font-semibold text-brand-text">
+                        {feed.posts.length - FEED_VISIBLE === 1
+                          ? "Voir 1 autre séance"
+                          : `Voir les ${feed.posts.length - FEED_VISIBLE} autres séances`}
+                      </summary>
+                      <div className="space-y-4 pt-4">
+                        {feed.posts.slice(FEED_VISIBLE).map((post) => (
+                          <FeedCard key={post.id} post={post} />
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                </div>
+              ) : (
+                <EmptyState
+                  icon={Users}
+                  title={friends.length === 0 ? "Pas encore d'amis" : "Aucune activité récente"}
+                  description={
+                    friends.length === 0
+                      ? "Ajoute des amis ci-dessous. Le fil ne montre que les séances qu'ils choisissent de partager. Jamais leurs notes."
+                      : "Termine une séance Focus : elle apparaîtra ici, ainsi que celles de tes amis."
+                  }
+                >
+                  {friends.length === 0 ? (
+                    <Button asChild className="min-h-11">
+                      <Link href="#ajouter-ami">Ajoute ton premier ami</Link>
+                    </Button>
+                  ) : (
+                    <Button asChild className="min-h-11">
+                      <Link href="/focus">Lance une séance</Link>
+                    </Button>
+                  )}
+                </EmptyState>
+              )}
+            </SocialSection>
+          </div>
           {profile.username && <ShareInvite username={profile.username} />}
-          <FriendsStudying friends={live} />
 
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
             <div className="min-w-0 space-y-8">
-              <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="sky" n={0}>
-                {friends.length > 0 && (
-                  <FeedStories
-                    friends={friends.map((f) => f.user)}
-                    liveIds={new Set(live.map((f) => f.user.id))}
-                  />
-                )}
-                {feed.posts.length > 0 ? (
-                  <div className="mx-auto max-w-xl space-y-4">
-                    {feed.posts.slice(0, FEED_VISIBLE).map((post) => (
-                      <FeedCard key={post.id} post={post} />
-                    ))}
-                    {feed.posts.length > FEED_VISIBLE && (
-                      <details className="space-y-4">
-                        <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-primary px-4 text-sm font-semibold text-brand-text">
-                          {feed.posts.length - FEED_VISIBLE === 1
-                            ? "Voir 1 autre séance"
-                            : `Voir les ${feed.posts.length - FEED_VISIBLE} autres séances`}
-                        </summary>
-                        <div className="space-y-4 pt-4">
-                          {feed.posts.slice(FEED_VISIBLE).map((post) => (
-                            <FeedCard key={post.id} post={post} />
-                          ))}
-                        </div>
-                      </details>
-                    )}
-                  </div>
-                ) : (
-                  <EmptyState
-                    icon={Users}
-                    title={friends.length === 0 ? "Pas encore d'amis" : "Aucune activité récente"}
-                    description={
-                      friends.length === 0
-                        ? "Ajoute des amis ci-dessous. Le fil ne montre que les séances qu'ils choisissent de partager. Jamais leurs notes."
-                        : "Termine une séance Focus : elle apparaîtra ici, ainsi que celles de tes amis."
-                    }
-                  >
-                    {friends.length === 0 ? (
-                      <Button asChild className="min-h-11">
-                        <Link href="#ajouter-ami">Ajoute ton premier ami</Link>
-                      </Button>
-                    ) : (
-                      <Button asChild className="min-h-11">
-                        <Link href="/focus">Lance une séance</Link>
-                      </Button>
-                    )}
-                  </EmptyState>
-                )}
-              </SocialSection>
-
               {timeRanking && <TimeRankingCard ranking={timeRanking} />}
 
               {incoming.length > 0 && (

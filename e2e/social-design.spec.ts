@@ -66,7 +66,10 @@ test("with no friend, the page opens on a phone, explains what to do and does no
   await newAccount(page, "socsolo");
   await page.goto("/social");
   await expect(page.getByRole("heading", { name: "Mes amis", level: 1 })).toBeVisible();
-  await expect(page.getByText("Pas encore d'amis")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Révise avec un ami" })).toBeVisible();
+  // The feed stays in view, empty; the tabs and « Plus » wait for the first friend (D-135).
+  await expect(page.getByRole("region", { name: "Fil d'activité" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Affichage" })).toHaveCount(0);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
@@ -78,14 +81,13 @@ test("the tabs: Amis is the page, Groupes opens; the header search finds a frien
   await newAccount(a, "tbsa");
   const bob = await newAccount(b, "tbsb");
 
-  await a.goto("/social");
+  // With no friend yet, the groups are still at their address, with the tabs.
+  await a.goto("/social?onglet=groupes");
   const tabs = a.getByRole("navigation", { name: "Affichage" });
-  await expect(tabs.getByRole("link", { name: "Amis" })).toHaveAttribute("aria-current", "page");
-  await tabs.getByRole("link", { name: "Groupes" }).click();
+  await expect(tabs.getByRole("link", { name: "Groupes" })).toHaveAttribute("aria-current", "page");
   await expect(a.getByRole("heading", { name: "Créer un groupe" })).toBeVisible();
 
-  // The header search leads to « Ajouter un ami », with the answer already there.
-  await a.goto("/social");
+  // The header search, back with the tabs, leads to « Ajouter un ami », with the answer already there.
   await a.getByRole("search").getByLabel("Rechercher un ami").fill(bob.slice(0, 8));
   await a.getByRole("button", { name: "Lancer la recherche" }).click();
   await expect(a).toHaveURL(/q=/);

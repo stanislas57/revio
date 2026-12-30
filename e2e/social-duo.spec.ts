@@ -10,18 +10,17 @@ test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
 const open = async (browser: Browser, width = 390): Promise<Page> =>
   (await browser.newContext({ viewport: { width, height: 844 } })).newPage();
 
-test("an empty duo is explained and points to adding a friend", async ({ browser }) => {
+test("with no friend, one welcome explains the duo, then the search and the feed (D-135)", async ({
+  browser,
+}) => {
   const a = await open(browser);
   await newAccount(a, "duo0");
   await a.goto("/social");
-  const duo = a.getByRole("region", { name: "Ton binôme" });
+  const duo = a.getByRole("region", { name: "Révise avec un ami" });
   await expect(duo).toBeVisible();
   await expect(duo).toContainText("votre série commune grandit");
-  await expect(duo.getByRole("link", { name: "Ajoute d'abord un ami" })).toHaveAttribute(
-    "href",
-    "#ajouter-ami",
-  );
-  // The duo comes before the feed.
+  await expect(duo.getByRole("button", { name: "Inviter un ami" })).toBeVisible();
+  // The welcome comes before the feed.
   const [duoTop, feedTop] = await Promise.all([
     duo.boundingBox(),
     a.getByRole("region", { name: "Fil d'activité" }).boundingBox(),

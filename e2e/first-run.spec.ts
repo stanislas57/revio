@@ -48,14 +48,15 @@ test.describe("first run", () => {
     await expect(page.getByRole("button", { name: /^Lancer (?!ma soirée)/ })).toBeVisible();
   });
 
-  test("Social: no friend yet, the button leads to the friend search", async ({ page }) => {
+  test("Social: no friend yet, one welcome with the invite and the friend search (D-135)", async ({
+    page,
+  }) => {
     await newAccount(page);
     await page.goto("/social");
-    await expect(page.getByText("Pas encore d'amis")).toBeVisible();
-    await page.getByRole("link", { name: "Ajoute ton premier ami" }).click();
-    await expect(page).toHaveURL(/\/social#ajouter-ami$/);
-    await expect(page.locator("#ajouter-ami")).toContainText("Ajouter un ami");
-    await expect(page.getByLabel("Pseudo de ton ami")).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "Révise avec un ami" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Inviter un ami" })).toBeVisible();
+    await expect(page.locator("#ajouter-ami")).toContainText("Il a déjà Revio ?");
+    await expect(page.getByLabel("Pseudo de ton ami")).toBeVisible();
   });
 
   test("Profil: no session yet, both buttons lead to the right pages", async ({ page }) => {
