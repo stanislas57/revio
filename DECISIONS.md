@@ -1401,3 +1401,14 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Non vérifié :** l'envoi réel vers un navigateur (les tests simulent le navigateur ; l'envoi SQL est testé sur
   PGlite).
 - **Tests :** `scripts/test-rls.mjs`, `src/modules/profile/domain/reminders.test.ts`, `e2e/reminders.spec.ts`.
+
+### D-132 — Passe de finition : Aujourd'hui (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- **Demande de Charles :** appliquer l'avant / après « Aujourd'hui » de la passe de finition, tel quel.
+- **Carte principale :** l'emoji de la matière, la raison qui commence par une majuscule, « 🔥 urgent » en corail quand la
+  matière est urgente. « Ou génère ta soirée de révision » devient « Autre chose », qui ouvre Réviser.
+- **Objectif du jour :** la série y est affichée (« 🔥 N jours · … ») ; la pastille de série à côté du bonjour est retirée.
+- **Raccourcis :** la forêt et le rappel tiennent dans une seule carte en deux lignes.
+- **Convention :** une seule phrase en bas, « Choix de la prochaine action : convention Revio, pas une règle de ton
+  établissement ».
+- **Non changé :** les liens légaux en bas de page (communs à toutes les pages, à décider à part), la ligne « Rejoindre ».
