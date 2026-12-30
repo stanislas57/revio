@@ -16,6 +16,7 @@ const link = (username: string) =>
 test("École Directe: the form waits for both fields", async ({ page }) => {
   await newAccount(page, "edf");
   await page.goto("/notes");
+  await page.getByText("Ajouter des notes", { exact: true }).click();
   await page.getByRole("link", { name: "Connecter École Directe" }).click();
   await expect(page).toHaveURL(/\/notes\/ecoledirecte$/);
   const connect = page.getByRole("region", { name: "Connecter École Directe" });
@@ -36,6 +37,7 @@ test("École Directe: a linked account shows its grades next to Pronote, disconn
   expect((await link(username)).ok).toBe(true);
 
   await page.goto("/notes");
+  await page.getByText("Ajouter des notes", { exact: true }).click();
   await expect(page.getByRole("link", { name: "École Directe connecté" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Connecter Pronote" })).toBeVisible();
   await expect(page.getByText("Histoire-géographie").first()).toBeVisible();

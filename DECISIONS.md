@@ -1412,3 +1412,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Convention :** une seule phrase en bas, « Choix de la prochaine action : convention Revio, pas une règle de ton
   établissement ».
 - **Non changé :** les liens légaux en bas de page (communs à toutes les pages, à décider à part), la ligne « Rejoindre ».
+
+### D-133 — Notes : passe de finition (2026-12-30)
+
+- Bandeau : la moyenne, une barre vers l'objectif, l'écart et la prochaine mention ; plus de pastille citron. Sans note :
+  « Pas encore de note ». Un lien « Modifier / Choisir mon objectif » ouvre le volet de l'objectif.
+- Matières : jusqu'à cinq tuiles, puis une tuile « + Matière ». Au-delà de cinq, la liste qui se déplie reste.
+- Un seul bouton citron « Ajouter des notes » qui déplie les choix : Pronote, École Directe (s'ils sont disponibles),
+  relevé, à la main, nouvelle matière.
+- « Et si j'avais… » reste ouvert sur la page, tel quel (demande de Charles).
+- Examens et objectif en deux lignes d'une même carte ; une seule mention de la convention Revio, en bas de page.

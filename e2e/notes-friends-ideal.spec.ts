@@ -26,13 +26,10 @@ test("each subject tile says urgent, bientôt or ok", async ({ page }) => {
   const tiles = page.getByRole("list", { name: "Mes matières" }).getByRole("listitem");
   await expect(tiles.filter({ hasText: "Maths" })).toContainText("🔥 urgent");
   await expect(tiles.filter({ hasText: "Anglais" })).toContainText("✓ ok");
-  await page.getByText(/^Toutes mes matières/).click();
-  const lines = page.getByRole("list", { name: "Toutes mes matières" }).getByRole("listitem");
+  const lines = page.getByRole("list", { name: "Mes matières" }).getByRole("listitem");
   // No grade yet: « bientôt ».
   await expect(lines.filter({ hasText: "Histoire" })).toContainText("bientôt");
-  await expect(
-    page.getByText("Convention Revio, pas la règle officielle de ton établissement."),
-  ).toBeVisible();
+  await expect(page.getByText(/Moyennes calculées selon la convention Revio/)).toBeVisible();
 });
 
 test("Amis ranks the week by time revised, never by grades", async ({ browser }) => {
