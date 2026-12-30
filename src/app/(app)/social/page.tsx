@@ -280,168 +280,171 @@ export default async function SocialPage({
               canJoin: f.canJoin === true,
             }))}
           />
-          <div className="mx-auto max-w-xl">
-            <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="sky" n={0}>
-              {friends.length > 0 && (
-                <FeedStories
-                  friends={friends.map((f) => f.user)}
-                  liveIds={new Set(live.map((f) => f.user.id))}
-                />
-              )}
-              {feed.posts.length > 0 ? (
-                <div className="mx-auto max-w-xl space-y-4">
-                  {feed.posts.slice(0, FEED_VISIBLE).map((post) => (
-                    <FeedCard key={post.id} post={post} />
-                  ))}
-                  {feed.posts.length > FEED_VISIBLE && (
-                    <details className="space-y-4">
-                      <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-primary px-4 text-sm font-semibold text-brand-text">
-                        {feed.posts.length - FEED_VISIBLE === 1
-                          ? "Voir 1 autre séance"
-                          : `Voir les ${feed.posts.length - FEED_VISIBLE} autres séances`}
-                      </summary>
-                      <div className="space-y-4 pt-4">
-                        {feed.posts.slice(FEED_VISIBLE).map((post) => (
-                          <FeedCard key={post.id} post={post} />
-                        ))}
-                      </div>
-                    </details>
-                  )}
-                </div>
-              ) : (
-                <EmptyState
-                  icon={Users}
-                  title={friends.length === 0 ? "Pas encore d'amis" : "Aucune activité récente"}
-                  description={
-                    friends.length === 0
-                      ? "Ajoute des amis ci-dessous. Le fil ne montre que les séances qu'ils choisissent de partager. Jamais leurs notes."
-                      : "Termine une séance Focus : elle apparaîtra ici, ainsi que celles de tes amis."
-                  }
-                >
-                  {friends.length === 0 ? (
-                    <Button asChild className="min-h-11">
-                      <Link href="#ajouter-ami">Ajoute ton premier ami</Link>
-                    </Button>
-                  ) : (
-                    <Button asChild className="min-h-11">
-                      <Link href="/focus">Lance une séance</Link>
-                    </Button>
-                  )}
-                </EmptyState>
-              )}
-            </SocialSection>
-          </div>
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div className="min-w-0 space-y-8">
-              {timeRanking && <TimeRankingCard ranking={timeRanking} />}
-
-              {incoming.length > 0 && (
-                <SocialSection
-                  titleId="received-title"
-                  title={`Demandes reçues (${incoming.length})`}
-                  icon={Bell}
-                  tone="pink"
-                  n={1}
-                >
-                  <FriendRequests requests={incoming} />
-                </SocialSection>
-              )}
-
-              <SocialSection
-                titleId="friends-title"
-                title={`Mes amis (${friends.length})`}
-                icon={Users}
-                tone="violet"
-                n={2}
-              >
-                {friends.length > 0 ? (
-                  <FriendList friends={friends} />
-                ) : (
-                  <p className="text-sm text-revio-text-readable">Aucun ami pour l&apos;instant.</p>
-                )}
-                {/* Adding and inviting a friend live in the same card as the friends (D-139). */}
-                <section
-                  id="ajouter-ami"
-                  aria-labelledby="add-title"
-                  className="scroll-mt-20 space-y-3 border-t border-revio-lilac-line pt-4"
-                >
-                  <h3 id="add-title" className="flex items-center gap-2 font-heading text-base font-bold">
-                    <UserPlus aria-hidden className="size-4" />
-                    Ajouter un ami
-                  </h3>
-                  <FriendSearch
-                    key={q}
-                    initialQuery={q}
-                    initialResults={search?.ok ? search.data : null}
-                    initialError={search && !search.ok ? search.error.message : null}
+          {/* On a computer: the feed on the left, the ranking, the friends and « Plus » beside it (one column on a phone). */}
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+            <div className="min-w-0">
+              <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="sky" n={0}>
+                {friends.length > 0 && (
+                  <FeedStories
+                    friends={friends.map((f) => f.user)}
+                    liveIds={new Set(live.map((f) => f.user.id))}
                   />
-                  {outgoing.length > 0 && (
-                    <div className="space-y-2 pt-2">
-                      <h4 className="text-sm font-bold text-revio-text-readable">Demandes envoyées</h4>
-                      <FriendRequests requests={outgoing} />
-                    </div>
-                  )}
-                  {profile.username && <ShareInvite username={profile.username} />}
-                </section>
-                <BlockedList people={blocked} />
+                )}
+                {feed.posts.length > 0 ? (
+                  <div className="space-y-4">
+                    {feed.posts.slice(0, FEED_VISIBLE).map((post) => (
+                      <FeedCard key={post.id} post={post} />
+                    ))}
+                    {feed.posts.length > FEED_VISIBLE && (
+                      <details className="space-y-4">
+                        <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-primary px-4 text-sm font-semibold text-brand-text">
+                          {feed.posts.length - FEED_VISIBLE === 1
+                            ? "Voir 1 autre séance"
+                            : `Voir les ${feed.posts.length - FEED_VISIBLE} autres séances`}
+                        </summary>
+                        <div className="space-y-4 pt-4">
+                          {feed.posts.slice(FEED_VISIBLE).map((post) => (
+                            <FeedCard key={post.id} post={post} />
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                ) : (
+                  <EmptyState
+                    icon={Users}
+                    title={friends.length === 0 ? "Pas encore d'amis" : "Aucune activité récente"}
+                    description={
+                      friends.length === 0
+                        ? "Ajoute des amis ci-dessous. Le fil ne montre que les séances qu'ils choisissent de partager. Jamais leurs notes."
+                        : "Termine une séance Focus : elle apparaîtra ici, ainsi que celles de tes amis."
+                    }
+                  >
+                    {friends.length === 0 ? (
+                      <Button asChild className="min-h-11">
+                        <Link href="#ajouter-ami">Ajoute ton premier ami</Link>
+                      </Button>
+                    ) : (
+                      <Button asChild className="min-h-11">
+                        <Link href="/focus">Lance une séance</Link>
+                      </Button>
+                    )}
+                  </EmptyState>
+                )}
               </SocialSection>
             </div>
+            <div className="min-w-0 space-y-8">
+              <div className="space-y-8">
+                {timeRanking && <TimeRankingCard ranking={timeRanking} />}
 
-            <div className="min-w-0 space-y-5 lg:sticky lg:top-6">
-              <details id="plus" className="group space-y-5">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center rounded-full bg-[linear-gradient(100deg,#137c58,#137c58)] px-4 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(19,124,88,0.9)] outline-none focus-visible:ring-4 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-                  Plus : classement, duels, groupes, fiches
-                </summary>
-                <div className="space-y-5 pt-5">
-                  {league && <LeagueCard league={league} />}
-                  {duel && (
-                    <DuelCard duel={duel} me={profile}>
-                      {duelPhase(duel) === "to_play" ? (
-                        <Button asChild className="min-h-11 self-start bg-revio-deep px-5 text-white">
-                          <Link href={`/social/duels/${duel.id}`}>Jouer</Link>
-                        </Button>
-                      ) : (
-                        <RematchButton opponentId={duel.other.id} sheetId={duel.sheetId} />
-                      )}
-                    </DuelCard>
-                  )}
-                  <SectionLinks
-                    single
-                    label="Classement, duels et fiches"
-                    links={[
-                      {
-                        href: "/social/duels",
-                        title: "Duels",
-                        description: "5 questions d'une fiche, contre un ami.",
-                        icon: Swords,
-                      },
-                      {
-                        href: "/social/classement",
-                        title: "Classement",
-                        description: "Tes XP de la semaine, comparés à ceux de tes amis.",
-                        icon: Medal,
-                      },
-                      {
-                        href: "/social/fiches",
-                        title: "Fiches",
-                        description: "Écrire une fiche et réviser celles de tes amis.",
-                        icon: BookOpen,
-                      },
-                    ]}
-                  />
-                  {myGroups[0] && <GroupCard group={myGroups[0]} />}
-                  <Link
-                    href="/social?onglet=groupes"
-                    className="flex min-h-11 items-center justify-center rounded-full border bg-card px-4 text-sm font-semibold text-brand-text outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                {incoming.length > 0 && (
+                  <SocialSection
+                    titleId="received-title"
+                    title={`Demandes reçues (${incoming.length})`}
+                    icon={Bell}
+                    tone="pink"
+                    n={1}
                   >
-                    {groupInvites > 0
-                      ? `Invitations à un groupe (${groupInvites})`
-                      : myGroups.length > 0
-                        ? "Voir mes groupes"
-                        : "Créer un groupe"}
-                  </Link>
-                </div>
-              </details>
+                    <FriendRequests requests={incoming} />
+                  </SocialSection>
+                )}
+
+                <SocialSection
+                  titleId="friends-title"
+                  title={`Mes amis (${friends.length})`}
+                  icon={Users}
+                  tone="violet"
+                  n={2}
+                >
+                  {friends.length > 0 ? (
+                    <FriendList friends={friends} />
+                  ) : (
+                    <p className="text-sm text-revio-text-readable">Aucun ami pour l&apos;instant.</p>
+                  )}
+                  {/* Adding and inviting a friend live in the same card as the friends (D-139). */}
+                  <section
+                    id="ajouter-ami"
+                    aria-labelledby="add-title"
+                    className="scroll-mt-20 space-y-3 border-t border-revio-lilac-line pt-4"
+                  >
+                    <h3 id="add-title" className="flex items-center gap-2 font-heading text-base font-bold">
+                      <UserPlus aria-hidden className="size-4" />
+                      Ajouter un ami
+                    </h3>
+                    <FriendSearch
+                      key={q}
+                      initialQuery={q}
+                      initialResults={search?.ok ? search.data : null}
+                      initialError={search && !search.ok ? search.error.message : null}
+                    />
+                    {outgoing.length > 0 && (
+                      <div className="space-y-2 pt-2">
+                        <h4 className="text-sm font-bold text-revio-text-readable">Demandes envoyées</h4>
+                        <FriendRequests requests={outgoing} />
+                      </div>
+                    )}
+                    {profile.username && <ShareInvite username={profile.username} />}
+                  </section>
+                  <BlockedList people={blocked} />
+                </SocialSection>
+              </div>
+
+              <div className="space-y-5">
+                <details id="plus" className="group space-y-5">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center rounded-full bg-[linear-gradient(100deg,#137c58,#137c58)] px-4 text-sm font-bold text-white shadow-[0_10px_24px_-14px_rgba(19,124,88,0.9)] outline-none focus-visible:ring-4 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                    Plus : classement, duels, groupes, fiches
+                  </summary>
+                  <div className="space-y-5 pt-5">
+                    {league && <LeagueCard league={league} />}
+                    {duel && (
+                      <DuelCard duel={duel} me={profile}>
+                        {duelPhase(duel) === "to_play" ? (
+                          <Button asChild className="min-h-11 self-start bg-revio-deep px-5 text-white">
+                            <Link href={`/social/duels/${duel.id}`}>Jouer</Link>
+                          </Button>
+                        ) : (
+                          <RematchButton opponentId={duel.other.id} sheetId={duel.sheetId} />
+                        )}
+                      </DuelCard>
+                    )}
+                    <SectionLinks
+                      single
+                      label="Classement, duels et fiches"
+                      links={[
+                        {
+                          href: "/social/duels",
+                          title: "Duels",
+                          description: "5 questions d'une fiche, contre un ami.",
+                          icon: Swords,
+                        },
+                        {
+                          href: "/social/classement",
+                          title: "Classement",
+                          description: "Tes XP de la semaine, comparés à ceux de tes amis.",
+                          icon: Medal,
+                        },
+                        {
+                          href: "/social/fiches",
+                          title: "Fiches",
+                          description: "Écrire une fiche et réviser celles de tes amis.",
+                          icon: BookOpen,
+                        },
+                      ]}
+                    />
+                    {myGroups[0] && <GroupCard group={myGroups[0]} />}
+                    <Link
+                      href="/social?onglet=groupes"
+                      className="flex min-h-11 items-center justify-center rounded-full border bg-card px-4 text-sm font-semibold text-brand-text outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    >
+                      {groupInvites > 0
+                        ? `Invitations à un groupe (${groupInvites})`
+                        : myGroups.length > 0
+                          ? "Voir mes groupes"
+                          : "Créer un groupe"}
+                    </Link>
+                  </div>
+                </details>
+              </div>
             </div>
           </div>
         </div>

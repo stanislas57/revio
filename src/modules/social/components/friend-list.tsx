@@ -7,7 +7,7 @@ import { UserAvatar } from "./user-avatar";
 export function FriendList({ friends }: { friends: Friend[] }) {
   const sorted = [...friends].sort((a, b) => userLabel(a.user).localeCompare(userLabel(b.user), "fr"));
   return (
-    <ul className="grid gap-2 sm:grid-cols-2">
+    <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
       {sorted.map((f) => (
         <li
           key={f.friendshipId}
