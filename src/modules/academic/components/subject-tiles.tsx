@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StatusChip, type SubjectStatus } from "./status-chip";
 import { formatAverage1 } from "../domain/format";
 import { gradeToAim, type Aim } from "../domain/notes-play";
 import { lastGrades } from "../domain/overview";
@@ -19,11 +20,14 @@ export function SubjectTile({
   subject: s,
   index: i,
   target,
+  status,
 }: {
   subject: Subject;
   /** The subject's place in the whole list: its colour stays the same wherever it is shown. */
   index: number;
   target: number | null;
+  /** urgent / bientôt / ok (D-129), when the advice could be read. */
+  status?: SubjectStatus;
 }) {
   const hue = tileHue(i);
   const average = weightedAverage(s.grades);
@@ -57,6 +61,7 @@ export function SubjectTile({
         )}
       </span>
       <span className="leading-tight font-semibold break-words">{s.name}</span>
+      {status && <StatusChip status={status} className="self-start" />}
       <span className="font-heading text-3xl font-bold tabular-nums">
         {average === null ? "—" : formatAverage1(average)}
         {average === null && <span className="sr-only"> pas encore de note</span>}

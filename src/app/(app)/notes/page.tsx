@@ -17,17 +17,21 @@ import { loadNotesOverview } from "@/modules/academic/server/overview";
 import { PronoteAutoSync } from "@/modules/academic/components/pronote-status";
 import { getPronoteStatus } from "@/modules/academic/server/pronote-queries";
 import { STUDY_LEVEL_LABELS } from "@/modules/profile/domain/education";
+import { getMyAdvice } from "@/modules/planning/server/queries";
 
 export const metadata: Metadata = { title: "Mes notes" };
 // The Pronote and École Directe syncs run from this page when they are stale (D-110, D-111).
 export const maxDuration = 60;
 
 export default async function NotesPage() {
-  const [data, pronote, ecoledirecte] = await Promise.all([
+  const [data, pronote, ecoledirecte, advice] = await Promise.all([
     loadNotesOverview(),
     getPronoteStatus().catch(() => ({ state: "unavailable" }) as const),
     getPronoteStatus("ecoledirecte").catch(() => ({ state: "unavailable" }) as const),
+    // The status of each subject (D-129) is a help: without it, the tiles show without their chip.
+    getMyAdvice().catch(() => null),
   ]);
+  const statuses = advice ? new Map(advice.priorities.map((p) => [p.id, p.level] as const)) : undefined;
   const { snapshot, dashboard, education, toWork } = data;
   const subjects = dashboard.activeSubjects;
   const lastGrade = dashboard.activeSubjects
@@ -56,7 +60,7 @@ export default async function NotesPage() {
       ) : (
         <>
           <NotesBanner dashboard={dashboard} progress={progressSinceSeptember(subjects, snapshot.today)} />
-          <MySubjects subjects={subjects} target={snapshot.targetAverage} />
+          <MySubjects subjects={subjects} target={snapshot.targetAverage} statuses={statuses} />
           <div className="grid items-start gap-6 lg:grid-cols-2">
             <WhatIfCard subjects={subjects} initialId={toWork} />
             <NotesHub data={data} />
