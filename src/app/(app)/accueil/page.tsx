@@ -55,8 +55,8 @@ export default async function TodayPage() {
   const done = streak?.todayMinutes ?? 0;
   const dateLabel = day.format(new Date(`${todayIso(settings.timezone)}T12:00:00Z`));
   const title = action.subjectName
-    ? `${action.subjectName} · ${action.minutes} min`
-    : `Séance libre · ${action.minutes} min`;
+    ? `${action.subjectName}\u00a0· ${action.minutes}\u00a0min`
+    : `Séance libre\u00a0· ${action.minutes}\u00a0min`;
   const reason = action.reason.charAt(0).toUpperCase() + action.reason.slice(1);
   const streakDays = streak?.currentDays ?? 0;
   const streakLabel = `${streakDays} jour${streakDays > 1 ? "s" : ""} de série`;

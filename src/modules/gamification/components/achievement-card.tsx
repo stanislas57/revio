@@ -78,7 +78,8 @@ export function AchievementCard({
           {stateLabel(state)}
           {state === "in_progress" && values && (
             <span className="font-normal whitespace-nowrap text-muted-foreground tabular-nums">
-              · {values.current} / {values.target}
+              <span className="sr-only">, </span>
+              {values.current} / {values.target}
             </span>
           )}
         </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { userLabel } from "../domain/names";
 import Link from "next/link";
 import { useTransition } from "react";
 import { BellOff } from "lucide-react";
@@ -66,7 +67,7 @@ export function NotificationList({
             >
               {!n.read && <span className="size-2 shrink-0 rounded-full bg-brand" aria-label="Non lue" />}
               <span className="min-w-0 flex-1 text-sm">
-                <strong>{n.actor.displayName}</strong> {notificationText(n)}
+                <strong>{userLabel(n.actor)}</strong> {notificationText(n)}
                 <span className="block text-xs text-muted-foreground">
                   {DATE.format(new Date(n.createdAt))}
                 </span>

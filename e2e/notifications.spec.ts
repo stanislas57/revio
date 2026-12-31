@@ -43,6 +43,10 @@ test.describe("notifications (connected)", () => {
     await expect(b.getByRole("button", { name: "Accepter" })).toHaveCount(0);
     await a.goto("/social/notifications");
     await expect(a.getByText("a accepté ta demande d'ami.")).toHaveCount(1);
+    // Who did it is named, even without a display name (the @username then).
+    await expect(a.getByRole("listitem").filter({ hasText: "a accepté ta demande d'ami." })).toContainText(
+      `@${bob}`,
+    );
     await b.goto("/social/notifications");
     await expect(b.getByText("t'a envoyé une demande d'ami.")).toHaveCount(0);
     expect(alice).toBeTruthy();
