@@ -44,7 +44,7 @@ export function setReducedMotion(reduce: boolean) {
 export function MotionToggle({ className }: { className?: string }) {
   const reduced = useSyncExternalStore(subscribe, readReduced, () => false);
   return (
-    <div className={cn("flex flex-col items-center gap-2 text-center", className)}>
+    <div className={cn("flex flex-col items-start gap-2 text-left", className)}>
       <button
         type="button"
         role="switch"

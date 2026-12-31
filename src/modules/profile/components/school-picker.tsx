@@ -218,7 +218,7 @@ export function SchoolPicker({
         )}
       </p>
 
-      <div className={onSelect ? "hidden" : "flex flex-wrap items-center justify-center gap-2"}>
+      <div className={onSelect ? "hidden" : "flex flex-wrap items-center gap-2"}>
         <Button
           type="button"
           className="h-11"

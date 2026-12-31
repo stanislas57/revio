@@ -12,6 +12,8 @@ export function HashDetails({ className, children }: { className?: string; child
       if (el && ref.current?.contains(el)) {
         ref.current.open = true;
         el.scrollIntoView({ block: "center" });
+        // A field named by the address gets the cursor (« Modifier mon objectif »).
+        if (el instanceof HTMLInputElement) el.focus({ preventScroll: true });
       }
     };
     open();

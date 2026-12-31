@@ -1548,6 +1548,27 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Sur téléphone :** rien ne change (une colonne, le fil d'abord). La liste d'amis repasse sur une colonne dans la
   colonne de droite.
 
+### D-144 — Réglages alignés à gauche (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- Dans Profil › Préférences, les cases « Partage avec tes amis », les interrupteurs « Réduire les animations » et
+  « Célébrations », la question « Sexe (facultatif) » et les boutons « Enregistrer » (école, mes informations) étaient
+  centrés alors que tout le reste du formulaire est aligné à gauche. Ils sont alignés à gauche ; le titre « Sexe » a la
+  taille des autres libellés.
+- `ChoiceGrid` gagne `align="start"` pour les formulaires ; l'onboarding garde ses grandes tuiles centrées (par défaut).
+
+### D-145 — Soirée organisée lisible en entier, « Modifier mon objectif » réparé, écart de la matière dans « Et si » (Charles, avec l'accord des deux fondateurs, 31/12/2026)
+
+- **Soirée organisée :** le conseil sous chaque étape (« Pause : lève-toi, bois de l'eau, pas d'écran. », « Récap
+  flash : … ») était coupé. Une ligne trop longue défile maintenant doucement jusqu'au bout puis revient, avec une pause
+  à chaque extrémité (`ScrollingLine`) ; une ligne courte ne bouge pas. Animations réduites : le texte passe à la ligne.
+  La pastille de durée ne se coupe plus en deux.
+- **« Modifier mon objectif » (bandeau de Mes notes) :** le lien ne faisait rien. Un lien Next vers `#target` change
+  l'adresse sans l'événement `hashchange` qu'attend le volet « Mon objectif de moyenne ». Il ouvre maintenant le volet,
+  y descend et met le curseur dans le champ, à chaque appui.
+- **« Et si j'avais… » :** la case de la matière montre aussi l'écart en direct avec sa moyenne actuelle, comme la
+  moyenne générale : « 15,0 (+0,5) », « 12,9 (−1,6) ». Rien n'est enregistré, convention Revio inchangée.
+- **Tests :** `e2e/evening-goal-fixes.spec.ts`, `e2e/notes.spec.ts`.
+
 ### D-146 — « Ton binôme » en pastille, invitation reçue sur le téléphone (Charles, avec l'accord des deux fondateurs, 31/12/2026)
 
 - **Pastille :** la grande carte en tête de « Mes amis » devient une pastille à côté des onglets : « 🤝 Binôme »

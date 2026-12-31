@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { CelebrateOnMount } from "@/components/revio/celebrate-on-mount";
 import type { Dashboard } from "../domain/dashboard";
 import { formatAverage1, formatDelta1 } from "../domain/format";
 import { goalLine, type Progress } from "../domain/notes-play";
+import { GoalLink } from "./goal-link";
 import { MiniCurve } from "./mini-curve";
 
 /**
@@ -42,12 +42,9 @@ export function NotesBanner({ dashboard, progress }: { dashboard: Dashboard; pro
             ? `Ajoute une note pour voir ta moyenne.${target !== null ? ` Objectif ${formatAverage1(target)}.` : ""}`
             : goalLine(overall, target)}
         </p>
-        <Link
-          href="#target"
-          className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-revio-lime underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-white"
-        >
+        <GoalLink className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-revio-lime underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-white">
           {target === null ? "🎯 Choisir mon objectif" : "Modifier mon objectif"}
-        </Link>
+        </GoalLink>
       </div>
       {reached && (
         // A reached goal is celebrated once per device and per target (D-78).
