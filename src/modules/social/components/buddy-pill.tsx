@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import type { BuddyState } from "../contracts";
 import { initials, userLabel } from "../domain/names";
 import { BuddyCard } from "./buddy-card";
+import { SheetGrabber } from "./sheet-grabber";
 
 /**
  * « Ton binôme » as a pill next to the tabs (D-146): the streak at a glance, everything else in a sheet from the
@@ -93,18 +94,20 @@ export function BuddyPill({
         showCloseButton={false}
         className="top-auto bottom-0 left-1/2 max-h-[88dvh] max-w-[min(36rem,100%)] translate-y-0 gap-3 overflow-y-auto rounded-t-[28px] rounded-b-none border-0 bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:max-w-[min(36rem,100%)]"
       >
-        <div className="relative flex min-h-11 items-center justify-center">
-          <span aria-hidden className="h-1.5 w-10 rounded-full bg-revio-lilac-line" />
-          <DialogTitle className="sr-only">Ton binôme</DialogTitle>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Fermer"
-            className="absolute top-0 right-0 grid size-11 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/50"
-          >
-            <X aria-hidden className="size-5" />
-          </button>
-        </div>
+        <SheetGrabber onClose={() => setOpen(false)}>
+          <div className="relative flex min-h-14 items-center justify-center">
+            <span aria-hidden className="h-1.5 w-10 rounded-full bg-revio-lilac-line" />
+            <DialogTitle className="sr-only">Ton binôme</DialogTitle>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Fermer"
+              className="absolute top-0 right-0 grid size-11 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/50"
+            >
+              <X aria-hidden className="size-5" />
+            </button>
+          </div>
+        </SheetGrabber>
         <DialogDescription className="sr-only">
           La série à deux, le défi du jour, et proposer ou accepter un binôme.
         </DialogDescription>
