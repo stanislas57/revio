@@ -108,7 +108,8 @@ export function ReminderSettings({
         <BellRing className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
         <p className="text-sm text-revio-text-readable">
           Une notification par jour au plus, à l&apos;heure choisie, et seulement si tu n&apos;as pas encore
-          révisé ce jour-là. Gratuit, et jamais tes notes dans le message.
+          révisé ce jour-là. Gratuit, et jamais tes notes dans le message. Une notification t&apos;arrive
+          aussi quand un ami t&apos;invite en binôme.
         </p>
       </div>
 

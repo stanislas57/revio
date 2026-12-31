@@ -12,6 +12,7 @@ import {
   type Priority,
 } from "../domain/tonight";
 import { launchBlock } from "./launch-block";
+import { ScrollingLine } from "./scrolling-line";
 
 const LENGTH_LABEL: Record<EveningLength, string> = { 30: "30 min", 55: "55 min", 75: "1 h 15" };
 
@@ -78,7 +79,7 @@ export function EveningPlan({
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-white/15 px-3 py-1 font-heading text-sm font-bold">
+          <span className="rounded-full bg-white/15 px-3 py-1 font-heading text-sm font-bold whitespace-nowrap">
             {total} min
           </span>
           <button
@@ -129,7 +130,7 @@ export function EveningPlan({
                 <span className="block font-heading text-sm font-bold">
                   {pause ? "Pause" : (b.subjectName ?? "Révision libre")} · {b.minutes} min
                 </span>
-                <span className="block truncate text-xs text-[#d9f0e9]">{b.what}</span>
+                <ScrollingLine text={b.what} className="text-xs text-[#d9f0e9]" />
               </span>
               <span aria-hidden className="shrink-0 text-xs text-white/60 tabular-nums">
                 {from}′

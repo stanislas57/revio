@@ -3269,5 +3269,88 @@ ok(
   );
 }
 
+// buddy_invite_pushes (D-146): the invited friend's browsers go to the server only, once per proposal and per day.
+{
+  const I1 = "00000000-0000-0000-0000-0000000000a8";
+  const I2 = "00000000-0000-0000-0000-0000000000b8";
+  const I3 = "00000000-0000-0000-0000-0000000000c8";
+  for (const [id, n] of [
+    [I1, "i1"],
+    [I2, "i2"],
+    [I3, "i3"],
+  ]) {
+    await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${n}@x.fr`]);
+  }
+  await db.query(`update profiles set username = 'inviteur', display_name = '' where id = $1`, [I1]);
+  await db.query(`insert into friendships (requester_id, addressee_id, status) values ($1, $2, 'accepted')`, [
+    I1,
+    I2,
+  ]);
+  await as(
+    I2,
+    `insert into push_subscriptions (endpoint, p256dh, auth) values ('https://push.example.test/i2', 'pk', 'au')`,
+  );
+  const svc = async (sql, params) => {
+    await db.exec("reset role; set role service_role;");
+    try {
+      return { rows: (await db.query(sql, params)).rows };
+    } catch (e) {
+      return { error: e.message };
+    } finally {
+      await db.exec("reset role;");
+    }
+  };
+  const bid = (await as(I1, `select propose_buddy($1) id`, [I2])).rows?.[0]?.id;
+  ok("invite: the proposal exists", !!bid);
+  ok(
+    "invite: the proposer cannot take the friend's browsers",
+    !!(await as(I1, `select * from claim_buddy_invite_push($1)`, [bid])).error,
+  );
+  ok(
+    "invite: the invited friend cannot call it either",
+    !!(await as(I2, `select * from claim_buddy_invite_push($1)`, [bid])).error,
+  );
+  ok(
+    "invite: anonymous cannot call it",
+    !!(await as(null, `select * from claim_buddy_invite_push($1)`, [bid])).error,
+  );
+  const first = await svc(`select * from claim_buddy_invite_push($1)`, [bid]);
+  ok(
+    "invite: the server gets the friend's browser and the proposer's name",
+    first.rows?.length === 1 &&
+      first.rows[0].endpoint === "https://push.example.test/i2" &&
+      first.rows[0].requester_name === "@inviteur",
+  );
+  ok(
+    "invite: only once per proposal",
+    (await svc(`select * from claim_buddy_invite_push($1)`, [bid])).rows?.length === 0,
+  );
+  await db.query(`delete from buddies where id = $1`, [bid]);
+  const again = (await as(I1, `select propose_buddy($1) id`, [I2])).rows?.[0]?.id;
+  ok(
+    "invite: cancel and propose again the same day sends nothing",
+    !!again && (await svc(`select * from claim_buddy_invite_push($1)`, [again])).rows?.length === 0,
+  );
+  ok(
+    "invite: the proposer sees when it was sent",
+    (await as(I1, `select * from buddy_invite_pushes`)).rows?.length === 1,
+  );
+  ok(
+    "invite: the friend does not see it",
+    (await as(I2, `select * from buddy_invite_pushes`)).rows?.length === 0,
+  );
+  ok("invite: a client cannot delete it", !!(await as(I1, `delete from buddy_invite_pushes`)).error);
+  ok(
+    "invite: a client cannot insert",
+    !!(await as(I1, `insert into buddy_invite_pushes (requester_id, addressee_id) values ($1, $2)`, [I1, I3]))
+      .error,
+  );
+  await db.exec(`delete from auth.users where id in ('${I1}', '${I2}', '${I3}')`);
+  ok(
+    "invite: deleting the accounts removes the record",
+    (await db.query(`select count(*)::int n from buddy_invite_pushes`)).rows[0].n === 0,
+  );
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
 process.exit(failures ? 1 : 0);

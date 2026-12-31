@@ -16,7 +16,7 @@ import { FriendsStudying } from "@/modules/social/components/friends-studying";
 import { GroupCard } from "@/modules/social/components/group-card";
 import { GroupsPanel } from "@/modules/social/components/groups-panel";
 import { listChallengeInvitations, listMyGroups } from "@/modules/social/server/groups";
-import { BuddyCard } from "@/modules/social/components/buddy-card";
+import { BuddyPill } from "@/modules/social/components/buddy-pill";
 import { getBuddyState } from "@/modules/social/server/buddy";
 import { DuelCard } from "@/modules/social/components/duel-card";
 import { RematchButton } from "@/modules/social/components/duel-controls";
@@ -162,6 +162,16 @@ export default async function SocialPage({
                   </span>
                 )}
               </Link>
+              <BuddyPill
+                state={buddy}
+                friends={friends.map((f) => f.user)}
+                live={live.map((f) => ({
+                  userId: f.user.id,
+                  sessionId: f.sessionId,
+                  canJoin: f.canJoin === true,
+                }))}
+                openInitially={first(raw.binome) === "1"}
+              />
               <SocialSearch defaultValue={q} />
             </>
           )
@@ -269,17 +279,8 @@ export default async function SocialPage({
         )
       ) : (
         <div className="space-y-8">
-          {/* D-135: who revises right now, as small icons, at the very top; then the duo and the feed. */}
+          {/* D-135: who revises right now, as small icons, at the very top; then the feed. The duo is a pill next to the tabs (D-146). */}
           <FriendsStudying friends={live} />
-          <BuddyCard
-            state={buddy}
-            friends={friends.map((f) => f.user)}
-            live={live.map((f) => ({
-              userId: f.user.id,
-              sessionId: f.sessionId,
-              canJoin: f.canJoin === true,
-            }))}
-          />
           {/* On a computer: the feed on the left, the ranking, the friends and « Plus » beside it (one column on a phone). */}
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
             <div className="min-w-0">

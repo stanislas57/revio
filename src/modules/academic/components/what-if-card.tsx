@@ -33,6 +33,9 @@ export function WhatIfCard({
   if (!subject) return null;
   const r = whatIf(subjects, subject.id, value);
   const delta = r.after !== null && r.before !== null ? r.after - r.before : null;
+  // Same live gap for the subject as for the overall average: « 11,3 (+1,3) ».
+  const subjectDelta =
+    r.subjectAfter !== null && r.subjectBefore !== null ? r.subjectAfter - r.subjectBefore : null;
   return (
     <section
       aria-labelledby={`${sliderId}-title`}
@@ -102,6 +105,9 @@ export function WhatIfCard({
           <dt className="text-xs font-semibold">En {subject.name}</dt>
           <dd className="font-heading text-2xl font-black tabular-nums">
             {r.subjectAfter === null ? "—" : formatAverage1(r.subjectAfter)}
+            {subjectDelta !== null && Math.abs(subjectDelta) >= 0.05 && (
+              <span className="ml-1 text-sm font-bold">({formatDelta1(subjectDelta)})</span>
+            )}
           </dd>
         </div>
       </dl>

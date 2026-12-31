@@ -379,6 +379,34 @@ html[data-motion="reduce"] *::after {
 }
 
 /*
+ * A line too long for its box scrolls slowly there and back (ScrollingLine, « Ma soirée organisée »). It pauses at
+ * each end. With reduced motion it does not move: the text wraps on several lines instead.
+ */
+@keyframes revio-marquee {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(var(--marquee-shift, 0));
+  }
+}
+.revio-marquee-track.is-scrolling {
+  animation: revio-marquee var(--marquee-duration, 8s) ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .revio-marquee-track {
+    animation: none !important;
+    white-space: normal;
+  }
+}
+html[data-motion="reduce"] .revio-marquee-track {
+  animation: none !important;
+  white-space: normal;
+}
+
+/*
  * FORMS follow the design (D-33): labels and fields are left aligned, like the pages. (They were centred before.)
  * A file field keeps its natural width.
  */
