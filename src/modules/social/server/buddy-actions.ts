@@ -1,11 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { fail, succeed, toActionError } from "@/lib/action-errors";
 import type { ActionResult } from "@/lib/contracts";
 import { requireUser } from "@/lib/auth";
 import { cheerSchema, meetingSchema } from "../domain/buddy";
 import { uuidSchema } from "../schemas";
+import { sendBuddyInvitePush } from "./buddy-invite-push";
 import { USERNAME_REQUIRED, hasUsername } from "./guards";
 
 const ERRORS = {
@@ -33,7 +35,15 @@ const invalid = () => fail<null>({ code: "validation", message: "Demande invalid
 
 export async function proposeBuddy(userId: string): Promise<ActionResult<null>> {
   if (!uuidSchema.safeParse(userId).success) return invalid();
-  return run("propose_buddy", { p_user: userId });
+  const { supabase, user } = await requireUser();
+  if (!(await hasUsername(supabase, user.id))) return fail({ code: "forbidden", message: USERNAME_REQUIRED });
+  const { data, error } = await supabase.rpc("propose_buddy", { p_user: userId });
+  if (error) return fail(toActionError(error, ERRORS));
+  // The friend's phone hears about it after the answer is sent (D-146); a failed push never fails the proposal.
+  const buddyId = uuidSchema.safeParse(data);
+  if (buddyId.success) after(() => sendBuddyInvitePush(buddyId.data));
+  refresh();
+  return succeed(null);
 }
 
 export async function respondBuddy(id: string, accept: boolean): Promise<ActionResult<null>> {

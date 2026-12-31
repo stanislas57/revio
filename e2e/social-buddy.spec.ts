@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { newAccount } from "./support/new-account";
-import { befriend } from "./support/social";
+import { befriend, openBuddy } from "./support/social";
 
 // Study buddy. Connected scenario: see docs/E2E.md.
 test.skip(!process.env.E2E_CONNECTED, "needs the local fake Supabase server");
@@ -23,12 +23,12 @@ test("propose, accept, fix a meeting, then end the pair", async ({ browser }) =>
   await befriend(a, b, bob);
 
   await a.goto("/social");
-  const mine = a.getByRole("region", { name: "Ton binôme" });
+  let mine = await openBuddy(a);
   await mine.getByRole("button", { name: `Proposer à @${bob}` }).click();
   await expect(mine.getByText(`Proposition envoyée à @${bob}.`)).toBeVisible();
 
   await b.goto("/social");
-  const theirs = b.getByRole("region", { name: "Ton binôme" });
+  const theirs = await openBuddy(b);
   await expect(theirs).toContainText("même avec des séances privées");
   await theirs.getByRole("button", { name: "Accepter le binôme" }).click();
   await expect(theirs).toContainText("0 jour de série à deux");
@@ -41,6 +41,7 @@ test("propose, accept, fix a meeting, then end the pair", async ({ browser }) =>
   await expect(theirs).toContainText(/Rendez-vous le .+ : Chimie\./);
 
   await a.reload();
+  mine = await openBuddy(a);
   await expect(mine).toContainText("Chimie");
   await mine.getByText("Rendez-vous et réglages").click();
   a.once("dialog", (d) => void d.accept());

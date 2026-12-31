@@ -1568,3 +1568,18 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **« Et si j'avais… » :** la case de la matière montre aussi l'écart en direct avec sa moyenne actuelle, comme la
   moyenne générale : « 15,0 (+0,5) », « 12,9 (−1,6) ». Rien n'est enregistré, convention Revio inchangée.
 - **Tests :** `e2e/evening-goal-fixes.spec.ts`, `e2e/notes.spec.ts`.
+
+### D-146 — « Ton binôme » en pastille, invitation reçue sur le téléphone (Charles, avec l'accord des deux fondateurs, 31/12/2026)
+
+- **Pastille :** la grande carte en tête de « Mes amis » devient une pastille à côté des onglets : « 🤝 Binôme »
+  (pointillés) sans binôme, « 🤝 Invitation » (citron, point rouge) quand un ami te propose, « 🤝 En attente » après
+  ta proposition, et l'initiale du binôme avec « 🔥 N j » quand il est actif. Touchée, elle ouvre une feuille en bas
+  avec la même carte qu'avant (défi du jour, rejoindre, encourager, rendez-vous, proposer, accepter, arrêter).
+- **Notification :** quand X propose, l'ami invité reçoit « X t'invite à être son binôme sur Revio » sur les
+  navigateurs où il a activé les notifications (les mêmes que le rappel quotidien, D-131). La toucher ouvre
+  `/social?binome=1`, feuille ouverte. Seule la clé secrète du serveur obtient les adresses
+  (`claim_buddy_invite_push`, `service_role`), une fois par proposition et au plus une fois par jour pour la même paire
+  (table `buddy_invite_pushes`, RLS : le proposeur lit les siennes, aucun client n'écrit). Un envoi raté ne fait
+  jamais échouer la proposition.
+- **Limite :** sans `SUPABASE_SECRET_KEY` et les clés VAPID dans Vercel, rien n'est envoyé (aucune erreur). Pas
+  encore essayé sur un vrai téléphone.

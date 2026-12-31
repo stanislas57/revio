@@ -8,7 +8,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || "",
     icon: "/icon/192",
-    tag: "revio-daily-reminder",
+    tag: data.tag || "revio-daily-reminder",
     data: { url: data.url || "/accueil" },
   }));
 });

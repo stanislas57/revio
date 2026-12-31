@@ -35,3 +35,11 @@ export async function publishSession(page: Page, username: string): Promise<void
   await finishSession(page);
   await expect(page).toHaveURL(/\/focus\/seance\//);
 }
+
+/** « Ton binôme » is a pill next to the tabs (D-146): tap it, the card opens in a sheet. Returns the card. */
+export async function openBuddy(page: Page) {
+  const card = page.getByRole("dialog").getByRole("region", { name: "Ton binôme" });
+  if (!(await card.isVisible())) await page.getByRole("button", { name: /^Ton binôme/ }).click();
+  await expect(card).toBeVisible();
+  return card;
+}
