@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { chooseFreeTimer } from "./support/focus";
 import { newAccount } from "./support/new-account";
-import { befriend } from "./support/social";
+import { befriend, openBuddy } from "./support/social";
 
 // Variant B (D-93): the duo first on « Social », « Encourager » once a day, « Rejoindre » the buddy.
 // Connected scenario: see docs/E2E.md.
@@ -39,10 +39,10 @@ test("buddies cheer each other once a day and join a running session", async ({ 
   await befriend(a, b, bob);
 
   await a.goto("/social");
-  const mine = a.getByRole("region", { name: "Ton binôme" });
+  const mine = await openBuddy(a);
   await mine.getByRole("button", { name: `Proposer à @${bob}` }).click();
   await b.goto("/social");
-  const theirs = b.getByRole("region", { name: "Ton binôme" });
+  let theirs = await openBuddy(b);
   await theirs.getByRole("button", { name: "Accepter le binôme" }).click();
   await expect(theirs).toContainText("0 jour de série à deux");
   await expect(theirs.getByRole("link", { name: "Réviser maintenant" })).toHaveAttribute("href", "/focus");
@@ -57,6 +57,7 @@ test("buddies cheer each other once a day and join a running session", async ({ 
   await expect(theirs).toContainText(`Envoyé ! @${alice} verra ton 👏.`);
   await expect(cheers.getByRole("button", { name: `Envoyer 🔥 à @${alice}` })).toBeDisabled();
   await b.reload();
+  theirs = await openBuddy(b);
   await cheers.getByRole("button", { name: `Envoyer 🔥 à @${alice}` }).click();
   await expect(b.getByText(`Tu as déjà encouragé @${alice} aujourd'hui.`).first()).toBeVisible();
 
@@ -68,6 +69,7 @@ test("buddies cheer each other once a day and join a running session", async ({ 
   await a.getByRole("button", { name: /^Lancer (?!ma soirée)/ }).click();
   await expect(a.getByLabel("Séance en cours")).toBeVisible();
   await b.goto("/social");
+  theirs = await openBuddy(b);
   await expect(theirs).toContainText(`@${alice} révise en ce moment.`);
   await theirs.getByRole("button", { name: `@${alice} révise : rejoindre` }).click();
   await expect(b).toHaveURL(/\/focus$/);

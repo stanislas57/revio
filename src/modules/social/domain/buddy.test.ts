@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CHEERS, cheerSchema, formatMeeting, isMeetingCurrent, meetingSchema } from "./buddy";
+import {
+  CHEERS,
+  buddyInviteMessage,
+  cheerSchema,
+  formatMeeting,
+  isMeetingCurrent,
+  meetingSchema,
+} from "./buddy";
 
 const now = new Date("2026-11-29T10:00:00Z");
 
@@ -35,5 +42,17 @@ describe("cheerSchema", () => {
     for (const c of CHEERS) expect(cheerSchema.safeParse(c).success).toBe(true);
     expect(cheerSchema.safeParse("💩").success).toBe(false);
     expect(cheerSchema.safeParse("bravo").success).toBe(false);
+  });
+});
+
+describe("buddyInviteMessage", () => {
+  it("names who invites", () => {
+    expect(buddyInviteMessage("@tom")).toEqual({
+      title: "Invitation en binôme",
+      body: "@tom t'invite à être son binôme sur Revio. Touche pour répondre.",
+    });
+  });
+  it("never shows an empty name", () => {
+    expect(buddyInviteMessage("  ").body.startsWith("Un ami t'invite")).toBe(true);
   });
 });

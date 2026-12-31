@@ -221,7 +221,7 @@ export function BuddyCard({
             {session ? `${name} révise en ce moment.` : `Avec ${name}.`}
           </span>
         </div>
-        <div className="relative grid gap-5 lg:grid-cols-[auto_1fr_minmax(16rem,auto)] lg:items-center">
+        <div className="relative grid gap-5">
           <div className="flex items-center justify-center gap-2">
             <Avatar user={me} ring="border-[#a9e3d0]" />
             <span aria-hidden className="text-3xl">
@@ -334,7 +334,8 @@ export function BuddyCard({
       {outgoing ? (
         <div className="space-y-2">
           <p className="text-sm text-revio-text-readable">
-            Proposition envoyée à {userLabel(outgoing.user)}.
+            Proposition envoyée à {userLabel(outgoing.user)}. Une notification lui arrive aussi sur son
+            téléphone si les notifications Revio y sont activées.
           </p>
           <Button
             variant="outline"

@@ -39,3 +39,12 @@ export function formatMeeting(iso: string, timeZone: string, now: Date = new Dat
 export function isMeetingCurrent(iso: string, now: Date = new Date()): boolean {
   return new Date(iso).getTime() > now.getTime() - 3_600_000;
 }
+
+/** The phone notification of a buddy invitation (D-146): a first name or @username, nothing else. */
+export function buddyInviteMessage(name: string): { title: string; body: string } {
+  const who = name.trim().slice(0, 60) || "Un ami";
+  return {
+    title: "Invitation en binôme",
+    body: `${who} t'invite à être son binôme sur Revio. Touche pour répondre.`,
+  };
+}
