@@ -259,7 +259,10 @@ test("variant B: the goal gives each subject a grade to aim for, and « Et si j'
   await pickSubject(whatIf, "Matière", "Maths");
   await whatIf.getByLabel(/Ma prochaine note en Maths/).fill("16.5");
   await expect(whatIf.getByText("Moyenne générale").locator("..")).toContainText("14,0(+0,2)");
-  await expect(whatIf.getByText("En Maths", { exact: true }).locator("..")).toContainText("15,0");
+  // The subject shows its live gap too: 14,5 → 15,0 (+0,5); a low grade, 8: (43,5 + 8) / 4 = 12,9 (−1,6).
+  await expect(whatIf.getByText("En Maths", { exact: true }).locator("..")).toContainText("15,0(+0,5)");
+  await whatIf.getByLabel(/Ma prochaine note en Maths/).fill("8");
+  await expect(whatIf.getByText("En Maths", { exact: true }).locator("..")).toContainText("12,9(−1,6)");
   // Nothing was saved.
   await page.reload();
   await expect(tiles.filter({ hasText: "Maths" })).toContainText("14,5");

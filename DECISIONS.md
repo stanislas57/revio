@@ -1547,3 +1547,16 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   photo est compacte), les colonnes devenaient bancales.
 - **Sur téléphone :** rien ne change (une colonne, le fil d'abord). La liste d'amis repasse sur une colonne dans la
   colonne de droite.
+
+### D-145 — Soirée organisée lisible en entier, « Modifier mon objectif » réparé, écart de la matière dans « Et si » (Charles, avec l'accord des deux fondateurs, 31/12/2026)
+
+- **Soirée organisée :** le conseil sous chaque étape (« Pause : lève-toi, bois de l'eau, pas d'écran. », « Récap
+  flash : … ») était coupé. Une ligne trop longue défile maintenant doucement jusqu'au bout puis revient, avec une pause
+  à chaque extrémité (`ScrollingLine`) ; une ligne courte ne bouge pas. Animations réduites : le texte passe à la ligne.
+  La pastille de durée ne se coupe plus en deux.
+- **« Modifier mon objectif » (bandeau de Mes notes) :** le lien ne faisait rien. Un lien Next vers `#target` change
+  l'adresse sans l'événement `hashchange` qu'attend le volet « Mon objectif de moyenne ». Il ouvre maintenant le volet,
+  y descend et met le curseur dans le champ, à chaque appui.
+- **« Et si j'avais… » :** la case de la matière montre aussi l'écart en direct avec sa moyenne actuelle, comme la
+  moyenne générale : « 15,0 (+0,5) », « 12,9 (−1,6) ». Rien n'est enregistré, convention Revio inchangée.
+- **Tests :** `e2e/evening-goal-fixes.spec.ts`, `e2e/notes.spec.ts`.
