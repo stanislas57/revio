@@ -1616,3 +1616,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   (et le seul pour le retirer). Le bravo reste sur son propre bouton. Aussi possible sur sa propre publication.
 - Le double appui est détecté nous-mêmes (deux appuis à moins de 300 ms), car le double clic n'est pas fiable au doigt
   sur tous les téléphones ; `touch-action: manipulation` évite le zoom au double appui.
+
+### D-150 — La feuille du binôme se baisse au doigt depuis son encoche (Charles, avec l'accord des deux fondateurs, 31/12/2026)
+
+- La bande du haut de la feuille (encoche et rangée du bouton Fermer) se tire vers le bas : la feuille suit le doigt
+  au pixel près, le fond sombre s'éclaircit avec elle. Vers le haut, une petite résistance (12 px au plus).
+- En lâchant : au-delà de 30 % de la hauteur de la feuille, ou sur un geste rapide (> 0,6 px/ms), elle glisse hors
+  de l'écran et se ferme ; sinon elle revient en place en douceur. Mouvement réduit : sans glissement.
+- Seuls des styles en ligne déplacent la fenêtre Radix : le focus, la touche Échap et le bouton Fermer (le moyen
+  accessible) restent inchangés. Règles pures dans `social/domain/sheet-drag.ts`, testées.
+- Seule la feuille du binôme a une encoche aujourd'hui ; `SheetGrabber` pourra servir aux autres feuilles.
