@@ -38,7 +38,7 @@ export function PostPhotoMenu({
           variant="ghost"
           disabled={pending}
           aria-label={isMine ? "Options de ta photo" : `Options de la photo de ${authorName}`}
-          className="size-10 rounded-full bg-black/45 p-0 text-white backdrop-blur hover:bg-black/60 hover:text-white"
+          className="size-11 rounded-full p-0 text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
         >
           <Ellipsis aria-hidden />
         </Button>

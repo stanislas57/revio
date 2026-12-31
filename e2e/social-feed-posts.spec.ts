@@ -27,12 +27,12 @@ test("feed: a session is a publication; the stories show the friends; a double t
   await expect(post).toContainText(/\+\d+ XP/);
   const bravo = post.getByRole("button", { name: /Bravo/ });
   await expect(bravo).toHaveAttribute("aria-pressed", "false");
-  await post.getByText(/\+\d+ XP/).dblclick();
+  await post.locator("[data-post-visual]").dblclick();
   await expect(bravo).toHaveAttribute("aria-pressed", "true");
   await expect(bravo).toContainText("· 1");
 
   // A second double tap does not take the bravo back.
-  await post.getByText(/\+\d+ XP/).dblclick();
+  await post.locator("[data-post-visual]").dblclick();
   await expect(bravo).toHaveAttribute("aria-pressed", "true");
 
   // On her own post, Alice reads the bravo received and has no Bravo button.

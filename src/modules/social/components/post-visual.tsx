@@ -19,6 +19,7 @@ export function PostVisual({
   const [burst, setBurst] = useState(0);
   return (
     <div
+      data-post-visual
       className={cn("relative select-none", canCheer && "cursor-pointer", className)}
       onDoubleClick={(e) => {
         if (!canCheer) return;
