@@ -1597,3 +1597,12 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   l'en-tête de la publication.
 - **Accessibilité** : les inscriptions sur l'image sont décoratives (`aria-hidden`) ; la légende en dessous dit la même
   chose. Le nom des boutons Bravo est inchangé.
+
+### D-148 — Finition : notifications nommées, lignes qui ne se coupent plus mal (Charles, avec l'accord des deux fondateurs, 31/12/2026)
+
+- **Notifications** : « a accepté ta demande d'ami. » s'affichait sans personne quand l'ami n'avait pas de nom affiché ;
+  la liste utilise maintenant le même nom que partout (`userLabel` : nom affiché, sinon @pseudo).
+- **Aujourd'hui** : « Histoire-Géographie · 20 min » ne laisse plus « min » seul à la ligne (espaces insécables).
+- **Trophées** : la progression (« 0,5 h / 10 h ») ne commence plus par un « · » quand elle passe à la ligne.
+- **Vérifié sans changement** : aucun débordement horizontal sur les 20 écrans connectés à 390 px ; les graphiques des
+  statistiques se chargent à l'arrivée dans l'écran (normal, pas un bug).
