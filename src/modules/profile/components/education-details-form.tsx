@@ -33,13 +33,14 @@ export function EducationDetailsForm({
     <div className="space-y-8">
       <StudyLevelSelect id="info-level" label="Niveau d'études" value={studyLevel} onChange={setStudyLevel} />
       <ChoiceGrid
+        align="start"
         label="Sexe (facultatif)"
         description="Visible par toi seul. Tu peux effacer ta réponse à tout moment."
         value={gender}
         onChange={setGender}
         choices={GENDERS.map((v) => ({ value: v, label: GENDER_LABELS[v] }))}
       />
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           type="button"
           className="h-11"

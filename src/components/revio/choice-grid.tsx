@@ -26,6 +26,7 @@ export function ChoiceGrid<V extends string>({
   value,
   onChange,
   columns = 2,
+  align = "center",
   className,
 }: {
   /** Read by screen readers as the group's name (and shown, unless `description` replaces it visually). */
@@ -36,6 +37,8 @@ export function ChoiceGrid<V extends string>({
   onChange: (value: V) => void;
   /** Columns from 640 px up (one or two below, depending on the label length). */
   columns?: 2 | 3 | 4;
+  /** `start`: inside a settings form, the title reads like the other field labels (left, same size). */
+  align?: "center" | "start";
   className?: string;
 }) {
   const id = useId();
@@ -62,9 +65,17 @@ export function ChoiceGrid<V extends string>({
   }
 
   return (
-    <div className={cn("mx-auto w-full max-w-2xl space-y-4 text-center", className)}>
+    <div
+      className={cn(
+        align === "start" ? "w-full space-y-3 text-left" : "mx-auto w-full max-w-2xl space-y-4 text-center",
+        className,
+      )}
+    >
       <div className="space-y-1">
-        <p id={`${id}-label`} className="text-xl font-extrabold">
+        <p
+          id={`${id}-label`}
+          className={align === "start" ? "text-base font-bold" : "text-xl font-extrabold"}
+        >
           {label}
         </p>
         {description && (

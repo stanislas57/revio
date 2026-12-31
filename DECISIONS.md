@@ -1547,3 +1547,11 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
   photo est compacte), les colonnes devenaient bancales.
 - **Sur téléphone :** rien ne change (une colonne, le fil d'abord). La liste d'amis repasse sur une colonne dans la
   colonne de droite.
+
+### D-144 — Réglages alignés à gauche (Charles, avec l'accord des deux fondateurs, 30/12/2026)
+
+- Dans Profil › Préférences, les cases « Partage avec tes amis », les interrupteurs « Réduire les animations » et
+  « Célébrations », la question « Sexe (facultatif) » et les boutons « Enregistrer » (école, mes informations) étaient
+  centrés alors que tout le reste du formulaire est aligné à gauche. Ils sont alignés à gauche ; le titre « Sexe » a la
+  taille des autres libellés.
+- `ChoiceGrid` gagne `align="start"` pour les formulaires ; l'onboarding garde ses grandes tuiles centrées (par défaut).
