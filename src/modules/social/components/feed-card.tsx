@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
-import { subjectEmoji } from "@/modules/academic/domain/subject-look";
 import { formatMinutes } from "@/modules/focus/domain/format";
 import { STREAK_MILESTONES } from "@/modules/gamification/domain/levels";
 import type { FeedPost } from "../contracts";
 import { initials, userLabel } from "../domain/names";
+import { bigDuration } from "../domain/big-duration";
 import { photoTimeLeft } from "../domain/photos";
 import { CommentThread } from "./comment-thread";
 import { PhotoComposer } from "./photo-composer";
@@ -25,20 +25,6 @@ function ago(iso: string, now = Date.now()): string {
   return rtf.format(-Math.round(hours / 24), "day");
 }
 
-/** The Revio gradients a post picture takes, chosen from its id (stable from one visit to the next). */
-const GRADIENTS = [
-  "bg-[linear-gradient(160deg,#137c58,#0d6150_55%,#0b4c46)]",
-  "bg-[linear-gradient(150deg,#137c58_0%,#137c58_52%,#14806b_100%)]",
-  "bg-[linear-gradient(135deg,#137c58,#14806b_55%,#0d6150)]",
-  "bg-[linear-gradient(160deg,#14806b,#0d6150)]",
-] as const;
-
-function gradientOf(id: string): string {
-  let n = 0;
-  for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 997;
-  return GRADIENTS[n % GRADIENTS.length]!;
-}
-
 /**
  * One feed post in the « publication » format (D-108), never with a grade: the author and when, a square picture in a
  * Revio gradient (the subject's emoji, the duration, the XP; a streak milestone shows the flame), then the bravo (a
@@ -55,23 +41,29 @@ export function FeedCard({
   const name = post.isMine ? "Toi" : userLabel(post.author);
   const milestone = STREAK_MILESTONES.includes(post.streakDays);
   const when = ago(post.createdAt);
-  const extras = !onToggle && post.extras && (
-    <>
-      <ReactionKindButton
-        postId={post.id}
-        kind="bolt"
-        count={post.extras.bolt.reactionsCount}
-        reacted={post.extras.bolt.hasReacted}
-      />
-      <ReactionKindButton
-        postId={post.id}
-        kind="heart"
-        count={post.extras.heart.reactionsCount}
-        reacted={post.extras.heart.hasReacted}
-      />
-      <CommentThread postId={post.id} comments={post.extras.comments} />
-    </>
-  );
+  const extrasFor = (quiet: boolean) =>
+    !onToggle &&
+    post.extras && (
+      <>
+        <ReactionKindButton
+          postId={post.id}
+          kind="bolt"
+          count={post.extras.bolt.reactionsCount}
+          reacted={post.extras.bolt.hasReacted}
+          quiet={quiet}
+        />
+        <ReactionKindButton
+          postId={post.id}
+          kind="heart"
+          count={post.extras.heart.reactionsCount}
+          reacted={post.extras.heart.hasReacted}
+          quiet={quiet}
+        />
+        <CommentThread postId={post.id} comments={post.extras.comments} quiet={quiet} />
+      </>
+    );
+  const extras = extrasFor(false);
+  const quietExtras = extrasFor(true);
 
   if (post.sheet) {
     return (
@@ -126,128 +118,132 @@ export function FeedCard({
           Tu as terminé {formatMinutes(post.durationMinutes)}
           {post.subjectName && <> de {post.subjectName}</>}
         </p>
-        {extras && <div className="flex flex-wrap items-center gap-2">{extras}</div>}
+        {quietExtras && <div className="flex flex-wrap items-center gap-1">{quietExtras}</div>}
         {post.canAddPhoto && !onToggle && <PhotoComposer postId={post.id} compact />}
       </article>
     );
   }
 
+  const subjectLine = milestone ? `Palier de ${post.streakDays} jours` : (post.subjectName ?? "Séance libre");
+  // D-147: the magazine look of the dark feed. The duration big and thin in a corner, the subject in small capitals
+  // at the bottom, the streak in an outlined pill; the same words are read out in the caption below.
+  const overlay = (
+    <>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.28)_0%,transparent_30%,transparent_55%,rgb(0_0_0/0.62)_100%)]"
+      />
+      <span aria-hidden className="pointer-events-none absolute top-4 right-4 text-right text-white">
+        <span className="block text-[52px] leading-none font-extralight tracking-[-0.04em] tabular-nums">
+          {bigDuration(post.durationMinutes)}
+        </span>
+        <span className="mt-1 block text-[10px] font-medium tracking-[0.16em] uppercase opacity-80">
+          de révision
+        </span>
+      </span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 text-white"
+      >
+        <span className="min-w-0">
+          <span className="block truncate text-[11px] font-medium tracking-[0.16em] uppercase opacity-85">
+            {subjectLine}
+          </span>
+          <span className="mt-1 block text-xl font-medium tracking-tight">Séance terminée</span>
+        </span>
+        {post.streakDays > 1 && (
+          <span className="shrink-0 rounded-full border border-white/45 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap">
+            Série · {post.streakDays} j
+          </span>
+        )}
+      </span>
+    </>
+  );
+
   return (
-    <article className="overflow-hidden rounded-[28px] bg-card text-left shadow-[0_18px_40px_-28px_rgb(11_76_70/0.6)] ring-1 ring-revio-lilac-line dark:ring-white/10">
-      <header className="flex items-center gap-3 p-3">
+    <article className="text-left">
+      <header className="flex items-center gap-3 px-1 pb-3">
         <span
           aria-hidden
           className={cn(
-            "shrink-0 rounded-full p-[2px]",
-            post.isMine ? "bg-revio-lime" : "bg-[conic-gradient(#aef368,#bfe3d7,#a9e3d0,#137c58,#aef368)]",
+            "shrink-0 rounded-full p-[1.5px]",
+            post.isMine ? "bg-revio-lime" : "bg-[linear-gradient(140deg,#c9f27a,#2e9a7c)]",
           )}
         >
-          <span className="block rounded-full bg-card p-[2px]">
-            <span className="grid size-9 place-items-center rounded-full bg-primary font-heading text-xs font-black text-primary-foreground">
+          <span className="block rounded-full bg-[#0c1715] p-[2px]">
+            <span className="grid size-8 place-items-center rounded-full bg-[#1d6b58] text-[11px] font-semibold tracking-wide text-white">
               {initials(post.author)}
             </span>
           </span>
         </span>
         <div className="min-w-0 grow">
-          <p className="truncate font-heading text-sm font-bold">{name}</p>
-          <p className="text-xs text-revio-text-readable">
+          <p className="truncate text-sm font-semibold">{name}</p>
+          <p className="text-xs text-white/55">
             Séance Focus · <time dateTime={post.createdAt}>{when}</time>
+            {post.streakDays > 1 && <span className="sr-only"> · {post.streakDays} jours de série</span>}
           </p>
         </div>
-        {post.streakDays > 1 && (
-          <span className="shrink-0 rounded-full bg-[#e3f2ed] px-2 py-0.5 font-heading text-xs font-black text-[#0b4c46]">
-            <span aria-hidden>🔥 </span>
-            {post.streakDays} j<span className="sr-only">ours de série</span>
-          </span>
-        )}
+        {post.photo && !onToggle && <PostPhotoMenu postId={post.id} isMine={post.isMine} authorName={name} />}
       </header>
 
       {post.photo ? (
-        <div className="relative">
+        <div className="relative overflow-hidden rounded-[22px]">
           <PostVisual canCheer={!post.isMine && !onToggle}>
             {/* eslint-disable-next-line @next/next/no-img-element -- private picture served after an RLS check, never cached by a CDN */}
             <img
               src={`/social/photo/${post.id}`}
               alt={post.isMine ? "Ta photo de fin de séance" : `Photo de fin de séance de ${name}`}
               loading="lazy"
-              className="aspect-[4/3] w-full bg-revio-lilac-line object-cover"
+              className="aspect-[4/5] max-h-[34rem] w-full bg-white/5 object-cover lg:max-h-[30rem]"
             />
-            <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 font-heading text-sm font-bold text-white backdrop-blur">
-              <span aria-hidden>{post.subjectName ? subjectEmoji(post.subjectName) : "📚"}</span>
-              {formatMinutes(post.durationMinutes)}
-              <span className="rounded-full bg-revio-lime px-2 text-xs font-black text-revio-midnight">
-                +{post.earnedXp} XP
-              </span>
-            </span>
+            {overlay}
           </PostVisual>
-          <span className="absolute top-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
-            <span aria-hidden>⏳ </span>
+          <span className="absolute top-4 left-4 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
             <span className="sr-only">Photo visible </span>
             {photoTimeLeft(post.photo.expiresAt)}
           </span>
-          {!onToggle && (
-            <span className="absolute top-2 right-2">
-              <PostPhotoMenu postId={post.id} isMine={post.isMine} authorName={name} />
-            </span>
-          )}
         </div>
       ) : (
-        <PostVisual canCheer={!post.isMine && !onToggle}>
-          <div
-            className={cn(
-              "relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden text-white",
-              gradientOf(post.id),
-            )}
-          >
-            <span
+        <div className="relative overflow-hidden rounded-[22px]">
+          <PostVisual canCheer={!post.isMine && !onToggle}>
+            <div
               aria-hidden
-              className="pointer-events-none absolute -top-12 -right-10 size-40 rounded-full bg-revio-lime/20"
+              className="aspect-[5/4] max-h-[22rem] w-full bg-[radial-gradient(120%_90%_at_20%_10%,#2a8f74,#0d3d35_55%,#081f1c)]"
             />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -bottom-14 -left-10 size-44 rounded-full bg-white/10"
-            />
-            <span aria-hidden className="relative text-6xl drop-shadow-[0_10px_14px_rgb(0_0_0/0.3)]">
-              {milestone ? "🔥" : post.subjectName ? subjectEmoji(post.subjectName) : "📚"}
-            </span>
-            <strong className="relative mt-1 font-heading text-[44px] leading-none font-black tabular-nums">
-              {formatMinutes(post.durationMinutes)}
-            </strong>
-            <span className="relative mt-1 px-4 text-center font-heading text-base font-bold text-[#d9f0e9]">
-              {milestone ? `${post.streakDays} jours de série !` : (post.subjectName ?? "Séance terminée")}
-            </span>
-            <span className="relative mt-3 rounded-full bg-revio-lime px-3 py-1 font-heading text-sm font-black text-revio-midnight">
-              +{post.earnedXp} XP
-            </span>
-          </div>
-        </PostVisual>
+            {overlay}
+          </PostVisual>
+        </div>
       )}
 
-      <footer className="flex flex-wrap items-center gap-2 px-3 pt-3">
+      <footer className="flex flex-wrap items-center gap-1 pt-2">
         {!post.isMine && (
           <ReactionButton
             postId={post.id}
             count={post.reactionsCount}
             reacted={post.hasReacted}
             onToggle={onToggle}
+            quiet
           />
         )}
-        {extras}
+        {quietExtras}
+        <span className="ml-auto pr-1 text-xs font-medium text-white/60 tabular-nums">
+          +{post.earnedXp} XP
+        </span>
       </footer>
-      <div className="space-y-1 px-4 pt-2 pb-4 text-sm">
+      <div className="space-y-1 px-1 pt-1 text-sm">
         {post.isMine && post.reactionsCount > 0 && (
-          <p className="font-heading font-bold">
+          <p className="font-semibold">
             {post.reactionsCount} bravo{post.reactionsCount > 1 ? "s" : ""} reçu
             {post.reactionsCount > 1 ? "s" : ""}
           </p>
         )}
         {post.photo?.caption && (
           <p className="break-words">
-            <span className="font-bold">{post.isMine ? "Toi" : name}</span> {post.photo.caption}
+            <span className="font-semibold">{post.isMine ? "Toi" : name}</span> {post.photo.caption}
           </p>
         )}
-        <p className={cn(post.photo?.caption && "text-revio-text-readable")}>
-          <span className="font-bold">{post.isMine ? "Tu" : name}</span>{" "}
+        <p className="text-white/60">
+          <span className="font-semibold text-white/85">{post.isMine ? "Tu" : name}</span>{" "}
           {post.isMine ? "as terminé" : "a terminé"} {formatMinutes(post.durationMinutes)}
           {post.subjectName && <> de {post.subjectName}</>}
           {milestone ? (
@@ -257,9 +253,7 @@ export function FeedCard({
           )}
         </p>
       </div>
-      {post.canAddPhoto && !onToggle && (
-        <PhotoComposer postId={post.id} className="mx-3 mb-3 rounded-[22px]" />
-      )}
+      {post.canAddPhoto && !onToggle && <PhotoComposer postId={post.id} className="mt-3 rounded-[22px]" />}
     </article>
   );
 }

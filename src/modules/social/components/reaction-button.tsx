@@ -17,6 +17,7 @@ export function ReactionButton({
   reacted,
   onToggle = toggleReaction,
   onDark = false,
+  quiet = false,
 }: {
   postId: string;
   count: number;
@@ -24,6 +25,8 @@ export function ReactionButton({
   onToggle?: typeof toggleReaction;
   /** On a Deep Violet card: the sent state is a light outline instead of a pink one. */
   onDark?: boolean;
+  /** The dark feed (D-147): an icon and a number, no pill. */
+  quiet?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
   const [state, setOptimistic] = useOptimistic({ count, reacted });
@@ -36,12 +39,16 @@ export function ReactionButton({
       disabled={pending}
       className={cn(
         "min-h-11 rounded-pill px-4",
+        quiet &&
+          "gap-1.5 border-0 bg-none px-2 text-current hover:bg-white/10 hover:text-current hover:brightness-100",
         // The Social Pink kudos pill; once the bravo is sent it becomes a quiet outlined state.
-        state.reacted
-          ? onDark
-            ? "border border-white text-white hover:bg-white/10 hover:text-white"
-            : "border border-revio-social-text text-revio-social-text"
-          : "bg-[image:var(--revio-cta-gradient)] text-white hover:text-white hover:brightness-110",
+        quiet
+          ? state.reacted && "text-revio-lime hover:text-revio-lime"
+          : state.reacted
+            ? onDark
+              ? "border border-white text-white hover:bg-white/10 hover:text-white"
+              : "border border-revio-social-text text-revio-social-text"
+            : "bg-[image:var(--revio-cta-gradient)] text-white hover:text-white hover:brightness-110",
       )}
       onClick={() =>
         startTransition(async () => {
@@ -53,9 +60,16 @@ export function ReactionButton({
       }
     >
       <HandHeart aria-hidden className={cn(state.reacted && "fill-current")} />
-      <span>{state.reacted ? "Bravo envoyé" : "Bravo"}</span>
+      <span className={cn(quiet && "sr-only")}>{state.reacted ? "Bravo envoyé" : "Bravo"}</span>
       <span className="tabular-nums" aria-label={`${state.count} bravo${state.count > 1 ? "s" : ""}`}>
-        · {state.count}
+        {quiet ? (
+          <>
+            <span className="sr-only">· </span>
+            {state.count}
+          </>
+        ) : (
+          `· ${state.count}`
+        )}
       </span>
     </Button>
   );

@@ -18,7 +18,7 @@ export function DemoFeed({ posts: initialPosts }: { posts: FeedPost[] }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="dark space-y-8 rounded-[28px] bg-[#0c1715] p-4 text-[#eef4f2] [color-scheme:dark]">
       {posts.map((post) => (
         <FeedCard key={post.id} post={post} onToggle={fakeToggle} />
       ))}

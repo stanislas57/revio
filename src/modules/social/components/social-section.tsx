@@ -28,6 +28,13 @@ const TONES = {
     icon: "bg-[#137c58] text-white",
     title: "text-[#0b4c46] dark:text-[#a9dcc9]",
   },
+  // D-147: the feed only, dark and quiet like a magazine; `dark` turns the theme tokens of everything inside.
+  night: {
+    section:
+      "dark bg-[#0c1715] text-[#eef4f2] [color-scheme:dark] shadow-[0_24px_50px_-30px_rgb(12_23_21/0.9)]",
+    icon: "bg-white/10 text-[#eef4f2] shadow-none",
+    title: "font-semibold tracking-tight text-[#eef4f2]",
+  },
   lime: {
     section: "bg-[#efffc4] dark:bg-[#25330a]",
     icon: "bg-revio-lime text-revio-midnight",

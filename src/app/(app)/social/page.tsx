@@ -232,7 +232,7 @@ export default async function SocialPage({
             </SocialSection>
           )}
 
-          <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="sky" n={0}>
+          <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="night" n={0}>
             <p className="text-sm text-revio-text-readable">
               Les séances que tes amis partagent apparaîtront ici. Jamais leurs notes.
             </p>
@@ -283,7 +283,7 @@ export default async function SocialPage({
           {/* On a computer: the feed on the left, the ranking, the friends and « Plus » beside it (one column on a phone). */}
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
             <div className="min-w-0">
-              <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="sky" n={0}>
+              <SocialSection titleId="feed-title" title="Fil d'activité" icon={Activity} tone="night" n={0}>
                 {friends.length > 0 && (
                   <FeedStories
                     friends={friends.map((f) => f.user)}
@@ -291,18 +291,18 @@ export default async function SocialPage({
                   />
                 )}
                 {feed.posts.length > 0 ? (
-                  <div className="space-y-4">
+                  <div className="space-y-8">
                     {feed.posts.slice(0, FEED_VISIBLE).map((post) => (
                       <FeedCard key={post.id} post={post} />
                     ))}
                     {feed.posts.length > FEED_VISIBLE && (
                       <details className="space-y-4">
-                        <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-primary px-4 text-sm font-semibold text-brand-text">
+                        <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-white/25 px-4 text-sm font-medium text-white/80">
                           {feed.posts.length - FEED_VISIBLE === 1
                             ? "Voir 1 autre séance"
                             : `Voir les ${feed.posts.length - FEED_VISIBLE} autres séances`}
                         </summary>
-                        <div className="space-y-4 pt-4">
+                        <div className="space-y-8 pt-6">
                           {feed.posts.slice(FEED_VISIBLE).map((post) => (
                             <FeedCard key={post.id} post={post} />
                           ))}
