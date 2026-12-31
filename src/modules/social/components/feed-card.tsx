@@ -188,7 +188,7 @@ export function FeedCard({
 
       {post.photo ? (
         <div className="relative overflow-hidden rounded-[22px]">
-          <PostVisual canCheer={!post.isMine && !onToggle}>
+          <PostVisual canLike={!onToggle && Boolean(post.extras)}>
             {/* eslint-disable-next-line @next/next/no-img-element -- private picture served after an RLS check, never cached by a CDN */}
             <img
               src={`/social/photo/${post.id}`}
@@ -205,7 +205,7 @@ export function FeedCard({
         </div>
       ) : (
         <div className="relative overflow-hidden rounded-[22px]">
-          <PostVisual canCheer={!post.isMine && !onToggle}>
+          <PostVisual canLike={!onToggle && Boolean(post.extras)}>
             <div
               aria-hidden
               className="aspect-[5/4] max-h-[22rem] w-full bg-[radial-gradient(120%_90%_at_20%_10%,#2a8f74,#0d3d35_55%,#081f1c)]"

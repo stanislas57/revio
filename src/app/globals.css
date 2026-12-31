@@ -756,3 +756,64 @@ html[data-motion="reduce"] [data-slot="button"]::after {
 body:has([data-app-shell]) .legal-footer {
   display: none;
 }
+
+/* Double tap on a feed picture (D-149): the big heart pops, settles, then flies off; the small heart button bounces. */
+@keyframes revio-like-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  30% {
+    transform: scale(0.92);
+  }
+  45% {
+    transform: scale(1.06);
+  }
+  60%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.85) translateY(-24px);
+  }
+}
+@keyframes revio-like-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes revio-like-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.revio-like-burst {
+  animation: revio-like-burst 1s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+.revio-like-pop {
+  animation: revio-like-pop 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .revio-like-burst {
+    animation: revio-like-fade 0.8s linear forwards;
+  }
+  .revio-like-pop {
+    animation: none;
+  }
+}
