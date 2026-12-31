@@ -41,7 +41,7 @@ export function setCelebrations(on: boolean) {
 export function CelebrationToggle({ className }: { className?: string }) {
   const on = useSyncExternalStore(subscribe, readOn, () => true);
   return (
-    <div className={cn("flex flex-col items-center gap-2 text-center", className)}>
+    <div className={cn("flex flex-col items-start gap-2 text-left", className)}>
       <button
         type="button"
         role="switch"
