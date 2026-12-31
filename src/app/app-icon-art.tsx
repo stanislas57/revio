@@ -1,43 +1,22 @@
+import { SYMBOL } from "@/components/revio/symbol";
+
 /**
- * The Revio mark for the home screen (D-137): the « R » in a lime ring on the deep sea green of the app, as in the
- * header. `padding` keeps the mark inside the safe zone of a maskable icon (Android crops it to a circle or a squircle).
+ * The Revio icon for the home screen and the browser tab (D-151): the « Formes » symbol, full bleed. `padding` shrinks
+ * the shapes only (the ink square still fills the icon), so they stay in the safe zone of a maskable icon (Android
+ * crops it to a circle or a squircle).
  */
 export function AppIconArt({ size, padding = 0 }: { size: number; padding?: number }) {
-  const inner = size - padding * 2;
+  const scale = (size - padding * 2) / size;
+  const offset = (100 - 100 * scale) / 2;
   return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "linear-gradient(150deg, #14806b 0%, #0b4c46 60%, #073a36 100%)",
-      }}
-    >
-      <div
-        style={{
-          width: inner * 0.62,
-          height: inner * 0.62,
-          borderRadius: "50%",
-          border: `${Math.round(inner * 0.06)}px solid #aef368`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {/* The « R », drawn as a thick rounded stroke: sharp at every size, no font to load. */}
-        <svg width={inner * 0.34} height={inner * 0.34} viewBox="0 0 100 100">
-          <path
-            d="M28 88 V14 H54 a19 19 0 0 1 0 38 H28 M52 52 L74 88"
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth={15}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
+    <div style={{ width: size, height: size, display: "flex", background: SYMBOL.ink }}>
+      <svg width={size} height={size} viewBox="0 0 100 100">
+        <g transform={`translate(${offset} ${offset}) scale(${scale})`}>
+          <rect x="25" y="20" width="19" height="60" fill={SYMBOL.bar} />
+          <path d="M48 20H60A15.5 15.5 0 0 1 60 51H48Z" fill={SYMBOL.coral} />
+          <path d="M48 55A25 25 0 0 1 73 80H48Z" fill={SYMBOL.blue} />
+        </g>
+      </svg>
     </div>
   );
 }

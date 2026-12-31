@@ -1626,3 +1626,15 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - Seuls des styles en ligne déplacent la fenêtre Radix : le focus, la touche Échap et le bouton Fermer (le moyen
   accessible) restent inchangés. Règles pures dans `social/domain/sheet-drag.ts`, testées.
 - Seule la feuille du binôme a une encoche aujourd'hui ; `SheetGrabber` pourra servir aux autres feuilles.
+
+### D-151 — Nouveau logo : le symbole « Formes » (piste n° 3 du tableau des logos) (Charles, avec l'accord des deux fondateurs, 31/12/2026)
+
+- Le symbole : un carré encre (#14171F), la jambe du R en barre blanche, la boucle en demi-disque corail (#FF5A36),
+  le pied en quart de disque bleu (#5B8CFF). Formes pures (`src/components/revio/symbol.tsx`), nettes à toutes tailles ;
+  version une couleur (`mono`) prévue.
+- Il remplace : le « R » cerclé de l'en-tête de l'app, le point coloré du mot « revio » (site, connexion, pages
+  légales, guides, invitation, première visite : symbole + « revio »), les icônes d'écran d'accueil (iPhone, Android,
+  version masquable avec les formes dans la zone sûre) et le favicon de l'onglet (16, 32, 48 px).
+- Le nom reste écrit « Revio » / « revio » dans l'interface ; le mot dessiné « Révio » de la planche n'est pas repris.
+- En sombre, un fin contour clair détache le carré du fond. Sur un téléphone où Revio est déjà installé, l'icône peut
+  ne changer qu'après réinstallation (cache du système).

@@ -1,17 +1,20 @@
 import { cn } from "@/lib/utils";
+import { RevioSymbol } from "./symbol";
 
 /**
- * The "revio." wordmark of the charter: lowercase Inter 900, tight, the dot in Revio Purple (lime on the dark
- * theme, as on the charter's dark mock-up). Text, not an image: it scales with `className` (text-*) and reads
- * "revio" to screen readers.
+ * The Revio logo (D-151): the « Formes » symbol and the word « revio » in heavy, tight type. The symbol follows the
+ * size of the text (`className`, text-*); the word is the accessible name.
  */
 export function RevioLogo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-block font-heading leading-none font-black tracking-[-0.05em]", className)}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-[0.3em] font-heading leading-none font-black tracking-[-0.05em]",
+        className,
+      )}
+    >
+      <RevioSymbol className="size-[1.05em] dark:outline dark:outline-1 dark:outline-white/20" />
       revio
-      <span aria-hidden className="text-revio-primary dark:text-revio-lime">
-        .
-      </span>
     </span>
   );
 }
