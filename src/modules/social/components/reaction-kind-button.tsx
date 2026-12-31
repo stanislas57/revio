@@ -24,7 +24,7 @@ export function ReactionKindButton({
   kind: keyof typeof KINDS;
   count: number;
   reacted: boolean;
-  /** The dark feed (D-147): a borderless icon. */
+  /** The feed (D-147): a borderless icon. */
   quiet?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
@@ -40,8 +40,8 @@ export function ReactionKindButton({
       className={cn(
         "h-11 min-w-11 gap-1 rounded-full border bg-card px-3 text-foreground",
         quiet &&
-          "border-0 bg-transparent px-2 text-current shadow-none hover:bg-white/10 dark:bg-transparent",
-        state.reacted && (quiet ? "text-revio-lime" : "border-primary bg-brand-soft"),
+          "border-0 bg-transparent px-2 text-current shadow-none hover:bg-foreground/5 dark:bg-transparent",
+        state.reacted && (quiet ? "text-primary" : "border-primary bg-brand-soft"),
       )}
       onClick={() =>
         startTransition(async () => {

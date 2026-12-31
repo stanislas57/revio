@@ -1548,15 +1548,16 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Sur téléphone :** rien ne change (une colonne, le fil d'abord). La liste d'amis repasse sur une colonne dans la
   colonne de droite.
 
-### D-147 — Fil d'activité en « élégant sombre » (Charles, avec l'accord des deux fondateurs, 31/12/2026)
+### D-147 — Fil d'activité en style « élégant », sur le blanc de Revio (Charles, avec l'accord des deux fondateurs, 31/12/2026)
 
-- **Seulement le fil** : la section « Fil d'activité » de « Mes amis » passe en sombre (`tone="night"`, classe `dark`
-  sur la section). Le fond de Revio, l'en-tête, les onglets Amis / Groupes, le classement et les autres sections ne
-  changent pas.
-- **Publication façon magazine** : photo aux coins arrondis (4:5), durée en grand chiffre fin dans le coin (« 30′ de
-  révision »), matière en petites capitales et « Séance terminée » en bas, série dans une pastille au trait. Sans photo :
-  une affiche vert profond avec les mêmes informations. Les réactions deviennent des icônes sans bordure ; l'XP est
-  discrète à droite. Le menu de la photo (signaler, supprimer) passe dans l'en-tête de la publication.
+- **Seulement le fil** : la section « Fil d'activité » de « Mes amis » prend un style épuré façon magazine
+  (`tone="elegant"`), sur une carte blanche bordée de vert pâle, comme le reste de l'appli (et sombre en mode sombre).
+  Un premier essai sur fond noir a été écarté par les fondateurs. L'en-tête, les onglets Amis / Groupes, le classement
+  et les autres sections ne changent pas.
+- **Publication** : photo aux coins arrondis (4:5, hauteur limitée sur ordi), durée en grand chiffre fin dans le coin
+  (« 30′ de révision »), matière en petites capitales et « Séance terminée » en bas, série dans une pastille au trait.
+  Sans photo : une affiche vert profond avec les mêmes informations. Les réactions deviennent des icônes sans bordure
+  (vert Revio une fois envoyées) ; l'XP est discrète à droite ; le menu de la photo (signaler, supprimer) passe dans
+  l'en-tête de la publication.
 - **Accessibilité** : les inscriptions sur l'image sont décoratives (`aria-hidden`) ; la légende en dessous dit la même
-  chose (« X a terminé 30 min de Maths · série de 4 jours »). Le nom des boutons Bravo est inchangé.
-- La page `/demo` montre le fil dans le même cadre sombre.
+  chose. Le nom des boutons Bravo est inchangé.

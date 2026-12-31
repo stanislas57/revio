@@ -25,7 +25,7 @@ export function ReactionButton({
   onToggle?: typeof toggleReaction;
   /** On a Deep Violet card: the sent state is a light outline instead of a pink one. */
   onDark?: boolean;
-  /** The dark feed (D-147): an icon and a number, no pill. */
+  /** The feed (D-147): an icon and a number, no pill. */
   quiet?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
@@ -40,13 +40,13 @@ export function ReactionButton({
       className={cn(
         "min-h-11 rounded-pill px-4",
         quiet &&
-          "gap-1.5 border-0 bg-none px-2 text-current hover:bg-white/10 hover:text-current hover:brightness-100",
+          "gap-1.5 border-0 bg-none px-2 text-current hover:bg-foreground/5 hover:text-current hover:brightness-100",
         // The Social Pink kudos pill; once the bravo is sent it becomes a quiet outlined state.
         quiet
-          ? state.reacted && "text-revio-lime hover:text-revio-lime"
+          ? state.reacted && "text-primary hover:text-primary"
           : state.reacted
             ? onDark
-              ? "border border-white text-white hover:bg-white/10 hover:text-white"
+              ? "border border-white text-white hover:bg-foreground/5 hover:text-white"
               : "border border-revio-social-text text-revio-social-text"
             : "bg-[image:var(--revio-cta-gradient)] text-white hover:text-white hover:brightness-110",
       )}

@@ -28,7 +28,7 @@ export function CommentThread({
 }: {
   postId: string;
   comments: PostComment[];
-  /** The dark feed (D-147): a borderless icon. */
+  /** The feed (D-147): a borderless icon. */
   quiet?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -57,7 +57,7 @@ export function CommentThread({
         className={cn(
           "h-11 min-w-11 gap-1 rounded-full border bg-card px-3 text-foreground",
           quiet &&
-            "border-0 bg-transparent px-2 text-current shadow-none hover:bg-white/10 dark:bg-transparent",
+            "border-0 bg-transparent px-2 text-current shadow-none hover:bg-foreground/5 dark:bg-transparent",
         )}
         onClick={() => setOpen((v) => !v)}
       >

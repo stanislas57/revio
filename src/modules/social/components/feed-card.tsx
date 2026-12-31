@@ -125,7 +125,7 @@ export function FeedCard({
   }
 
   const subjectLine = milestone ? `Palier de ${post.streakDays} jours` : (post.subjectName ?? "Séance libre");
-  // D-147: the magazine look of the dark feed. The duration big and thin in a corner, the subject in small capitals
+  // D-147: the magazine look of the feed. The duration big and thin in a corner, the subject in small capitals
   // at the bottom, the streak in an outlined pill; the same words are read out in the caption below.
   const overlay = (
     <>
@@ -170,7 +170,7 @@ export function FeedCard({
             post.isMine ? "bg-revio-lime" : "bg-[linear-gradient(140deg,#c9f27a,#2e9a7c)]",
           )}
         >
-          <span className="block rounded-full bg-[#0c1715] p-[2px]">
+          <span className="block rounded-full bg-card p-[2px]">
             <span className="grid size-8 place-items-center rounded-full bg-[#1d6b58] text-[11px] font-semibold tracking-wide text-white">
               {initials(post.author)}
             </span>
@@ -178,7 +178,7 @@ export function FeedCard({
         </span>
         <div className="min-w-0 grow">
           <p className="truncate text-sm font-semibold">{name}</p>
-          <p className="text-xs text-white/55">
+          <p className="text-xs text-muted-foreground">
             Séance Focus · <time dateTime={post.createdAt}>{when}</time>
             {post.streakDays > 1 && <span className="sr-only"> · {post.streakDays} jours de série</span>}
           </p>
@@ -194,7 +194,7 @@ export function FeedCard({
               src={`/social/photo/${post.id}`}
               alt={post.isMine ? "Ta photo de fin de séance" : `Photo de fin de séance de ${name}`}
               loading="lazy"
-              className="aspect-[4/5] max-h-[34rem] w-full bg-white/5 object-cover lg:max-h-[30rem]"
+              className="aspect-[4/5] max-h-[34rem] w-full bg-muted object-cover lg:max-h-[30rem]"
             />
             {overlay}
           </PostVisual>
@@ -226,7 +226,7 @@ export function FeedCard({
           />
         )}
         {quietExtras}
-        <span className="ml-auto pr-1 text-xs font-medium text-white/60 tabular-nums">
+        <span className="ml-auto pr-1 text-xs font-medium text-muted-foreground tabular-nums">
           +{post.earnedXp} XP
         </span>
       </footer>
@@ -242,8 +242,8 @@ export function FeedCard({
             <span className="font-semibold">{post.isMine ? "Toi" : name}</span> {post.photo.caption}
           </p>
         )}
-        <p className="text-white/60">
-          <span className="font-semibold text-white/85">{post.isMine ? "Tu" : name}</span>{" "}
+        <p className="text-muted-foreground">
+          <span className="font-semibold text-foreground">{post.isMine ? "Tu" : name}</span>{" "}
           {post.isMine ? "as terminé" : "a terminé"} {formatMinutes(post.durationMinutes)}
           {post.subjectName && <> de {post.subjectName}</>}
           {milestone ? (
