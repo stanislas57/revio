@@ -1606,3 +1606,13 @@ Un élément par PR, d'après `docs/SOCIAL-BACKEND.md`. Toutes les règles chiff
 - **Trophées** : la progression (« 0,5 h / 10 h ») ne commence plus par un « · » quand elle passe à la ligne.
 - **Vérifié sans changement** : aucun débordement horizontal sur les 20 écrans connectés à 390 px ; les graphiques des
   statistiques se chargent à l'arrivée dans l'écran (normal, pas un bug).
+
+### D-149 — Double appui sur une publication = cœur, avec un grand cœur animé (Charles, avec l'accord des deux fondateurs, 31/12/2026)
+
+- Un double appui (téléphone) ou un double clic (ordinateur) sur la photo ou l'affiche d'une séance du fil met le **cœur**
+  (avant : le bravo). Un grand cœur blanc apparaît au centre, rebondit puis s'envole (environ 1 s) ; le petit bouton
+  cœur se remplit et rebondit. Mouvement réduit : simple apparition/disparition.
+- Comme sur les réseaux photo, un double appui ne retire jamais le cœur ; le bouton cœur reste le moyen accessible
+  (et le seul pour le retirer). Le bravo reste sur son propre bouton. Aussi possible sur sa propre publication.
+- Le double appui est détecté nous-mêmes (deux appuis à moins de 300 ms), car le double clic n'est pas fiable au doigt
+  sur tous les téléphones ; `touch-action: manipulation` évite le zoom au double appui.

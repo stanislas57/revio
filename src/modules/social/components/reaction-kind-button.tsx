@@ -35,6 +35,7 @@ export function ReactionKindButton({
       type="button"
       variant="outline"
       aria-pressed={state.reacted}
+      data-reaction={kind}
       aria-label={`Réagir : ${label} (${state.count})`}
       disabled={pending}
       className={cn(
@@ -52,7 +53,11 @@ export function ReactionKindButton({
         })
       }
     >
-      <Icon aria-hidden className={cn(state.reacted && "fill-current")} />
+      <Icon
+        key={state.reacted ? "on" : "off"}
+        aria-hidden
+        className={cn(state.reacted && "fill-current", state.reacted && kind === "heart" && "revio-like-pop")}
+      />
       {state.count > 0 && <span className="tabular-nums">{state.count}</span>}
     </Button>
   );
