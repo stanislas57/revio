@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { RevioSymbol } from "@/components/revio/symbol";
 import { HOME_PATH } from "@/lib/routes";
 import { PageBlobs } from "@/components/revio/page-blobs";
 import { ShellDock, type ShellProfile } from "./main-nav";
@@ -29,9 +30,9 @@ export function ShellFrame({
           <Link
             href={HOME_PATH}
             aria-label="Revio : mes notes"
-            className="pointer-events-auto grid size-10 place-items-center rounded-full border-[3px] border-primary font-heading text-sm font-black text-foreground outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
+            className="pointer-events-auto block size-10 outline-none focus-visible:ring-4 focus-visible:ring-ring/50 dark:ring-1 dark:ring-white/20"
           >
-            R
+            <RevioSymbol className="size-10" />
           </Link>
           <div className="pointer-events-auto flex items-center gap-1">{actions}</div>
         </header>
